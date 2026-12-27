@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"อะไรกันเอเจนต์ไม่ให้ทำโค้ดของฉันพังแบบเงียบๆ?","item":"https://glyphlang.io/th/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/verifiability/#article","headline":"อะไรกันเอเจนต์ไม่ให้ทำโค้ดของฉันพังแบบเงียบๆ?","description":"การเปลี่ยนแปลงที่คอมไพล์ผ่านแล้วพังใน TypeScript เช่น case ที่ขาด error ที่ไม่ได้จัดการ หรือ field ที่เปลี่ยนชื่อ เป็น compile error ใน Glyph ที่เอเจนต์ต้องแก้","url":"https://glyphlang.io/th/answers/verifiability/","inLanguage":"th","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/verifiability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"อะไรกันเอเจนต์ไม่ให้ทำโค้ดของฉันพังแบบเงียบๆ?","item":"https://glyphlang.io/th/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/verifiability/#article","headline":"อะไรกันเอเจนต์ไม่ให้ทำโค้ดของฉันพังแบบเงียบๆ?","description":"การเปลี่ยนแปลงที่คอมไพล์ผ่านแล้วพังใน TypeScript เช่น case ที่ขาด error ที่ไม่ได้จัดการ หรือ field ที่เปลี่ยนชื่อ เป็น compile error ใน Glyph ที่เอเจนต์ต้องแก้","url":"https://glyphlang.io/th/answers/verifiability/","inLanguage":"th","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/verifiability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
@@ -862,6 +862,68 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor">เปรียบเทียบ <code>Result</code> กับ <code>Ok(..)</code> ได้ไหม?<a class="ak-anchor" href="#compare-constructor" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        ได้ ตัวถูกดำเนินการของ <code>==</code> ที่เป็น constructor หรือ literal จะใช้ชนิดของอีกฝั่งเป็นบริบท แบบเดียวกับที่ <code>let</code> ที่ระบุชนิดให้ ดังนั้น <code>"pro"</code> ใน <code>Ok("pro")</code> ยังคงเป็น <code>Plan</code> และการเปรียบเทียบกับ <code>Result&lt;Plan, string&gt;</code> จึงผ่าน
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">fn</span> parse_plan(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">Result</span>&lt;<span class="t">Plan</span>, <span class="t">string</span>&gt; {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="s">"pro"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"pro"</span>),
+    <span class="s">"basic"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"basic"</span>),
+    <span class="k">else</span> <span class="op">=&gt;</span> <span class="t">Err</span>(s),
+  }
+}
+
+<span class="k">pub</span> <span class="k">fn</span> is_pro(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> parse_plan(s) == <span class="t">Ok</span>(<span class="s">"pro"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <p class="ak-lede">
+        literal ที่อยู่นอกเซตถูกปฏิเสธ <code>==</code> คือความเท่ากันของค่า ดังนั้น <code>Plan</code> ไม่มีทางเท่ากับ <code>"gold"</code> และการเปรียบเทียบไม่มีทางเป็นจริง:
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_gold(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> p == <span class="s">"gold"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0270]</span> <span class="e">Error:</span> typecheck: <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return p == "gold"
+   <span class="bx">│</span>          <span class="bx">─────┬─────</span>
+   <span class="bx">│</span>               <span class="bx">╰───────</span> <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> Compare values of one type. <span class="q">`"gold"`</span> is not one of <span class="q">`Plan`</span>'s values (<span class="q">`"basic"`</span>, <span class="q">`"pro"`</span>).
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270</span> (or run <span class="q">`glyph --explain E0270`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ความเป็นมา <span class="hint">ก่อน 0.1.276</span></summary><div class="body">
+        <p>
+          ก่อน 0.1.276 literal ใน <code>Ok(..)</code> ถูกขยายเป็น <code>string</code> ก่อนการเปรียบเทียบ ดังนั้น <code>plan.glyph</code> จึงถูกปฏิเสธด้วย E0270 และคำแนะนำบอกให้เปรียบเทียบค่าชนิดเดียวกัน <code>Ok("gold")</code> เทียบกับ <code>Result</code> นั้นเป็น E0270 ในทั้งสองเวอร์ชัน
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">binding ของ loop รักษา type ของ element ไว้<a class="ak-anchor" href="#loop-binding" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">ความครบถ้วนที่ระเหยหายไปภายใน loop</span>
@@ -1013,10 +1075,11 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
       <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> ใช้ได้วันนี้ <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> ใช้ได้วันนี้ <span class="count">22</span></h3>
 
           <p class="ak-st-group">Matching</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">การเปรียบเทียบกับ <code>Ok(..)</code> หรือ literal ใช้ชนิดของอีกฝั่ง และถูกปฏิเสธเมื่อไม่มีทางเป็นจริง</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> ที่ครบทุกกรณีบน union ที่ปิดผนึก: ของคุณหรือของ module ข้างเคียง generic หรือไม่ก็ตาม และของ standard library เช่น <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> ที่ครบทุกกรณีบน <code>number</code>/<code>string</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">arm ของ variant ที่พิมพ์ผิดถูกจับเป็น compile error พร้อมแนะนำ variant ที่ใกล้ที่สุด</span><span class="chip code">E0220</span></span></li>
@@ -1143,7 +1206,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           ทำไมนี่เป็นเสาหลักข้อแรกจากสี่ข้อของ Glyph และการรับประกันหยุดตรงไหน อยู่ใน<a href="/th/pillars/verifiability/">หน้าเสาหลักเรื่องตรวจสอบได้</a>
         </p>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.277 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-17">17 ธ.ค. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.277 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-28">28 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <div class="spacer"></div>
         <a href="/th/answers/diff-stability/" class="nx cta">

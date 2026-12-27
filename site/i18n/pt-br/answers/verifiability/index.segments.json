@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "pt-br",
-  "source_hash": "88d6ce8ccc4443a8",
+  "source_hash": "212244833603f42a",
   "segments": [
     {
       "id": "title",
@@ -683,6 +683,48 @@
       "tr": "<code>==</code> estava documentado como igualdade de valor e virava <code>===</code>, que é igualdade de <em>referência</em> assim que um dos lados é um record, uma union etiquetada ou um array. A mesma expressão comparava estruturalmente num teste e por identidade no programa ao lado, então um teste podia reportar sucesso num código que não funcionava."
     },
     {
+      "id": "h-37d7836c",
+      "kind": "html",
+      "en": "Can I compare a <code>Result</code> with <code>Ok(..)</code>?",
+      "tr": "Posso comparar um <code>Result</code> com <code>Ok(..)</code>?"
+    },
+    {
+      "id": "h-510533a4",
+      "kind": "html",
+      "en": "Yes. A constructor or a literal operand of <code>==</code> takes the other operand&rsquo;s type as its context, the way an annotated <code>let</code> gives one. So the <code>\"pro\"</code> inside <code>Ok(\"pro\")</code> stays a <code>Plan</code>, and the comparison against a <code>Result&lt;Plan, string&gt;</code> is accepted.",
+      "tr": "Sim. Um construtor ou um literal como operando de <code>==</code> recebe o tipo do outro operando como contexto, do mesmo jeito que um <code>let</code> anotado dá. Então o <code>\"pro\"</code> dentro de <code>Ok(\"pro\")</code> continua sendo um <code>Plan</code>, e a comparação com um <code>Result&lt;Plan, string&gt;</code> é aceita."
+    },
+    {
+      "id": "h-523da6d3",
+      "kind": "html",
+      "en": "0.1.277, glyph check (exit 0)",
+      "tr": "0.1.277, glyph check (exit 0)"
+    },
+    {
+      "id": "h-4fe92c22",
+      "kind": "html",
+      "en": "A literal outside the set is refused. <code>==</code> is value equality, so a <code>Plan</code> can never equal <code>\"gold\"</code> and the comparison can never be true:",
+      "tr": "Um literal fora do conjunto é recusado. <code>==</code> é igualdade de valor, então um <code>Plan</code> nunca pode ser igual a <code>\"gold\"</code> e a comparação nunca pode ser verdadeira:"
+    },
+    {
+      "id": "h-2708b508",
+      "kind": "html",
+      "en": "0.1.277, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.277, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-2678b26c",
+      "kind": "html",
+      "en": "History <span class=\"hint\">before 0.1.276</span>",
+      "tr": "Histórico <span class=\"hint\">antes da 0.1.276</span>"
+    },
+    {
+      "id": "h-8dffc1fb",
+      "kind": "html",
+      "en": "Before 0.1.276 the literal inside <code>Ok(..)</code> widened to <code>string</code> before the comparison, so <code>plan.glyph</code> was refused with E0270 and the help said to compare values of one type. <code>Ok(\"gold\")</code> against that <code>Result</code> is E0270 on both versions.",
+      "tr": "Antes da 0.1.276 o literal dentro de <code>Ok(..)</code> era alargado para <code>string</code> antes da comparação, então <code>plan.glyph</code> era recusado com E0270 e a ajuda dizia para comparar valores de um mesmo tipo. <code>Ok(\"gold\")</code> contra esse <code>Result</code> é E0270 nas duas versões."
+    },
+    {
       "id": "h-5f4e8e26",
       "kind": "html",
       "en": "A loop binding keeps its element type",
@@ -929,16 +971,22 @@
       "tr": "Situação atual"
     },
     {
-      "id": "h-cfd661b8",
+      "id": "h-ca52aee0",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">21</span>",
-      "tr": "Disponível hoje <span class=\"count\">21</span>"
+      "en": "Shipping today <span class=\"count\">22</span>",
+      "tr": "Disponível hoje <span class=\"count\">22</span>"
     },
     {
       "id": "h-f9b8704d",
       "kind": "html",
       "en": "Matching",
       "tr": "Match"
+    },
+    {
+      "id": "h-0ebd3c4d",
+      "kind": "html",
+      "en": "A comparison with <code>Ok(..)</code> or a literal typed by the other operand, and refused when it can never be true",
+      "tr": "Uma comparação com <code>Ok(..)</code> ou com um literal, tipada pelo outro operando, e recusada quando nunca pode ser verdadeira"
     },
     {
       "id": "h-1822a7e3",

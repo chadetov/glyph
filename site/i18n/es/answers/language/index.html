@@ -1,7 +1,7 @@
 ---
 title: ¿Es un lenguaje de verdad o un juguete con huecos? · Glyph
 description: Visibilidad de módulos, interfaces estructurales para restricciones de genéricos, defer, concurrencia estructurada y match como valor, y la semántica de JavaScript que hereda.
-source_hash: 561a54c36bd578d5
+source_hash: cfa484df3e681ed7
 prev: /answers/state/ | &larr; Anterior | ¿Cómo comparto estado mutable entre funciones?
 next: /answers/finance/ | Siguiente &rarr; | ¿Puedo confiarle dinero, y entradas que no controlo?
 ---
@@ -204,6 +204,63 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">¿Por qué no puedo leer <code>s.tag</code> en una unión?<a class="ak-anchor" href="#union-members" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        En Glyph una unión etiquetada no tiene miembros. <code>tag</code> y <code>value</code> son la forma en que el TypeScript emitido codifica una variante, no campos del tipo. Una unión se lee con <code>match</code>, y la ayuda del error te escribe ese <code>match</code>.
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return s.tag == "Circle"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">la misma comprobación con match</span>
+<pre>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return match s {
+    Circle(_) =&gt; true,
+    Empty =&gt; false,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">qué acepta <code>tsc</code> aquí, y por qué Glyph no</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>, <code>s.value</code> cuando cada variante tiene un <code>value</code>, un campo que declara cada payload en línea, y <code>s.toString()</code> solo los rechaza Glyph. <code>tsc</code> acepta cada uno sobre los objetos emitidos. Su respuesta depende de cómo se escribe un payload: un registro en línea se extiende dentro del objeto de la variante, y un registro con nombre queda bajo <code>value</code>. Así, <code>p.id</code> pasaba <code>tsc</code> con un payload en línea y fallaba con uno con nombre. Glyph da una sola respuesta para ambos, E0210, desde 0.1.276.
+        </p>
+        <p>
+          La misma regla vale donde se declara un tipo. Desde 0.1.277 una unión etiquetada, <code>Option</code> y <code>Result</code> incluidos, se rechaza donde se declara un registro estructural o una interfaz que exige un campo, como E0204 o E0211. Un registro cuyos campos son todos opcionales la sigue aceptando. La decisión está explicada en el diario: <a href="/diary/a-tagged-union-has-no-members/">una unión etiquetada no tiene miembros</a>.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">¿Tengo que escribir <code>pad_start</code> yo mismo?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         El primer hueco con el que te topas en un programa no está en el sistema de tipos. Es ir a por <code>string.slice</code> y no encontrar nada.
@@ -403,7 +460,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponible hoy <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponible hoy <span class="count">20</span></h3>
 
           <p class="ak-st-group">Módulos y tipos</p>
           <ul class="ak-list">
@@ -415,6 +472,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Flujo de control y <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Una lectura de miembro sobre una unión etiquetada, rechazada, con un <code>match</code> para pegar en su lugar</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> como valor de un <code>let</code> o un <code>mut</code> con bloques, <code>await</code> y control de bucle en sus brazos</span></span></li>

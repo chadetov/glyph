@@ -1,7 +1,7 @@
 ---
 title: 这是一门真正的语言，还是一个有很多缺口的玩具？ · Glyph
 description: 模块可见性、用于泛型约束的结构化接口、defer、结构化并发、可以当作值使用的 match，以及它从 JavaScript 继承的语义。
-source_hash: 561a54c36bd578d5
+source_hash: cfa484df3e681ed7
 prev: /answers/state/ | &larr; 上一篇 | 怎样在函数之间共享可变状态？
 next: /answers/finance/ | 下一篇 &rarr; | 涉及金额、以及我无法控制的输入时，能信任它吗？
 ---
@@ -204,6 +204,63 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">为什么不能在联合上读取 <code>s.tag</code>？<a class="ak-anchor" href="#union-members" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        在 Glyph 中，标签联合没有成员。<code>tag</code> 和 <code>value</code> 是生成的 TypeScript 编码变体的方式，不是这个类型的字段。读取联合要用 <code>match</code>，错误的帮助信息会替你写好这个 <code>match</code>。
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return s.tag == "Circle"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">用 match 做同样的检查</span>
+<pre>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return match s {
+    Circle(_) =&gt; true,
+    Empty =&gt; false,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint"><code>tsc</code> 在这里接受什么，以及 Glyph 为什么不接受</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>、每个变体都有 <code>value</code> 时的 <code>s.value</code>、每个内联载荷都声明的字段，以及 <code>s.toString()</code>，只有 Glyph 会拒绝。<code>tsc</code> 在生成的对象上全都接受。它的答案取决于载荷的写法：内联记录会展开到变体对象里，具名记录则放在 <code>value</code> 下面。所以 <code>p.id</code> 在内联载荷下能通过 <code>tsc</code>，换成具名载荷就失败。从 0.1.276 起，Glyph 对两种写法给出同一个答案：E0210。
+        </p>
+        <p>
+          在声明类型的地方，同样的规则也成立。从 0.1.277 起，标签联合（包括 <code>Option</code> 和 <code>Result</code>）在声明了要求某个字段的结构化记录或接口的地方会被拒绝，报 E0204 或 E0211。所有字段都可选的记录仍然接受它。这个决定写在日志里：<a href="/diary/a-tagged-union-has-no-members/">标签联合没有成员</a>。
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code> 要我自己写吗？<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         在程序中最先碰到的缺口不在类型系统里，而是想用 <code>string.slice</code> 却发现什么也没有。
@@ -403,7 +460,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
       <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">20</span></h3>
 
           <p class="ak-st-group">模块与类型</p>
           <ul class="ak-list">
@@ -415,6 +472,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">控制流与 <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在标签联合上读取成员会被拒绝，并给出可以替换粘贴的 <code>match</code></span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">作为 <code>let</code> 或 <code>mut</code> 的值、分支中可以使用代码块、<code>await</code> 和循环控制的 <code>match</code></span></span></li>

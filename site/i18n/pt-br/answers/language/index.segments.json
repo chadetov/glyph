@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "pt-br",
-  "source_hash": "561a54c36bd578d5",
+  "source_hash": "cfa484df3e681ed7",
   "segments": [
     {
       "id": "title",
@@ -461,6 +461,54 @@
       "tr": "Até a 0.1.55 eles eram comparados por igualdade, <code>[]</code> contava como discordância, e o loop abaixo imprimia <code>01:x</code> num build sem diagnósticos em que o <code>tsc --strict</code> passava. O código é <a href=\"https://github.com/chadetov/glyph/blob/main/examples/apps/depsolve/main.glyph\"><code>examples/apps/depsolve/main.glyph</code></a>, que antes abria com <code>let path: Array&lt;string&gt;</code> sob um comentário de três linhas explicando que a anotação era essencial."
     },
     {
+      "id": "h-9c7bade7",
+      "kind": "html",
+      "en": "Why can&rsquo;t I read <code>s.tag</code> on a union?",
+      "tr": "Por que não consigo ler <code>s.tag</code> em uma união?"
+    },
+    {
+      "id": "h-9840f1db",
+      "kind": "html",
+      "en": "A tagged union has no members in Glyph. <code>tag</code> and <code>value</code> are how the emitted TypeScript encodes a variant, not fields of the type. You read a union with <code>match</code>, and the error&rsquo;s help writes that <code>match</code> for you.",
+      "tr": "Em Glyph uma união etiquetada não tem membros. <code>tag</code> e <code>value</code> são a forma como o TypeScript emitido codifica uma variante, não campos do tipo. Você lê uma união com <code>match</code>, e a ajuda do erro escreve esse <code>match</code> para você."
+    },
+    {
+      "id": "h-2708b508",
+      "kind": "html",
+      "en": "0.1.277, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.277, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-aaca8a4b",
+      "kind": "html",
+      "en": "the same check with match",
+      "tr": "a mesma verificação com match"
+    },
+    {
+      "id": "h-523da6d3",
+      "kind": "html",
+      "en": "0.1.277, glyph check (exit 0)",
+      "tr": "0.1.277, glyph check (exit 0)"
+    },
+    {
+      "id": "h-d7789d72",
+      "kind": "html",
+      "en": "Details <span class=\"hint\">what <code>tsc</code> accepts here, and why Glyph does not</span>",
+      "tr": "Detalhes <span class=\"hint\">o que o <code>tsc</code> aceita aqui, e por que o Glyph não aceita</span>"
+    },
+    {
+      "id": "h-399e0c39",
+      "kind": "html",
+      "en": "<code>s.tag</code>, <code>s.value</code> when every variant has a <code>value</code>, a field every inline payload declares, and <code>s.toString()</code> are refused only by Glyph. <code>tsc</code> accepts each of them on the emitted objects. Its answer depends on how a payload is written: an inline record is spread into the variant object, and a named record sits under <code>value</code>. So <code>p.id</code> passed <code>tsc</code> with an inline payload and failed with a named one. Glyph gives one answer for both, E0210, since 0.1.276.",
+      "tr": "<code>s.tag</code>, <code>s.value</code> quando toda variante tem um <code>value</code>, um campo que todo payload inline declara, e <code>s.toString()</code> são recusados só pelo Glyph. O <code>tsc</code> aceita cada um deles nos objetos emitidos. A resposta dele depende de como um payload é escrito: um registro inline é espalhado dentro do objeto da variante, e um registro com nome fica sob <code>value</code>. Por isso <code>p.id</code> passava no <code>tsc</code> com um payload inline e falhava com um nomeado. O Glyph dá uma resposta só para os dois, E0210, desde a 0.1.276."
+    },
+    {
+      "id": "h-c59ecddd",
+      "kind": "html",
+      "en": "The same rule holds where a type is declared. Since 0.1.277 a tagged union, <code>Option</code> and <code>Result</code> included, is refused where a structural record or an interface that requires a field is declared, as E0204 or E0211. A record whose fields are all optional still takes one. The decision is written up in the diary: <a href=\"/diary/a-tagged-union-has-no-members/\">a tagged union has no members</a>.",
+      "tr": "A mesma regra vale onde um tipo é declarado. Desde a 0.1.277 uma união etiquetada, incluindo <code>Option</code> e <code>Result</code>, é recusada onde se declara um registro estrutural ou uma interface que exige um campo, como E0204 ou E0211. Um registro cujos campos são todos opcionais continua aceitando uma. A decisão está no diário: <a href=\"/diary/a-tagged-union-has-no-members/\">uma união etiquetada não tem membros</a>."
+    },
+    {
       "id": "h-2a137295",
       "kind": "html",
       "en": "Do I have to write <code>pad_start</code> myself?",
@@ -833,10 +881,10 @@
       "tr": "Situação atual"
     },
     {
-      "id": "h-6ce312f0",
+      "id": "h-2bf5bdf7",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">19</span>",
-      "tr": "Disponível hoje <span class=\"count\">19</span>"
+      "en": "Shipping today <span class=\"count\">20</span>",
+      "tr": "Disponível hoje <span class=\"count\">20</span>"
     },
     {
       "id": "h-62f78e53",
@@ -873,6 +921,12 @@
       "kind": "html",
       "en": "Control flow and <code>match</code>",
       "tr": "Fluxo de controle e <code>match</code>"
+    },
+    {
+      "id": "h-da0552b3",
+      "kind": "html",
+      "en": "A member read on a tagged union refused, with a <code>match</code> to paste in its place",
+      "tr": "Uma leitura de membro em uma união etiquetada, recusada, com um <code>match</code> para colar no lugar"
     },
     {
       "id": "h-1514da8c",

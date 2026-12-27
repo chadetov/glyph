@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"什么能防止智能体悄悄改坏我的代码？","item":"https://glyphlang.io/zh-cn/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/verifiability/#article","headline":"什么能防止智能体悄悄改坏我的代码？","description":"在 TypeScript 中能编译通过随后出错的改动，比如漏掉的分支、未处理的错误或被改名的字段，在 Glyph 中都是智能体必须修复的编译错误。","url":"https://glyphlang.io/zh-cn/answers/verifiability/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/verifiability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"什么能防止智能体悄悄改坏我的代码？","item":"https://glyphlang.io/zh-cn/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/verifiability/#article","headline":"什么能防止智能体悄悄改坏我的代码？","description":"在 TypeScript 中能编译通过随后出错的改动，比如漏掉的分支、未处理的错误或被改名的字段，在 Glyph 中都是智能体必须修复的编译错误。","url":"https://glyphlang.io/zh-cn/answers/verifiability/","inLanguage":"zh-Hans","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/verifiability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
@@ -862,6 +862,68 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor">可以把 <code>Result</code> 和 <code>Ok(..)</code> 比较吗？<a class="ak-anchor" href="#compare-constructor" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        可以。<code>==</code> 的操作数是构造器或字面量时，会把另一个操作数的类型当作上下文，就像带类型注解的 <code>let</code> 给出的那样。所以 <code>Ok("pro")</code> 里的 <code>"pro"</code> 仍然是 <code>Plan</code>，和 <code>Result&lt;Plan, string&gt;</code> 的比较会被接受。
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">fn</span> parse_plan(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">Result</span>&lt;<span class="t">Plan</span>, <span class="t">string</span>&gt; {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="s">"pro"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"pro"</span>),
+    <span class="s">"basic"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"basic"</span>),
+    <span class="k">else</span> <span class="op">=&gt;</span> <span class="t">Err</span>(s),
+  }
+}
+
+<span class="k">pub</span> <span class="k">fn</span> is_pro(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> parse_plan(s) == <span class="t">Ok</span>(<span class="s">"pro"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <p class="ak-lede">
+        集合之外的字面量会被拒绝。<code>==</code> 是值相等，所以 <code>Plan</code> 永远不会等于 <code>"gold"</code>，这个比较永远不可能为真：
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_gold(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> p == <span class="s">"gold"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0270]</span> <span class="e">Error:</span> typecheck: <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return p == "gold"
+   <span class="bx">│</span>          <span class="bx">─────┬─────</span>
+   <span class="bx">│</span>               <span class="bx">╰───────</span> <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> Compare values of one type. <span class="q">`"gold"`</span> is not one of <span class="q">`Plan`</span>'s values (<span class="q">`"basic"`</span>, <span class="q">`"pro"`</span>).
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270</span> (or run <span class="q">`glyph --explain E0270`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">0.1.276 之前</span></summary><div class="body">
+        <p>
+          0.1.276 之前，<code>Ok(..)</code> 里的字面量会在比较前拓宽为 <code>string</code>，所以 <code>plan.glyph</code> 被报 E0270 拒绝，帮助信息说要比较同一类型的值。把 <code>Ok("gold")</code> 和那个 <code>Result</code> 比较，在两个版本中都是 E0270。
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">循环绑定保留其元素类型<a class="ak-anchor" href="#loop-binding" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">在循环中消失的穷尽检查</span>
@@ -1013,10 +1075,11 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
       <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">22</span></h3>
 
           <p class="ak-st-group">匹配</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">与 <code>Ok(..)</code> 或字面量的比较按另一个操作数的类型判断，永远不可能为真时拒绝</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">对封闭联合类型的穷尽 <code>match</code>：你自己的或相邻模块的，泛型或非泛型，以及标准库的，比如 <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">对 <code>number</code>/<code>string</code> 的穷尽 <code>match</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">拼错的变体分支会被当作编译错误发现，并给出最接近的变体建议</span><span class="chip code">E0220</span></span></li>
@@ -1143,7 +1206,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           为什么这是 Glyph 四大支柱中的第一个，以及它的保证止于何处，见<a href="/zh-cn/pillars/verifiability/">可验证性支柱页面</a>。
         </p>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.277 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.277 检查。最后修改：<time datetime="2026-12-28">2026年12月28日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <div class="spacer"></div>
         <a href="/zh-cn/answers/diff-stability/" class="nx cta">

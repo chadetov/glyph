@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "th",
-  "source_hash": "88d6ce8ccc4443a8",
+  "source_hash": "212244833603f42a",
   "segments": [
     {
       "id": "title",
@@ -683,6 +683,48 @@
       "tr": "<code>==</code> ถูกบันทึกในเอกสารว่าเป็นความเท่ากันของค่า แต่ถูกแปลงเป็น <code>===</code> ซึ่งเป็นความเท่ากันของ<em>reference</em>ทันทีที่ฝั่งใดฝั่งหนึ่งเป็น record, tagged union หรือ array expression เดียวกันเปรียบเทียบเชิงโครงสร้างในเทสต์ และเปรียบเทียบตัวตนในโปรแกรมข้างๆ เทสต์จึงรายงานว่าสำเร็จบนโค้ดที่ใช้งานไม่ได้"
     },
     {
+      "id": "h-37d7836c",
+      "kind": "html",
+      "en": "Can I compare a <code>Result</code> with <code>Ok(..)</code>?",
+      "tr": "เปรียบเทียบ <code>Result</code> กับ <code>Ok(..)</code> ได้ไหม?"
+    },
+    {
+      "id": "h-510533a4",
+      "kind": "html",
+      "en": "Yes. A constructor or a literal operand of <code>==</code> takes the other operand&rsquo;s type as its context, the way an annotated <code>let</code> gives one. So the <code>\"pro\"</code> inside <code>Ok(\"pro\")</code> stays a <code>Plan</code>, and the comparison against a <code>Result&lt;Plan, string&gt;</code> is accepted.",
+      "tr": "ได้ ตัวถูกดำเนินการของ <code>==</code> ที่เป็น constructor หรือ literal จะใช้ชนิดของอีกฝั่งเป็นบริบท แบบเดียวกับที่ <code>let</code> ที่ระบุชนิดให้ ดังนั้น <code>\"pro\"</code> ใน <code>Ok(\"pro\")</code> ยังคงเป็น <code>Plan</code> และการเปรียบเทียบกับ <code>Result&lt;Plan, string&gt;</code> จึงผ่าน"
+    },
+    {
+      "id": "h-523da6d3",
+      "kind": "html",
+      "en": "0.1.277, glyph check (exit 0)",
+      "tr": "0.1.277, glyph check (exit 0)"
+    },
+    {
+      "id": "h-4fe92c22",
+      "kind": "html",
+      "en": "A literal outside the set is refused. <code>==</code> is value equality, so a <code>Plan</code> can never equal <code>\"gold\"</code> and the comparison can never be true:",
+      "tr": "literal ที่อยู่นอกเซตถูกปฏิเสธ <code>==</code> คือความเท่ากันของค่า ดังนั้น <code>Plan</code> ไม่มีทางเท่ากับ <code>\"gold\"</code> และการเปรียบเทียบไม่มีทางเป็นจริง:"
+    },
+    {
+      "id": "h-2708b508",
+      "kind": "html",
+      "en": "0.1.277, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.277, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-2678b26c",
+      "kind": "html",
+      "en": "History <span class=\"hint\">before 0.1.276</span>",
+      "tr": "ความเป็นมา <span class=\"hint\">ก่อน 0.1.276</span>"
+    },
+    {
+      "id": "h-8dffc1fb",
+      "kind": "html",
+      "en": "Before 0.1.276 the literal inside <code>Ok(..)</code> widened to <code>string</code> before the comparison, so <code>plan.glyph</code> was refused with E0270 and the help said to compare values of one type. <code>Ok(\"gold\")</code> against that <code>Result</code> is E0270 on both versions.",
+      "tr": "ก่อน 0.1.276 literal ใน <code>Ok(..)</code> ถูกขยายเป็น <code>string</code> ก่อนการเปรียบเทียบ ดังนั้น <code>plan.glyph</code> จึงถูกปฏิเสธด้วย E0270 และคำแนะนำบอกให้เปรียบเทียบค่าชนิดเดียวกัน <code>Ok(\"gold\")</code> เทียบกับ <code>Result</code> นั้นเป็น E0270 ในทั้งสองเวอร์ชัน"
+    },
+    {
       "id": "h-5f4e8e26",
       "kind": "html",
       "en": "A loop binding keeps its element type",
@@ -929,16 +971,22 @@
       "tr": "สถานะตอนนี้"
     },
     {
-      "id": "h-cfd661b8",
+      "id": "h-ca52aee0",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">21</span>",
-      "tr": "ใช้ได้วันนี้ <span class=\"count\">21</span>"
+      "en": "Shipping today <span class=\"count\">22</span>",
+      "tr": "ใช้ได้วันนี้ <span class=\"count\">22</span>"
     },
     {
       "id": "h-f9b8704d",
       "kind": "html",
       "en": "Matching",
       "tr": "Matching"
+    },
+    {
+      "id": "h-0ebd3c4d",
+      "kind": "html",
+      "en": "A comparison with <code>Ok(..)</code> or a literal typed by the other operand, and refused when it can never be true",
+      "tr": "การเปรียบเทียบกับ <code>Ok(..)</code> หรือ literal ใช้ชนิดของอีกฝั่ง และถูกปฏิเสธเมื่อไม่มีทางเป็นจริง"
     },
     {
       "id": "h-1822a7e3",

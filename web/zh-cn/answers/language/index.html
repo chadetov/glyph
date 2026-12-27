@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"这是一门真正的语言，还是一个有很多缺口的玩具？","item":"https://glyphlang.io/zh-cn/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/language/#article","headline":"这是一门真正的语言，还是一个有很多缺口的玩具？","description":"模块可见性、用于泛型约束的结构化接口、defer、结构化并发、可以当作值使用的 match，以及它从 JavaScript 继承的语义。","url":"https://glyphlang.io/zh-cn/answers/language/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"这是一门真正的语言，还是一个有很多缺口的玩具？","item":"https://glyphlang.io/zh-cn/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/language/#article","headline":"这是一门真正的语言，还是一个有很多缺口的玩具？","description":"模块可见性、用于泛型约束的结构化接口、defer、结构化并发、可以当作值使用的 match，以及它从 JavaScript 继承的语义。","url":"https://glyphlang.io/zh-cn/answers/language/","inLanguage":"zh-Hans","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -687,6 +687,63 @@
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">为什么不能在联合上读取 <code>s.tag</code>？<a class="ak-anchor" href="#union-members" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        在 Glyph 中，标签联合没有成员。<code>tag</code> 和 <code>value</code> 是生成的 TypeScript 编码变体的方式，不是这个类型的字段。读取联合要用 <code>match</code>，错误的帮助信息会替你写好这个 <code>match</code>。
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> s.tag == <span class="s">"Circle"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0210]</span> <span class="e">Error:</span> typecheck: type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return s.tag == "Circle"
+   <span class="bx">│</span>          <span class="bx">──┬──</span>
+   <span class="bx">│</span>            <span class="bx">╰────</span> type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> <span class="q">`tag`</span> is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with <span class="q">`match s { Circle(c) =&gt; ..., Empty =&gt; ... }`</span>.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210</span> (or run <span class="q">`glyph --explain E0210`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">用 match 做同样的检查</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="t">Circle</span>(_) <span class="op">=&gt;</span> <span class="k">true</span>,
+    <span class="t">Empty</span> <span class="op">=&gt;</span> <span class="k">false</span>,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint"><code>tsc</code> 在这里接受什么，以及 Glyph 为什么不接受</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>、每个变体都有 <code>value</code> 时的 <code>s.value</code>、每个内联载荷都声明的字段，以及 <code>s.toString()</code>，只有 Glyph 会拒绝。<code>tsc</code> 在生成的对象上全都接受。它的答案取决于载荷的写法：内联记录会展开到变体对象里，具名记录则放在 <code>value</code> 下面。所以 <code>p.id</code> 在内联载荷下能通过 <code>tsc</code>，换成具名载荷就失败。从 0.1.276 起，Glyph 对两种写法给出同一个答案：E0210。
+        </p>
+        <p>
+          在声明类型的地方，同样的规则也成立。从 0.1.277 起，标签联合（包括 <code>Option</code> 和 <code>Result</code>）在声明了要求某个字段的结构化记录或接口的地方会被拒绝，报 E0204 或 E0211。所有字段都可选的记录仍然接受它。这个决定写在日志里：<a href="/diary/a-tagged-union-has-no-members/">标签联合没有成员</a>。
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code> 要我自己写吗？<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         在程序中最先碰到的缺口不在类型系统里，而是想用 <code>string.slice</code> 却发现什么也没有。
@@ -886,7 +943,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">20</span></h3>
 
           <p class="ak-st-group">模块与类型</p>
           <ul class="ak-list">
@@ -898,6 +955,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
 
           <p class="ak-st-group">控制流与 <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">在标签联合上读取成员会被拒绝，并给出可以替换粘贴的 <code>match</code></span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">作为 <code>let</code> 或 <code>mut</code> 的值、分支中可以使用代码块、<code>await</code> 和循环控制的 <code>match</code></span></span></li>
@@ -1014,7 +1072,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.277 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.277 检查。最后修改：<time datetime="2026-12-28">2026年12月28日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/state/">
           <span class="dir">&larr; 上一篇</span>

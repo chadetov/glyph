@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "zh-cn",
-  "source_hash": "561a54c36bd578d5",
+  "source_hash": "cfa484df3e681ed7",
   "segments": [
     {
       "id": "title",
@@ -461,6 +461,54 @@
       "tr": "在 0.1.55 之前，它们是按相等比较的，<code>[]</code> 被算作不一致，下面的循环在一个没有诊断、通过了 <code>tsc --strict</code> 的构建上打印出 <code>01:x</code>。代码在 <a href=\"https://github.com/chadetov/glyph/blob/main/examples/apps/depsolve/main.glyph\"><code>examples/apps/depsolve/main.glyph</code></a> 中，它以前以 <code>let path: Array&lt;string&gt;</code> 开头，上面还有三行注释解释这个注解不可或缺。"
     },
     {
+      "id": "h-9c7bade7",
+      "kind": "html",
+      "en": "Why can&rsquo;t I read <code>s.tag</code> on a union?",
+      "tr": "为什么不能在联合上读取 <code>s.tag</code>？"
+    },
+    {
+      "id": "h-9840f1db",
+      "kind": "html",
+      "en": "A tagged union has no members in Glyph. <code>tag</code> and <code>value</code> are how the emitted TypeScript encodes a variant, not fields of the type. You read a union with <code>match</code>, and the error&rsquo;s help writes that <code>match</code> for you.",
+      "tr": "在 Glyph 中，标签联合没有成员。<code>tag</code> 和 <code>value</code> 是生成的 TypeScript 编码变体的方式，不是这个类型的字段。读取联合要用 <code>match</code>，错误的帮助信息会替你写好这个 <code>match</code>。"
+    },
+    {
+      "id": "h-2708b508",
+      "kind": "html",
+      "en": "0.1.277, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.277, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-aaca8a4b",
+      "kind": "html",
+      "en": "the same check with match",
+      "tr": "用 match 做同样的检查"
+    },
+    {
+      "id": "h-523da6d3",
+      "kind": "html",
+      "en": "0.1.277, glyph check (exit 0)",
+      "tr": "0.1.277, glyph check (exit 0)"
+    },
+    {
+      "id": "h-d7789d72",
+      "kind": "html",
+      "en": "Details <span class=\"hint\">what <code>tsc</code> accepts here, and why Glyph does not</span>",
+      "tr": "详情 <span class=\"hint\"><code>tsc</code> 在这里接受什么，以及 Glyph 为什么不接受</span>"
+    },
+    {
+      "id": "h-399e0c39",
+      "kind": "html",
+      "en": "<code>s.tag</code>, <code>s.value</code> when every variant has a <code>value</code>, a field every inline payload declares, and <code>s.toString()</code> are refused only by Glyph. <code>tsc</code> accepts each of them on the emitted objects. Its answer depends on how a payload is written: an inline record is spread into the variant object, and a named record sits under <code>value</code>. So <code>p.id</code> passed <code>tsc</code> with an inline payload and failed with a named one. Glyph gives one answer for both, E0210, since 0.1.276.",
+      "tr": "<code>s.tag</code>、每个变体都有 <code>value</code> 时的 <code>s.value</code>、每个内联载荷都声明的字段，以及 <code>s.toString()</code>，只有 Glyph 会拒绝。<code>tsc</code> 在生成的对象上全都接受。它的答案取决于载荷的写法：内联记录会展开到变体对象里，具名记录则放在 <code>value</code> 下面。所以 <code>p.id</code> 在内联载荷下能通过 <code>tsc</code>，换成具名载荷就失败。从 0.1.276 起，Glyph 对两种写法给出同一个答案：E0210。"
+    },
+    {
+      "id": "h-c59ecddd",
+      "kind": "html",
+      "en": "The same rule holds where a type is declared. Since 0.1.277 a tagged union, <code>Option</code> and <code>Result</code> included, is refused where a structural record or an interface that requires a field is declared, as E0204 or E0211. A record whose fields are all optional still takes one. The decision is written up in the diary: <a href=\"/diary/a-tagged-union-has-no-members/\">a tagged union has no members</a>.",
+      "tr": "在声明类型的地方，同样的规则也成立。从 0.1.277 起，标签联合（包括 <code>Option</code> 和 <code>Result</code>）在声明了要求某个字段的结构化记录或接口的地方会被拒绝，报 E0204 或 E0211。所有字段都可选的记录仍然接受它。这个决定写在日志里：<a href=\"/diary/a-tagged-union-has-no-members/\">标签联合没有成员</a>。"
+    },
+    {
       "id": "h-2a137295",
       "kind": "html",
       "en": "Do I have to write <code>pad_start</code> myself?",
@@ -833,10 +881,10 @@
       "tr": "当前状态"
     },
     {
-      "id": "h-6ce312f0",
+      "id": "h-2bf5bdf7",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">19</span>",
-      "tr": "现已提供 <span class=\"count\">19</span>"
+      "en": "Shipping today <span class=\"count\">20</span>",
+      "tr": "现已提供 <span class=\"count\">20</span>"
     },
     {
       "id": "h-62f78e53",
@@ -873,6 +921,12 @@
       "kind": "html",
       "en": "Control flow and <code>match</code>",
       "tr": "控制流与 <code>match</code>"
+    },
+    {
+      "id": "h-da0552b3",
+      "kind": "html",
+      "en": "A member read on a tagged union refused, with a <code>match</code> to paste in its place",
+      "tr": "在标签联合上读取成员会被拒绝，并给出可以替换粘贴的 <code>match</code>"
     },
     {
       "id": "h-1514da8c",

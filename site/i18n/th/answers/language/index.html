@@ -1,7 +1,7 @@
 ---
 title: นี่เป็นภาษาจริง หรือของเล่นที่มีช่องโหว่? · Glyph
 description: การมองเห็นของ module, interface เชิงโครงสร้างสำหรับข้อจำกัดของ generic, defer, structured concurrency และ match ที่เป็นค่า พร้อม semantics ของ JavaScript ที่มันสืบทอดมา
-source_hash: 561a54c36bd578d5
+source_hash: cfa484df3e681ed7
 prev: /answers/state/ | &larr; ก่อนหน้า | จะแชร์ state ที่เปลี่ยนค่าได้ระหว่างฟังก์ชันอย่างไร?
 next: /answers/finance/ | ถัดไป &rarr; | ไว้ใจมันกับเรื่องเงิน และกับ input ที่ควบคุมไม่ได้ได้ไหม?
 ---
@@ -204,6 +204,63 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">ทำไมอ่าน <code>s.tag</code> บน union ไม่ได้?<a class="ak-anchor" href="#union-members" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        ใน Glyph tagged union ไม่มีสมาชิก <code>tag</code> และ <code>value</code> คือวิธีที่ TypeScript ที่สร้างออกมาเข้ารหัส variant ไม่ใช่ฟิลด์ของชนิด คุณอ่าน union ด้วย <code>match</code> และคำแนะนำของข้อผิดพลาดจะเขียน <code>match</code> นั้นให้
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return s.tag == "Circle"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">การตรวจเดียวกันด้วย match</span>
+<pre>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return match s {
+    Circle(_) =&gt; true,
+    Empty =&gt; false,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">สิ่งที่ <code>tsc</code> ยอมรับตรงนี้ และเหตุผลที่ Glyph ไม่ยอมรับ</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>, <code>s.value</code> เมื่อทุก variant มี <code>value</code>, ฟิลด์ที่ทุก payload แบบ inline ประกาศ และ <code>s.toString()</code> ถูกปฏิเสธโดย Glyph เท่านั้น <code>tsc</code> ยอมรับทุกอย่างนี้บนอ็อบเจกต์ที่สร้างออกมา คำตอบของมันขึ้นกับวิธีเขียน payload: record แบบ inline ถูกกระจายเข้าไปในอ็อบเจกต์ของ variant ส่วน record ที่มีชื่ออยู่ใต้ <code>value</code> ดังนั้น <code>p.id</code> จึงผ่าน <code>tsc</code> เมื่อ payload เป็น inline และไม่ผ่านเมื่อเป็นแบบมีชื่อ ตั้งแต่ 0.1.276 Glyph ให้คำตอบเดียวกับทั้งสองแบบ คือ E0210
+        </p>
+        <p>
+          กฎเดียวกันใช้ในที่ที่ประกาศชนิดด้วย ตั้งแต่ 0.1.277 tagged union รวมถึง <code>Option</code> และ <code>Result</code> จะถูกปฏิเสธในที่ที่ประกาศ record แบบโครงสร้างหรือ interface ที่ต้องมีฟิลด์ เป็น E0204 หรือ E0211 record ที่ทุกฟิลด์เป็นแบบไม่บังคับยังรับได้เหมือนเดิม การตัดสินใจนี้เขียนไว้ในไดอารี: <a href="/diary/a-tagged-union-has-no-members/">tagged union ไม่มีสมาชิก</a>
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">ต้องเขียน <code>pad_start</code> เองไหม?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         ช่องว่างแรกที่คุณเจอในโปรแกรมไม่ได้อยู่ใน type system แต่คือการเอื้อมหา <code>string.slice</code> แล้วไม่เจออะไร
@@ -403,7 +460,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
       <h2 class="ak-h" id="where-it-stands">สถานะตอนนี้<a class="ak-anchor" href="#where-it-stands" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> ใช้ได้วันนี้ <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> ใช้ได้วันนี้ <span class="count">20</span></h3>
 
           <p class="ak-st-group">module และ type</p>
           <ul class="ak-list">
@@ -415,6 +472,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">control flow และ <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">การอ่านสมาชิกบน tagged union ถูกปฏิเสธ พร้อม <code>match</code> ให้วางแทน</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> เป็นค่าของ <code>let</code> หรือ <code>mut</code> โดยมี block, <code>await</code> และการควบคุม loop ใน arm</span></span></li>

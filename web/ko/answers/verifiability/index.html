@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 내 코드를 조용히 깨뜨리는 것을 무엇이 막아 주나요?","item":"https://glyphlang.io/ko/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/verifiability/#article","headline":"에이전트가 내 코드를 조용히 깨뜨리는 것을 무엇이 막아 주나요?","description":"TypeScript에서는 컴파일된 뒤 깨지는 변경, 예를 들어 빠진 case, 처리하지 않은 오류, 이름이 바뀐 필드가 Glyph에서는 에이전트가 고쳐야 하는 컴파일 오류가 됩니다.","url":"https://glyphlang.io/ko/answers/verifiability/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/verifiability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"에이전트가 내 코드를 조용히 깨뜨리는 것을 무엇이 막아 주나요?","item":"https://glyphlang.io/ko/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/verifiability/#article","headline":"에이전트가 내 코드를 조용히 깨뜨리는 것을 무엇이 막아 주나요?","description":"TypeScript에서는 컴파일된 뒤 깨지는 변경, 예를 들어 빠진 case, 처리하지 않은 오류, 이름이 바뀐 필드가 Glyph에서는 에이전트가 고쳐야 하는 컴파일 오류가 됩니다.","url":"https://glyphlang.io/ko/answers/verifiability/","inLanguage":"ko","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/verifiability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
@@ -862,6 +862,68 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor"><code>Result</code>를 <code>Ok(..)</code>와 비교할 수 있나요?<a class="ak-anchor" href="#compare-constructor" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        네. <code>==</code>의 피연산자가 생성자나 리터럴이면 다른 피연산자의 타입을 문맥으로 받습니다. 타입을 적은 <code>let</code>이 주는 것과 같습니다. 그래서 <code>Ok("pro")</code> 안의 <code>"pro"</code>는 <code>Plan</code>으로 남고, <code>Result&lt;Plan, string&gt;</code>과의 비교가 받아들여집니다.
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">fn</span> parse_plan(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">Result</span>&lt;<span class="t">Plan</span>, <span class="t">string</span>&gt; {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="s">"pro"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"pro"</span>),
+    <span class="s">"basic"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"basic"</span>),
+    <span class="k">else</span> <span class="op">=&gt;</span> <span class="t">Err</span>(s),
+  }
+}
+
+<span class="k">pub</span> <span class="k">fn</span> is_pro(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> parse_plan(s) == <span class="t">Ok</span>(<span class="s">"pro"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <p class="ak-lede">
+        집합 밖의 리터럴은 거부됩니다. <code>==</code>는 값 동등성이므로 <code>Plan</code>은 결코 <code>"gold"</code>와 같을 수 없고, 비교는 절대 참이 될 수 없습니다:
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_gold(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> p == <span class="s">"gold"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0270]</span> <span class="e">Error:</span> typecheck: <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return p == "gold"
+   <span class="bx">│</span>          <span class="bx">─────┬─────</span>
+   <span class="bx">│</span>               <span class="bx">╰───────</span> <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> Compare values of one type. <span class="q">`"gold"`</span> is not one of <span class="q">`Plan`</span>'s values (<span class="q">`"basic"`</span>, <span class="q">`"pro"`</span>).
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270</span> (or run <span class="q">`glyph --explain E0270`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>경위 <span class="hint">0.1.276 이전</span></summary><div class="body">
+        <p>
+          0.1.276 이전에는 <code>Ok(..)</code> 안의 리터럴이 비교 전에 <code>string</code>으로 넓혀졌습니다. 그래서 <code>plan.glyph</code>는 E0270으로 거부되었고, 도움말은 같은 타입의 값을 비교하라고 했습니다. 그 <code>Result</code>에 대한 <code>Ok("gold")</code>는 두 버전 모두에서 E0270입니다.
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">반복문 바인딩은 요소 타입을 유지합니다<a class="ak-anchor" href="#loop-binding" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">반복문 안에서 사라진 망라성</span>
@@ -1013,10 +1075,11 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
       <h2 class="ak-h" id="where-it-stands">현재 상태<a class="ak-anchor" href="#where-it-stands" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것 <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 지금 제공되는 것 <span class="count">22</span></h3>
 
           <p class="ak-st-group">매칭</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>Ok(..)</code>나 리터럴과의 비교를 다른 피연산자의 타입으로 판단하고, 절대 참이 될 수 없으면 거부</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">봉인된 유니언에 대한 망라적인 <code>match</code>: 자기 모듈의 것이든 형제 모듈의 것이든, 제네릭이든 아니든, 그리고 <code>fs.ErrorKind</code> 같은 표준 라이브러리의 것</span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>number</code>/<code>string</code>에 대한 망라적인 <code>match</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">오타 난 variant arm을 가장 가까운 variant 제안과 함께 컴파일 오류로 잡음</span><span class="chip code">E0220</span></span></li>
@@ -1143,7 +1206,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           이것이 Glyph의 네 가지 기둥 중 첫 번째인 이유와, 그 보장이 멈추는 곳은 <a href="/ko/pillars/verifiability/">검증 가능성 기둥 페이지</a>에 있습니다.
         </p>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.277으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.277으로 검사합니다. 마지막 변경: <time datetime="2026-12-28">2026년 12월 28일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <div class="spacer"></div>
         <a href="/ko/answers/diff-stability/" class="nx cta">

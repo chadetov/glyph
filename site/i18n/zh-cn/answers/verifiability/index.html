@@ -1,7 +1,7 @@
 ---
 title: 什么能防止智能体悄悄改坏我的代码？ · Glyph
 description: 在 TypeScript 中能编译通过随后出错的改动，比如漏掉的分支、未处理的错误或被改名的字段，在 Glyph 中都是智能体必须修复的编译错误。
-source_hash: 88d6ce8ccc4443a8
+source_hash: 212244833603f42a
 next: /answers/diff-stability/ | 下一篇 &rarr; | 智能体的编辑会保持干净，还是会把整个文件重新格式化？
 ---
       <p class="q-eyebrow">01 &middot; 核心承诺</p>
@@ -378,6 +378,68 @@ fn same() -&gt; bool {
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor">可以把 <code>Result</code> 和 <code>Ok(..)</code> 比较吗？<a class="ak-anchor" href="#compare-constructor" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        可以。<code>==</code> 的操作数是构造器或字面量时，会把另一个操作数的类型当作上下文，就像带类型注解的 <code>let</code> 给出的那样。所以 <code>Ok("pro")</code> 里的 <code>"pro"</code> 仍然是 <code>Plan</code>，和 <code>Result&lt;Plan, string&gt;</code> 的比较会被接受。
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre>module main
+
+type Plan = "basic" | "pro"
+
+fn parse_plan(s: string) -&gt; Result&lt;Plan, string&gt; {
+  return match s {
+    "pro" =&gt; Ok("pro"),
+    "basic" =&gt; Ok("basic"),
+    else =&gt; Err(s),
+  }
+}
+
+pub fn is_pro(s: string) -&gt; bool {
+  return parse_plan(s) == Ok("pro")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <p class="ak-lede">
+        集合之外的字面量会被拒绝。<code>==</code> 是值相等，所以 <code>Plan</code> 永远不会等于 <code>"gold"</code>，这个比较永远不可能为真：
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270">module main
+
+type Plan = "basic" | "pro"
+
+pub fn is_gold(p: Plan) -&gt; bool {
+  return p == "gold"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return p == "gold"
+   │          ─────┬─────
+   │               ╰─────── `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   │
+   │ Help: Compare values of one type. `"gold"` is not one of `Plan`'s values (`"basic"`, `"pro"`).
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">0.1.276 之前</span></summary><div class="body">
+        <p>
+          0.1.276 之前，<code>Ok(..)</code> 里的字面量会在比较前拓宽为 <code>string</code>，所以 <code>plan.glyph</code> 被报 E0270 拒绝，帮助信息说要比较同一类型的值。把 <code>Ok("gold")</code> 和那个 <code>Result</code> 比较，在两个版本中都是 E0270。
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">循环绑定保留其元素类型<a class="ak-anchor" href="#loop-binding" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">在循环中消失的穷尽检查</span>
@@ -529,10 +591,11 @@ pub fn guest() -&gt; Profile {
       <h2 class="ak-h" id="where-it-stands">当前状态<a class="ak-anchor" href="#where-it-stands" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 现已提供 <span class="count">22</span></h3>
 
           <p class="ak-st-group">匹配</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">与 <code>Ok(..)</code> 或字面量的比较按另一个操作数的类型判断，永远不可能为真时拒绝</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">对封闭联合类型的穷尽 <code>match</code>：你自己的或相邻模块的，泛型或非泛型，以及标准库的，比如 <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">对 <code>number</code>/<code>string</code> 的穷尽 <code>match</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">拼错的变体分支会被当作编译错误发现，并给出最接近的变体建议</span><span class="chip code">E0220</span></span></li>

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-12-28. -->
 
 16 · Language completeness
 
@@ -178,6 +178,68 @@ for i, hop in path {               # i is a number, so the indent nests
 **History before 0.1.55 **
 
 Until 0.1.55 they were compared for equality, `[]` counted as a disagreement, and the loop below printed `01:x` on a build with no diagnostics that `tsc --strict` passed. The code is [`examples/apps/depsolve/main.glyph`](https://github.com/chadetov/glyph/blob/main/examples/apps/depsolve/main.glyph), where it used to open with `let path: Array<string>` under a three-line comment explaining that the annotation was load-bearing.
+
+## Why can’t I read `s.tag` on a union?
+
+A tagged union has no members in Glyph. `tag` and `value` are how the emitted TypeScript encodes a variant, not fields of the type. You read a union with `match`, and the error’s help writes that `match` for you.
+
+is_circle.glyph
+
+```
+module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -> bool {
+  return s.tag == "Circle"
+}
+```
+
+0.1.277, glyph check --no-tsc (exit 1)
+
+```
+[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) => ..., Empty => ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)
+```
+
+the same check with match
+
+```
+module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -> bool {
+  return match s {
+    Circle(_) => true,
+    Empty => false,
+  }
+}
+```
+
+0.1.277, glyph check (exit 0)
+
+```
+glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+```
+
+**Details what `tsc` accepts here, and why Glyph does not **
+
+`s.tag`, `s.value` when every variant has a `value`, a field every inline payload declares, and `s.toString()` are refused only by Glyph. `tsc` accepts each of them on the emitted objects. Its answer depends on how a payload is written: an inline record is spread into the variant object, and a named record sits under `value`. So `p.id` passed `tsc` with an inline payload and failed with a named one. Glyph gives one answer for both, E0210, since 0.1.276.
+
+The same rule holds where a type is declared. Since 0.1.277 a tagged union, `Option` and `Result` included, is refused where a structural record or an interface that requires a field is declared, as E0204 or E0211. A record whose fields are all optional still takes one. The decision is written up in the diary: [a tagged union has no members](https://glyphlang.io/diary/a-tagged-union-has-no-members/).
 
 ## Do I have to write `pad_start` myself?
 
@@ -379,7 +441,7 @@ fn balance<K, V>(t: Tree<K, V>) -> Tree<K, V> {
 
 ## Where it stands
 
-### Shipping today 19
+### Shipping today 20
 
 Modules and types
 
@@ -390,6 +452,7 @@ Modules and types
 
 Control flow and `match`
 
+- A member read on a tagged union refused, with a `match` to paste in its place E0210
 - `defer`
 - `std/task` (`all`/`race`/`all_settled`/`pool`/`pool_settled`)
 - `match` as the value of a `let` or a `mut` with blocks, `await`, and loop control in its arms
@@ -505,4 +568,4 @@ Patterns
 
   Binding a field, or matching a tag with no payload in one, works in every case.
 
-Code examples on this page are checked against Glyph 0.1.277 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.277 on every build. Last changed 28 Dec 2026.

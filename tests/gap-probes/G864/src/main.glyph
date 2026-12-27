@@ -1,0 +1,25 @@
+module main
+
+type Loose = extern_ts("any")
+
+fn loose() -> Loose {
+  return extern_ts("1")
+}
+
+fn k<T>(p0: Array<T>, p1: T) -> Array<T> {
+  return p0
+}
+
+fn r<T>(p0: { v: T }, p1: T) -> Array<T> {
+  return [p1]
+}
+
+pub fn site_k() -> Array<"a"> {
+  let xs = k(loose(), "a")
+  return xs
+}
+
+pub fn site_r() -> Array<"a"> {
+  let ys = r(loose(), "a")
+  return ys
+}

@@ -47,7 +47,7 @@ mod tests {
     use super::*;
 
     fn tmp(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("glyph_outfile_{tag}_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path(&format!("glyph_outfile_{tag}"));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("mkdir");
         dir

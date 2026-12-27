@@ -1651,19 +1651,13 @@ pub(crate) fn call_level(view: &View<'_>, entity: &str, direction: Direction) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU64, Ordering};
 
     /// The fixture `check_exact_or_absent.py` reads as `implementation-sites`.
     const PAY: &str = include_str!("../../../../../tests/exact-or-absent/implementation-sites/src/pay.glyph");
     const SHOP: &str = include_str!("../../../../../tests/exact-or-absent/implementation-sites/src/shop.glyph");
 
     fn fixture() -> PathBuf {
-        static N: AtomicU64 = AtomicU64::new(0);
-        let dir = std::env::temp_dir().join(format!(
-            "glyph_hierarchy_{}_{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
-        ));
+        let dir = crate::scratch::scratch_path("glyph_hierarchy");
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("package.json"), "{ \"name\": \"fx\", \"private\": true, \"glyph\": {} }\n").unwrap();
         std::fs::write(dir.join("src/pay.glyph"), PAY).unwrap();

@@ -21,6 +21,8 @@
 mod analysis;
 mod mcp;
 mod overlay;
+#[cfg(test)]
+mod scratch;
 
 /// The structured diagnostic `glyph check --json` and the `glyph_diagnostics`
 /// MCP tool both answer with, and the per-file assembly the MCP tool runs
@@ -2765,11 +2767,7 @@ mod tests {
 
     /// A uniquely named temp directory for the project-root tests.
     fn tmp_dir(prefix: &str) -> PathBuf {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir()
-            .join(format!("glyph_lsp_{prefix}_{}_{n}", std::process::id()));
+        let dir = crate::scratch::scratch_path(&format!("glyph_lsp_{prefix}"));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create temp dir");
         dir

@@ -151,7 +151,7 @@ mod tests {
     /// code, a caret and a help.
     #[test]
     fn a_file_that_does_not_parse_is_reported_as_a_diagnostic() {
-        let dir = std::env::temp_dir().join(format!("glyph_fmt_parse_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fmt_parse");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("mkdir");
         let deep = format!("module main\nconst x = {}{}\n", "[".repeat(70), "]".repeat(70));
@@ -176,7 +176,7 @@ mod tests {
     /// and the refusal names the comment's line (D14).
     #[test]
     fn a_refused_file_is_reported_and_left_unchanged() {
-        let dir = std::env::temp_dir().join(format!("glyph_fmt_refused_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fmt_refused");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("mkdir");
         let src = "module main\n\npub fn f(xs: Array<number>) -> number {\n  return xs[\n    // first\n    0\n  ].toFixed(1).length\n}\n";

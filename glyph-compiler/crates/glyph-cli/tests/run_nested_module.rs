@@ -18,8 +18,7 @@ use std::process::Command;
 use glyph_cli::test_support::{js_toolchain_available, tool_missing};
 
 fn fresh_project(name: &str) -> PathBuf {
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("glyph_run_nested_{name}_{}", std::process::id()));
+    let dir = glyph_cli::test_support::scratch_path(&format!("glyph_run_nested_{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).expect("create project");
     std::fs::write(

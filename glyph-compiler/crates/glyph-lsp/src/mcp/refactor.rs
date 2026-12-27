@@ -1989,7 +1989,6 @@ fn write_add_variant(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU64, Ordering};
 
     /// The fixture `check_exact_or_absent.py` reads as `refactor-plan`.
     const PAY: &str = include_str!("../../../../../tests/exact-or-absent/refactor-sites/src/pay.glyph");
@@ -2006,12 +2005,7 @@ mod tests {
     const APP: &str = include_str!("../../../../../tests/exact-or-absent/signature-sites/src/app.glyph");
 
     fn project(files: &[(&str, &str)]) -> PathBuf {
-        static N: AtomicU64 = AtomicU64::new(0);
-        let dir = std::env::temp_dir().join(format!(
-            "glyph_refactor_{}_{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
-        ));
+        let dir = crate::scratch::scratch_path("glyph_refactor");
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("package.json"), "{ \"name\": \"fx\", \"private\": true, \"glyph\": { \"src\": \"src\" } }\n").unwrap();
         for (name, text) in files {

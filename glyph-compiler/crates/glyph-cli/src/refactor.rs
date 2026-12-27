@@ -213,7 +213,7 @@ mod tests {
     /// neither is any other file of the patch.
     #[test]
     fn a_file_changed_since_the_patch_writes_nothing() {
-        let dir = std::env::temp_dir().join(format!("glyph_refactor_hash_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_refactor_hash");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("package.json"), "{ \"name\": \"fx\", \"private\": true, \"glyph\": { \"src\": \"src\" } }\n").unwrap();

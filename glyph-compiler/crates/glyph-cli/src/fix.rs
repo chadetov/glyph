@@ -1745,7 +1745,7 @@ mod tests {
     #[test]
     fn removing_an_import_does_not_eat_the_line_below_it() {
         let src = "module m\nimport std/io\nimport std/string\nfn main() -> void {\n  io.println(\"hi\")\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix_below_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix_below");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");
@@ -1771,7 +1771,7 @@ mod tests {
     #[test]
     fn partial_prune_keeps_the_newline_before_the_next_declaration() {
         let src = "module m\nimport std/result { Result, Ok, Err }\nfn main() -> void {\n  let _ = Ok(1)\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix_pp_decl_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix_pp_decl");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");
@@ -1795,7 +1795,7 @@ mod tests {
     #[test]
     fn partial_prune_keeps_the_newline_before_the_next_import() {
         let src = "module m\nimport std/result { Result, Ok, Err }\nimport std/io\nfn main() -> void {\n  io.println(\"hi\")\n  let _ = Ok(1)\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix_pp_imp_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix_pp_imp");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");
@@ -1819,7 +1819,7 @@ mod tests {
     #[test]
     fn two_adjacent_dead_imports_do_not_overlap() {
         let src = "module m\nimport std/io\nimport std/string\nimport std/math\nfn main() -> void {\n  io.println(\"hi\")\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix_adj_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix_adj");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");
@@ -1840,7 +1840,7 @@ mod tests {
             import std/io\n\
             import std/string\n\
             fn main() -> void {\n  io.println(\"hi\")\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");
@@ -1861,7 +1861,7 @@ mod tests {
         let src = "module m\n\
             import std/result { Result, Ok, Err }\n\
             fn f() -> Result<number, string> {\n  return Ok(1)\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix2_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix2");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");
@@ -1885,7 +1885,7 @@ mod tests {
         let src = "module m\n\
             import std/result { Result, Ok, Err }\n\
             fn f() -> number {\n  return match Ok(1) {\n    Ok(x) => x,\n    else => 0,\n  }\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix3_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix3");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");
@@ -1910,7 +1910,7 @@ mod tests {
         let src = "module m\n\
             import std/result {\n  Result,\n  Ok,\n  Err,\n}\n\
             fn f() -> Result<number, string> {\n  return Ok(1)\n}\n";
-        let dir = std::env::temp_dir().join(format!("glyph_fix4_{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph_fix4");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("m.glyph");

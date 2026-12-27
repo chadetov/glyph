@@ -353,7 +353,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn the_source_path_is_counted_between_real_directories() {
-        let root = std::env::temp_dir().join(format!("glyph_srcmap_symlink_{}", std::process::id()));
+        let root = crate::test_support::scratch_path("glyph_srcmap_symlink");
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("a/b/c/out")).unwrap();
         std::fs::create_dir_all(root.join("proj/src")).unwrap();

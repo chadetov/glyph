@@ -230,7 +230,7 @@ mod tests {
 
     #[test]
     fn finds_the_manifest_from_a_subdirectory() {
-        let dir = std::env::temp_dir().join(format!("glyph-upgrade-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-upgrade");
         let nested = dir.join("src").join("deep");
         std::fs::create_dir_all(&nested).expect("mkdir");
         std::fs::write(dir.join("package.json"), "{}").expect("write");

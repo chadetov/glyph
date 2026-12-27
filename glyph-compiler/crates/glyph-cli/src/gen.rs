@@ -2408,11 +2408,7 @@ mod tests {
     }
 
     fn tmp_nm(prefix: &str) -> PathBuf {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir()
-            .join(format!("glyph_gen_nm_{prefix}_{}_{n}", std::process::id()))
+        let dir = crate::test_support::scratch_path(&format!("glyph_gen_nm_{prefix}"))
             .join("node_modules");
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -2940,7 +2936,7 @@ mod tests {
     fn end_to_end_writes_a_parseable_file() {
         // Exercise the public entry point: spec on disk → a `.glyph` file whose
         // module name is the spec stem, containing the generated types.
-        let dir = std::env::temp_dir().join(format!("glyph-gen-test-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-gen-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let spec = dir.join("orders.json");
@@ -2969,7 +2965,7 @@ mod tests {
         // either is absent (some CI/sandboxes), the command returns a clean
         // Missing error rather than a failure — assert that contract, and the
         // full mapping only when the toolchain is present.
-        let dir = std::env::temp_dir().join(format!("glyph-dts-test-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("acct.d.ts");
@@ -3014,7 +3010,7 @@ mod tests {
     /// now gets a note naming the owner, the member and the reason.
     #[test]
     fn dts_notes_every_dropped_method_signature() {
-        let dir = std::env::temp_dir().join(format!("glyph-dts-methods-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-methods");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("client.d.ts");
@@ -3073,7 +3069,7 @@ mod tests {
     /// `tsc` would reject.
     #[test]
     fn dts_materializes_a_class_and_a_host_type_as_extern_ts() {
-        let dir = std::env::temp_dir().join(format!("glyph-dts-extern-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-extern");
         let _ = std::fs::remove_dir_all(&dir);
         // Read by path from inside `node_modules/<package>/`, so the package
         // specifier the `import(...)` anchors to is derivable from the path.
@@ -3166,7 +3162,7 @@ mod tests {
     /// the reference resolves instead of dangling.
     #[test]
     fn dts_anchors_a_webassembly_class_to_the_host() {
-        let dir = std::env::temp_dir().join(format!("glyph-dts-wasm-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-wasm");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("wasm.d.ts");
@@ -3209,7 +3205,7 @@ mod tests {
     /// with a comment, and a note says how to get the anchor.
     #[test]
     fn dts_leaves_a_class_unanchored_when_read_outside_a_package() {
-        let dir = std::env::temp_dir().join(format!("glyph-dts-nopkg-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-nopkg");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("lexer.d.ts");
@@ -3259,7 +3255,7 @@ mod tests {
     /// ships exactly this shape (`Tokens.List` beside a top-level `TokensList`).
     #[test]
     fn dts_refuses_to_write_two_types_under_one_name() {
-        let dir = std::env::temp_dir().join(format!("glyph-dts-collide-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-collide");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("collide.d.ts");
@@ -3297,7 +3293,7 @@ mod tests {
     /// header so `glyph regen` replays it instead of failing all over again.
     #[test]
     fn dts_rename_resolves_a_collision_and_is_recorded_for_regen() {
-        let dir = std::env::temp_dir().join(format!("glyph-dts-rename-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-rename");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("collide.d.ts");
@@ -3339,7 +3335,7 @@ mod tests {
     /// types and failed with a message about OpenAPI keys.
     #[test]
     fn dts_follows_a_reexport_whose_specifier_carries_an_extension() {
-        let dir = std::env::temp_dir().join(format!("glyph-dts-ext-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-ext");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("a.d.ts"), "export interface Alpha { name: string; }\n").unwrap();
@@ -3374,7 +3370,7 @@ mod tests {
         // cross-reference resolved through the namespace scope, and a generic
         // whose type parameter has no JSON-Schema form (maps to `unknown`).
         // Regression for Linus review 04: this used to materialize nothing.
-        let dir = std::env::temp_dir().join(format!("glyph-dts-ns-test-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-ns-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("sdk.d.ts");
@@ -3418,7 +3414,7 @@ mod tests {
         // A generic declaration keeps its parameter, and a generic instantiation
         // used in another type keeps its argument, so the materialized type gets
         // a real generic descriptor rather than erasing to `unknown`.
-        let dir = std::env::temp_dir().join(format!("glyph-dts-gen-test-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-gen-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("g.d.ts");
@@ -3454,7 +3450,7 @@ mod tests {
         // which imports a type from a third. All three must materialize, and the
         // cross-file reference must resolve. Regression for the Linus-04 cross-file
         // gap.
-        let dir = std::env::temp_dir().join(format!("glyph-dts-multi-test-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-dts-multi-test");
         let _ = std::fs::remove_dir_all(&dir);
         let lib = dir.join("lib");
         std::fs::create_dir_all(&lib).unwrap();
@@ -3504,7 +3500,7 @@ mod tests {
         // (most CI/sandboxes), it must return a clean Missing/Unsupported error
         // rather than a crash; assert that contract, and the mapping only when
         // the toolchain is present.
-        let dir = std::env::temp_dir().join(format!("glyph-zod-test-{}", std::process::id()));
+        let dir = crate::test_support::scratch_path("glyph-zod-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = dir.join("schemas.ts");

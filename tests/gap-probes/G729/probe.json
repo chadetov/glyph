@@ -2,19 +2,33 @@
   "gap": "G729",
   "commands": [
     {
-      "kind": "fuzz",
       "args": [
-        "--seed",
-        "1",
-        "--only",
-        "538"
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
       ],
+      "cwd": "nested",
       "expect": {
+        "exit": 0,
         "contains": [
-          "seed 1, program 538 (p000538)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.\n  tsc --strict on the projection:\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.",
-          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\"",
-          "  Glyph's type for the call against tsc's: same type"
+          "glyph check: 1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": "nested",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2678] Error: tsc: Type 'string' is not comparable to type 'number'.",
+          "[TS2367] Error: tsc: This comparison appears to be unintentional because the types 'string' and 'number' have no overlap.",
+          "glyph check: 3 error(s) across 1 module(s)"
         ]
       }
     },
@@ -24,34 +38,16 @@
         "--seed",
         "236",
         "--only",
-        "53"
+        "649"
       ],
       "expect": {
         "contains": [
-          "seed 236, program 53 (p000053)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2678 [tsc] line 73:3: Type 'number' is not comparable to type 'string'.\n  tsc --strict on the projection:\n    TS2678 [tsc] line 73:3: Type 'number' is not comparable to type 'string'.",
-          "  hover at line 73, column 19 (the generic call): \"string\"",
-          "  Glyph's type for the call against tsc's: same type"
-        ]
-      }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
-        "236",
-        "--only",
-        "941"
-      ],
-      "expect": {
-        "contains": [
-          "seed 236, program 941 (p000941)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.\n  tsc --strict on the projection:\n    TS2339 [tsc] line 73:3: Property 'tag' does not exist on type '{ name: string; n: number; }'.\n    TS2339 [tsc] line 73:3: Property 'value' does not exist on type '{ name: string; n: number; }'.",
-          "  hover at line 73, column 19 (the generic call): \"{ name: string, n: number }\"",
-          "  Glyph's type for the call against tsc's: same type"
+          "seed 236, program 649 (p000649)",
+          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2678 [tsc] line 73:3: Type 'string' is not comparable to type 'unknown[]'.",
+          "  hover at line 73, column 19 (the generic call): \"Array<unknown>\""
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): seed 1 program 538 and seed 236 program 941 (hover `{ name: string, n: number }`, a variant arm over the record, TS2339 on `.tag` and `.value`) and seed 236 program 53 (hover `string`, a `1` arm, TS2678 \"Type 'number' is not comparable to type 'string'\") pass `check --no-tsc` and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`."
+  "stamp": "Reproduced against {version} (the stored probe): the nested arms `Circle(\"a\")` over `Shape`, `Some(\"a\")` over `Option<number>` and `{ name: 1, n }` over a record pass `check --no-tsc`, and full `check` gives TS2678 twice and TS2367; seed 236 program 649 (a string arm over `Array<unknown>`) passes `check --no-tsc` and `tsc` gives TS2678; it reproduces with `python3 scripts/fuzz_inference.py --seed 236 --only 649`."
 }

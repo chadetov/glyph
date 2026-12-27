@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-744 entries, 542 are fixed, 20 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+744 entries, 542 are fixed, 21 are partly fixed, 21 are decided or resolved, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14437,6 +14437,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.266 (the dev build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Three` counted as introduced), and `add-both` answers `ok: true`.*
 
+  *Reproduced against 0.1.272 (the dev build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Three` counted as introduced), and `add-both` answers `ok: true`.*
+
 - **G358. `glyph fmt` does not sort imports, though the manifesto said it
   did.** Two `import` lines in the wrong order are left as they are, and
   `glyph fmt --check` passes the file. The manifesto listed "Sorted imports"
@@ -22190,6 +22192,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.266 (the dev build), by reading its `resolve.js`: the musl check is the only libc check.*
 
+  *Reproduced against 0.1.272 (the dev build), by reading its `resolve.js`: the musl check is the only libc check.*
+
 - **G790. Two records that share a bare name print the same in one
   diagnostic.** With `RuleHit` declared in two modules, a mismatch reads
   `expected Array<RuleHit>, found Array<RuleHit>`, and `--agent`'s
@@ -25863,7 +25867,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.269 (the stored probe): seed 236 programs 1442 (hover `Rec`, TS2345 on the callback), 2958 (hover `Shape`, TS2345 `LooseArr` against `Shape`), 4716 (hover `Nullable<bool>`, TS2345 `LooseArr` against `boolean`) and 2721 (hover `Mode`, TS2345 `LooseArr` against `Mode`) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
-- **G729. A union or `unknown` value used as something it is not is not
+- **G729. [HALF FIXED] A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
   the scrutinee (this entry), a variant arm over an `unknown` scrutinee
   (G732), and a field read on a tagged union (G731), which ship together.
@@ -25940,6 +25944,29 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.269 (the stored probe): seed 1 program 538 and seed 236 program 941 (hover `{ name: string, n: number }`, a variant arm over the record, TS2339 on `.tag` and `.value`) and seed 236 program 53 (hover `string`, a `1` arm, TS2678 "Type 'number' is not comparable to type 'string'") pass `check --no-tsc` and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`.*
 
+
+  Half fixed in 0.1.272. A literal arm the scrutinee's type never equals,
+  by the relation E0270 refuses `==` by, is E0274, and so is a variant head
+  over a scrutinee that is not a tagged union; a match with a refused arm
+  gets no coverage error, and a bounded type parameter is judged as its
+  bound in both rules and in `==`. 36 of the 43 seed 236 known rows leave
+  the table (35 literal arms, 1215 among them as E0220 through the
+  `Nullable`, and 941's variant arms); seed 1 programs 87 and 538 are
+  refused too. Two parts stay open:
+  - nested positions, scheduled for 0.1.274: a payload literal
+    (`Circle("a")` over `Shape`), `Some("a")` over `Option<number>`, and a
+    record field arm (`{ name: 1, n }`) pass `check --no-tsc`, and full
+    `check` gives TS2678 and TS2367;
+  - a literal arm over a container with an undecided part: seed 236
+    programs 649, 1770, 2424, 3004, 3810, 4071 and 4622 match a string or
+    number arm over `Array<unknown>`, which E0270's relation leaves
+    unjudged (an E0270 never names `unknown`), and `tsc` gives TS2678.
+    Their rows stay until that rule is decided.
+
+  *Reproduced against 0.1.272 (the dev build): the three nested arms pass
+  `check --no-tsc` and full `check` gives TS2678 twice and TS2367; seed
+  236 program 649 passes `check --no-tsc` and `tsc` gives TS2678 "Type
+  'string' is not comparable to type 'unknown[]'".*
 - **G731. A field read on a tagged union passes.** With `type Shape =
   Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes
   `check --no-tsc`, and so does `g(loose(), SH).n` where a generic call
@@ -26855,6 +26882,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.260 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
   *Reproduced against 0.1.266 (the dev build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
+
+  *Reproduced against 0.1.272 (the dev build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
 - **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and

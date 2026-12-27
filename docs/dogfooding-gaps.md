@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-747 entries, 547 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+748 entries, 548 are fixed, 20 are partly fixed, 21 are decided or resolved, and
 159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -25132,10 +25132,43 @@ and is the owner's to confirm.
   an `--explain` entry and a negative case. The stored probe is deleted
   with the gap.
 
+- **G886. [FIXED] An `@example` that compares an optional field is E0235.**
+  With `type B = { status?: string }` and `@example view("a").status ==
+  "a"` above `pub fn view(a: string) -> B { return { status: a } }`, `glyph
+  check` and `check --no-tsc` exit 1:
+
+  ```
+  [E0235] Error: typecheck: `view("a").status` may be absent (`status` is declared `status?: string`), and it stands where a value is needed. ...
+  glyph check: examples did not compile
+  ```
+
+  The same comparison in a function body, `return items.status == "a"`, is
+  accepted, and so is the example written `(view("a").status == "a") ==
+  true`. A read that may be absent stands as an operand of `==` (D102). The
+  gate compiled `@example L == R` as `return { lhs: (L), rhs: (R) }`, so each
+  side stood in a field of an object literal, where a value is needed. Found
+  while building a large application.
+
+  *Reproduced against 0.1.275 (the published package) and 0.1.272: the
+  program exits 1 with the E0235 above under full `check` and `check
+  --no-tsc`. Published 0.1.235 passes the example; 0.1.236, which made a
+  read that may be absent E0235 outside its places (G393), is the first
+  failing published version.*
+
+  Fixed in 0.1.276. The gate compiles the equality as the comparison it is,
+  `(L) == (R)`, and the harness asserts it is `true`. Each side is checked
+  as an operand of `==` is in a body: the program above, the parenthesised
+  form and the body form all pass, and a false comparison still fails the
+  example. A real E0235 inside a side still fires (`view("a").status + "x"
+  == "ax"`), and two sides that can never be equal are E0270, as they are in
+  a body. `==` is value equality (D42), so an example over records, arrays
+  and unions gives the result it gave before.
+
 - **G887. [FIXED] An `==` operand built with a variant constructor or
   written as a literal widens its written literals before the comparison, so
-  E0270 refuses a comparison `tsc` accepts.** With `type Plan = "basic" | "pro"` and `fn
-  parse_plan(s: string) -> Result<Plan, string>`, a plain function body
+  E0270 refuses a comparison `tsc` accepts.** With `type Plan = "basic" |
+  "pro"` and `fn parse_plan(s: string) -> Result<Plan, string>`, a plain
+  function body
   holding `parse_plan("pro") == Ok("pro")` is refused under `check` and
   `check --no-tsc`:
 

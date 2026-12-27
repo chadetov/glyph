@@ -385,9 +385,12 @@ fn initialize_carries_instructions_that_name_the_update_commands() {
     let instructions = init["result"]["instructions"]
         .as_str()
         .unwrap_or_else(|| panic!("initialize carries no `instructions` string: {init}"));
+    // Short, since every session pays for it: the guide pointer, the update
+    // commands, and the project root with the relative-path rule.
     assert!(
-        instructions.len() > 200,
-        "`instructions` is too short to be the guidance it is for: {instructions}"
+        instructions.len() <= 1_024,
+        "`instructions` is {} bytes, over 1 KB: {instructions}",
+        instructions.len()
     );
     for expected in [
         // The commands. `glyph --update` had been in the bootstrap for
@@ -396,9 +399,9 @@ fn initialize_carries_instructions_that_name_the_update_commands() {
         "glyph --update",
         "glyph upgrade",
         "glyph llms",
-        // The one tool worth naming before a model has listed any.
-        "glyph_variants",
-        "proposed_variant",
+        "glyph://guide",
+        "The project root is",
+        "A relative path in a tool argument resolves against it",
     ] {
         assert!(
             instructions.contains(expected),

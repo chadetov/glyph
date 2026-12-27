@@ -674,35 +674,18 @@ fn handle(req: &Value, server: &mut Server) -> Option<Value> {
 /// carry; this does.
 ///
 /// Keep it short. It is spent from every conversation's budget whether or not
-/// the agent uses a tool.
+/// the agent uses a tool. Since 0.1.274 it holds only what the guide does not:
+/// a pointer to the guide, the update commands, and (from
+/// [`initialize_result`]) the project root and how a relative path resolves.
+/// The workflow, `glyph_plan`'s `ABSORBS` sites and `glyph_verify` are the
+/// guide's, which a session reads once.
 pub fn instructions() -> &'static str {
     concat!(
-        "Glyph is a statically typed language that compiles to TypeScript. ",
-        "This server answers from the compiler's own analysis, so prefer it ",
-        "over grep for any semantic question: grep finds text that matches, ",
-        "the compiler resolved every name to emit the program.\n\n",
-        "Before changing a declaration, call `glyph_plan` with the change you ",
-        "intend. It lists every site to edit, in order. Read its `ABSORBS` ",
-        "sites first: they keep compiling and stop being right, so nothing ",
-        "else will tell you. `glyph_query` reaches the tools behind each site, ",
-        "such as `glyph_impact`, and `glyph_variants` with `proposed_variant` ",
-        "for one union's match sites.\n\n",
-        "After every edit, call `glyph_verify` with the files you changed. It ",
-        "checks them and every module that imports them, so a caller the edit ",
-        "broke is in the same answer. The project's own validation comes last: ",
-        "`glyph check` adds `tsc --strict` and the `@example` tests.\n\n",
-        "Read the core guide before writing Glyph rather than inferring the ",
-        "syntax from the TypeScript it resembles: the resource `glyph://guide`, ",
-        "or `glyph llms`. It holds the workflow, the rules that cause most ",
-        "errors and the ten common errors. Before writing new code, read the ",
-        "language on one page: `glyph://guide/language`. One section ",
-        "of the full reference is `glyph://guide/<topic>` or ",
-        "`glyph llms --topic <name>`, and `glyph llms --list-topics` lists them. ",
-        "`glyph llms --json` is the same knowledge as data, with every tool's ",
-        "manual. All of it works offline.\n\n",
-        "To update: `glyph --update` moves this installed compiler to the ",
-        "newest release. `glyph upgrade` is the different one, moving a ",
-        "project's pinned version in package.json."
+        "Glyph compiles to TypeScript and is stricter on purpose. Read the guide ",
+        "before writing Glyph: `glyph llms`, or the resource `glyph://guide`; its ",
+        "`language` topic is the language on one page.\n\n",
+        "To update: `glyph --update` moves this installed compiler to the newest ",
+        "release; `glyph upgrade` moves a project's pinned version in package.json."
     )
 }
 
@@ -21519,11 +21502,10 @@ pub fn f() -> number {
             assert!(manual.contains(word), "`{word}` is undescribed: {manual}");
         }
     }
-    /// The new tool has to be in the field that reaches a model before it has
-    /// listed anything. A tool nothing points at is a tool an agent finds
-    /// after it has already edited.
+    /// The field that reaches a model before it has listed anything points at
+    /// the guide, and the guide names the impact verdict nothing else reports.
     #[test]
-    fn the_instructions_name_the_impact_tool() {
+    fn the_instructions_point_at_the_guide_that_names_absorbs() {
         let mut server = Server::new(tmp_root());
         let init = handle(
             &json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {} }),
@@ -21535,9 +21517,13 @@ pub fn f() -> number {
         // else will tell you about. The whole verdict vocabulary is one hop
         // away, in the tool's own description, rather than spent from every
         // session whether or not a tool is called.
-        for word in ["glyph_impact", "ABSORBS", "glyph llms"] {
+        // The instructions point at the guide, which names `glyph_plan`'s
+        // `ABSORBS` sites and `glyph_impact`; the verdict vocabulary is one hop
+        // away, in the tool's own description.
+        for word in ["glyph llms", "glyph://guide", "language"] {
             assert!(instructions.contains(word), "`{word}` is missing: {instructions}");
         }
+        assert!(crate::guide::core().contains("ABSORBS"), "the guide no longer names ABSORBS");
         let described = tool_specs()
             .as_array()
             .unwrap()

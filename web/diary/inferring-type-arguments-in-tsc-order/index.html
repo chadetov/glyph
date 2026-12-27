@@ -867,6 +867,14 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
           <code>string</code>, and <code>check --no-tsc</code> refuses this program with E0204.
         </p>
         <p>
+          Update, 0.1.271: the second piece is fixed. For a call the fixed binding refuses,
+          Glyph now reports the binding of the inference that skips the lambda, as
+          <code>tsc</code> does. <code>h("a", r, fn(x) { })</code> with
+          <code>fn h&lt;T&gt;(p0: T, p1: T, p2: fn(T) -&gt; void) -&gt; T</code> binds
+          <code>"a"</code>, and its E0211 says "expected <code>"a"</code>, found
+          <code>Rec</code>", the type TS2345 names.
+        </p>
+        <p>
           Gap G864 is the <code>any</code> rule in an array slot. With
           <code>fn k&lt;T&gt;(p0: Array&lt;T&gt;, p1: T) -&gt; Array&lt;T&gt;</code>,
           <code>k(loose(), "a")</code> binds <code>string[]</code> in <code>tsc</code>, the same

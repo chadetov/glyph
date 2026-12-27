@@ -3455,17 +3455,24 @@ impl Assigner<'_> {
             Some(r) => self.bindings_from_result(callee_return, r, &keys),
             None => HashMap::new(),
         };
+        // G870: the same candidates with the literals at the top of each
+        // argument kept, for a parameter a lambda fixes whose literals stay.
+        let mut kept = Candidates::default();
         for (i, (p, a)) in params.iter().zip(args).enumerate() {
             if source(i) {
-                let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
+                let raw = self.tm.get(a.span()).clone();
+                let found = self.widen_fresh_literals(a, raw.clone());
                 // G744 as the call's own binding reads it (G844), so a
                 // lambda's omitted parameter is typed from what `tsc` binds:
                 // `gc({ v: jn(m, "c"), }, fn(x) { })` gives `x` a `string`.
                 let context = self.literal_context_of_slot(&p.ty, &keys, &from_result);
                 let found = self.widen_fresh_strings_inside(a, &found, context.as_ref());
+                let raw = self.widen_fresh_strings_inside(a, &raw, context.as_ref());
                 cands.position = i;
+                kept.position = i;
                 let reads = self.binder_reads();
                 collect_type_param_bindings(&p.ty, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
+                collect_type_param_bindings(&p.ty, &raw, &mut kept, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
             }
         }
         if let Some((key, field)) = self.stdlib_callee(callee) {
@@ -3499,6 +3506,7 @@ impl Assigner<'_> {
             params: params.clone(),
             keys,
             cands,
+            kept,
             fixed,
             from_result,
         })
@@ -3518,6 +3526,8 @@ impl Assigner<'_> {
         // and the fixed binding widens its fresh literal candidates.
         for k in self.params_fixed_by_lambda(&p.ty, a, &setup.keys) {
             if let Some(t) = self.fixed_binding(setup, args, &k) {
+                at.insert(k, t);
+            } else if let Some(t) = self.fixed_binding_keeping_literals(setup, &k) {
                 at.insert(k, t);
             }
         }
@@ -3543,8 +3553,27 @@ impl Assigner<'_> {
         // whole binding (G736).
         let (slot, found) = without_omitted_params(&p.ty, found, a);
         setup.cands.position = i;
+        setup.kept.position = i;
         let reads = self.binder_reads();
         collect_type_param_bindings(&slot, &found, &mut setup.cands, &setup.keys, &reads, literal_candidate(&p.ty, a), Some(a));
+        collect_type_param_bindings(&slot, &found, &mut setup.kept, &setup.keys, &reads, literal_candidate(&p.ty, a), Some(a));
+    }
+
+    /// G870: the binding a lambda's omitted parameter fixes `key` at when
+    /// its literals stay: a bound that admits a primitive keeps them
+    /// regular (`hasPrimitiveConstraint`), and so does a result context,
+    /// whose return mapper makes the literal regular before the parameter is
+    /// fixed. `tsc` 6.0.3 types the parameter with that binding, so `x` in
+    /// `gs(o, fn(x) { }, "a")` under `T: string` is `Other | "a"`, as the
+    /// call itself binds. `None` in every other case, which
+    /// [`Self::fixed_binding`] reads.
+    fn fixed_binding_keeping_literals(&self, setup: &ContextualSetup, key: &ParamKey) -> Option<Ty> {
+        if setup.fixed.contains_key(key)
+            || !(self.base_bound_admits_primitive(key) || self.result_keeps_literal(key, &setup.from_result))
+        {
+            return None;
+        }
+        setup.kept.resolve(&self.binder_reads()).0.remove(key)
     }
 
     /// G851: the binding `key` takes when a lambda's omitted parameter fixes
@@ -21762,6 +21791,8 @@ struct ContextualSetup {
     params: Vec<FnParam>,
     keys: Vec<ParamKey>,
     cands: Candidates,
+    /// `cands` with each argument's literals at its top kept (G870).
+    kept: Candidates,
     fixed: Subst,
     from_result: Subst,
 }
@@ -38777,6 +38808,31 @@ pub fn f() -> number {
         assert_eq!(shown("g(o, fn(x: string) { }, \"a\")"), "Other | \"a\"");
         assert_eq!(shown("gn(o, fn(n) { }, \"a\")"), "Other | \"a\"");
         assert!(r251_diags(&src).is_empty(), "{:?}", r251_diags(&src));
+    }
+
+    /// G870. Under a bound that admits a primitive, and under a result
+    /// context, the fixed `T` keeps its literal (`tsc` 6.0.3 logs `fixed=true
+    /// widen=false`), and the lambda's omitted parameter is typed with that
+    /// binding, as `tsc` types it (checked with an exact-identity type). So
+    /// `let y: OA = x` is accepted and `x == "zz"` is E0270, the TS2367 `tsc`
+    /// gives.
+    #[test]
+    fn a_fixed_parameter_keeping_its_literal_types_the_lambda_with_it() {
+        let src = format!(
+            "{G851_DECLS}\
+             pub fn d1(o: Other) -> void {{\n  let k = gs(o, fn(x) {{\n    let y: OA = x\n  }}, \"a\")\n}}\n\
+             pub fn d2(o: Other) -> OA {{\n  return g(o, fn(w) {{\n    let y: OA = w\n  }}, \"a\")\n}}\n"
+        );
+        assert!(r251_diags(&src).is_empty(), "{:?}", r251_diags(&src));
+        let lambda = |l: &str| crate::display_ty(&object_ty(&src, l));
+        assert_eq!(lambda("fn(x) {\n    let y: OA = x\n  }"), "fn(Other | \"a\") -> void");
+        assert_eq!(lambda("fn(w) {\n    let y: OA = w\n  }"), "fn(Other | \"a\") -> void");
+        let eq = format!(
+            "{G851_DECLS}\
+             pub fn d3(o: Other) -> void {{\n  let k = gs(o, fn(x) {{\n    let b = x == \"zz\"\n  }}, \"a\")\n}}\n"
+        );
+        let diags = r251_diags(&eq);
+        assert_eq!(diags.iter().map(|d| d.1).collect::<Vec<_>>(), ["E0270"], "{diags:?}");
     }
 
     /// G851, the refused-call direction. `tsc` 6.0.3's `chooseOverload`

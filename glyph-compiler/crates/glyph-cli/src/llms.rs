@@ -689,7 +689,25 @@ pub struct Tools {
     /// How a relative path in a tool argument is resolved, which differs
     /// between the server and `glyph query` (G863).
     pub paths: String,
+    /// Which tools `glyph mcp` lists by default, how `glyph_query` reaches
+    /// the rest, and the flag that lists all of them.
+    pub listing: Listing,
     pub tools: Vec<Tool>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Listing {
+    /// How the default listing works, and what changed for a client that
+    /// called the other tools directly.
+    pub manual: String,
+    /// The tools the default `tools/list` names, `glyph_query` last.
+    pub core: Vec<String>,
+    /// The tools `glyph_query` reaches.
+    pub reached: Vec<String>,
+    /// The `glyph mcp` flag that lists every tool by name.
+    pub all_tools_flag: &'static str,
+    /// `glyph_query` as the default `tools/list` names it.
+    pub query: serde_json::Value,
 }
 
 #[derive(Debug, Serialize)]
@@ -774,12 +792,28 @@ fn tools() -> Tools {
             }
         })
         .collect();
+    let listing = Listing {
+        manual: glyph_lsp::tool_manual()
+            .get("listing")
+            .and_then(|l| l.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        core: glyph_lsp::CORE_TOOLS
+            .iter()
+            .chain(std::iter::once(&glyph_lsp::QUERY_TOOL))
+            .map(|t| t.to_string())
+            .collect(),
+        reached: glyph_lsp::query_tools().into_iter().map(str::to_string).collect(),
+        all_tools_flag: glyph_lsp::ALL_TOOLS_FLAG,
+        query: glyph_lsp::query_tool_spec(),
+    };
     Tools {
         source: "`tool_specs()` in `glyph-lsp`, the object the MCP server serves",
         count: tools.len(),
         instructions: glyph_lsp::instructions().to_string(),
         relations,
         paths,
+        listing,
         tools,
     }
 }

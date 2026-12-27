@@ -52,16 +52,18 @@ pub use mcp::generated;
 /// The content hash `glyph refactor` compares before it writes a patched file.
 pub use mcp::content_hash;
 pub use mcp::{
-    instructions, resource_list, resource_read, tool_manual, tool_specs, tool_when, GUIDE_URI,
-    TOOL_WHEN,
+    instructions, listed_tools, query_tool_spec, query_tools, resource_list, resource_read,
+    tool_manual, tool_specs, tool_when, Listing, ALL_TOOLS_FLAG, CORE_TOOLS, GUIDE_URI, QUERY_TOOL,
+    QUERY_WHEN, TOOL_WHEN,
 };
 
 /// Run the Model Context Protocol server over stdio, exposing Glyph's language
 /// analysis to a coding agent as tools (see `mcp`). `root` is the project root
 /// the command line named; without one the server places the root from `cwd`
 /// the way the CLI places a project, and reports it at connect (G863).
-pub fn run_mcp_stdio(root: Option<std::path::PathBuf>, cwd: &std::path::Path) {
-    mcp::run_stdio(root, cwd);
+/// `listing` is which tools it lists: the core six, or all eighteen.
+pub fn run_mcp_stdio(root: Option<std::path::PathBuf>, cwd: &std::path::Path, listing: Listing) {
+    mcp::run_stdio(root, cwd, listing);
 }
 
 /// Answer one MCP tool call and return its JSON, without a transport.

@@ -78,7 +78,13 @@ not importable but does not stop the run, and today does not change the exit
 code: `glyph run` exits with whatever `main` returned.
 
 If you drive Glyph through the Model Context Protocol, `glyph mcp [root]` speaks
-MCP over stdio and exposes eighteen tools over the project:
+MCP over stdio and exposes eighteen tools over the project. By default it lists
+six: `glyph_map`, `glyph_plan`, `glyph_refactor`, `glyph_verify`, `glyph_symbol`
+and `glyph_query`. `glyph_query` takes `{ tool, arguments }` and runs any of the
+other twelve, answering exactly as that tool does. `glyph mcp --all-tools` lists
+all eighteen by name, for an editor or client that wants them. Since 0.1.270 the
+default server refuses a direct call to one of the twelve and names the
+`glyph_query` call that reaches it. The tools:
 
 - `glyph_symbol` — everything the compiler holds about one symbol, addressed by
   its `module::name` identity or by a position: kind, visibility, a record's

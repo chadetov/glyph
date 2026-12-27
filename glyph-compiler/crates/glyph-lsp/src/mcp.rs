@@ -320,6 +320,22 @@ pub struct Server {
     /// Set only by tests, which use it to prove a repeat call executed no
     /// queries. `None` in the shipped server, where salsa installs no callback.
     sink: Option<EventSink>,
+    /// Which tools `tools/list` names and `tools/call` takes by name.
+    listing: Listing,
+}
+
+/// The tools a server lists.
+///
+/// `tools/list` is read on every connect and stays in the model's context for
+/// the whole session, so the default lists the six tools of the edit loop and
+/// reaches the other twelve through `glyph_query`. `glyph mcp --all-tools`
+/// lists all eighteen, for an editor or client that wants each one by name.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Listing {
+    /// The core six: [`CORE_TOOLS`] and `glyph_query`.
+    Core,
+    /// All eighteen tools, as the server listed them before 0.1.270.
+    All,
 }
 
 /// The server root, canonicalized once so every later comparison has both sides
@@ -346,6 +362,7 @@ impl Server {
             projects: Vec::new(),
             overlay: BTreeMap::new(),
             sink: None,
+            listing: Listing::All,
         }
     }
 
@@ -358,6 +375,7 @@ impl Server {
             projects: Vec::new(),
             overlay: BTreeMap::new(),
             sink: Some(sink),
+            listing: Listing::All,
         }
     }
 
@@ -489,10 +507,19 @@ fn marked_projects_below(dir: &Path, out: &mut Vec<PathBuf>) {
 
 impl Server {
     /// A server whose root was placed from where it started (G863).
-    fn placed(explicit: Option<PathBuf>, cwd: &Path) -> Self {
+    fn placed(explicit: Option<PathBuf>, cwd: &Path, listing: Listing) -> Self {
         let (root, placement) = place_root(explicit, cwd);
         let mut server = Self::new(root);
         server.placement = placement;
+        server.listing = listing;
+        server
+    }
+
+    /// A server that lists `listing`, for the tests of the listing itself.
+    #[cfg(test)]
+    fn listing(root: PathBuf, listing: Listing) -> Self {
+        let mut server = Self::new(root);
+        server.listing = listing;
         server
     }
 
@@ -552,8 +579,8 @@ impl Server {
 /// `explicit` is the root named on the command line; without one the root is
 /// placed from `cwd` (`place_root`). Workspace queries (references, symbols)
 /// range over it, and every tool resolves a relative path against it.
-pub fn run_stdio(explicit: Option<PathBuf>, cwd: &Path) {
-    let mut server = Server::placed(explicit, cwd);
+pub fn run_stdio(explicit: Option<PathBuf>, cwd: &Path, listing: Listing) {
+    let mut server = Server::placed(explicit, cwd, listing);
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut out = stdout.lock();
@@ -597,7 +624,7 @@ fn handle(req: &Value, server: &mut Server) -> Option<Value> {
     let id = req.get("id").cloned();
     match method {
         "initialize" => Some(ok(id?, initialize_result(server))),
-        "tools/list" => Some(ok(id?, json!({ "tools": tool_specs() }))),
+        "tools/list" => Some(ok(id?, json!({ "tools": listed_tools(server.listing) }))),
         "resources/list" => Some(ok(id?, json!({ "resources": resource_list() }))),
         "resources/read" => {
             let id = id?;
@@ -622,7 +649,7 @@ fn handle(req: &Value, server: &mut Server) -> Option<Value> {
         "tools/call" => {
             let id = id?;
             let params = req.get("params").cloned().unwrap_or(Value::Null);
-            let (text, is_error) = match call_tool(&params, server) {
+            let (text, is_error) = match call_listed(&params, server) {
                 Ok(t) => (t, false),
                 Err(e) => (e, true),
             };
@@ -654,24 +681,24 @@ pub fn instructions() -> &'static str {
         "This server answers from the compiler's own analysis, so prefer it ",
         "over grep for any semantic question: grep finds text that matches, ",
         "the compiler resolved every name to emit the program.\n\n",
-        "Before changing a declaration, call `glyph_impact` with the entity's ",
-        "`module::name` and the change you are about to make. It answers per ",
-        "site, and `ABSORBS` is the verdict to read first: the site keeps ",
-        "compiling and stops being right, so nothing else will tell you. ",
-        "`glyph_variants` with `proposed_variant` is the same question ",
-        "narrowed to one union's match sites.\n\n",
+        "Before changing a declaration, call `glyph_plan` with the change you ",
+        "intend. It lists every site to edit, in order. Read its `ABSORBS` ",
+        "sites first: they keep compiling and stop being right, so nothing ",
+        "else will tell you. `glyph_query` reaches the tools behind each site, ",
+        "such as `glyph_impact`, and `glyph_variants` with `proposed_variant` ",
+        "for one union's match sites.\n\n",
         "After every edit, call `glyph_verify` with the files you changed. It ",
         "checks them and every module that imports them, so a caller the edit ",
-        "broke is in the same answer. Finish with `glyph check`, which adds ",
-        "`tsc --strict` and the `@example` tests.\n\n",
+        "broke is in the same answer. The project's own validation comes last: ",
+        "`glyph check` adds `tsc --strict` and the `@example` tests.\n\n",
         "Read the core guide before writing Glyph rather than inferring the ",
         "syntax from the TypeScript it resembles: the resource `glyph://guide`, ",
-        "or `glyph llms`. It holds the workflow, when to use each tool, the ",
-        "rules that most often trip people and the common errors. One section ",
+        "or `glyph llms`. It holds the workflow, the language on one page and ",
+        "the common errors. One section ",
         "of the full reference is `glyph://guide/<topic>` or ",
         "`glyph llms --topic <name>`, and `glyph llms --list-topics` lists them. ",
-        "`glyph llms --json` is the same knowledge as data. All of it works ",
-        "offline.\n\n",
+        "`glyph llms --json` is the same knowledge as data, with every tool's ",
+        "manual. All of it works offline.\n\n",
         "To update: `glyph --update` moves this installed compiler to the ",
         "newest release. `glyph upgrade` is the different one, moving a ",
         "project's pinned version in package.json."
@@ -811,12 +838,13 @@ const RELATIONS_MANUAL: &str = "The vocabulary is closed and holds five names, e
 /// Keyed by tool name, so a caller that read a `tools/list` entry and wants the
 /// rest joins the two on the name it already has.
 /// How a path in a tool argument is read, stated once for every tool (G863).
-const PATHS_MANUAL: &str = "A relative path in any tool argument resolves against the project root, and every path in an answer is relative to it. The server places the root when it starts: the root it was given (`glyph mcp ROOT` or `--root ROOT`), else the nearest directory at or above where it started whose `package.json` has a `\"glyph\"` key, else the one such project below that directory, else that directory itself. It names the root and why in its connect-time instructions. A relative path that names nothing under the root is refused with the root and the reason, before any tool reads it. From the command line, `glyph query ... --path` is relative to the shell's current directory instead, or to `--root` when one is given.";
+const PATHS_MANUAL: &str = "A relative path in any tool argument resolves against the project root, and every path in an answer is relative to it. The server places the root when it starts: the root it was given (`glyph mcp ROOT` or `--root ROOT`), else the nearest directory at or above where it started whose `package.json` has a `\"glyph\"` key, else the one such project below that directory, else that directory itself. It names the root and why in its connect-time instructions. An argument that takes a file only to pick a project is needed only when the root holds more than one project, since a bare `module::name` names a different declaration in each; with one project under the root it is worked out from the root itself. A relative path that names nothing under the root is refused with the root and the reason, before any tool reads it. From the command line, `glyph query ... --path` is relative to the shell's current directory instead, or to `--root` when one is given.";
 
 pub fn tool_manual() -> Value {
     json!({
         "relations": RELATIONS_MANUAL,
         "paths": PATHS_MANUAL,
+        "listing": LISTING_MANUAL,
         "tools": {
             "glyph_diagnostics": { "answer": DIAGNOSTICS_MANUAL },
             "glyph_hover": { "answer": HOVER_MANUAL },
@@ -824,7 +852,7 @@ pub fn tool_manual() -> Value {
             "glyph_references": { "answer": REFERENCES_MANUAL, "arguments": { "name": "Name of a top-level declaration, a tagged-union variant, or an imported binding in that file. Addresses the symbol itself, so the answer stays about the same symbol when declarations above it are added or removed. A local binding has no name; address one by position. A record field is addressed as `Record.field` (`User.email`), with the record named the way the file at `path` names it: a bare field name is not an address, since two records in one module can each declare a field of that name. The field form answers `{ entity, relation, sites, unkeyed, unindexed, not_indexed }` rather than the relation split, because it reads a different relation, `FIELD_ACCESS`, named on the answer and on every site it keyed: `sites` are the field's own declaration and every member access the checker resolved onto that record, each with `access` (`declaration`, `read`, `write`, `redact`) and a range covering the field's name alone, so a rename can write from it; `unkeyed` holds sites that spell the field on an object whose type never resolved to a field set, which the compiler never joined to any record and which are named rather than dropped, each with `relation` null and `relation_absent` saying so, since a site in no relation must not carry one; `unindexed` names the project files the sweep could not read, one by one, since a file that does not parse holds field sites this answer cannot see; and `not_indexed` names the classes of site the relation does not hold at all, of which a record literal constructing the record is one." } },
             "glyph_variants": { "answer": VARIANTS_MANUAL },
             "glyph_impact": { "answer": IMPACT_MANUAL },
-            "glyph_symbol": { "answer": SYMBOL_MANUAL },
+            "glyph_symbol": { "answer": SYMBOL_MANUAL, "arguments": { "entity": "The symbol's `module::name` identity (`orders::OrderStatus`), the same one a diagnostic, `glyph_references` and `glyph_impact` report. Send this or a position, never both. A record field (`module::Record.field`) is not an address here: ask for the record and read the field out of `fields`." } },
             "glyph_symbols": { "answer": SYMBOLS_MANUAL },
             "glyph_assignable": { "answer": ASSIGNABLE_MANUAL },
             "glyph_signatures": { "answer": SIGNATURES_MANUAL },
@@ -890,10 +918,159 @@ pub fn tool_specs() -> Value {
     specs
 }
 
+/// The tools a server lists by default, in the order an edit goes: orient,
+/// plan, write, check, and look one declaration up. `glyph_query` follows them
+/// and reaches the rest.
+pub const CORE_TOOLS: &[&str] = &["glyph_map", "glyph_plan", "glyph_refactor", "glyph_verify", "glyph_symbol"];
+
+/// The dispatcher the default listing names in place of the other twelve.
+pub const QUERY_TOOL: &str = "glyph_query";
+
+/// The flag `glyph mcp` takes to list every tool by name.
+pub const ALL_TOOLS_FLAG: &str = "--all-tools";
+
+/// What each tool `glyph_query` reaches is for, in a few words. The full
+/// [`TOOL_WHEN`] sentence opens the tool's own description, which the default
+/// listing does not carry, so this is what a model reads when it picks one.
+pub const QUERY_WHEN: &[(&str, &str)] = &[
+    ("glyph_impact", "what one named change breaks, site by site"),
+    ("glyph_variants", "every `match` over a union, and which absorb a new variant"),
+    ("glyph_references", "every use of a symbol or a record field"),
+    ("glyph_calls", "who calls a function, and what it calls"),
+    ("glyph_implementations", "every value that implements a record of functions or a function type"),
+    ("glyph_dependencies", "what a declaration's own body depends on"),
+    ("glyph_exports", "what a module makes public, with signatures"),
+    ("glyph_symbols", "find declarations by name"),
+    ("glyph_signatures", "functions that already have the type you need"),
+    ("glyph_assignable", "whether one type fits where another is declared"),
+    ("glyph_diagnostics", "every diagnostic for one file, warnings included"),
+    ("glyph_hover", "the type at a position"),
+    ("glyph_definition", "where the name at a position is declared"),
+];
+
+/// The tools `glyph_query` reaches: every tool the default listing leaves out.
+pub fn query_tools() -> Vec<&'static str> {
+    QUERY_WHEN.iter().map(|(name, _)| *name).collect()
+}
+
+/// One line per tool `glyph_query` reaches: its name, its arguments read off
+/// its own schema (`?` marks an optional one), and what it is for.
+fn query_lines() -> String {
+    let specs = tool_specs_body();
+    let schema_of = |name: &str| {
+        specs
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|t| t["name"] == name)
+            .map(|t| t["inputSchema"].clone())
+            .unwrap_or(Value::Null)
+    };
+    QUERY_WHEN
+        .iter()
+        .map(|(name, what)| {
+            let schema = schema_of(name);
+            let required: Vec<&str> = schema["required"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|r| r.as_str())
+                .collect();
+            let names: Vec<&String> = schema["properties"].as_object().into_iter().flatten().map(|(k, _)| k).collect();
+            let args: Vec<String> = required
+                .iter()
+                .map(|r| r.to_string())
+                .chain(names.iter().filter(|k| !required.contains(&k.as_str())).map(|k| format!("{k}?")))
+                .collect();
+            format!("{name}({}): {what}.", args.join(", "))
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The `glyph_query` tool as `tools/list` names it.
+pub fn query_tool_spec() -> Value {
+    json!({
+        "name": QUERY_TOOL,
+        "description": "When you need a tool not listed here: `tool` names it and `arguments` holds its arguments. The answer is that tool's own answer, and `glyph llms --json` holds each tool's manual.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "tool": { "type": "string", "enum": query_tools(), "description": query_lines() },
+                "arguments": { "type": "object", "description": "The tool's arguments, named as its line says." }
+            },
+            "required": ["tool"]
+        }
+    })
+}
+
+/// The tools `tools/list` answers for `listing`.
+pub fn listed_tools(listing: Listing) -> Value {
+    match listing {
+        Listing::All => tool_specs(),
+        Listing::Core => {
+            let all = tool_specs();
+            let mut out: Vec<Value> = CORE_TOOLS
+                .iter()
+                .filter_map(|name| all.as_array()?.iter().find(|t| t["name"] == *name).cloned())
+                .collect();
+            out.push(query_tool_spec());
+            Value::Array(out)
+        }
+    }
+}
+
+/// `glyph_query`: run the tool it names with the arguments it holds, through
+/// the same `call_tool` a direct call reaches, so the answer and any refusal
+/// are the tool's own, byte for byte.
+fn tool_query(args: &Value, server: &mut Server) -> Result<String, String> {
+    let reached = query_tools();
+    let tool = match args.get("tool") {
+        Some(Value::String(t)) => t.as_str(),
+        None | Some(Value::Null) => {
+            return Err(format!("`tool` is required: the tool to run, one of {}.", reached.join(", ")))
+        }
+        Some(other) => return Err(format!("`tool` must be a string, got `{other}`")),
+    };
+    if !reached.contains(&tool) {
+        return Err(match CORE_TOOLS.contains(&tool) {
+            true => format!("`{tool}` is listed on its own; call it directly rather than through `{QUERY_TOOL}`."),
+            false => format!("`{tool}` is not a tool `{QUERY_TOOL}` reaches. It reaches {}.", reached.join(", ")),
+        });
+    }
+    let arguments = match args.get("arguments") {
+        None | Some(Value::Null) => json!({}),
+        Some(Value::Object(map)) => Value::Object(map.clone()),
+        Some(other) => return Err(format!("`arguments` must be an object holding `{tool}`'s arguments, got `{other}`")),
+    };
+    call_tool(&json!({ "name": tool, "arguments": arguments }), server)
+}
+
+/// A `tools/call` as the client sent it. Under the default listing a tool
+/// `tools/list` did not name is refused with the call that reaches it, rather
+/// than answered: a client that calls a tool it was never shown is reading an
+/// older listing, and the refusal says what changed.
+fn call_listed(params: &Value, server: &mut Server) -> Result<String, String> {
+    let name = params.get("name").and_then(|v| v.as_str()).unwrap_or_default();
+    if server.listing == Listing::Core && query_tools().contains(&name) {
+        let arguments = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+        return Err(format!(
+            "`{name}` is reached through `{QUERY_TOOL}`: call it with {}. Start the server with `glyph mcp {ALL_TOOLS_FLAG}` to list every tool by name.",
+            json!({ "tool": name, "arguments": arguments })
+        ));
+    }
+    call_tool(params, server)
+}
+
+/// How the listing works, for the manual. A client written against an older
+/// release called the twelve directly, and this is where it reads why that
+/// is refused now.
+const LISTING_MANUAL: &str = "By default `glyph mcp` lists six tools: `glyph_map`, `glyph_plan`, `glyph_refactor`, `glyph_verify`, `glyph_symbol` and `glyph_query`. `glyph_query` takes `{ tool, arguments }` and runs any of the other twelve, returning that tool's own answer or refusal unchanged. `glyph mcp --all-tools` lists all eighteen by name, as every release before 0.1.270 did. Since 0.1.270 the default server refuses a direct call to one of the twelve and names the `glyph_query` call that reaches it, so a client that called them directly either sends that call or starts the server with `--all-tools`. `glyph query <verb>` on the command line reaches every tool, as before.";
+
 /// The sentence every path-taking argument carries, so an agent reads the
 /// difference between the server and the command line where it writes the
 /// path (G863).
-pub const PATH_RULE: &str = "A relative path resolves against the project root the server reports at connect; `glyph query ... --path` is relative to the shell's current directory instead, or to `--root` when one is given.";
+pub const PATH_RULE: &str = "Relative to the project root the server reports at connect; `glyph query --path` is relative to the shell's directory instead.";
 
 /// The catalogue before the [`TOOL_WHEN`] sentences are put in front.
 fn tool_specs_body() -> Value {
@@ -963,10 +1140,10 @@ fn tool_specs_body() -> Value {
     let refactor_flag = json!({ "type": "boolean" });
     let refactor_text = json!({ "type": "string" });
     let refactor_index = json!({ "type": "integer", "minimum": 1 });
-    let impact_path = json!({ "type": "string", "description": format!("Optional. A file in the project the entity belongs to, which is only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. With one project under the root it is worked out from the root itself. {PATH_RULE}") });
+    let impact_path = json!({ "type": "string", "description": format!("Optional. A file in the entity's project, needed only when the root holds more than one project. {PATH_RULE}") });
     let proposed_variant = json!({ "type": "string", "description": "Optional. The name of a variant you are about to add to this union. Sending it makes the answer about that edit: every site carries a `consequence` beside its state, and a name the union already has is refused rather than answered." });
-    let symbol_entity = json!({ "type": "string", "description": "The symbol's `module::name` identity (`orders::OrderStatus`), the same one a diagnostic, `glyph_references` and `glyph_impact` report. Send this or a position, never both. A record field (`module::Record.field`) is not an address here: ask for the record and read the field out of `fields`." });
-    let symbol_path = json!({ "type": "string", "description": format!("With a position, the file the position is in. With `entity`, optional, and only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. {PATH_RULE}") });
+    let symbol_entity = json!({ "type": "string", "description": "The symbol's `module::name` (`orders::OrderStatus`). Send this or a position, never both. For a record field, ask for the record and read `fields`." });
+    let symbol_path = json!({ "type": "string", "description": format!("With a position, the file it is in. With `entity`, optional: needed only when the root holds more than one project. {PATH_RULE}") });
     let dependency_entity = json!({ "type": "string", "description": "The declaration whose own dependencies you are asking about, as `module::name` (`checkout::announce`), the same identity a diagnostic, `glyph_references` and `glyph_impact` report. A record field is not an address here: ask about the record." });
     let dependency_relations = json!({
         "type": ["string", "array"],
@@ -975,7 +1152,7 @@ fn tool_specs_body() -> Value {
     });
     let dependency_depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Exact at hop 1, since every edge sits inside the declaration's own extent; 2 or more is answered rather than refused, with `next_query` naming the one-call-per-root question that would be exact." });
     let export_module = json!({ "type": "string", "description": "The module path as an `import` spells it (`orders`, `db/catalog`), which is the module half of every `module::name` identity this surface reports." });
-    let map_path = json!({ "type": "string", "description": format!("Optional. A file in the project to map, which is only needed when the server was started above more than one project. {PATH_RULE}") });
+    let map_path = json!({ "type": "string", "description": format!("Optional. A file in the project to map, needed only when the root holds more than one project. {PATH_RULE}") });
     let map_signatures = json!({ "type": "boolean", "description": "Optional, default false. Answer one line per export with its kind, name and signature, cut at 120 characters, instead of one line of names per module." });
     let map_under = json!({ "type": "string", "description": "Optional. A path prefix (`ledger`, `api/handlers`), matched against each module's path by whole segments; only the modules under it are mapped." });
     let verify_paths = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "description": format!("The `.glyph` files you changed, relative to the project root or absolute. All of them in one project. {PATH_RULE}") });
@@ -1115,6 +1292,7 @@ fn call_tool(params: &Value, server: &mut Server) -> Result<String, String> {
         "glyph_calls" => hierarchy::tool_calls(&args, server),
         "glyph_plan" => plan::tool_plan(&args, server),
         "glyph_refactor" => refactor::tool_refactor(&args, server),
+        "glyph_query" => tool_query(&args, server),
         other => Err(format!("unknown tool: {other}")),
     }
 }
@@ -13799,11 +13977,11 @@ mod tests {
         }
     }
 
-    /// `tools/list` is read on every connect, so it is budgeted like the
-    /// guide: at most 1,700 bytes per tool on average, and 30,000 in all.
+    /// The full listing (`glyph mcp --all-tools`) is budgeted at 1,700
+    /// bytes per tool on average, and 30,000 in all.
     #[test]
-    fn tools_list_stays_within_its_byte_budget() {
-        let tools = tool_specs();
+    fn the_full_tools_list_stays_within_its_byte_budget() {
+        let tools = listed_tools(Listing::All);
         let count = tools.as_array().unwrap().len();
         let reply = ok(json!(1), json!({ "tools": tools })).to_string();
         assert!(reply.len() <= 30_000, "tools/list is {} bytes, over the 30,000 budget", reply.len());
@@ -13812,6 +13990,133 @@ mod tests {
             "tools/list is {} bytes for {count} tools, over 1,700 a tool",
             reply.len()
         );
+    }
+
+    /// The default `tools/list` is read on every connect and stays in the
+    /// model's context for the session, so it is held under 8 KB. It names the
+    /// core six, in the order an edit goes.
+    #[test]
+    fn the_default_tools_list_is_the_core_six_under_8_kb() {
+        let mut server = Server::listing(tmp_root(), Listing::Core);
+        let list = handle(&json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }), &mut server).unwrap();
+        let names: Vec<&str> = list["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+        assert_eq!(names, ["glyph_map", "glyph_plan", "glyph_refactor", "glyph_verify", "glyph_symbol", "glyph_query"]);
+        let reply = list.to_string();
+        assert!(reply.len() < 8 * 1024, "the default tools/list is {} bytes, over 8 KB", reply.len());
+    }
+
+    /// Every tool is listed in the default or reached by `glyph_query`, never
+    /// both, and `glyph_query` names each one it reaches with its arguments.
+    #[test]
+    fn the_core_six_and_glyph_query_reach_every_tool_once() {
+        let mut served: Vec<String> = tool_specs()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap().to_string())
+            .collect();
+        served.sort();
+        let mut reached: Vec<String> = CORE_TOOLS.iter().chain(query_tools().iter()).map(|t| t.to_string()).collect();
+        reached.sort();
+        assert_eq!(served, reached, "each tool is core or reached by glyph_query, exactly once");
+        let lines = query_tool_spec()["inputSchema"]["properties"]["tool"]["description"].as_str().unwrap().to_string();
+        for tool in query_tools() {
+            assert!(lines.contains(&format!("{tool}(")), "glyph_query does not describe `{tool}`: {lines}");
+        }
+        assert!(lines.contains("glyph_impact(entity, change, "), "required arguments come first: {lines}");
+    }
+
+    /// The plan-sites fixture, as a project under a fresh root.
+    fn listing_project() -> PathBuf {
+        let root = tmp_root();
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        write(&root, "package.json", "{ \"name\": \"p\", \"private\": true, \"glyph\": { \"src\": \"src\" } }\n");
+        for (name, text) in [
+            ("status", include_str!("../../../../tests/exact-or-absent/plan-sites/src/status.glyph")),
+            ("view", include_str!("../../../../tests/exact-or-absent/plan-sites/src/view.glyph")),
+            ("fmt", include_str!("../../../../tests/exact-or-absent/plan-sites/src/fmt.glyph")),
+            ("main", include_str!("../../../../tests/exact-or-absent/plan-sites/src/main.glyph")),
+        ] {
+            write(&root, &format!("src/{name}.glyph"), text);
+        }
+        root
+    }
+
+    /// One call of each tool `glyph_query` reaches, answered, and two it
+    /// refuses.
+    fn agreement_calls() -> Vec<(&'static str, Value, bool)> {
+        vec![
+            ("glyph_impact", json!({ "entity": "status::Status", "change": { "kind": "add_variant", "variant": "Refunded" } }), true),
+            ("glyph_variants", json!({ "path": "src/status.glyph", "name": "Status", "proposed_variant": "Refunded" }), true),
+            ("glyph_references", json!({ "path": "src/fmt.glyph", "name": "wrap" }), true),
+            ("glyph_calls", json!({ "entity": "fmt::wrap", "direction": "incoming" }), true),
+            ("glyph_implementations", json!({ "entity": "fmt::Formatter" }), true),
+            ("glyph_dependencies", json!({ "entity": "main::go" }), true),
+            ("glyph_exports", json!({ "module": "fmt" }), true),
+            ("glyph_symbols", json!({ "query": "wrap" }), true),
+            ("glyph_signatures", json!({ "type": "fn(string) -> string", "path": "src/fmt.glyph" }), true),
+            ("glyph_assignable", json!({ "path": "src/fmt.glyph", "from": "string", "to": "number" }), true),
+            ("glyph_diagnostics", json!({ "path": "src/main.glyph" }), true),
+            ("glyph_hover", json!({ "path": "src/fmt.glyph", "line": 13, "character": 8 }), true),
+            ("glyph_definition", json!({ "path": "src/main.glyph", "line": 5, "character": 10 }), true),
+            ("glyph_impact", json!({ "entity": "status::Status" }), false),
+            ("glyph_hover", json!({ "line": 1 }), false),
+        ]
+    }
+
+    /// Every tool `glyph_query` reaches answers through it exactly as it
+    /// answers a direct call under the full listing: the same text and the
+    /// same error flag, for an answer and for a refusal.
+    #[test]
+    fn every_tool_answers_the_same_directly_and_through_glyph_query() {
+        let root = listing_project();
+        let mut all = Server::listing(root.clone(), Listing::All);
+        let mut core = Server::listing(root, Listing::Core);
+        let mut covered: BTreeSet<&str> = BTreeSet::new();
+        for (tool, args, answered) in agreement_calls() {
+            let direct = call_raw(&mut all, tool, args.clone());
+            let through = call_raw(&mut core, "glyph_query", json!({ "tool": tool, "arguments": args }));
+            assert_eq!(direct.1, !answered, "`{tool}` {args}: {}", direct.0);
+            assert_eq!(direct, through, "`{tool}` {args} answers differently through glyph_query");
+            covered.insert(tool);
+        }
+        assert_eq!(covered.into_iter().collect::<Vec<_>>().len(), query_tools().len(), "one call per reached tool");
+    }
+
+    /// The core five answer the same under either listing.
+    #[test]
+    fn the_core_tools_answer_the_same_under_either_listing() {
+        let root = listing_project();
+        let mut all = Server::listing(root.clone(), Listing::All);
+        let mut core = Server::listing(root, Listing::Core);
+        for (tool, args) in [
+            ("glyph_map", json!({})),
+            ("glyph_plan", json!({ "entity": "status::Status", "change": "add_variant", "variant": "Refunded" })),
+            ("glyph_refactor", json!({ "kind": "rename", "entity": "fmt::wrap", "new_name": "bracket" })),
+            ("glyph_verify", json!({ "paths": ["src/fmt.glyph"] })),
+            ("glyph_symbol", json!({ "entity": "status::Status" })),
+        ] {
+            let a = call_raw(&mut all, tool, args.clone());
+            assert!(!a.1, "`{tool}`: {}", a.0);
+            assert_eq!(a, call_raw(&mut core, tool, args), "`{tool}` answers differently under the core listing");
+        }
+    }
+
+    /// Under the default listing a direct call to a tool it does not list is
+    /// refused with the `glyph_query` call that reaches it and the flag that
+    /// lists it; `--all-tools` answers it.
+    #[test]
+    fn the_default_listing_refuses_a_direct_call_with_the_call_that_reaches_it() {
+        let root = listing_project();
+        let args = json!({ "module": "fmt" });
+        let (text, is_error) = call_raw(&mut Server::listing(root.clone(), Listing::Core), "glyph_exports", args.clone());
+        assert!(is_error, "{text}");
+        assert!(text.contains(r#"{"arguments":{"module":"fmt"},"tool":"glyph_exports"}"#), "{text}");
+        assert!(text.contains("glyph mcp --all-tools"), "{text}");
+        let (text, is_error) = call_raw(&mut Server::listing(root.clone(), Listing::All), "glyph_exports", args);
+        assert!(!is_error, "{text}");
+        let (text, is_error) = call_raw(&mut Server::listing(root, Listing::Core), "glyph_query", json!({ "tool": "glyph_verify" }));
+        assert!(is_error && text.contains("call it directly"), "{text}");
     }
 
     /// The server says it serves resources, lists the core guide, the full

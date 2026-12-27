@@ -63,8 +63,11 @@ def call(project: pathlib.Path, tool: str, arguments: dict):
         {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
          "params": {"name": tool, "arguments": arguments}},
     ]
+    # `--all-tools` lists every tool by name, so each is called the way the
+    # full listing calls it; the default listing reaches the same answers
+    # through `glyph_query`, and the suite holds the two equal.
     proc = subprocess.run(
-        [str(BIN), "mcp"],
+        [str(BIN), "mcp", "--all-tools"],
         input="".join(json.dumps(r) + "\n" for r in reqs),
         capture_output=True, text=True, cwd=project, timeout=120,
     )

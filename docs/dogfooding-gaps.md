@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-737 entries, 534 are fixed, 18 are partly fixed, 21 are decided or resolved, and
+738 entries, 535 are fixed, 18 are partly fixed, 21 are decided or resolved, and
 164 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -24267,6 +24267,23 @@ and is the owner's to confirm.
   under `check --no-tsc` and full `check` gives TS2693 twice; `Rec.values`
   with `type Rec = { name: string }` exits 0 under `check --no-tsc` and full
   `check` gives TS2339.*
+
+- **G877. [FIXED] Two `glyph init` tests fail when a process id comes
+  back.** `crates/glyph-cli/tests/init.rs` named its scratch directory by the
+  process id and a counter under the system temp dir, and never removed it.
+  2,289 `glyph_init_*` folders had piled up. When a later run got a process id
+  an earlier run had used, `scaffold_writes_a_runnable_starter` and
+  `a_scaffolded_project_runs_from_its_own_directory_with_no_path` landed in an
+  old directory, the scaffold skipped every file already there, and both tests
+  saw 0 files created. 43 other test files named their directories the same
+  way; most removed a leftover before use, and none removed their own after.
+  Found running the 0.1.268 suite.
+
+  Fixed in 0.1.269. Every integration test that writes a scratch directory
+  takes it from one helper, `crates/glyph-cli/tests/support/mod.rs`. It names
+  the directory by a prefix, the process id, the time in nanoseconds and a
+  counter, empties and creates it, and removes it when the test ends, whether
+  the test passes or fails.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

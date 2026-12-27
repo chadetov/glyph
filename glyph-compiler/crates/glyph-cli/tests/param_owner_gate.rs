@@ -14,6 +14,8 @@
 //! directory of its own, each `catches/*` directory, each
 //! `tests/exact-or-absent/*/src`, and each entry of `tests/negative/`.
 
+mod support;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -104,8 +106,7 @@ fn units(root: &Path) -> Vec<Unit> {
 #[test]
 fn no_type_parameter_reaches_the_relation_without_an_owner() {
     let root = repo_root();
-    let scratch = std::env::temp_dir().join(format!("glyph-param-owner-gate-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&scratch);
+    let scratch = support::Scratch::new("glyph-param-owner-gate");
     let units = units(&root);
     assert!(units.len() > 200, "the corpus walk found only {} units", units.len());
     let mut failures = Vec::new();
@@ -135,7 +136,6 @@ fn no_type_parameter_reaches_the_relation_without_an_owner() {
             failures.push(format!("{name}: {} pairing(s), first: {first}", after - before));
         }
     }
-    let _ = fs::remove_dir_all(&scratch);
     assert!(
         failures.is_empty(),
         "a type parameter with no owner reached the relation:\n{}",

@@ -14,6 +14,8 @@
 //! The types are React's own, from `examples/apps/todo/node_modules` (`npm ci`
 //! there). Missing them, or `tsc`, is a skip locally and a failure under CI.
 
+mod support;
+
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -63,9 +65,7 @@ fn emit(src: &str, module_path: &str, modules: &BTreeSet<String>) -> String {
 /// Emit one case's modules into a fresh out directory beside React's types,
 /// and return what `tsc` printed and whether it passed.
 fn tsc_on(case: &str, modules: &[(String, String)]) -> (bool, String) {
-    let out = std::env::temp_dir().join(format!("glyph_react_tsc_{}_{case}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&out);
-    std::fs::create_dir_all(&out).unwrap();
+    let out = support::Scratch::new(&format!("glyph_react_tsc_{case}"));
     let names: BTreeSet<String> = modules.iter().map(|(n, _)| n.clone()).collect();
     let mut emitted = Vec::new();
     for (name, src) in modules {
@@ -83,7 +83,6 @@ fn tsc_on(case: &str, modules: &[(String, String)]) -> (bool, String) {
         .output()
         .expect("run tsc");
     let text = String::from_utf8_lossy(&tsc.stdout).into_owned();
-    let _ = std::fs::remove_dir_all(&out);
     (tsc.status.success(), text)
 }
 
@@ -159,8 +158,7 @@ fn required_children_written_between_tags_pass_tsc() {
 /// build that renders nothing does not look at React at all.
 #[test]
 fn a_build_that_renders_elements_needs_react_jsx_runtime() {
-    let root = std::env::temp_dir().join(format!("glyph_react16_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+    let root = support::Scratch::new("glyph_react16");
     let src = root.join("src");
     std::fs::create_dir_all(&src).unwrap();
     std::fs::create_dir_all(root.join("node_modules/react")).unwrap();
@@ -180,5 +178,4 @@ fn a_build_that_renders_elements_needs_react_jsx_runtime() {
     let report = glyph_cli::build::build_project_inner(&src, &root.join("out2"), false).expect("no element, no React check");
     assert_eq!(report.error_count, 0);
     assert!(!root.join("out2/.glyph-runtime/internal/react.ts").exists(), "no element, no helpers");
-    let _ = std::fs::remove_dir_all(&root);
 }

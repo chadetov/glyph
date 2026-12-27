@@ -27,11 +27,12 @@
 //! edit them at) is read out of a parsed answer. The names also carry a
 //! per-run suffix, which makes a hard-coded one fail rather than pass quietly.
 
+mod support;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -51,16 +52,12 @@ const SILENCE_BUDGET: Duration = Duration::from_millis(500);
 
 /// Build a uniquely-named temp directory. Mirrors the helper in
 /// `integration.rs`; the two are separate test binaries and cannot share it.
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_agent_loop_{prefix}_{}_{n}", std::process::id());
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_agent_loop_{prefix}"));
     std::fs::create_dir_all(&dir).expect("create temp dir");
     // The server canonicalizes its root and reports site paths relative to the
     // canonical one, so the test joins them back onto the same spelling.
-    std::fs::canonicalize(&dir).expect("canonicalize temp dir")
+    dir
 }
 
 // ---------------------------------------------------------------------------
@@ -480,7 +477,7 @@ fn a_malformed_line_gets_no_answer_and_does_not_end_the_server() {
 
 /// A workspace holding one project, `proj` (the implementation-sites fixture
 /// and a union module), and an unrelated sibling directory, `sib`.
-fn placement_workspace(prefix: &str) -> PathBuf {
+fn placement_workspace(prefix: &str) -> support::Scratch {
     let ws = unique_tmp(prefix);
     let src = ws.join("proj").join("src");
     std::fs::create_dir_all(&src).expect("create proj/src");
@@ -689,7 +686,7 @@ mod fixture {
 
     pub struct Project {
         /// The project root. `glyph mcp` is started on it.
-        pub root: PathBuf,
+        pub root: super::support::Scratch,
         /// The directory `glyph check` runs over.
         pub src: PathBuf,
         /// The file the agent edits, and the only path a test starts with.
@@ -709,7 +706,7 @@ mod fixture {
     /// A union, two modules that match on it exhaustively, and one that ends
     /// its match with a catch-all. The catch-all site keeps compiling when a
     /// variant is added, so no diagnostic will ever name it.
-    pub fn write(root: PathBuf) -> Project {
+    pub fn write(root: super::support::Scratch) -> Project {
         let names = names();
         let src = root.join("src");
         std::fs::create_dir_all(&src).expect("create src");
@@ -1119,7 +1116,7 @@ mod signature_fixture {
     use std::sync::atomic::{AtomicU64, Ordering};
 
     pub struct Project {
-        pub root: PathBuf,
+        pub root: super::support::Scratch,
         pub src: PathBuf,
         /// The file declaring the function, and the one the agent edits.
         pub edited: PathBuf,
@@ -1138,7 +1135,7 @@ mod signature_fixture {
         std::fs::write(path, text).unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
     }
 
-    pub fn write(root: PathBuf) -> Project {
+    pub fn write(root: super::support::Scratch) -> Project {
         static COUNTER: AtomicU64 = AtomicU64::new(0);
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         let tag = format!("{}s{n}", std::process::id());
@@ -1316,7 +1313,7 @@ mod declared_signature_fixture {
     use std::sync::atomic::{AtomicU64, Ordering};
 
     pub struct Project {
-        pub root: PathBuf,
+        pub root: super::support::Scratch,
         pub src: PathBuf,
         /// The one file, which the agent edits.
         pub edited: PathBuf,
@@ -1334,7 +1331,7 @@ mod declared_signature_fixture {
         std::fs::write(path, text).unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
     }
 
-    pub fn write(root: PathBuf) -> Project {
+    pub fn write(root: super::support::Scratch) -> Project {
         static COUNTER: AtomicU64 = AtomicU64::new(0);
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         let shop = format!("shop{}d{n}", std::process::id());
@@ -1485,7 +1482,7 @@ mod imported_signature_fixture {
     use std::sync::atomic::{AtomicU64, Ordering};
 
     pub struct Project {
-        pub root: PathBuf,
+        pub root: super::support::Scratch,
         pub src: PathBuf,
         /// The module declaring the function, and the one the agent edits.
         pub edited: PathBuf,
@@ -1499,7 +1496,7 @@ mod imported_signature_fixture {
         std::fs::write(path, text).unwrap_or_else(|e| panic!("write {}: {e}", path.display()));
     }
 
-    pub fn write(root: PathBuf) -> Project {
+    pub fn write(root: super::support::Scratch) -> Project {
         static COUNTER: AtomicU64 = AtomicU64::new(0);
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         let tag = format!("{}i{n}", std::process::id());

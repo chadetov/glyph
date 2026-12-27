@@ -7,17 +7,13 @@
 //! accepted shape below is run through the full check too, so a refusal
 //! `tsc` does not make fails here rather than in someone's build.
 
-use serde_json::Value;
-use std::path::PathBuf;
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_body_end_{prefix}_{}_{}", std::process::id(), n);
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_body_end_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     dir
 }

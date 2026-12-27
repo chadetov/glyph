@@ -23,6 +23,8 @@
 //! emitted anyway, because the property under test is the emitted read, and
 //! a key Glyph judges must still get `tsc`'s verdict there.
 
+mod support;
+
 use glyph_cli::test_support::tsc_available;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -266,9 +268,8 @@ fn tsc_verdicts(dir: &Path, name: &str, ts: &str, n: usize) -> Verdicts {
     Verdicts { errors, types }
 }
 
-fn scratch_dir() -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("glyph_index_read_table_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+fn scratch_dir() -> support::Scratch {
+    let dir = support::Scratch::new("glyph_index_read_table");
     std::fs::create_dir_all(dir.join("std")).expect("mkdir");
     let runtime: PathBuf = [env!("CARGO_MANIFEST_DIR"), "..", "..", "runtime"]
         .iter()
@@ -432,8 +433,7 @@ fn a_read_evaluates_its_container_once_and_keeps_the_bounds_check() {
     if !glyph_cli::test_support::js_toolchain_available() {
         return;
     }
-    let root = std::env::temp_dir().join(format!("glyph_index_read_order_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+    let root = support::Scratch::new("glyph_index_read_order");
     std::fs::create_dir_all(root.join("src")).expect("mkdir");
     std::fs::write(
         root.join("package.json"),
@@ -492,8 +492,7 @@ fn a_user_cannot_bind_the_name_the_held_read_once_used() {
     if !glyph_cli::test_support::js_toolchain_available() {
         return;
     }
-    let root = std::env::temp_dir().join(format!("glyph_index_read_held2_{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+    let root = support::Scratch::new("glyph_index_read_held2");
     std::fs::create_dir_all(root.join("src")).expect("mkdir");
     std::fs::write(
         root.join("package.json"),

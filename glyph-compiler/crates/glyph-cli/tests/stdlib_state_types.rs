@@ -15,16 +15,14 @@
 //! changes a `Set` is not judged by E0240 or E0241 yet, and
 //! `mutation_needs_mut.rs` pins that edge.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn project(src: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_state_types_{}_{}", std::process::id(), n));
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn project(src: &str) -> support::Scratch {
+    let dir = support::Scratch::new("glyph_state_types");
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     std::fs::write(dir.join("src").join("main.glyph"), src).expect("write module");
     dir
@@ -314,7 +312,7 @@ fn unannotated_const_set_store_and_deque_are_judged_like_lets() {
 }
 
 /// A project of several modules, as `(file name, source)`.
-fn project_modules(modules: &[(&str, &str)]) -> PathBuf {
+fn project_modules(modules: &[(&str, &str)]) -> support::Scratch {
     let dir = project("module main\n");
     for (name, src) in modules {
         std::fs::write(dir.join("src").join(name), src).expect("write module");

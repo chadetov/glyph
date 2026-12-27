@@ -10,20 +10,17 @@
 //! binding outside its bound each drop a candidate rather than leave it
 //! `UNDETERMINED`.
 
-use std::path::{Path, PathBuf};
+mod support;
+
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{json, Value};
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_signatures_{prefix}_{}_{n}", std::process::id());
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_signatures_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
-    std::fs::canonicalize(&dir).expect("canonicalize temp dir")
+    dir
 }
 
 const TEXT: &str = "module text
@@ -96,7 +93,7 @@ fn main(argv: Array<string>) -> number {
 }
 ";
 
-fn project(prefix: &str) -> PathBuf {
+fn project(prefix: &str) -> support::Scratch {
     let root = unique_tmp(prefix);
     std::fs::write(
         root.join("package.json"),
@@ -418,7 +415,7 @@ fn an_array_method_binds_its_element_and_a_record_is_no_receiver() {
 fn the_verb_answers_what_the_tool_answers() {
     let root = project("verb");
     let args = json!({ "type": "fn(string) -> string", "path": "src/main.glyph", "limit": 5 });
-    let tool = glyph_lsp::call_mcp_tool(root.clone(), "glyph_signatures", args).expect("answered");
+    let tool = glyph_lsp::call_mcp_tool(root.to_path_buf(), "glyph_signatures", args).expect("answered");
     let (code, stdout, stderr) =
         query(&root, &["--type", "fn(string) -> string", "--path", "src/main.glyph", "--limit", "5"]);
     assert_eq!(code, 0, "{stderr}");
@@ -492,7 +489,7 @@ pub fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> {
 }
 ";
 
-fn binds_project(prefix: &str) -> PathBuf {
+fn binds_project(prefix: &str) -> support::Scratch {
     let root = project(prefix);
     std::fs::write(root.join("src/binds.glyph"), BINDS).expect("write binds");
     root
@@ -570,7 +567,7 @@ pub async fn fetch_upper(s: string) -> string {
 }
 ";
 
-fn alias_project(prefix: &str) -> PathBuf {
+fn alias_project(prefix: &str) -> support::Scratch {
     let root = project(prefix);
     std::fs::write(root.join("src/aliases.glyph"), ALIASES).expect("write aliases");
     root

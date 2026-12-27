@@ -14,28 +14,21 @@
 //! `tsc` error is recorded on each entry. Every acceptance below was
 //! established the same way and compiles there.
 
-use std::path::PathBuf;
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!(
-        "glyph_missing_fields_{prefix}_{}_{}",
-        std::process::id(),
-        n
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_missing_fields_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     dir
 }
 
-fn stage(name: &str, source: &str) -> PathBuf {
+fn stage(name: &str, source: &str) -> support::Scratch {
     stage_modules(name, &[("main.glyph", source)])
 }
 
-fn stage_modules(name: &str, modules: &[(&str, &str)]) -> PathBuf {
+fn stage_modules(name: &str, modules: &[(&str, &str)]) -> support::Scratch {
     let root = unique_tmp(name);
     std::fs::write(
         root.join("package.json"),

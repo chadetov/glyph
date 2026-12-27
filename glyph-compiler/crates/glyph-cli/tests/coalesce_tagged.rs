@@ -8,22 +8,19 @@
 //! binary; the help test builds and runs every help form, and the fix tests
 //! run `glyph fix` and check the file again.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_coalesce_{prefix}_{}_{}", std::process::id(), n);
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_coalesce_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     dir
 }
 
-fn project(prefix: &str, src: &str) -> PathBuf {
+fn project(prefix: &str, src: &str) -> support::Scratch {
     let dir = unique_tmp(prefix);
     std::fs::write(dir.join("src/main.glyph"), src).expect("write module");
     dir
@@ -638,7 +635,7 @@ fn every_help_applied_compiles_and_runs() {
 
 /// Run `glyph fix` on `src`, laid out by `glyph fmt` first so a later `fmt`
 /// can only be reacting to the fix; the fixed file and the command's output.
-fn fix(src: &str) -> (PathBuf, String, String) {
+fn fix(src: &str) -> (support::Scratch, String, String) {
     let dir = project("fix", src);
     glyph(&dir, &["fmt", "src"]);
     let out = glyph(&dir, &["fix", "src"]);

@@ -9,22 +9,20 @@
 //! `todo`, and filling them leaves it clean. After a removed parameter it
 //! checks as before.
 
+mod support;
+
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::Value;
 
-fn fixture() -> PathBuf {
+fn fixture() -> support::Scratch {
     fixture_of("refactor-sites")
 }
 
-fn fixture_of(name: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_refactor_cli_{}_{}", std::process::id(), n));
-    let _ = std::fs::remove_dir_all(&dir);
+fn fixture_of(name: &str) -> support::Scratch {
+    let dir = support::Scratch::new("glyph_refactor_cli");
     std::fs::create_dir_all(dir.join("src")).unwrap();
     let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../tests/exact-or-absent").join(name);
     std::fs::copy(from.join("package.json"), dir.join("package.json")).unwrap();

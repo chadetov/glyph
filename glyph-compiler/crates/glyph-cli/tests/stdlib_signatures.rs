@@ -12,16 +12,14 @@
 //! work moves, and without a pin the next change to a table moves them
 //! silently in either direction.
 
+mod support;
+
 use std::fs;
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use glyph_cli::build::build_project_inner;
 
-fn unique_tmp() -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_stdlib_sig_{}_{}", std::process::id(), n));
+fn unique_tmp() -> support::Scratch {
+    let dir = support::Scratch::new("glyph_stdlib_sig");
     fs::create_dir_all(dir.join("src")).expect("mkdir temp src");
     dir
 }

@@ -6,17 +6,14 @@
 //! key is a member of `K` is typed `V`. A `string`, wider, numeric, refined
 //! or parameter key stays E0224, and so does any key outside `K`.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_literal_key_reads_{prefix}_{}_{}", std::process::id(), n);
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_literal_key_reads_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     std::fs::write(dir.join("package.json"), r#"{ "name": "p", "private": true, "type": "module", "glyph": {} }"#)
         .expect("write manifest");

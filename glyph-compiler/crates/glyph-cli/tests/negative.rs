@@ -11,9 +11,10 @@
 //! same pipeline the `glyph` binary does, so the codes asserted here are exactly
 //! what a user sees. No `tsc`/`tsx` is needed — these never reach emission.
 
+mod support;
+
 use std::fs;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use glyph_cli::build::build_project_inner;
 
@@ -30,10 +31,8 @@ fn negative_dir() -> PathBuf {
     .collect()
 }
 
-fn unique_tmp() -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_negative_{}_{}", std::process::id(), n));
+fn unique_tmp() -> support::Scratch {
+    let dir = support::Scratch::new("glyph_negative");
     fs::create_dir_all(dir.join("src")).expect("mkdir temp src");
     dir
 }

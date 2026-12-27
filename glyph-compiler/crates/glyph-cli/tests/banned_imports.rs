@@ -7,9 +7,10 @@
 //! `src/http/client.glyph` present. Each probe is its own copy of the fixture
 //! with one file changed, because one error fails the whole project.
 
-use std::path::{Path, PathBuf};
+mod support;
+
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::Value;
 
@@ -29,11 +30,8 @@ const STORAGE: &str = "module storage\n\nimport std/fs\n\npub fn exists(path: st
 const CLIENT: &str = "module http/client\n\npub fn get(url: string) -> string {\n  return url\n}\n";
 const MAIN: &str = "module main\n\nimport storage\nimport http/client\n\npub fn main() -> void {\n  print(client.get(\"x\"))\n  let ok = storage.exists(\"y\")\n  print(\"${ok}\")\n}\n";
 
-fn fixture(name: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_banned_{name}_{}_{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+fn fixture(name: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_banned_{name}"));
     std::fs::create_dir_all(dir.join("src/http")).expect("fixture dirs");
     std::fs::create_dir_all(dir.join("src/migrations")).expect("fixture dirs");
     std::fs::write(dir.join("package.json"), MANIFEST).expect("manifest");

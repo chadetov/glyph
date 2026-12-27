@@ -7,20 +7,15 @@
 //! is that the union arrives described, with its variants and their payloads,
 //! from a run that asked one question.
 
-use std::path::{Path, PathBuf};
+mod support;
+
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::Value;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!(
-        "glyph_check_agent_{prefix}_{}_{n}",
-        std::process::id()
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_check_agent_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp project");
     dir
 }
@@ -46,7 +41,7 @@ fn check_json(dir: &Path, extra: &[&str]) -> Value {
 
 /// A project whose `main` matches on a union declared in a sibling module and
 /// misses two of its three variants.
-fn imported_union_project() -> PathBuf {
+fn imported_union_project() -> support::Scratch {
     let dir = unique_tmp("imported_union");
     std::fs::write(
         dir.join("src/model.glyph"),

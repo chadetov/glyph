@@ -1,0 +1,72 @@
+---
+version: 0.1.267
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: A callback with an untyped parameter fixes the type parameter it reads, and its literal arguments widen, as tsc does
+title: Literal widening for callbacks in generic calls, as in tsc
+description: Glyph 0.1.267 widens literal arguments when a callback's untyped parameter fixes a generic type, so calls bind the type tsc binds and stop false errors.
+related: /diary/inferring-type-arguments-in-tsc-order/, /answers/verifiability/, /releases/0.1.266/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release brings one more case of generic type inference in line with <code>tsc</code>: a call that takes a callback whose parameter has no written type.</p>
+            <p>When a callback's untyped parameter gets its type from <code>T</code>, TypeScript settles <code>T</code> at that moment, and a string literal you passed for <code>T</code> widens to <code>string</code>. Glyph used to keep the literal, so the binding was narrower than TypeScript's and a later assignment was refused:</p>
+<pre><code>module main
+
+type Mode = "a" | "b"
+
+fn jn&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+fn each&lt;T&gt;(p0: T, p1: fn(T) -&gt; void) -&gt; Array&lt;T&gt; {
+  return [p0]
+}
+
+pub fn site(m: Mode) -&gt; Array&lt;string&gt; {
+  let xs = each(jn(m, "c"), fn(x) { })
+  mut xs = ["z"]
+  return xs
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+glyph check: 1 module(s) checked, no diagnostics.
+$ glyph query hover --path src/main.glyph --line 13 --character 15
+"Array&lt;string&gt;"</code></pre>
+            <p>On 0.1.266 the call bound <code>Array&lt;Mode | "c"&gt;</code> and <code>mut xs = ["z"]</code> was E0204, "expected <code>Mode | "c"</code>, found <code>"z"</code>". TypeScript binds <code>string[]</code> and accepts it. The callback's parameter <code>x</code> is now typed <code>string</code> too, as TypeScript types it.</p>
+            <p>The literal is still kept where TypeScript keeps it: when the call's position declares a type that holds the literal (a <code>return</code> under a literal union, an annotated <code>let</code>), when <code>T</code> has a bound such as <code>T: string</code>, and when every parameter of the callback has a written type.</p>
+
+<h2 id="why">Why</h2>
+            <p>Glyph checks your program before <code>tsc</code> runs. A binding narrower than TypeScript's produces errors TypeScript never gives, further down the program, where the cause is hard to see. Across 5000 generated programs, every binding that was narrower than <code>tsc</code>'s is gone: seven programs now bind the same type as <code>tsc</code>, and none moved the other way.</p>
+            <p>This is the half of the work for calls TypeScript accepts. For a call TypeScript refuses, it reports the binding from a second pass that skips the callback, and Glyph still reports the widened type there. Only the type named in the message differs, and that half is scheduled for 0.1.270.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G851, the accepted-call half: in <code>tsc</code> 6.0.3, typing a callback's untyped parameter instantiates the expected signature with a mapper that fixes every type parameter the parameter's type names, and a fixed type parameter widens its fresh literal candidates even when it is the whole return type. Glyph now fixes <code>T</code> the same way when a callback passed directly has an untyped parameter whose slot names <code>T</code>, and widens under the same conditions: a bound that admits a primitive keeps the literal, and so does a declared result type. The callback's parameter takes the fixed type, or the bound when the widened type fails the bound. We traced the TypeScript checker on each case before the change. The half for refused calls stays open in G851.</p>
+            <p>Two edges were found and filed rather than folded in: a callback's parameter is still typed <code>string</code> under a bound or a declared result type where <code>tsc</code> keeps the literal (G870), and a callback inside an object argument does not fix <code>T</code> yet (G871). Both go with the second half of G851.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you pass a callback with untyped parameters to a generic function alongside a string literal, hover and <code>glyph check --no-tsc</code> now show TypeScript's type, and the false errors that the narrow type caused are gone. If the wider type now meets a declared literal type, Glyph reports it itself instead of leaving it to <code>tsc</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking, under <code>check --no-tsc</code> only. The new refusal is one that full <code>check</code> already made through <code>tsc</code>. 0.1.266 is not on npm yet, so we ran the 0.1.266 release build and the 0.1.267 build on the same programs and compared exit codes. This program exits 0 under <code>check --no-tsc</code> on 0.1.266 and 1 on 0.1.267, and full <code>check</code> exits 1 on both (TS2322 on 0.1.266):</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Other = "x" | "y"
+type OA = "x" | "y" | "a"
+
+fn other_x() -&gt; Other {
+  return "x"
+}
+
+fn g&lt;T&gt;(p0: T, p1: fn(T) -&gt; void, p2: T) -&gt; T {
+  return p0
+}
+
+const O: Other = other_x()
+const K = g(O, fn(x) { }, "a")
+
+pub fn site() -&gt; OA {
+  return K
+}</code></pre>
+<pre><code>$ glyph check --no-tsc . 2&gt;&amp;1 | head -1
+[E0204] Error: typecheck: type mismatch: expected `OA`, found `string`</code></pre>
+            <p>The first example above, and the same widening inside the callback's body, go from exit 1 to exit 0: two false refusals removed. If you hit the new refusal, <code>tsc</code> already rejected the program. Write the type you want on the call's position, for example <code>const K: OA = g(O, fn(x) { }, "a")</code>, which keeps the literal.</p>

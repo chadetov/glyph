@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.267 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.267/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.267</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.267 widens literal arguments when a callback's untyped parameter fixes a generic type, so calls bind the type tsc binds and stop false errors.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.266 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.266/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.266</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.238</id>
     <updated>2026-12-23T00:00:00Z</updated>
     <summary>Glyph 0.1.238 runs a module in a subdirectory, lets an @example await, fixes a lambda as a ?? default, and ends glyph lsp cleanly at end of input.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.237 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.237/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.237</id>
-    <updated>2026-12-23T00:00:00Z</updated>
-    <summary>Glyph 0.1.237 refuses a ?? default of the wrong type or one that never applies, keeps a type's identity through import cycles, and checks Record keys.</summary>
   </entry>
 </feed>

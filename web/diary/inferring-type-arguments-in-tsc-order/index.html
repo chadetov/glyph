@@ -817,7 +817,7 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">fixes.glyph</span>
-<pre data-check="expect-error TS2322"><span class="k">module</span> main
+<pre data-check="expect-error E0204"><span class="k">module</span> main
 
 <span class="k">type</span> <span class="t">Other</span> = <span class="s">"x"</span> | <span class="s">"y"</span>
 <span class="k">type</span> <span class="t">Oa</span> = <span class="s">"x"</span> | <span class="s">"y"</span> | <span class="s">"a"</span>
@@ -861,6 +861,10 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
           that skips the lambda, so the literal stays, and there Glyph widens where it should
           not. The piece for calls <code>tsc</code> accepts is next. The piece for calls it
           refuses follows.
+        </p>
+        <p>
+          Update: 0.1.267 fixes the first piece. <code>J</code> now binds
+          <code>string</code>, and <code>check --no-tsc</code> refuses this program with E0204.
         </p>
         <p>
           Gap G864 is the <code>any</code> rule in an array slot. With

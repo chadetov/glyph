@@ -173,7 +173,7 @@
   "/diary/a-variant-you-build-has-a-type/": {"date": "2026-12-25", "hash": "3ea7372beca4ee94"},
   "/diary/comparisons-that-are-always-false/": {"date": "2026-12-25", "hash": "56a29bf4563c8552"},
   "/diary/generic-inference-that-matches-tsc/": {"date": "2026-12-25", "hash": "8c6f99f54f042a5a"},
-  "/diary/inferring-type-arguments-in-tsc-order/": {"date": "2026-12-27", "hash": "405ab2cc8ffb30b2"},
+  "/diary/inferring-type-arguments-in-tsc-order/": {"date": "2026-12-27", "hash": "6ca54da39d052134"},
   "/diary/int-map-keys-and-written-literals/": {"date": "2026-12-20", "hash": "86c76e20a4c60d05"},
   "/diary/line-start-paren-and-bracket/": {"date": "2026-12-23", "hash": "d054d00f8037d660"},
   "/diary/react-19-context-and-custom-hooks/": {"date": "2026-12-18", "hash": "fb51a6f47144e0ac"},

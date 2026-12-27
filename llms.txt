@@ -319,6 +319,103 @@ fn main(argv: Array<string>) -> number {
   with `import express { default as app }`. `as` is legal only after `default`;
   renaming an ordinary imported name is still an error.
 
+## The language on one page
+
+The whole language in one program and the rules around it. Read this before
+writing new code; `glyph llms` prints the rules that cause most errors, and the
+sections below give each part in full.
+
+```glyph
+module orders
+
+import std/array
+
+pub type Status =
+  | Pending
+  | Paid({ transaction_id: string })
+  | Cancelled
+
+pub type Order = {
+  id: string,
+  total: number,
+  status: Status,
+  note?: string,
+}
+
+pub fn label(o: Order) -> string {
+  return match o.status {
+    Pending => "pending",
+    Paid({ transaction_id }) => "paid ${transaction_id}",
+    Cancelled => "cancelled",
+  }
+}
+
+pub fn parse_total(s: string) -> Result<number, string> {
+  let n = number.parse(s)?
+  return match n >= 0 {
+    true => Ok(n),
+    false => Err("negative total: ${s}"),
+  }
+}
+
+pub fn first_paid(orders: Array<Order>) -> Option<Order> {
+  return array.find(orders, fn(o) -> bool { return label(o) != "pending" })
+}
+
+pub fn sum(orders: Array<Order>) -> number {
+  let total = 0
+  for o in orders {
+    mut total = total + o.total
+  }
+  return total
+}
+
+pub fn make(id: string) -> Order {
+  let o: Order = {
+    id: id,
+    total: 0,
+    status: Pending,
+  }
+  return o
+}
+```
+
+- **Modules.** Every file starts with `module <name>`. Import a sibling by
+  its module name (`import orders`, then `orders.make("a")`) and the stdlib by
+  path (`import std/array`). `import orders { Order, Paid }` brings names in
+  bare. No relative paths, no `node:` prefix. Only `pub` names are visible
+  outside.
+- **`match` is the only conditional.** No `if`, `else` or `while`: write
+  `match c { true => a, false => b, }`. Every arm and every record field ends
+  with a comma, the last one included.
+- **A `match` over a union names every variant** (E0200). An `else` arm on
+  your own union hides the next variant someone adds.
+- **Mutation starts with `mut`:** `mut x = e`, `mut o.status = Pending`,
+  `mut m[k] = v`, `mut xs.push(v)`. `x = e` is E0008 and `xs.push(v)` without
+  `mut` is E0240. `const` is for module-level values.
+- **Records.** A literal takes its type from the annotation, the parameter or
+  the return type. There is no `Order { ... }` form, no `{ id }` shorthand and
+  no `as` cast; validate unknown data with `Order.parse(v)`, a `Result`. `==`
+  compares values. Comparing types that can never be equal is E0270.
+- **Tagged unions.** One variant per `|` line, at most one payload each.
+  Construct `Paid({ transaction_id: "t1" })`, match `Paid({ transaction_id })`.
+- **`Result` and `Option`** need no import (`Ok`, `Err`, `Some`, `None`). `e?`
+  unwraps an `Ok` or returns the `Err`, inside a function returning a `Result`
+  with the same error type. `Option` has no methods: `match` it or use
+  `option.unwrap_or(o, d)`. A lookup that can miss returns an `Option`
+  (`array.find`, `array.get`); `xs.find(f)` and `xs.at(i)` are E0242.
+- **No null in Glyph's own types.** `Nullable<T>` is for boundary values. Read
+  `note?: string` as `o.note ?? ""` or `option.from_optional(o.note)`.
+- **Spelling.** `bool`, not `boolean`. `&&`, `||` and `!` take `bool` only.
+  `"${x}"` and `+` with a string take only text-like values; a record, union
+  or `Option` there is E0237. One statement per line, no `;`.
+- **Functions.** `fn name(a: T) -> R { ... }`; a lambda is
+  `fn(n: number) -> number { n * 2 }`. Every call to an `async fn` needs
+  `await` (E0238). Loops are `for x in xs`, `for i, x in xs`,
+  `for k, v in record` and `loop { ... }` with `break`.
+- **Entry point.** `fn main(argv: Array<string>) -> number` returns the exit
+  code, and may be `async`.
+
 ## Syntax cheat-sheet
 
 ### Bindings (`let` / `const`) and mutation (`mut`)

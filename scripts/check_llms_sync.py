@@ -49,7 +49,7 @@ AGENTS = ROOT / "AGENTS.md"
 CORE = ROOT / "docs" / "reference" / "agent-guide.md"
 CORE_MARKERS = ("<!-- glyph:topics -->",)
 # What `glyph llms` may print. The CLI suite holds the same limit.
-CORE_LIMIT = 8_192
+CORE_LIMIT = 6_144
 CODE = re.compile(r"\bE\d{4}\b")
 MIRRORS = [ROOT / "llms.txt", ROOT / "web" / "llms.txt"]
 

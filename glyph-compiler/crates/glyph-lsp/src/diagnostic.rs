@@ -810,6 +810,12 @@ fn type_next(err: &TypeError, module_path: &str) -> Option<NextSubject> {
             let (module, name) = declared(err.cause()?)?;
             Some(NextSubject::Shape { module, name })
         }
+        // G729: the type an arm that can never match was written against,
+        // when the scrutinee's type is a declaration.
+        TypeError::ImpossibleArm { .. } => {
+            let (module, name) = declared(err.cause()?)?;
+            Some(NextSubject::Shape { module, name })
+        }
         _ => None,
     }
 }
@@ -958,6 +964,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         }
         T::NonExhaustiveMatch { .. }
         | T::UnfinishedTodo { .. }
+        | T::ImpossibleArm { .. }
         | T::QuestionOutsideResultFn { .. }
         | T::QuestionOnNonResult { .. }
         | T::QuestionErrorTypeMismatch { .. }

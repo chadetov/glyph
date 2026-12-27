@@ -25,6 +25,7 @@ use glyph_resolver::{
     Prelude, PreludeKind, ResolvedModule, ResolvedRef, SymbolId, SymbolKind,
 };
 
+mod arms;
 mod coalesce;
 mod duplicate_names;
 mod element_ref;
@@ -6025,6 +6026,10 @@ impl Assigner<'_> {
                 // arms cover every variant. Walk the scrutinee FIRST so
                 // its type is in `tm`; then look it up.
                 let mut scrutinee_ty = self.tm.get(scrutinee.span()).clone();
+                // G729: arms judged against the scrutinee's own type, before a
+                // union is recovered from them, so an undecided scrutinee says
+                // nothing.
+                let impossible = !absent_scrutinee && self.judge_impossible_arms(&scrutinee_ty, arms);
                 // When the scrutinee's static type is undecidable — an
                 // ambient/external value such as a member access through a
                 // `.d.ts` generic (`state.value`, where the Glyph checker
@@ -6044,7 +6049,13 @@ impl Assigner<'_> {
                         scrutinee_ty = recovered;
                     }
                 }
-                if !absent_scrutinee {
+                if impossible {
+                    // One mistake, one diagnostic (record 148): the arm is
+                    // refused and coverage is not counted. An arm after a
+                    // catch-all is its own mistake and is still reported.
+                    let end = self.coverage_end(&scrutinee_ty);
+                    self.check_arm_reachability(&end, arms);
+                } else if !absent_scrutinee {
                     self.check_match_exhaustiveness(&scrutinee_ty, scrutinee, arms, *span);
                 }
                 for arm in arms {
@@ -26756,7 +26767,11 @@ fn outer() -> string {
     /// A stdlib type the checker does not model has no file to bring into the
     /// build, so the help does not send the reader looking for one. (The
     /// stdlib's string-literal unions are modeled since G294; `Response` is a
-    /// record nobody models, which keeps this path reachable.)
+    /// record nobody models.)
+    ///
+    /// Since G729 a literal arm over `Response` is E0274 before coverage is
+    /// counted, as `l == "debug"` is E0270 and `tsc` refuses the arm
+    /// (TS2678), so the help is read off the error itself.
     #[test]
     fn an_unseen_stdlib_type_says_there_is_nothing_to_make_visible() {
         let errs = errors_of(
@@ -26764,16 +26779,17 @@ fn outer() -> string {
              pub fn rank(l: Response) -> int {\n\
              \x20 return match l {\n    \"debug\" => 1,\n  }\n}\n",
         );
-        match &errs[..] {
-            [e @ TypeError::UnseenMatchType { module, .. }] => {
-                // The declaring module: `http.Response` is `fetch.Response` (D96).
-                assert_eq!(module, "std/fetch");
-                let help = e.help().unwrap();
-                assert!(!help.contains("gen dts"), "{help}");
-                assert!(help.contains("nothing to make visible"), "{help}");
-            }
-            other => panic!("expected one E0232, got {other:?}"),
-        }
+        let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+        assert_eq!(codes, ["E0274"], "{errs:?}");
+        let e = TypeError::UnseenMatchType {
+            type_name: "Response".to_string(),
+            // The declaring module: `http.Response` is `fetch.Response` (D96).
+            module: "std/fetch".to_string(),
+            span: errs[0].span(),
+        };
+        let help = e.help().unwrap();
+        assert!(!help.contains("gen dts"), "{help}");
+        assert!(help.contains("nothing to make visible"), "{help}");
     }
 
     /// The codes a program draws, for comparing a stdlib union against the

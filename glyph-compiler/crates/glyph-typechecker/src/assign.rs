@@ -20673,6 +20673,27 @@ fn bind_candidates(
         // refuse the other arguments against it (record 148).
         (Ty::Fn { is_async: false, .. }, Ty::Fn { is_async: true, .. })
             if matches!(written, Some(Expr::Lambda { is_async: true, .. })) => {}
+        // G880, G733's other direction: a sync lambda written where an
+        // async function is declared gives no candidate through its return,
+        // as `tsc` 6.0.3's `inferFromTypes` infers nothing from a `number`
+        // into `Promise<T>`. A pending return is a promise, and binds what it
+        // settles with. A return the checker cannot read keeps its mark.
+        // D40's E0211 still judges the lambda.
+        (
+            Ty::Fn { is_async: true, params: pparams, return_ty: pret, .. },
+            Ty::Fn { is_async: false, params: aparams, return_ty: aret, .. },
+        ) if matches!(written, Some(Expr::Lambda { is_async: false, .. })) => {
+            for (pp, ap) in pparams.iter().zip(aparams.iter()) {
+                bind_candidates(&pp.ty, &ap.ty, out, keys, reads, !flipped, literal, None);
+            }
+            match aret.as_ref() {
+                Ty::Pending(inner) => bind_candidates(pret, inner, out, keys, reads, flipped, literal, None),
+                undecided if (reads.undecided)(undecided) => {
+                    bind_candidates(pret, undecided, out, keys, reads, flipped, literal, None)
+                }
+                _ => {}
+            }
+        }
         (
             Ty::Fn { params: pparams, return_ty: pret, .. },
             Ty::Fn { params: aparams, return_ty: aret, .. },

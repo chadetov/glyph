@@ -249,3 +249,15 @@ pub async fn site() -> number {\n  let f: fn() -> Rec = fn() { { a: 1, extra: 2,
 pub async fn site() -> number {\n  let g: async fn() -> Rec = async fn() { { a: 1, } }\n  let r = await g()\n  return r.a\n}\n";
     assert_eq!(codes(ok), vec![]);
 }
+
+#[test]
+fn a_sync_lambda_in_an_async_slot_gives_no_candidate() {
+    // G880, G733's other direction. `tsc` 6.0.3 infers nothing from a
+    // `number` into `Promise<T>`, binds `T` to `"s"` and gives one TS2345 at
+    // the lambda, against `() => Promise<"s">`. D40's E0211 is that one
+    // refusal; `"s"` is no longer refused against the lambda's `number`.
+    let src = program("pub fn site() -> string {\n  return g(fn() { 5 }, \"s\")\n}\n");
+    let m = messages(&src);
+    assert_eq!(codes(&src).iter().map(|c| c.0).collect::<Vec<_>>(), ["E0211"], "{m:?}");
+    assert!(m[0].contains("expected `async fn() -> \"s\"`, found `fn() -> number`"), "{m:?}");
+}

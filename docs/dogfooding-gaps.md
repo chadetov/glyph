@@ -24615,7 +24615,7 @@ and is the owner's to confirm.
   }`. Glyph-only (class (b)): `tsc` accepts all three. Breaking: a program
   0.1.270 accepted under full `check` is refused.
 
-- **G880. A sync lambda refused in an async slot still binds the type
+- **G880. [FIXED] A sync lambda refused in an async slot still binds the type
   parameter.** With `fn g<T>(p0: async fn() -> T, p1: T) -> T`, `g(fn() {
   5 }, "s")` draws D40's E0211 at the lambda ("expected `async fn() ->
   number`, found `fn() -> number`") and a second E0211 "expected `number`,
@@ -24629,6 +24629,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.269 (the dev build): the call above draws both
   E0211s under `check --no-tsc`; `tsc` 6.0.3 gives the one TS2345 and types
   the call `"s"`, checked with an exact-identity type.*
+
+  Fixed in 0.1.271. A sync lambda written where an async function is
+  declared now gives the binder its parameters as before and nothing
+  through its return, unless the return is a pending value, which binds
+  what it settles with; a return the checker cannot read keeps its
+  undecided mark. The call above draws the one E0211 at the lambda,
+  "expected `async fn() -> "s"`, found `fn() -> number`", the type `tsc`'s
+  TS2345 names, and `"s"` is no longer refused. D40's verdict on the lambda
+  is unchanged.
 
 - **G881. [FIXED] A record literal inside `Err(...)` in a generic `Result<T, R>`
   slot widens its literal field and is refused.** In the frozen ledger

@@ -1332,7 +1332,12 @@ Glyph: E0204, "the function returns an `int`, where the slot declares
 
 An async lambda written where a sync function is declared is D40's refusal,
 and it gives the call no candidate, so the other arguments are not refused
-against what it returns (G733).
+against what it returns (G733). The other direction is the same: a sync
+lambda written where an async function is declared gives no candidate
+through its return, unless it returns a pending value, which binds what it
+settles with. So `g(fn() { 5 }, "s")` with `fn g<T>(p0: async fn() -> T, p1:
+T) -> T` binds `"s"`, and D40's E0211 at the lambda is the call's one
+refusal, as `tsc` gives one TS2345 there (G880).
 
 ## 6. Operator and comparison results
 

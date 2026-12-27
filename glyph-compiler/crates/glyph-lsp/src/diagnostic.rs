@@ -718,6 +718,134 @@ pub fn from_format_refusal(
     )
 }
 
+/// A test annotation written inside a `///` comment (G885): `@example`, or
+/// `@doc` with a `@run` block below it in the same run of `///` lines.
+///
+/// `///` is reserved for doc comments (D14) and reads as a line comment, so
+/// the test never runs and nothing else says so. A reader who writes the
+/// annotation in the doc-comment habit of Rust or C# gets a green build that
+/// looks like a passing one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommentedTest {
+    /// The `///` comment carrying `@example` or `@doc`, from its first `/`.
+    pub span: Span,
+    pub kind: CommentedTestKind,
+    /// The comment's text after `///`, trimmed: `@example one() == 1`.
+    pub annotation: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommentedTestKind {
+    /// `/// @example ...`.
+    Example,
+    /// `/// @doc ...` with a `@run` in the same run of `///` lines.
+    DocRun,
+}
+
+/// Every `///` comment in `source` that holds a test annotation (G885).
+///
+/// The comments come from the parser, which knows where JSX text and
+/// strings are, so a `///` inside a `@doc` string is not read. A file that
+/// does not parse gives none; its parse error is reported instead.
+pub fn commented_tests(source: &str) -> Vec<CommentedTest> {
+    if !source.contains("///") {
+        return Vec::new();
+    }
+    let (parsed, comments) = glyph_parser::parse_with_comments(source);
+    if parsed.is_err() {
+        return Vec::new();
+    }
+    // The text after `///`, for a comment that is a `///` one. `////` and
+    // longer runs of slashes are ordinary comments, as in Rust.
+    let doc_body = |text: &str| -> Option<String> {
+        let rest = text.strip_prefix("///")?;
+        if rest.starts_with('/') {
+            return None;
+        }
+        Some(rest.trim().to_string())
+    };
+    let starts_with_word = |body: &str, word: &str| {
+        body.strip_prefix(word)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
+    };
+    let line_of = |offset: u32| source[..offset as usize].matches('\n').count();
+    let mut out = Vec::new();
+    for (i, c) in comments.iter().enumerate() {
+        let Some(body) = doc_body(&c.text) else { continue };
+        if starts_with_word(&body, "@example") {
+            out.push(CommentedTest {
+                span: c.span,
+                kind: CommentedTestKind::Example,
+                annotation: body,
+            });
+        } else if starts_with_word(&body, "@doc") {
+            // The run of `///` lines this one opens: each next comment on
+            // the next line.
+            let mut line = line_of(c.span.start);
+            let mut has_run = body.contains("@run");
+            for next in &comments[i + 1..] {
+                let Some(next_body) = doc_body(&next.text) else { break };
+                let next_line = line_of(next.span.start);
+                if next_line != line + 1 {
+                    break;
+                }
+                line = next_line;
+                has_run |= next_body.contains("@run");
+            }
+            if has_run {
+                out.push(CommentedTest {
+                    span: c.span,
+                    kind: CommentedTestKind::DocRun,
+                    annotation: body,
+                });
+            }
+        }
+    }
+    out
+}
+
+/// `E0405`: a test annotation inside a `///` comment (G885). A warning,
+/// because `///` is reserved for doc comments (D14) and the text inside one
+/// is not an error; what is wrong is that the author believes a test runs.
+pub fn from_commented_test(
+    module_path: &str,
+    source: &str,
+    test: &CommentedTest,
+    module: &glyph_ast::Module,
+) -> Diagnostic {
+    let (message, help) = commented_test_text(test);
+    Diagnostic::new(
+        module_path,
+        source,
+        test.span,
+        "E0405",
+        "warning",
+        "lint",
+        message,
+        Some(&help),
+        None,
+        entity_id(module_path, module, test.span.start),
+    )
+}
+
+/// The message and the help of an `E0405`, shared by the terminal and the
+/// structured form so the two say one thing.
+pub fn commented_test_text(test: &CommentedTest) -> (String, String) {
+    match test.kind {
+        CommentedTestKind::Example => (
+            "`@example` inside a `///` comment is not run; write it as an `@example` line above the declaration"
+                .to_string(),
+            format!("drop the `///`, so the line reads `{}`", test.annotation),
+        ),
+        CommentedTestKind::DocRun => (
+            "`@doc` inside a `///` comment is not run; write it as a `@doc` line above the declaration"
+                .to_string(),
+            "write the text as a `@doc \"\"\"...\"\"\"` string above the declaration, so its `glyph @run` blocks run"
+                .to_string(),
+        ),
+    }
+}
+
 pub fn from_resolve_error(
     module_path: &str,
     source: &str,
@@ -1297,6 +1425,11 @@ pub fn project_file_diagnostics_staged(
     // nothing below it.
     if let Some(r) = glyph_db::format_refusal(db, file) {
         out.push(from_format_refusal(module_path, &source, &r, ast));
+    }
+    // A test annotation inside a `///` comment (E0405, G885): a warning
+    // beside the format refusal, since it is a fact about comments too.
+    for t in &commented_tests(&source) {
+        out.push(from_commented_test(module_path, &source, t, ast));
     }
 
     let symbols = glyph_db::module_symbols(db, file);

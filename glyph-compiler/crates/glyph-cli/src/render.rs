@@ -65,6 +65,29 @@ pub fn render_format_refusal(
     )
 }
 
+/// Render an `E0405` (G885), a test annotation inside a `///` comment, as an
+/// ariadne warning under the `lint` stage tag.
+pub fn render_commented_test(
+    path: &str,
+    source: &str,
+    test: &glyph_lsp::diagnostic::CommentedTest,
+    with_color: bool,
+) -> String {
+    let (message, help) = glyph_lsp::diagnostic::commented_test_text(test);
+    build_report(
+        path,
+        source,
+        test.span,
+        "lint",
+        &message,
+        "E0405",
+        Some(&help),
+        None,
+        with_color,
+        Severity::Warning,
+    )
+}
+
 /// Render a `ResolveError` (covers DuplicateName, RelativeImport,
 /// UnresolvedName, UnresolvedModule, UnknownExportedName) as an ariadne
 /// report. `next` is the structured diagnostic's `next` query as a line

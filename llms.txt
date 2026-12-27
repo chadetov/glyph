@@ -2792,6 +2792,7 @@ written. The full catalogue:
 | E0402 | The text after `@example` does not parse as a Glyph expression | Write it as one expression, usually `call(args) == expected` |
 | E0403 | The copy of the project carrying the `@example` and `@doc @run` tests did not compile, so no test ran | Each diagnostic that follows points at the annotation or `@run` line; under `--agent` it is a `compile` failure with a `range` in the source file. The two sides of an example usually disagree on type |
 | E0404 | The tests could not all run: `tsx` is not on `PATH`, the harness could not start, or it exited without a result for every test (`N example(s) not run`) | Install `tsx`, or fix what stopped the harness (often a module it could not load); `--no-test` skips the tests |
+| E0405 | An `@example`, or a `@doc` with a `glyph @run` block, written inside a `///` comment, so it is a comment and never runs (warning; D14, G885) | Drop the `///` so the line is an `@example` annotation above the declaration; `glyph fix` writes it |
 | E0500 | A comment sits where the canonical layout has no place for it (inside an index, a unary or `await` operand, a type annotation, a pattern, or after a call in the middle of a member chain), so `glyph fmt` refuses the file and leaves it unchanged (warning; D14) | Move the comment where the help says, usually above the statement |
 
 ### A diagnostic in the self-correction loop

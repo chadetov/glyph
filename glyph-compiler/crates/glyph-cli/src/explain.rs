@@ -2456,6 +2456,25 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Fix the cause the message names and build again. `--no-test` skips \
             the tests for one invocation when you want the build without them; \
             the result then says the tests were skipped, not that they passed.",
+        "E0405" => "E0405: a test inside a `///` comment (warning)\n\n\
+            `///` is reserved for doc comments (D14), and today it reads as an \
+            ordinary line comment. An `@example` written after `///`, the way \
+            Rust and C# put tests in doc comments, is part of the comment, so \
+            it never runs and the build stays green as if it had passed. The \
+            same goes for a `/// @doc` whose lines hold a `glyph @run` block. \
+            The warning names the line; it does not stop the build.\n\n\
+            Before:  /// @example one() == 1\n\
+             \x20        fn one() -> number {\n\
+             \x20          return 1\n\
+             \x20        }\n\n\
+            After:   @example one() == 1\n\
+             \x20        fn one() -> number {\n\
+             \x20          return 1\n\
+             \x20        }\n\n\
+            `glyph fix` writes the `@example` form: it drops the `///` and \
+            keeps the line where it is. It leaves a `/// @doc` block alone, \
+            since its lines become a `@doc` string by hand. A `////` comment \
+            is not a `///` one and is not read.",
 
         _ => return None,
     };
@@ -3494,6 +3513,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "examples",
         meaning: "The tests could not all run: `tsx` is not on `PATH`, the harness could not start, or it exited without a result for every test (`N example(s) not run`)",
         fix: "Install `tsx`, or fix what stopped the harness (often a module it could not load); `--no-test` skips the tests",
+    },
+    CodeEntry {
+        code: "E0405",
+        phase: "examples",
+        meaning: "An `@example`, or a `@doc` with a `glyph @run` block, written inside a `///` comment, so it is a comment and never runs (warning; D14, G885)",
+        fix: "Drop the `///` so the line is an `@example` annotation above the declaration; `glyph fix` writes it",
     },
     // ----- formatter (E05xx) -----
     CodeEntry {

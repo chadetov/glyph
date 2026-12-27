@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-746 entries, 544 are fixed, 21 are partly fixed, 21 are decided or resolved, and
-160 are open. G144, the D28 boundary cast that never reached the returns a
+746 entries, 545 are fixed, 21 are partly fixed, 21 are decided or resolved, and
+159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24871,7 +24871,7 @@ and is the owner's to confirm.
   or in `main`. A failing example still stops the run. The stored probe is
   deleted with the gap.
 
-- **G885. A `/// @example` is a comment, and nothing says so.** `///
+- **G885. [FIXED] A `/// @example` is a comment, and nothing says so.** `///
   @example one() == 2` above `fn one() -> number { return 1 }` gives no
   diagnostic: `glyph check`, `check --no-tsc`, `glyph build src --out dist`
   and `glyph run src` all exit 0, no example runs and no count of examples
@@ -24889,6 +24889,18 @@ and is the owner's to confirm.
   `check --no-tsc`, `build` and `run src` with no diagnostic and no example
   run. The same on published 0.1.220, 0.1.150 and 0.1.66, so it has been
   silent since the gate first ran in `check`.*
+
+  Fixed in 0.1.275. A `///` comment whose text starts with `@example`, or
+  starts with `@doc` and has a `@run` in the same run of `///` lines, is
+  the warning E0405: "`@example` inside a `///` comment is not run; write
+  it as an `@example` line above the declaration". `glyph check`, `glyph
+  build`, `glyph run`, the editor and `glyph_diagnostics` report it, and
+  the build still passes. `glyph fix` drops the `///` before an
+  `@example`, after which the example above runs and fails as written; it
+  declines a `/// @doc` block, whose lines become a `@doc` string by hand.
+  A `////` comment and text inside a `@doc` string are not read. E0405 has
+  an `--explain` entry and a negative case. The stored probe is deleted
+  with the gap.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

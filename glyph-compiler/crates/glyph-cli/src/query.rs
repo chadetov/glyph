@@ -223,7 +223,7 @@ pub enum QueryCommand {
         #[arg(long, value_name = "PATH")]
         path: Option<String>,
         /// One line per export with its kind, name and signature, instead of
-        /// one line of names per module.
+        /// one line of names per module. Needs `--under`.
         #[arg(long)]
         signatures: bool,
         /// Map only the modules under this path prefix (`ledger`,

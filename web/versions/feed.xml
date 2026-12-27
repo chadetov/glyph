@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.269 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.269/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.269</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.269 infers what an async lambda returns, as tsc infers an async arrow's Promise type, so awaited values are typed and wrong returns are caught.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.268 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.268/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.268</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.240</id>
     <updated>2026-12-23T00:00:00Z</updated>
     <summary>Glyph 0.1.240 reports @example errors at the annotation, ends == on self-referencing records, and types generic functions passed as callbacks.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.239 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.239/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.239</id>
-    <updated>2026-12-23T00:00:00Z</updated>
-    <summary>Glyph 0.1.239 makes a line that starts with ( or [ a new expression, finds every match arm in references, and adds option.map and array.all.</summary>
   </entry>
 </feed>

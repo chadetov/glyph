@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-741 entries, 535 are fixed, 18 are partly fixed, 21 are decided or resolved, and
-167 are open. G144, the D28 boundary cast that never reached the returns a
+741 entries, 535 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+165 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25793,7 +25793,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.269 (the stored probe): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on the call and full `check` refuses it (TS2339 "Property 'n' does not exist on type 'Shape'"); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. The declared-`const` case `let _n = SH.n` also passes `check --no-tsc` and full `check` refuses it with the same TS2339.*
 
-- **G732. A variant arm over an `unknown` scrutinee is not refused.**
+- **G732. [HALF FIXED] A variant arm over an `unknown` scrutinee is not refused.**
   `match U { Circle(k) => .., Empty => .. }` with `const U: unknown` passes
   `check --no-tsc`; the emitted switch reads `.tag` off an `unknown`, and
   `tsc` refuses it (TS18046 "'__m0' is of type 'unknown'"). G381's family.
@@ -25840,6 +25840,13 @@ and is the owner's to confirm.
   apps and `app-v1.1` emit the same TypeScript. In the binding sweep over
   seed 236's 5000 programs, program 1698 moves from different to undecided
   and no program moves into a differing class.
+
+  Marked [HALF FIXED] at 0.1.270. What 0.1.269 fixed is the async-lambda
+  part (G661): a value awaited from an async lambda is no longer `void`.
+  The open half is the entry's own claim: a variant arm over an `unknown`
+  scrutinee still passes `check --no-tsc` where `tsc` gives TS18046, as the
+  probe below shows. It ships with the missed-refusal family (G729, G731,
+  G732, G876), the first release after 0.1.271.
 
   *Reproduced against 0.1.269 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
@@ -25918,7 +25925,7 @@ and is the owner's to confirm.
   and the inference fuzzer's allowlist carries the row (D9, D92, record
   251), held to programs whose `tsc` type the arms do not cover.
 
-- **G735. A `match`'s variant arms give the scrutinee generic call its
+- **G735. [HALF FIXED] A `match`'s variant arms give the scrutinee generic call its
   type.** With `type Shape = Circle(number) | Empty`, `fn g<T>(p0: T) -> T`
   and `loose_arr()` an `extern_ts("any[]")`, `match g(loose_arr()) {
   Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, and hover on the
@@ -25953,7 +25960,9 @@ and is the owner's to confirm.
   The checker half stays open: the arms are still judged against a type the
   program never produced, where `tsc` refuses the `.tag` and `.value` reads.
   Seed 236 programs 1816, 4092, 1537, 3313 and 4324 now classify as
-  `miss-undecided`, and their known rows are removed. Seed 236 program 1117,
+  `miss-undecided`, and their known rows are removed. Marked [HALF FIXED] at
+  0.1.270: the open half is the checker half, scheduled after G841 in
+  phase 2. Seed 236 program 1117,
   `match g(U, Circle(2)) { .. }` with `fn g<T>(p0: Nullable<T>, p1:
   Nullable<T>) -> T`, was the same hover `Shape` filed as G725; it is
   `miss-undecided` on 0.1.246, where `tsc` gives TS18046, and its row is

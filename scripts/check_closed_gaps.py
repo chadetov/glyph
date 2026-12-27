@@ -20,6 +20,12 @@ which is exactly the failure mode.
 
 It cannot catch an entry that was fixed silently, and it says so rather than
 implying the list is now trustworthy.
+
+An entry that says it was fixed and is only partly closed carries `[HALF
+FIXED]`, and then it has to name what is still open ("the open half",
+"stays open", "what remains", ...). A `[HALF FIXED]` entry that claims a fix
+and names no open half is refused, because then it reads as closed and the
+count is wrong the other way. Any other marker is taken as it stands.
 """
 import pathlib
 import re
@@ -32,6 +38,12 @@ CARGO = ROOT / "glyph-compiler" / "Cargo.toml"
 ENTRY = re.compile(r"- \*\*G(\d+)\.\s*(\[[^\]]*\])?")
 # "Closed by 0.1.109", "Fixed in 0.1.110", "closed in 0.1.112"
 CLAIMS_FIX = re.compile(r"\b(?:closed|fixed)\s+(?:by|in)\s+(\d+)\.(\d+)\.(\d+)", re.I)
+# How a `[HALF FIXED]` entry names the part that is still open.
+NAMES_OPEN_HALF = re.compile(
+    r"\b(?:open\s+half|stays?\s+open|still\s+open|remains?\s+open|is\s+open|what\s+remains|remains?|"
+    r"not\s+closed|still\s+(?:answers|says|refuses|passes))\b",
+    re.I,
+)
 
 
 def current() -> tuple[int, int, int]:
@@ -49,21 +61,37 @@ def blocks(text: str) -> dict[int, tuple[str, str]]:
     return out
 
 
-def main() -> int:
-    if not GAPS.exists():
-        print(f"missing {GAPS.relative_to(ROOT)}")
-        return 1
-    cur = current()
-    bad = []
-    for n, (marker, body) in sorted(blocks(GAPS.read_text()).items()):
-        if marker:                      # already carries [FIXED], [HALF FIXED], ...
-            continue
+def findings(text: str, cur: tuple[int, int, int]) -> tuple[list, list]:
+    """Open entries that claim a shipped fix, and `[HALF FIXED]` entries that
+    claim one and name no open half."""
+    bad, half = [], []
+    for n, (marker, body) in sorted(blocks(text).items()):
         m = CLAIMS_FIX.search(body)
+        if marker == "[HALF FIXED]":
+            if m and not NAMES_OPEN_HALF.search(body):
+                half.append(n)
+            continue
+        if marker:                      # already carries [FIXED], [IMPROVED], ...
+            continue
         if not m:
             continue
         ver = tuple(int(g) for g in m.groups())
         if ver <= cur:
             bad.append((n, ".".join(str(v) for v in ver), m.group(0)))
+    return bad, half
+
+
+def main() -> int:
+    if not GAPS.exists():
+        print(f"missing {GAPS.relative_to(ROOT)}")
+        return 1
+    bad, half = findings(GAPS.read_text(), current())
+    if half:
+        print("entries marked [HALF FIXED] that name no open half:")
+        for n in half:
+            print(f"  G{n}: say what is still open (\"the open half: ...\") and which release takes it")
+        if not bad:
+            return 1
 
     if bad:
         print("entries that say they were fixed and carry no marker:")

@@ -32,6 +32,8 @@ jobs:
       - name: Check the dogfooding gap list
         run: |
           python3 scripts/check_gaps.py
+          python3 scripts/check_closed_gaps.py
+          python3 scripts/test_check_closed_gaps.py
           python3 scripts/check_findings_scheduled.py
           python3 scripts/check_plans_fresh.py
 

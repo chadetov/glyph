@@ -16943,7 +16943,7 @@ impl Assigner<'_> {
                 });
             }
         }
-        if !is_void(fr) && !is_void(er) && self.assign_incompatible(fr, er) {
+        if (async_void_return(fr, *fa, er, *ea) || (!is_void(fr) && !is_void(er))) && self.assign_incompatible(fr, er) {
             return Some(FnMismatch::Return {
                 returned: fr.as_ref().clone(),
                 declared: er.as_ref().clone(),
@@ -18948,8 +18948,18 @@ fn definitely_incompatible(found: &Ty, expected: &Ty) -> bool {
 ///   (`value_refusal`), so that one mistake is one diagnostic.
 fn fn_types_incompatible(fr: &Ty, fa: bool, er: &Ty, ea: bool) -> bool {
     fn_kinds_incompatible(fa, er, ea).unwrap_or_else(|| {
-        !is_void(fr) && !is_void(er) && definitely_incompatible(fr, er)
+        async_void_return(fr, fa, er, ea) || (!is_void(fr) && !is_void(er) && definitely_incompatible(fr, er))
     })
+}
+
+/// G878: two async functions where the expected one returns `void` and the
+/// value settles with something else. `tsc` skips a `void` return only for
+/// a sync function; through `Promise` the rule does not reach, and
+/// `Promise<number>` is not `Promise<void>` (TS2322). An async function's
+/// return is read settled (G661), so `async fn() { 5 }` returns `number`
+/// here. A return the checker cannot read, and `never`, are not refused.
+fn async_void_return(fr: &Ty, fa: bool, er: &Ty, ea: bool) -> bool {
+    fa && ea && is_void(er) && !is_void(fr) && ty_is_decidable(fr) && !matches!(fr, Ty::Never)
 }
 
 /// The verdict for two functions of different kinds, `None` when both are
@@ -28517,13 +28527,19 @@ fn label(s: Status) -> string {
             &func(num(), true),
             &func(Ty::Unknown, false)
         ));
-        // Two functions of one kind keep the `void` exemption.
+        // Two sync functions keep the `void` exemption. Two async ones do
+        // not where a value settles into a declared `void` (G878): `tsc`
+        // refuses `() => Promise<number>` as `() => Promise<void>`.
         assert!(!definitely_incompatible(
             &func(num(), false),
             &func(void(), false)
         ));
-        assert!(!definitely_incompatible(
+        assert!(definitely_incompatible(
             &func(num(), true),
+            &func(void(), true)
+        ));
+        assert!(!definitely_incompatible(
+            &func(Ty::Unknown, true),
             &func(void(), true)
         ));
     }

@@ -58,7 +58,7 @@ pub(super) fn undecided(ty: &Ty) -> bool {
 
 impl Assigner<'_> {
     /// The type an operand of `==` is compared as (see the module docs).
-    fn compared_ty(&self, e: &Expr) -> Ty {
+    pub(super) fn compared_ty(&self, e: &Expr) -> Ty {
         let ty = self.tm.get(e.span()).clone();
         if matches!(e, Expr::String { .. }) {
             return ty;

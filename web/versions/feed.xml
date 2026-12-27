@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.274 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.274/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.274</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.274 cuts what an MCP client reads at connect from 17,441 bytes to 9,091, and answers a clean verify in one line instead of 1,348 bytes.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.273 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.273/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.273</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.245</id>
     <updated>2026-12-24T00:00:00Z</updated>
     <summary>Glyph 0.1.245 checks a match for missing cases through any chain of type aliases, including aliases of Option and Result and aliases across modules.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.244</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.244/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.244</id>
-    <updated>2026-12-24T00:00:00Z</updated>
-    <summary>Glyph 0.1.244 makes six compiler messages and query answers say what the program does, adds a warning for a bare function name, and changes no verdict.</summary>
   </entry>
 </feed>

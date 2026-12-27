@@ -1,0 +1,44 @@
+---
+version: 0.1.274
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: An MCP client reads about half as much at connect, and a clean check after an edit answers in one line
+title: A smaller MCP tool listing and agent guide for Glyph
+description: Glyph 0.1.274 cuts what an MCP client reads at connect from 17,441 bytes to 9,091, and answers a clean verify in one line instead of 1,348 bytes.
+related: /mcp/, /agents/, /releases/0.1.273/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its compiler runs as an MCP server, <code>glyph mcp</code>, and everything that server hands a client at connect stays in the model's context for the whole session. This release makes that part smaller, and makes two answers smaller when there is nothing to report.</p>
+            <p>A client reads three things at connect: the server's instructions, the default <code>tools/list</code>, and the guide <code>glyph llms</code> prints. Measured in one project, those came to 17,441 bytes in 0.1.273 and come to 9,091 now:</p>
+<pre><code>                  0.1.273   0.1.274
+instructions        1,936       746
+tools/list          7,509     3,956
+glyph llms          7,996     4,389</code></pre>
+            <p>Each core tool's description is now its one sentence on when to call it, and each argument carries one short line or none. The guide keeps the workflow, a short program, the rules behind the ten most common errors and the errors themselves. The language on one page is still there, unchanged, as a topic of its own, and the guide says to read it before writing new code:</p>
+<pre><code>$ glyph llms --list-topics | head -2
+language           3581  The language on one page
+overview            475  Glyph for agents</code></pre>
+            <p>Asking <code>glyph_map</code> for every signature in the project is refused, with the two requests that answer it. On the 11-module csvql example that answer was 5,040 bytes:</p>
+<pre><code>$ glyph query map --signatures
+glyph query glyph_map: for signatures, name a directory with `under`, or ask `glyph_symbol` for one declaration</code></pre>
+            <p>A clean <code>glyph_verify</code> answers in one line. On csvql's <code>fail.glyph</code>, which 8 modules import, the answer was 1,348 bytes:</p>
+<pre><code>$ glyph query verify --path fail.glyph
+{"checked":9,"clean":true,"not_run":["tsc","E0104","examples"]}</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>Fixed context is paid again on every turn. A client sends the tool schemas, the instructions and the guide with each request, so a byte saved there is saved once per turn for the rest of the session. A long answer an agent asks for early is carried the same way. The whole-project signature map was the biggest of those, and a directory's signatures, or one declaration's, is what an edit needs. A clean verify only has to say it is clean, how much it checked, and what it left to <code>glyph check</code>.</p>
+            <p>None of the cuts removed information. A tool's full text is still in its manual in <code>glyph llms --json</code>, and the language page is one command away.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The argument names stay as they are. Shorter names would have broken the <code>glyph query</code> flags, existing callers and the manual, and the listing reached 4 KB without them. A test now holds the default <code>tools/list</code> to 4 KB, and <code>--all-tools</code>, which lists all eighteen tools, fell from 23,609 bytes to 20,557 under its own budget.</p>
+            <p>The guide is held to 6,144 bytes. It listed every topic of the reference by name, and now points at <code>glyph llms --list-topics</code>, which puts the <code>language</code> topic first. Nine of its ten errors have a rule above them that prevents them. The tenth, E0210, a field the record does not declare, is answered by its own line, which points at the real fields.</p>
+            <p>The instructions keep what the guide does not say: where the guide is, how to update the compiler, and the project root with the rule for relative paths. The workflow moved out of them, since the guide carries it.</p>
+            <p>A verify answer is clean when no file checked has an error or a warning and every project file was read. Anything else gets the full answer, with each diagnostic's <code>next</code> query, as before. No language decision changed and no gap is closed by this release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you run Glyph's MCP server, a session starts with about half the context it used to, and a clean check after an edit costs one line. If your client asked <code>glyph_map</code> for <code>signatures</code> without <code>under</code>, it now gets the refusal above; add <code>under</code> with a directory, or ask <code>glyph_symbol</code> about the one declaration you need. If it read <code>summary.clean</code> from a clean verify, read <code>clean</code> at the top level as well: the full answer still has <code>summary.clean</code>, and <code>glyph query verify</code> exits 0 or 1 by the same test. Your programs check, build and emit exactly as before.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking for the agent surface only. We ran 0.1.273 and 0.1.274 on the same requests: <code>glyph query map --signatures</code> on csvql exits 0 with a 5,040-byte answer under 0.1.273 and exits 2 with the refusal under 0.1.274, and a clean verify changes shape as shown above.</p>
+            <p>No program's verdict changed, also established by running both versions. The 686-unit corpus gives the same exit codes and byte-identical TypeScript. The 32 sample apps and a 78-module application give byte-identical <code>glyph check</code> output with their examples on, 1,304 of them in the application. The type inference fuzzer writes byte-identical reports over 5,000 generated programs at each of two seeds.</p>

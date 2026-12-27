@@ -25952,21 +25952,20 @@ and is the owner's to confirm.
   bound in both rules and in `==`. 36 of the 43 seed 236 known rows leave
   the table (35 literal arms, 1215 among them as E0220 through the
   `Nullable`, and 941's variant arms); seed 1 programs 87 and 538 are
-  refused too. Two parts stay open:
-  - nested positions, scheduled for 0.1.274: a payload literal
-    (`Circle("a")` over `Shape`), `Some("a")` over `Option<number>`, and a
-    record field arm (`{ name: 1, n }`) pass `check --no-tsc`, and full
-    `check` gives TS2678 and TS2367;
-  - a literal arm over a container with an undecided part: seed 236
-    programs 649, 1770, 2424, 3004, 3810, 4071 and 4622 match a string or
-    number arm over `Array<unknown>`, which E0270's relation leaves
-    unjudged (an E0270 never names `unknown`), and `tsc` gives TS2678.
-    Their rows stay until that rule is decided.
+  refused too. A fourth commit judges a primitive or literal against an
+  `Array`, an `Option`, a `Result` or a tagged union whatever is undecided
+  inside it, since the container's kind alone never holds a primitive, in
+  both rules and in `==`, and names the container by its kind; a record
+  with an undecided field stays unjudged. The last seven rows (649, 1770,
+  2424, 3004, 3810, 4071 and 4622, a string or number arm over
+  `Array<unknown>`) leave the table with it. The open half is the nested
+  positions, scheduled for 0.1.274: a payload literal (`Circle("a")` over
+  `Shape`), `Some("a")` over `Option<number>`, and a record field arm (`{
+  name: 1, n }`) pass `check --no-tsc`, and full `check` gives TS2678 and
+  TS2367.
 
   *Reproduced against 0.1.272 (the dev build): the three nested arms pass
-  `check --no-tsc` and full `check` gives TS2678 twice and TS2367; seed
-  236 program 649 passes `check --no-tsc` and `tsc` gives TS2678 "Type
-  'string' is not comparable to type 'unknown[]'".*
+  `check --no-tsc` and full `check` gives TS2678 twice and TS2367.*
 - **G731. A field read on a tagged union passes.** With `type Shape =
   Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes
   `check --no-tsc`, and so does `g(loose(), SH).n` where a generic call

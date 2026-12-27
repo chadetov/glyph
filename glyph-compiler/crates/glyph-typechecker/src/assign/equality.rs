@@ -38,6 +38,11 @@ use crate::pending::expr_source;
 use crate::ty::{ty_display, Ty};
 use crate::TypeError;
 
+/// A primitive or a string literal type: a value no container holds.
+fn primitive_like(ty: &Ty) -> bool {
+    matches!(ty, Ty::Prim(_) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_))
+}
+
 /// Whether `ty` holds a part the checker cannot judge a comparison by.
 pub(super) fn undecided(ty: &Ty) -> bool {
     match ty {
@@ -72,16 +77,60 @@ impl Assigner<'_> {
     /// A side that is one of the body's own bounded type parameters is read
     /// as its bound first (record 360, F3); an unbounded one stays a
     /// parameter, which is not judged.
+    ///
+    /// A part the checker cannot decide leaves the pair unjudged, with one
+    /// exception (record 361): a primitive or literal against an `Array`, an
+    /// `Option`, a `Result` or a tagged union is refused whatever is
+    /// undecided inside the container, since the container's kind alone
+    /// never holds a primitive. A structural record is not such a kind: a
+    /// string fits `{ length: number }`.
     pub(super) fn never_equal(&self, a: &Ty, b: &Ty) -> bool {
         let (a, b) = (&self.read_through_bound(a), &self.read_through_bound(b));
         let (ae, be) = (self.expand_transparent(a), self.expand_transparent(b));
         if undecided(&ae) || undecided(&be) {
-            return false;
+            let kind_decides = |prim: &Ty, other: &Ty| {
+                primitive_like(prim) && !undecided(prim) && self.container_kind(other).is_some()
+            };
+            return kind_decides(&ae, &be) || kind_decides(&be, &ae);
         }
         if self.nullable_of(&ae, &be) || self.nullable_of(&be, &ae) {
             return false;
         }
         self.assign_incompatible(a, b) && self.assign_incompatible(b, a)
+    }
+
+    /// The name of the container kind `ty` is, when that kind alone never
+    /// holds a primitive: `Array`, `Option`, `Result`, or a tagged union's
+    /// own name. `None` for anything else, a structural record and a
+    /// `Nullable` included.
+    pub(super) fn container_kind(&self, ty: &Ty) -> Option<String> {
+        let ty = self.expand_transparent(ty);
+        if let Some((name @ ("Array" | "Option" | "Result"), _)) = self.prelude_container(&ty) {
+            return Some(name.to_string());
+        }
+        if let Some((name, _)) = self.prelude_union(&ty) {
+            return Some(name.to_string());
+        }
+        if matches!(ty, Ty::Union { .. }) {
+            return Some(crate::display_ty(&ty));
+        }
+        if self.required_variants(&ty).is_some() {
+            let (base, _) = super::split_type_app(&ty);
+            return Some(crate::display_ty(base));
+        }
+        None
+    }
+
+    /// How a diagnostic names an operand or a scrutinee of type `ty`: by
+    /// its container kind when a part of it is undecided, so a message never
+    /// prints `unknown` or `?` as if it were known.
+    pub(super) fn judged_display(&self, ty: &Ty, shown: String) -> String {
+        if undecided(&self.expand_transparent(ty)) {
+            if let Some(kind) = self.container_kind(ty) {
+                return kind;
+            }
+        }
+        shown
     }
 
     /// E0270 on `left == right` or `left != right`.
@@ -99,7 +148,8 @@ impl Assigner<'_> {
             Ty::Param { .. } => crate::display_ty(t),
             _ => ty_display(t),
         };
-        let (mut left_ty, mut right_ty) = (shown(&lt), shown(&rt));
+        let (mut left_ty, mut right_ty) =
+            (self.judged_display(&lt, shown(&lt)), self.judged_display(&rt, shown(&rt)));
         if left_ty == right_ty {
             let qualified = |t: &Ty, shown: String| match t {
                 Ty::Imported { module, name } => format!("{}::{name}", module.as_str()),
@@ -451,14 +501,30 @@ mod tests {
         assert_eq!(e0270("x: bigint, y: number", "x == y").len(), 1);
     }
 
-    /// No E0270 names an unbounded type parameter or `unknown` (record 297
-    /// §3.2). A bounded one is compared as its bound since record 360.
+    /// No E0270 is refused on a part the checker cannot decide (record 297
+    /// §3.2), unless the container's kind alone decides it (record 361): a
+    /// string against an `Array`, an `Option` or a `Result` with an
+    /// undecided element is refused, and named by the container's kind, never
+    /// as `unknown`, `?` or `T`. A record with an undecided field, a
+    /// `Nullable` of `unknown`, two containers and a bare parameter are not
+    /// judged.
     #[test]
     fn no_refusal_names_a_parameter_or_unknown() {
         let body = "pub fn f<T, K: unknown>(t: T, k: K, u: unknown, xs: Array<T>, ys: Array<unknown>, s: string, \
-                    o: Option<T>, n: Nullable<unknown>) -> bool {\n  \
-                    return t == s && k == s && u == s && xs == ys && ys == s && o == s && n == s && xs == s\n}\n";
+                    o: Option<T>, n: Nullable<unknown>, r: { v: T, }) -> bool {\n  \
+                    return t == s && k == s && u == s && xs == ys && n == s && r == s\n}\n";
         assert!(e0270_in(body).is_empty(), "{:?}", e0270_in(body));
+        let kinds = "pub fn f<T>(xs: Array<T>, ys: Array<unknown>, s: string, o: Option<T>, \
+                     res: Result<unknown, string>) -> bool {\n  \
+                     return ys == s && o == s && xs == s && res == 1\n}\n";
+        let errs = e0270_in(kinds);
+        assert_eq!(errs.len(), 4, "{errs:?}");
+        for e in &errs {
+            let m = e.to_string();
+            assert!(!m.contains("unknown") && !m.contains('?') && !m.contains("`T`"), "{m}");
+        }
+        assert!(errs[0].to_string().starts_with("`ys` is an `Array`"), "{}", errs[0]);
+        assert!(errs[1].to_string().starts_with("`o` is an `Option`"), "{}", errs[1]);
     }
 
     /// G826 (record 307a). Two declared records of one shape are refused by

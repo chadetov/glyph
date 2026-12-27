@@ -31,23 +31,7 @@
           "glyph check: 3 error(s) across 1 module(s)"
         ]
       }
-    },
-    {
-      "kind": "fuzz",
-      "args": [
-        "--seed",
-        "236",
-        "--only",
-        "649"
-      ],
-      "expect": {
-        "contains": [
-          "seed 236, program 649 (p000649)",
-          "  Glyph (check --no-tsc):\n    (none: accepted)\n  tsc --strict (on the emitted program):\n    TS2678 [tsc] line 73:3: Type 'string' is not comparable to type 'unknown[]'.",
-          "  hover at line 73, column 19 (the generic call): \"Array<unknown>\""
-        ]
-      }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): the nested arms `Circle(\"a\")` over `Shape`, `Some(\"a\")` over `Option<number>` and `{ name: 1, n }` over a record pass `check --no-tsc`, and full `check` gives TS2678 twice and TS2367; seed 236 program 649 (a string arm over `Array<unknown>`) passes `check --no-tsc` and `tsc` gives TS2678; it reproduces with `python3 scripts/fuzz_inference.py --seed 236 --only 649`."
+  "stamp": "Reproduced against {version} (the stored probe): the nested arms `Circle(\"a\")` over `Shape`, `Some(\"a\")` over `Option<number>` and `{ name: 1, n }` over a record pass `check --no-tsc`, and full `check` gives TS2678 twice and TS2367."
 }

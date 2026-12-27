@@ -27,8 +27,13 @@
 //! the emitted `.tag` read (TS2339), except over a record that happens to
 //! have `tag` and `value` fields, which is refused here alone (class b).
 //!
+//! A scrutinee that is one of the body's own bounded type parameters is
+//! judged as its bound, for both rules, as `tsc` judges `case "a"` over a
+//! `T extends number` (TS2678); `==` reads it the same way (record 360).
+//!
 //! Not judged: a scrutinee the checker does not type, `unknown`, a type
-//! parameter and a pending value, exactly what E0270 leaves alone. A `match`
+//! parameter with no bound and a pending value, exactly what E0270 leaves
+//! alone. A `match`
 //! with a refused arm gets no coverage error, so the one mistake is reported
 //! once (record 148).
 
@@ -98,6 +103,7 @@ impl Assigner<'_> {
     /// primitive is a union whatever its parts are. A type from a module this
     /// compile cannot read is not judged.
     fn not_a_union(&self, scrutinee: &Ty) -> bool {
+        let scrutinee = &self.read_through_bound(scrutinee);
         let inner = self.nullable_inner(scrutinee).unwrap_or_else(|| scrutinee.clone());
         if !matches!(self.imported_type_visibility(&inner), ImportedTypeVisibility::Visible) {
             return false;
@@ -274,6 +280,10 @@ mod tests {
         }
         let generic = codes("pub fn f<T>(x: T) -> number { return match x { \"a\" => 0, else => 1, } }");
         assert_eq!(generic, Vec::<&str>::new());
+        let bounded_unknown = codes("pub fn f<T: unknown>(x: T) -> number { return match x { \"a\" => 0, else => 1, } }");
+        assert_eq!(bounded_unknown, Vec::<&str>::new());
+        let bounded_string = codes("pub fn f<T: string>(x: T) -> number { return match x { \"a\" => 0, else => 1, } }");
+        assert_eq!(bounded_string, Vec::<&str>::new());
         let nullable = codes("pub fn f(x: Nullable<unknown>) -> number { return match x { \"a\" => 0, else => 1, } }");
         assert_eq!(nullable, Vec::<&str>::new());
     }
@@ -352,6 +362,19 @@ mod tests {
         // A head no union in scope declares is the resolver's E0103 alone.
         let unresolved = codes("pub fn f(x: Rec) -> number { return match x { Square(k) => k, else => 1, } }");
         assert!(!unresolved.contains(&"E0274"), "{unresolved:?}");
+    }
+
+    /// A bounded type parameter is judged as its bound by the arm rule and by
+    /// `==` alike (record 360, F3): `"a"` over `T: number` is refused, as
+    /// `tsc` refuses `case "a"` there (TS2678), and so is `t == "a"`.
+    #[test]
+    fn a_bounded_type_parameter_is_judged_as_its_bound() {
+        assert_eq!(codes("pub fn f<T: number>(x: T) -> number { return match x { \"a\" => 0, else => 1, } }"), ["E0274"]);
+        assert_eq!(codes("pub fn f<T: number>(x: T) -> bool { return x == \"a\" }"), ["E0270"]);
+        assert_eq!(codes("pub fn f<T: Rec>(x: T) -> number { return match x { Circle(k) => k, else => 1, } }"), ["E0274"]);
+        assert_eq!(codes("pub fn f<T: Shape>(x: T) -> number { return match x { Circle(k) => k, else => 1, } }"), Vec::<&str>::new());
+        let errs = errors_of("pub fn f<T: number>(x: T) -> number { return match x { \"a\" => 0, else => 1, } }");
+        assert_eq!(errs[0].to_string(), "the arm `\"a\"` can never match a value of type `T`");
     }
 
     /// G305 through a `Nullable`: `"c"` over `Nullable<Mode>` is E0220 with

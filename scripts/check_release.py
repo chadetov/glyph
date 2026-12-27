@@ -19,6 +19,14 @@ fresh checkout has nothing to check. Adding them there would fail every release
 for a reason that has nothing to do with the release. The freshness this
 protects is local: a binary on this machine older than the code on this machine.
 
+Measuring a release against the applications (the 32 under examples/apps and
+any frozen application) is done with their `@example` tests on: plain `glyph
+check`, never `--no-test`, with each application's example pass count reported
+beside its diagnostics. `--no-test` skips Glyph's own check of example code, and
+a false refusal in an example went unseen for fifteen releases that way (G881).
+A change in an example result stops a release the same way a changed diagnostic
+does.
+
 Usage:
     python3 scripts/check_release.py            # every gate
     python3 scripts/check_release.py --suite    # and run the test suite first

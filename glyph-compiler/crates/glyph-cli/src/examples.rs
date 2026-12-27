@@ -400,6 +400,14 @@ pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
         // Each side is the author's own text (G808), so a diagnostic the
         // build raises in it is carried back to the annotation. The copy's
         // prefix is the file byte for byte, so a span there needs no mapping.
+        //
+        // An equality is compiled as the comparison the author wrote,
+        // `(L) == (R)`, so its sides are checked as the operands of `==` are
+        // in a function body: a read that may be absent stands there (D102),
+        // and two sides that cannot hold the same value are E0270. The
+        // harness then asserts the comparison is `true`. `==` is value
+        // equality (D42), so the result is the one the structural comparison
+        // of the two sides gave.
         for (i, case) in fe.cases.iter().enumerate() {
             let prefix = if case.awaits { "async " } else { "" };
             let start = text.len() as u32;
@@ -410,17 +418,14 @@ pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
             let l_at = text.len() as u32;
             text.push_str(&case.left.text);
             shift_into(&mut pieces, &case.left.pieces, l_at);
-            text.push_str("), rhs: (");
-            let r_at = text.len() as u32;
-            match &case.right {
-                Some(right) => {
-                    text.push_str(&right.text);
-                    shift_into(&mut pieces, &right.pieces, r_at);
-                }
-                None => text.push_str("true"),
+            if let Some(right) = &case.right {
+                text.push_str(") == (");
+                let r_at = text.len() as u32;
+                text.push_str(&right.text);
+                shift_into(&mut pieces, &right.pieces, r_at);
             }
             let body_end = text.len() as u32;
-            text.push_str(") }\n}\n");
+            text.push_str("), rhs: true }\n}\n");
             tests.push(WrittenTest::new(
                 &case.decl,
                 glyph_db::TestContext::Example,
@@ -1567,7 +1572,7 @@ fn double(n: number) -> number { return n * 2 }
         assert_eq!(case.right.as_ref().unwrap().text, " 4");
         let base = source.len() as u32;
         let l_at = base + 10;
-        let r_at = l_at + case.left.text.len() as u32 + 9;
+        let r_at = l_at + case.left.text.len() as u32 + 6;
         let mut pieces = Ok(Vec::new());
         shift_into(&mut pieces, &case.left.pieces, l_at);
         shift_into(&mut pieces, &case.right.as_ref().unwrap().pieces, r_at);
@@ -1575,7 +1580,7 @@ fn double(n: number) -> number { return n * 2 }
         let t = WrittenTest::new("twice", glyph_db::TestContext::Example, 1, (l_at, end), pieces, (base, end + 5), case.at);
         let (s, e) = t.region.map(l_at, end).expect("both ends are in copied text");
         assert_eq!(&source[s as usize..e as usize], "twice(2) == 4");
-        assert_eq!(t.region.map(l_at + 9, r_at), None, "the scaffolding between the sides is not copied text");
+        assert_eq!(t.region.map(l_at + 9, r_at - 1), None, "the scaffolding between the sides is not copied text");
         assert_eq!(&source[case.at.0 as usize..case.at.1 as usize], "@example twice(2) == 4");
     }
 }

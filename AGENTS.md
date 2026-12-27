@@ -237,6 +237,15 @@ Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded
 diagnostics.
 
+A relative path in a tool argument resolves against the project root, and the
+paths in answers are relative to it. The server places the root when it starts:
+`glyph mcp ROOT` (or `--root ROOT`), else the nearest directory at or above
+where it started whose `package.json` has a `"glyph"` key, else the one such
+project below it. Its connect-time instructions name the root, and a relative
+path that names nothing under it is refused with the reason. From the command
+line, `glyph query ... --path` is relative to the shell's current directory
+instead, or to `--root` when one is given.
+
 Without an MCP client, `glyph query` asks the same tools from the command line
 and prints the same JSON: one verb per tool, taking the tool's own arguments as
 flags.

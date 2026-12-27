@@ -310,6 +310,9 @@ fn load(
 /// live project databases, most-recently-used first.
 pub struct Server {
     root: PathBuf,
+    /// How `root` was chosen, which is what a refusal of a path it cannot
+    /// place explains (G863).
+    placement: Placement,
     projects: Vec<Project>,
     /// Texts read in place of the files on disk, keyed by canonical path.
     /// Empty except while `glyph_refactor` verifies a patched tree in memory.
@@ -339,6 +342,7 @@ impl Server {
     pub fn new(root: PathBuf) -> Self {
         Self {
             root: canonical_root(root),
+            placement: Placement::Caller,
             projects: Vec::new(),
             overlay: BTreeMap::new(),
             sink: None,
@@ -350,6 +354,7 @@ impl Server {
     fn with_event_sink(root: PathBuf, sink: EventSink) -> Self {
         Self {
             root: canonical_root(root),
+            placement: Placement::Caller,
             projects: Vec::new(),
             overlay: BTreeMap::new(),
             sink: Some(sink),
@@ -385,11 +390,170 @@ impl Server {
     }
 }
 
-/// Run the MCP server over stdio until stdin closes. `root` is the project root
-/// used for workspace queries (references, symbols) and to resolve relative file
-/// paths in tool arguments.
-pub fn run_stdio(root: PathBuf) {
-    let mut server = Server::new(root);
+/// How the server's root was chosen when it started (G863).
+///
+/// Every tool resolves a relative path against the server's root and reports
+/// paths relative to it, so the root is the one thing an agent has to agree
+/// with the server about. The tool schemas call it the project root. Before
+/// G863 it was whatever directory the server happened to start in, so a server
+/// started in the project's parent refused `src/main.glyph`, the path the
+/// schema told the agent to send.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Placement {
+    /// Built by a caller that chose the root itself: `glyph query`, whose
+    /// `--path` stays relative to the shell's directory (or `--root`), and the
+    /// unit tests. Nothing is explained, since the caller made the choice.
+    Caller,
+    /// `glyph mcp ROOT` or `glyph mcp --root ROOT`.
+    Argument,
+    /// The nearest directory at or above the starting directory holding a
+    /// `package.json` with a `"glyph"` key, the marker every other command
+    /// reads (D41).
+    Marked { started: PathBuf },
+    /// The one marked project below the starting directory, which holds no
+    /// marker itself and none above it.
+    Below { started: PathBuf },
+    /// The starting directory, which holds this many marked projects below it,
+    /// so no one of them is the root.
+    Several { count: usize },
+    /// The starting directory, with no marker at, above or below it.
+    Unmarked,
+}
+
+/// Choose the server's root from where it started, the way the CLI places a
+/// project (G863).
+///
+/// `explicit` is the root the command line named, and it wins. Otherwise the
+/// nearest `package.json` with a `"glyph"` key at or above `cwd` marks the
+/// root, the climb stopping after a directory that holds `.git` as
+/// `marked_root_for` does. With no marker above, a single marked project below
+/// is the root, which is the case of a server started in a project's parent.
+/// With several below, or none anywhere, the starting directory stays the
+/// root, and a relative path that names nothing under it is refused with the
+/// reason (`Server::place_paths`).
+pub(crate) fn place_root(explicit: Option<PathBuf>, cwd: &Path) -> (PathBuf, Placement) {
+    if let Some(root) = explicit {
+        let root = if root.is_absolute() { root } else { cwd.join(root) };
+        return (canonical_root(root), Placement::Argument);
+    }
+    let cwd = canonical_root(cwd.to_path_buf());
+    let mut dir = Some(cwd.as_path());
+    while let Some(d) = dir {
+        if crate::marked_project_src(d).is_some() {
+            return (d.to_path_buf(), Placement::Marked { started: cwd.clone() });
+        }
+        if d.join(".git").exists() {
+            break;
+        }
+        dir = d.parent();
+    }
+    let mut below = Vec::new();
+    marked_projects_below(&cwd, &mut below);
+    match below.len() {
+        0 => (cwd, Placement::Unmarked),
+        1 => {
+            let root = below.remove(0);
+            (root, Placement::Below { started: cwd })
+        }
+        count => (cwd, Placement::Several { count }),
+    }
+}
+
+/// Marked project directories below `dir`, skipping what the project walk
+/// skips (dot directories, `target/`, `node_modules/`). It stops at two, since
+/// `place_root` only asks whether there is exactly one.
+fn marked_projects_below(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut dirs: Vec<PathBuf> = entries
+        .flatten()
+        .filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false))
+        .map(|e| e.path())
+        .collect();
+    dirs.sort();
+    for path in dirs {
+        if out.len() >= 2 {
+            return;
+        }
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if name.starts_with('.') || name == "target" || name == "node_modules" {
+            continue;
+        }
+        if crate::marked_project_src(&path).is_some() {
+            out.push(path.clone());
+        }
+        marked_projects_below(&path, out);
+    }
+}
+
+impl Server {
+    /// A server whose root was placed from where it started (G863).
+    fn placed(explicit: Option<PathBuf>, cwd: &Path) -> Self {
+        let (root, placement) = place_root(explicit, cwd);
+        let mut server = Self::new(root);
+        server.placement = placement;
+        server
+    }
+
+    /// Where the root came from, in words, for the connect-time instructions
+    /// and for a refused path. `None` for a root the caller chose.
+    fn placement_reason(&self) -> Option<String> {
+        let shown = |p: &Path| p.display().to_string();
+        Some(match &self.placement {
+            Placement::Caller => return None,
+            Placement::Argument => "the root this server was started with".to_string(),
+            Placement::Marked { started } if *started == self.root => {
+                "the directory this server started in, which holds a `package.json` with a `\"glyph\"` key".to_string()
+            }
+            Placement::Marked { started } => format!(
+                "the nearest directory holding a `package.json` with a `\"glyph\"` key at or above {}, where this server started",
+                shown(started)
+            ),
+            Placement::Below { started } => format!(
+                "the one Glyph project (a `package.json` with a `\"glyph\"` key) below {}, where this server started",
+                shown(started)
+            ),
+            Placement::Several { .. } => "the directory this server started in, which holds more than one Glyph project (a `package.json` with a `\"glyph\"` key), so no one of them is the root. Start the server with `--root <project>` to make paths relative to one project".to_string(),
+            Placement::Unmarked => "the directory this server started in. No `package.json` with a `\"glyph\"` key is at, above or below it. Start the server with `--root <project>` to make paths relative to a project".to_string(),
+        })
+    }
+
+    /// Refuse a relative path that names nothing under the root, before any
+    /// tool reads it, saying which root it was resolved against and why that
+    /// root (G863). A root the caller chose is left to each tool's own
+    /// refusal, so `glyph query` answers as it always has.
+    fn place_paths(&self, args: &Value) -> Result<(), String> {
+        let Some(reason) = self.placement_reason() else {
+            return Ok(());
+        };
+        let mut raws: Vec<&str> = Vec::new();
+        if let Some(p) = args.get("path").and_then(|v| v.as_str()) {
+            raws.push(p);
+        }
+        if let Some(ps) = args.get("paths").and_then(|v| v.as_array()) {
+            raws.extend(ps.iter().filter_map(|v| v.as_str()));
+        }
+        for raw in raws {
+            if Path::new(raw).is_absolute() || self.root.join(raw).exists() {
+                continue;
+            }
+            return Err(format!(
+                "cannot place `{raw}`: nothing at that path under {}, the project root relative paths resolve against. It is {reason}. Send a path relative to that root, or an absolute path.",
+                self.root.display()
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Run the MCP server over stdio until stdin closes.
+///
+/// `explicit` is the root named on the command line; without one the root is
+/// placed from `cwd` (`place_root`). Workspace queries (references, symbols)
+/// range over it, and every tool resolves a relative path against it.
+pub fn run_stdio(explicit: Option<PathBuf>, cwd: &Path) {
+    let mut server = Server::placed(explicit, cwd);
     let stdin = io::stdin();
     let stdout = io::stdout();
     let mut out = stdout.lock();
@@ -432,7 +596,7 @@ fn handle(req: &Value, server: &mut Server) -> Option<Value> {
     let method = req.get("method")?.as_str()?;
     let id = req.get("id").cloned();
     match method {
-        "initialize" => Some(ok(id?, initialize_result())),
+        "initialize" => Some(ok(id?, initialize_result(server))),
         "tools/list" => Some(ok(id?, json!({ "tools": tool_specs() }))),
         "resources/list" => Some(ok(id?, json!({ "resources": resource_list() }))),
         "resources/read" => {
@@ -566,7 +730,18 @@ pub fn resource_read(uri: &str) -> Option<Value> {
     Some(json!({ "uri": uri, "mimeType": "text/markdown", "text": text }))
 }
 
-fn initialize_result() -> Value {
+fn initialize_result(server: &Server) -> Value {
+    // The root goes in front of the agent at connect time, beside the rest of
+    // the instructions, since every path it sends and reads is relative to it
+    // (G863).
+    let instructions = match server.placement_reason() {
+        Some(reason) => format!(
+            "{}\n\nThe project root is {}: {reason}. A relative path in a tool argument resolves against it, and the paths in answers are relative to it. From the command line, `glyph query ... --path` is relative to the shell's current directory instead, or to `--root` when one is given.",
+            instructions(),
+            server.root.display()
+        ),
+        None => instructions().to_string(),
+    };
     json!({
         "protocolVersion": PROTOCOL_VERSION,
         "capabilities": {
@@ -574,7 +749,7 @@ fn initialize_result() -> Value {
             "resources": { "listChanged": false, "subscribe": false }
         },
         "serverInfo": { "name": "glyph-mcp", "version": env!("CARGO_PKG_VERSION") },
-        "instructions": instructions(),
+        "instructions": instructions,
     })
 }
 
@@ -635,9 +810,13 @@ const RELATIONS_MANUAL: &str = "The vocabulary is closed and holds five names, e
 ///
 /// Keyed by tool name, so a caller that read a `tools/list` entry and wants the
 /// rest joins the two on the name it already has.
+/// How a path in a tool argument is read, stated once for every tool (G863).
+const PATHS_MANUAL: &str = "A relative path in any tool argument resolves against the project root, and every path in an answer is relative to it. The server places the root when it starts: the root it was given (`glyph mcp ROOT` or `--root ROOT`), else the nearest directory at or above where it started whose `package.json` has a `\"glyph\"` key, else the one such project below that directory, else that directory itself. It names the root and why in its connect-time instructions. A relative path that names nothing under the root is refused with the root and the reason, before any tool reads it. From the command line, `glyph query ... --path` is relative to the shell's current directory instead, or to `--root` when one is given.";
+
 pub fn tool_manual() -> Value {
     json!({
         "relations": RELATIONS_MANUAL,
+        "paths": PATHS_MANUAL,
         "tools": {
             "glyph_diagnostics": { "answer": DIAGNOSTICS_MANUAL },
             "glyph_hover": { "answer": HOVER_MANUAL },
@@ -711,15 +890,20 @@ pub fn tool_specs() -> Value {
     specs
 }
 
+/// The sentence every path-taking argument carries, so an agent reads the
+/// difference between the server and the command line where it writes the
+/// path (G863).
+pub const PATH_RULE: &str = "A relative path resolves against the project root the server reports at connect; `glyph query ... --path` is relative to the shell's current directory instead, or to `--root` when one is given.";
+
 /// The catalogue before the [`TOOL_WHEN`] sentences are put in front.
 fn tool_specs_body() -> Value {
-    let file = json!({ "type": "string", "description": "Path to a .glyph file, relative to the project root or absolute." });
+    let file = json!({ "type": "string", "description": format!("Path to a .glyph file, relative to the project root or absolute. {PATH_RULE}") });
     let line = json!({ "type": "integer", "description": "0-based line number." });
     let assignable_from = json!({ "type": "string", "description": "The value's type. A type, either as `module::name` addressing a type declaration of this project or as a Glyph type expression written as it would appear in an annotation in the file at `path` (`string`, `int`, `Nullable<int>`, `Option<Order>`, `Array<string>`, `{ id: string }`, `fn(number) -> bool`). One line." });
     let assignable_to = json!({ "type": "string", "description": "The declared type the value would go into. A type, either as `module::name` addressing a type declaration of this project or as a Glyph type expression written as it would appear in an annotation in the file at `path` (`string`, `int`, `Nullable<int>`, `Option<Order>`, `Array<string>`, `{ id: string }`, `fn(number) -> bool`). One line." });
     let character = json!({ "type": "integer", "description": "0-based character offset (UTF-16 code units)." });
     let signature_type = json!({ "type": "string", "description": "A Glyph function type, written as an annotation would be: `fn(string) -> string`, `fn(Array<number>) -> number`, `async fn(Order) -> Result<Receipt, string>`, or the name of a `type` declared as one. Names resolve in the scope of the file at `path`." });
-    let signature_path = json!({ "type": "string", "description": "Optional. The file whose scope the query is written in, as you would write the annotation there. Needed for a type this project declares, and what `importable_from_scope` is answered for." });
+    let signature_path = json!({ "type": "string", "description": format!("Optional. The file whose scope the query is written in, as you would write the annotation there. Needed for a type this project declares, and what `importable_from_scope` is answered for. {PATH_RULE}") });
     let signature_limit = json!({ "type": "integer", "description": "Optional, default 50. The most matches to list; `totals` counts all of them." });
     let name = json!({ "type": "string", "description": "Name of a top-level declaration, a tagged-union variant, or an imported binding in that file. Addresses the symbol itself, so the answer stays about the same symbol when declarations above it are added or removed. A local binding has no name; address one by position. A record field is addressed as `Record.field` (`User.email`), with the record named the way the file at `path` names it: a bare field name is not an address, since two records in one module can each declare a field of that name. The field form reads a different relation, `FIELD_ACCESS`, and answers a different shape." });
     let type_name = json!({ "type": "string", "description": "Name of a tagged union, as the file at `path` names it: one it declares, one it imports, or a prelude or stdlib union (`Result`, `Option`, `fs.ErrorKind`). The module the name resolves to is what picks out one declaration when several modules declare the same name." });
@@ -779,10 +963,10 @@ fn tool_specs_body() -> Value {
     let refactor_flag = json!({ "type": "boolean" });
     let refactor_text = json!({ "type": "string" });
     let refactor_index = json!({ "type": "integer", "minimum": 1 });
-    let impact_path = json!({ "type": "string", "description": "Optional. A file in the project the entity belongs to, which is only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. With one project under the root it is worked out from the root itself." });
+    let impact_path = json!({ "type": "string", "description": format!("Optional. A file in the project the entity belongs to, which is only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. With one project under the root it is worked out from the root itself. {PATH_RULE}") });
     let proposed_variant = json!({ "type": "string", "description": "Optional. The name of a variant you are about to add to this union. Sending it makes the answer about that edit: every site carries a `consequence` beside its state, and a name the union already has is refused rather than answered." });
     let symbol_entity = json!({ "type": "string", "description": "The symbol's `module::name` identity (`orders::OrderStatus`), the same one a diagnostic, `glyph_references` and `glyph_impact` report. Send this or a position, never both. A record field (`module::Record.field`) is not an address here: ask for the record and read the field out of `fields`." });
-    let symbol_path = json!({ "type": "string", "description": "With a position, the file the position is in. With `entity`, optional, and only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each." });
+    let symbol_path = json!({ "type": "string", "description": format!("With a position, the file the position is in. With `entity`, optional, and only needed when the server was started above more than one project, since a bare `module::name` names a different declaration in each. {PATH_RULE}") });
     let dependency_entity = json!({ "type": "string", "description": "The declaration whose own dependencies you are asking about, as `module::name` (`checkout::announce`), the same identity a diagnostic, `glyph_references` and `glyph_impact` report. A record field is not an address here: ask about the record." });
     let dependency_relations = json!({
         "type": ["string", "array"],
@@ -791,11 +975,11 @@ fn tool_specs_body() -> Value {
     });
     let dependency_depth = json!({ "type": "integer", "description": "Optional, counting hops from the entity, default 1. Exact at hop 1, since every edge sits inside the declaration's own extent; 2 or more is answered rather than refused, with `next_query` naming the one-call-per-root question that would be exact." });
     let export_module = json!({ "type": "string", "description": "The module path as an `import` spells it (`orders`, `db/catalog`), which is the module half of every `module::name` identity this surface reports." });
-    let map_path = json!({ "type": "string", "description": "Optional. A file in the project to map, which is only needed when the server was started above more than one project." });
+    let map_path = json!({ "type": "string", "description": format!("Optional. A file in the project to map, which is only needed when the server was started above more than one project. {PATH_RULE}") });
     let map_signatures = json!({ "type": "boolean", "description": "Optional, default false. Answer one line per export with its kind, name and signature, cut at 120 characters, instead of one line of names per module." });
     let map_under = json!({ "type": "string", "description": "Optional. A path prefix (`ledger`, `api/handlers`), matched against each module's path by whole segments; only the modules under it are mapped." });
-    let verify_paths = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "The `.glyph` files you changed, relative to the project root or absolute. All of them in one project." });
-    let export_path = json!({ "type": "string", "description": "Optional. A file in the project the module belongs to, which is only needed when the server was started above more than one project, since a bare module path names a different file in each." });
+    let verify_paths = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "description": format!("The `.glyph` files you changed, relative to the project root or absolute. All of them in one project. {PATH_RULE}") });
+    let export_path = json!({ "type": "string", "description": format!("Optional. A file in the project the module belongs to, which is only needed when the server was started above more than one project, since a bare module path names a different file in each. {PATH_RULE}") });
     json!([
         {
             "name": "glyph_diagnostics",
@@ -900,6 +1084,7 @@ fn call_tool(params: &Value, server: &mut Server) -> Result<String, String> {
         .ok_or("missing tool `name`")?;
     let args = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
     let root = server.root.clone();
+    server.place_paths(&args)?;
     match name {
         // `glyph_diagnostics` is a project question wearing a file's clothes:
         // whether a match over an imported union is exhaustive is decided by

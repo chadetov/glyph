@@ -231,11 +231,16 @@ enum Command {
     /// implementations, calls, plan, refactor. It also
     /// serves the agent guide `glyph llms` prints, and each topic of the full
     /// reference, as resources under `glyph://guide`. `glyph query` asks the
-    /// same tools from the command line. ROOT is the project to query (default: current
-    /// directory).
+    /// same tools from the command line. ROOT (or `--root`) is the project
+    /// root. Without one, the root is the nearest directory at or above the
+    /// current one whose package.json has a "glyph" key, else the one such
+    /// project below it, else the current directory. Every tool resolves a
+    /// relative path against that root, and the server reports it at connect.
     Mcp {
-        #[arg(value_name = "ROOT")]
+        #[arg(value_name = "ROOT", conflicts_with = "root_flag")]
         root: Option<std::path::PathBuf>,
+        #[arg(long = "root", value_name = "ROOT")]
+        root_flag: Option<std::path::PathBuf>,
     },
     /// Ask the compiler one question about a project and print its JSON.
     ///
@@ -1036,13 +1041,12 @@ fn main() {
             // itself: at `exit`, or when the editor closes stdin.
             glyph_lsp::run_stdio()
         }
-        Some(Command::Mcp { root }) => {
-            // The MCP server runs until the agent closes stdin. Default the
-            // project root to the current directory.
-            let root = root
-                .or_else(|| std::env::current_dir().ok())
-                .unwrap_or_else(|| std::path::PathBuf::from("."));
-            glyph_lsp::run_mcp_stdio(root);
+        Some(Command::Mcp { root, root_flag }) => {
+            // The MCP server runs until the agent closes stdin. Without a root
+            // it places one from the current directory the way the CLI places
+            // a project, and reports it at connect (G863).
+            let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+            glyph_lsp::run_mcp_stdio(root.or(root_flag), &cwd);
             std::process::exit(0);
         }
         Some(Command::Query { root, query }) => {

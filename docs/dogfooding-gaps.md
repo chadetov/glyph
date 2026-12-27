@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-723 entries, 523 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+724 entries, 524 are fixed, 17 are partly fixed, 21 are decided or resolved, and
 162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -23806,6 +23806,44 @@ and is the owner's to confirm.
   pillar pages kept the old order for many releases: in every language the
   abstraction page said "fourth pillar" and the diff-stability page "third",
   and their previous and next links pointed at the old neighbours.*
+
+- **G863. [FIXED] An MCP tool resolves a relative path against the directory
+  the server started in, not the project root its schema names.** Every
+  path-taking tool's schema said a path is "relative to the project root",
+  and the server joined it onto its starting directory. A server started in
+  the project's parent, in `src/`, or in a sibling refused `src/main.glyph`,
+  so an agent that followed the schema could not call `glyph_verify` or
+  `glyph_diagnostics` at all. It was missed because every test of the
+  server started it in the project root, the one directory where the two
+  readings agree. Found setting up an agent harness whose client starts the
+  server outside the project.
+
+  Fixed in 0.1.265. `glyph mcp` places its root the way the CLI places a
+  project: the root it is given (`glyph mcp ROOT`, or the new `--root
+  ROOT`), else the nearest directory at or above where it started whose
+  `package.json` has a `"glyph"` key, else the one such project below it,
+  else the starting directory. Its connect-time instructions name the root
+  and why. Every tool resolves a relative path against that root, and a
+  relative path that names nothing under it is refused before any tool reads
+  it, with the root and the reason (several projects below, or none
+  anywhere, each says to start the server with `--root`). Each path
+  argument's schema and the manual say so in one sentence, and that `glyph
+  query ... --path` stays relative to the shell's current directory (or
+  `--root`). The tests start the server from the project's parent, its root,
+  its `src/` and a sibling (with `--root` and with `ROOT`), call all eighteen
+  tools' path-taking forms with root-relative paths, and compare the answers
+  byte for byte.
+
+  *Before and after, with a project `ws/proj` (`package.json` with a `"glyph"`
+  key, `src/main.glyph` importing `src/util.glyph`) and an empty `ws/sib`:
+  `glyph_verify` with `paths: ["src/main.glyph"]` over `glyph mcp` started in
+  `ws` answers "cannot read ws/src/main.glyph: No such file or directory (os
+  error 2)" under 0.1.264 (the published package), and the same from `ws/sib`;
+  started in `ws/proj` it answers clean. Under 0.1.265 (the dev build) it
+  answers clean from `ws`, `ws/proj` and `ws/proj/src`, and from `ws/sib`
+  with `--root ../proj`; from `ws/sib` with no root it refuses "cannot place
+  `src/main.glyph`: nothing at that path under ws/sib, the project root
+  relative paths resolve against", naming why and `--root <project>`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

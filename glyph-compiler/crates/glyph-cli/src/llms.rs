@@ -686,6 +686,9 @@ pub struct Tools {
     /// The closed relation vocabulary, in the long form. Four argument schemas
     /// used to carry a copy of it each.
     pub relations: String,
+    /// How a relative path in a tool argument is resolved, which differs
+    /// between the server and `glyph query` (G863).
+    pub paths: String,
     pub tools: Vec<Tool>,
 }
 
@@ -725,6 +728,11 @@ fn tools() -> Tools {
     let listed = specs.as_array().cloned().unwrap_or_default();
     let relations = manual
         .get("relations")
+        .and_then(|r| r.as_str())
+        .unwrap_or_default()
+        .to_string();
+    let paths = manual
+        .get("paths")
         .and_then(|r| r.as_str())
         .unwrap_or_default()
         .to_string();
@@ -771,6 +779,7 @@ fn tools() -> Tools {
         count: tools.len(),
         instructions: glyph_lsp::instructions().to_string(),
         relations,
+        paths,
         tools,
     }
 }

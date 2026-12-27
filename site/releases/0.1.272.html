@@ -1,0 +1,64 @@
+---
+version: 0.1.272
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: A match arm that can never match its scrutinee is refused before tsc sees it, with a new code, E0274
+title: Match arms that can never match the value (TS2678)
+description: Glyph 0.1.272 refuses a match arm that can never match its value, like &quot;a&quot; over a record or a variant over an array, as E0274, before tsc runs.
+related: /releases/0.1.271/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>, so every refusal <code>tsc</code> makes that Glyph misses is a mistake an agent only sees at the end. This release closes one family of them: a <code>match</code> arm that can never match the value it tests.</p>
+            <p>A literal arm is compared with the value. When no value of the scrutinee's type is ever equal to the literal, the arm never runs, and Glyph now refuses it with a new code, E0274. <code>tsc</code> refused the same arm as TS2678, but only in a full build.</p>
+<pre data-check="expect-error E0274"><code>module main
+
+pub type Rec = { name: string, n: number }
+
+pub fn label(r: Rec) -&gt; string {
+  return match r {
+    "a" =&gt; "a",
+    else =&gt; "other",
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.271
+glyph check: 1 module(s) checked, no diagnostics.
+$ glyph check --no-tsc .     # 0.1.272
+[E0274] Error: typecheck: the arm `"a"` can never match a value of type `Rec`
+   │ Help: Write arms of the scrutinee's own type, or match the part of the value the arm is about. Delete the arm if it is left over from another type.
+   │       next: `glyph query symbol --entity main::Rec --path src/main.glyph` lists the fields and variants of `main::Rec`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The same goes for <code>1</code> over a <code>string</code>, <code>true</code> over a string-literal union, and <code>"a"</code> over an array, a tagged union or an <code>Option</code>. A variant arm such as <code>Circle(k)</code> over a value that is not a tagged union is E0274 too. Over a record that happens to have <code>tag</code> and <code>value</code> fields, <code>tsc</code> accepts the code Glyph writes for it, and Glyph now refuses it anyway:</p>
+<pre data-check="expect-error E0274"><code>module main
+
+pub type Shape = Circle(number) | Empty
+
+pub type Tagged = { tag: string, value: number }
+
+pub fn size(t: Tagged) -&gt; number {
+  return match t {
+    Circle(k) =&gt; k,
+    else =&gt; 0,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.272
+[E0274] Error: typecheck: the arm `Circle` can never match a value of type `Tagged`, which is not a tagged union
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>A type parameter with a bound is judged as its bound, so <code>"a"</code> over <code>T: number</code> is refused, as TS2678 refuses it. An unbounded one is not judged. A match with a refused arm reports that arm and nothing else, where some of these programs used to draw a coverage error that blamed a missing case.</p>
+
+<h2 id="why">Why</h2>
+            <p>An arm that can never run is dead code that looks like handling. A reviewer reads <code>"a" =&gt; ...</code> and believes the case is covered. In a program an agent wrote, it is usually a sign the agent misread the value's type, and that is the moment to tell it, with the type it should have read.</p>
+            <p>We found these with a generator that writes thousands of small programs and runs each through Glyph's checker and through <code>tsc</code>. Forty-three of them matched a value Glyph had typed exactly as <code>tsc</code> did, and still passed Glyph's checker while <code>tsc</code> refused the arm. All forty-three are refused now.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G729. Each arm that tests the value is judged against the scrutinee's type before the cases are counted. The type is read through second names (D46), and a <code>Nullable&lt;T&gt;</code> is read as <code>T</code> or null (D45). A literal arm is refused by the same rule that refuses an <code>==</code> that is always false (E0270), so an arm and a comparison never disagree about one pair of types. A variant head over a value that is not a tagged union names nothing that value can hold, which is D9's reading of a capitalized arm head, so it is refused even where <code>tsc</code> would accept the emitted code.</p>
+            <p>E0274 is a new code, separate from E0220. E0220 is for a case of the right kind the type does not have, such as a misspelled variant or <code>"c"</code> over <code>"a" | "b"</code> (D30), and it comes with a suggestion. E0274 is for an arm that cannot match at all. A <code>"c"</code> arm over <code>Nullable&lt;Mode&gt;</code> is E0220, as it is over <code>Mode</code>. E0274's <code>next</code> line points at the scrutinee's declaration, which is what the author needs to read.</p>
+            <p>A value whose type has a part Glyph cannot decide is normally not judged, because a refusal would rest on a guess. There is one exception. An <code>Array</code>, an <code>Option</code>, a <code>Result</code> or a tagged union never equals a <code>string</code> or a number, whatever its element is, so <code>"a"</code> over an <code>Array&lt;unknown&gt;</code> is refused and the message calls it an <code>Array</code>. A record with an undecided field stays unjudged, because a string fits a record type like <code>{ length: number }</code>.</p>
+            <p>G397. An <code>Option</code> pattern over a <code>string</code> (<code>Some(x)</code>, <code>None</code>) is now E0274 instead of a complaint about a missing catch-all. The same arms over the message code of a validation issue still pass, because Glyph does not type that value.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>glyph check --no-tsc</code> or your editor now reports E0274, the arm was dead code: a full build would have stopped at the TS2678 or TS2339 <code>tsc</code> gives, or for a record with <code>tag</code> and <code>value</code> fields, it ran and never matched. Read the type the message names. Usually the fix is to match a field of the value, or to delete an arm left over from an earlier type. The comparison <code>xs == s</code> between an array and a string, and between an <code>Option</code> and a string, is now E0270 for the same reason. The TypeScript Glyph writes does not change for any program both versions accept.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. 0.1.271 is not on npm yet, so we ran the 0.1.271 release build and the 0.1.272 build on the same programs and compared exit codes. The literal arm over a record above, <code>"a"</code> over <code>T: number</code>, and the other arms <code>tsc</code> refuses go from accepted to refused under <code>check --no-tsc</code>; full <code>check</code> already refused them through <code>tsc</code>. Three go from accepted to refused under both, because <code>tsc</code> never refuses them: the variant arm over the record with <code>tag</code> and <code>value</code> fields, <code>t == "a"</code> over <code>T: number</code>, and <code>xs == s</code> with an <code>Array&lt;unknown&gt;</code> or an <code>Option</code> against a <code>string</code>. Variant arms over an array or a string-literal union were already refused, with a coverage error, and are now refused with E0274.</p>
+            <p>Nothing else moved. Over 5,000 generated programs at each of two seeds the only changes are the forty-three refusals above and twenty-six more matches over an array whose element Glyph could not decide, each one <code>tsc</code> also refuses. The 32 sample apps give the same output and exit codes with and without <code>tsc</code>, and their 434 examples pass. A 78-module application checks clean with its 1,304 examples.</p>

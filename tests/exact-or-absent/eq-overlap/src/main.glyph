@@ -36,3 +36,11 @@ pub fn g<T>(t: T, s: string, k: unknown) -> bool {
 }
 
 pub type Code = { code: int, }
+
+pub fn h<T>(ys: Array<unknown>, s: string, o: Option<T>, r: { v: T, }, res: Result<unknown, string>) -> bool {
+  let d1 = ys == s
+  let d2 = o == s
+  let d3 = r == s
+  let d4 = res == 1
+  return d1 && d2 && d3 && d4
+}

@@ -3545,6 +3545,19 @@ EQ_SITES = [
     (29, "Option<UserId>", "Option<string>"), (30, "Option<int>", "Option<string>"),
 ]
 
+#: Comparisons with an undecided part, as (line, left, right, refused). An
+#: undecided part leaves a comparison unjudged unless the container's kind
+#: alone decides it (record 361): a primitive against an `Array`, an
+#: `Option`, a `Result` or a tagged union is refused whatever its element
+#: is, and a record with an undecided field is not judged, though
+#: `glyph_assignable` reads that record as failing both ways.
+EQ_UNDECIDED_SITES = [
+    # `T` is spelled `unknown` for `glyph_assignable`, which reads a type at
+    # file scope, where `h`'s parameter is not in sight.
+    (41, "Array<unknown>", "string", True), (42, "Option<unknown>", "string", True),
+    (43, "{ v: unknown }", "string", False), (44, "Result<unknown, string>", "int", True),
+]
+
 #: The refused comparisons whose operands are two declared records of one
 #: shape, kept apart only by declaration identity (D49). Their E0270 says so
 #: and does not claim a result (G826); every other E0270 says "always".
@@ -3557,8 +3570,9 @@ def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
 
     The checker's rule is the relation run both ways, so the two surfaces
     give one answer: an UNDETERMINED pairing (a refinement against its base)
-    draws nothing. No E0270 names a type parameter or `unknown`; the
-    comparisons over those are not judged.
+    draws nothing. No E0270 names a type parameter or `unknown`. A
+    comparison with an undecided part is judged only where the container's
+    kind decides it, and is then named by that kind (record 361).
     """
     project = CORPUS / EQ_OVERLAP
     proc = subprocess.run([str(BIN), "check", "src", "--no-tsc", "--agent"], capture_output=True, text=True,
@@ -3575,7 +3589,14 @@ def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
         fails = ways == ["WILL_FAIL", "WILL_FAIL"]
         if fails != (line in refused):
             return False, f"line {line} `{left}` against `{right}`: assignable {ways}, E0270 {'present' if line in refused else 'absent'}"
-    stray = sorted(set(refused) - {line for line, _, _ in EQ_SITES})
+    for line, left, right, want in EQ_UNDECIDED_SITES:
+        if want != (line in refused):
+            return False, f"line {line} `{left}` against `{right}`: E0270 {'present' if line in refused else 'absent'}, want {'present' if want else 'absent'}"
+        if want:
+            ways = [assignable(project, left, right).get("verdict"), assignable(project, right, left).get("verdict")]
+            if ways != ["WILL_FAIL", "WILL_FAIL"]:
+                return False, f"line {line} `{left}` against `{right}` is refused while assignable answers {ways}"
+    stray = sorted(set(refused) - {line for line, _, _ in EQ_SITES} - {s[0] for s in EQ_UNDECIDED_SITES})
     if stray:
         return False, f"E0270 at lines with no decided comparison: {stray}"
     for line, d in refused.items():
@@ -3584,7 +3605,7 @@ def case_eq_overlap_is_assignable_both_ways() -> tuple[bool, str]:
         always = "is always" in message
         if (line in EQ_SAME_SHAPE) != same or same == always:
             return False, f"line {line}: wording {message!r}"
-    return True, (f"{len(EQ_SITES)} comparisons, {len(refused)} E0270, each where assignable fails both ways, "
+    return True, (f"{len(EQ_SITES) + len(EQ_UNDECIDED_SITES)} comparisons, {len(refused)} E0270, each where assignable fails both ways, "
                   f"{len(EQ_SAME_SHAPE)} worded as two declarations of one shape")
 
 

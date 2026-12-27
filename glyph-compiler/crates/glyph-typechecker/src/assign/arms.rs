@@ -50,7 +50,7 @@ impl Assigner<'_> {
     /// reads to leave coverage uncounted.
     pub(super) fn judge_impossible_arms(&mut self, decided: &Ty, arms: &[MatchArm]) -> bool {
         let scrutinee = self.coverage_end(decided);
-        let shown = crate::display_ty(decided);
+        let shown = self.judged_display(decided, crate::display_ty(decided));
         let mut refused = false;
         let not_a_union = self.not_a_union(&scrutinee);
         for arm in arms {
@@ -288,13 +288,21 @@ mod tests {
         assert_eq!(nullable, Vec::<&str>::new());
     }
 
-    /// The arm and `==` read one relation. An undecided part anywhere in the
-    /// scrutinee's type leaves both unjudged (record 297's E0270 invariant),
-    /// so `Array<unknown>` with `"a"` is accepted by both.
+    /// The arm and `==` read one relation. A container whose kind never
+    /// holds a primitive is judged whatever its element is (record 361), and
+    /// named by its kind; a record with an undecided field and a `Nullable`
+    /// of `unknown` stay unjudged in both.
     #[test]
     fn the_arm_and_equality_agree_on_a_container_with_an_undecided_part() {
-        assert_eq!(codes("pub fn f(x: Array<unknown>) -> bool { return x == \"a\" }"), Vec::<&str>::new());
-        assert_eq!(codes("pub fn f(x: Array<unknown>) -> number { return match x { \"a\" => 0, else => 1, } }"), Vec::<&str>::new());
+        assert_eq!(codes("pub fn f(x: Array<unknown>) -> bool { return x == \"a\" }"), ["E0270"]);
+        let errs = errors_of("pub fn f(x: Array<unknown>) -> number { return match x { \"a\" => 0, else => 1, } }");
+        let got: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+        assert_eq!(got, ["E0274"]);
+        assert_eq!(errs[0].to_string(), "the arm `\"a\"` can never match a value of type `Array`");
+        assert_eq!(codes("pub fn f<T>(x: Option<T>) -> number { return match x { 1 => 0, else => 1, } }"), ["E0274"]);
+        assert_eq!(codes("pub fn f<T>(x: { v: T, }) -> number { return match x { \"a\" => 0, else => 1, } }"), Vec::<&str>::new());
+        assert_eq!(codes("pub fn f<T>(x: { v: T, }) -> bool { return x == \"a\" }"), Vec::<&str>::new());
+        assert_eq!(codes("pub fn f(x: Nullable<unknown>) -> bool { return x == \"a\" }"), Vec::<&str>::new());
     }
 
     /// One mistake, one diagnostic: without an `else`, the refused arm is

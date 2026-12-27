@@ -14626,8 +14626,12 @@ impl Assigner<'_> {
             // that: each `return` value and the tail it returns. A written
             // return type is the lambda's own and its `return`s are judged
             // against it like any callable's.
-            Expr::Lambda { return_ty: None, is_async: false, body, .. } => {
-                let Some(ret) = self.fn_return_of(expected) else { return };
+            //
+            // An async lambda is read the same way against an async function
+            // type, its returned values as the value it settles with (G879,
+            // G661).
+            Expr::Lambda { return_ty: None, is_async, body, .. } => {
+                let Some(ret) = self.fn_return_of_kind(expected, *is_async) else { return };
                 for v in lambda_returned_values(body) {
                     self.judge_literal_fields(v, &ret, argument);
                 }

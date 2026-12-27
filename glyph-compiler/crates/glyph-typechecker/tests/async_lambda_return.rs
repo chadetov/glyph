@@ -235,3 +235,17 @@ fn a_value_settling_into_an_async_void_slot_is_refused() {
     let src = program("pub fn site() -> void {\n  let s: fn() -> void = fn() { 5 }\n  s()\n}\n");
     assert_eq!(codes(&src), vec![]);
 }
+
+#[test]
+fn an_async_lambdas_returned_record_is_held_to_the_excess_key_rule() {
+    // G879. D57 is Glyph's own rule (`tsc` 6.0.3 accepts both forms), and it
+    // reads an async lambda's returned record as a sync lambda's: the record
+    // is the value the lambda settles with.
+    let src = "module main\n\ntype Rec = { a: number }\n\n\
+fn run(f: async fn() -> Rec) -> void {\n  return\n}\n\n\
+pub async fn site() -> number {\n  let f: fn() -> Rec = fn() { { a: 1, extra: 2, } }\n  let g: async fn() -> Rec = async fn() { { a: 1, extra: 2, } }\n  run(async fn() { return { a: 1, more: 3, } })\n  let r = await g()\n  return f().a + r.a\n}\n";
+    assert_eq!(codes(src), vec![("E0210", 10), ("E0210", 11), ("E0210", 12)]);
+    let ok = "module main\n\ntype Rec = { a: number }\n\n\
+pub async fn site() -> number {\n  let g: async fn() -> Rec = async fn() { { a: 1, } }\n  let r = await g()\n  return r.a\n}\n";
+    assert_eq!(codes(ok), vec![]);
+}

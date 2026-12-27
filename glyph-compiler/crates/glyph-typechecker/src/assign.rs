@@ -3191,7 +3191,17 @@ impl Assigner<'_> {
     /// bound by written type arguments and by the arguments before this one,
     /// and one they leave unbound by the call's own declared result through
     /// the callee's return. `let t: Mode = takesg(m, ap(fn() { "a" }))` reads
-    /// `Mode` there. `None` when a type parameter in the slot stays unbound.
+    /// `Mode` there.
+    ///
+    /// G881: a type parameter that stays unbound is `Unknown` in the context,
+    /// which binds nothing through the inner callee's return, and the rest of
+    /// the slot still reaches the call. `tsc` 6.0.3 reads the slot through its
+    /// outer return mapper, where an uninferred parameter is `unknown`, and
+    /// infers the inner call's own parameters from the remainder:
+    /// `answer(Err({ code: "NOT_FOUND" }))` with `fn answer<T>(r: Result<T,
+    /// Body>)` maps `Err`'s `E` to `Body`, which keeps the literal field.
+    /// `None` when nothing in the slot is known, or when it still names a
+    /// parameter the enclosing body owns.
     fn generic_slot_context(
         &self,
         callee: &Expr,
@@ -3299,7 +3309,7 @@ impl Assigner<'_> {
                 && subst.get(k).is_some_and(|t| self.string_literal_union_values(t).is_some())
         });
         let t = substitute_type_params(slot, &subst);
-        (!ty_mentions_unknown(&t) && !ty_has_param(&t)).then_some((t, fresh))
+        (!t.is_unknown() && !ty_has_param(&t)).then_some((t, fresh))
     }
 
     /// G660's `bindings_from_result`, for a position whose type may hold a

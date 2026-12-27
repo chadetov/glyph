@@ -24577,7 +24577,7 @@ and is the owner's to confirm.
   E0211s under `check --no-tsc`; `tsc` 6.0.3 gives the one TS2345 and types
   the call `"s"`, checked with an exact-identity type.*
 
-- **G881. A record literal inside `Err(...)` in a generic `Result<T, R>`
+- **G881. [FIXED] A record literal inside `Err(...)` in a generic `Result<T, R>`
   slot widens its literal field and is refused.** In the frozen ledger
   application at `app-v1.1`, the `@example` at `src/api/encode.glyph:48`,
   `encode(answer("c2", Err({ code: "NOT_FOUND", field:
@@ -24590,7 +24590,7 @@ and is the owner's to confirm.
   failing to compile, none of the application's examples run. Reduced by
   hand:
 
-  ```glyph expect-error E0211
+  ```glyph
   module main
 
   pub type Code = "NOT_FOUND" | "INTERNAL"
@@ -24631,6 +24631,27 @@ and is the owner's to confirm.
   E0211 under `check --no-tsc` and full `check`, and the frozen
   application's `glyph check --no-tsc` stops at line 48 with "examples did
   not compile".*
+
+  Fixed in 0.1.271. The mechanism was G852's outer context, which did not
+  reach the call at all. Glyph read the slot `Result<T, Body>` for the
+  nested `Err(...)` only when every parameter in it was bound, and `T` is
+  bound by nothing, so `Err` got no context and G744 widened the record's
+  fresh `"NOT_FOUND"` to `string`. `tsc` 6.0.3 reads the slot through its
+  outer return mapper (`createOuterReturnMapper`), where the uninferred `T`
+  is `unknown`, infers `E` from the rest of it at return-type priority, and
+  gives the record argument `Body` as its contextual type through the
+  inner call's return mapper. The instrumented checker logs the context as
+  `Result<unknown, Body>`, `E` with the candidate `Body`, and the record
+  typed `{ code: "NOT_FOUND"; }`; the call is accepted, and `ident(Err({
+  code: "NOT_FOUND" }))` with `fn ident<T>(r: Result<T, Body>) -> Result<T,
+  Body>` binds `Result<never, Body>` by exact identity. Glyph now passes the
+  slot with an unbound parameter left as `Unknown`, which binds nothing
+  through the inner callee's return, and the rest still reaches the call.
+  The reduced program above is accepted, `Err({ code: "GONE" })` in the
+  same slot is still E0211 as `tsc` gives TS2345, and `Err({ code:
+  "NOT_FOUND" })` with no context still binds `Result<never, { code: string
+  }>`. The frozen application checks clean under full `check` and runs its
+  1304 examples.
 
 - **G882. The scratch helpers inside the crates leave their directories
   behind.** `glyph_cli::test_support::scratch_path` and glyph-lsp's

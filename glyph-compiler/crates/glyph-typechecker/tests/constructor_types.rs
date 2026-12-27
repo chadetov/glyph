@@ -238,3 +238,28 @@ fn a_refused_container_names_the_payload_field() {
     assert_eq!(top.len(), 1, "{top:?}");
     assert!(top[0].2.ends_with("expected `Rec`, found `{ name: string }`: missing field `n`"), "{top:?}");
 }
+
+/// G881: a constructor call in a generic slot reads the slot even where one
+/// of the callee's parameters stays unbound. `tsc` 6.0.3 instantiates the
+/// slot `Result<T, Body>` through its outer return mapper, with the unbound
+/// `T` as `unknown`, so `Err`'s `E` maps to `Body` and the record's literal
+/// field keeps its literal type (checked with an exact-identity type and the
+/// instrumented checker). A literal outside the union is still refused, as
+/// `tsc`'s TS2345 refuses it, and a constructor with no context widens.
+#[test]
+fn a_constructor_in_a_partly_bound_generic_slot_reads_the_slot() {
+    let head = "module main\n\ntype Code = \"NOT_FOUND\" | \"INTERNAL\"\n\ntype Body = { code: Code }\n\n\
+fn answer<T>(r: Result<T, Body>) -> bool {\n  return extern_ts(\"true\")\n}\n\n\
+fn ident<T>(r: Result<T, Body>) -> Result<T, Body> {\n  return r\n}\n\n";
+    let at = |body: &str| format!("{head}pub fn site() -> void {{\n  {body}\n}}\n");
+    let ok = at("let _b = answer(Err({ code: \"NOT_FOUND\" }))");
+    assert_eq!(codes(&ok), Vec::<&str>::new());
+    assert_eq!(ty_at(&ok, "Err({ code: \"NOT_FOUND\" })"), "Result<never, { code: \"NOT_FOUND\" }>");
+    let id = at("let _r = ident(Err({ code: \"NOT_FOUND\" }))");
+    assert_eq!(codes(&id), Vec::<&str>::new());
+    assert_eq!(ty_at(&id, "ident(Err({ code: \"NOT_FOUND\" }))"), "Result<never, Body>");
+    let gone = at("let _b = answer(Err({ code: \"GONE\" }))");
+    assert_eq!(codes(&gone), ["E0211"]);
+    let bare = at("let _e = Err({ code: \"NOT_FOUND\" })");
+    assert_eq!(ty_at(&bare, "Err({ code: \"NOT_FOUND\" })"), "Result<never, { code: string }>");
+}

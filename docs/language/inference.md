@@ -1062,7 +1062,11 @@ each of its conditions has to hold:
   first the type its position declares, then the outer call's arguments
   inferred so far, fixed. A fresh literal widens there only while the
   parameter stands at the top of every slot and its bound admits no
-  primitive (G852).
+  primitive (G852). A parameter of the outer call that nothing has bound
+  yet reads as unknown there, and the rest of the slot still applies: with
+  `fn answer<T>(r: Result<T, Body>)`, `answer(Err({ code: "NOT_FOUND" }))`
+  gives `Err`'s payload the type `Body`, so the literal field keeps its
+  literal type (G881).
 
 ```glyph
 module main

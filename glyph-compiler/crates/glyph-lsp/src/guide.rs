@@ -49,6 +49,7 @@ pub const NAMES: &[(&str, &str)] = &[
     ("## What Glyph is", "about"),
     ("## Install and run", "install"),
     ("## The canonical program shape", "program-shape"),
+    ("## The language on one page", "language"),
     ("## Syntax cheat-sheet", "syntax"),
     ("### Bindings (`let` / `const`) and mutation (`mut`)", "bindings"),
     ("### `match` is the only conditional", "match"),

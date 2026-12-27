@@ -13,7 +13,7 @@ use std::process::{Command, Output};
 
 /// The most `glyph llms` may print. `scripts/check_llms_sync.py` holds the
 /// same limit against the built binary.
-const CORE_LIMIT: usize = 8_192;
+const CORE_LIMIT: usize = 6_144;
 
 fn repo_file(rel: &str) -> PathBuf {
     [env!("CARGO_MANIFEST_DIR"), "..", "..", "..", rel]

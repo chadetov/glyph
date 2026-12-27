@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-744 entries, 542 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-162 are open. G144, the D28 boundary cast that never reached the returns a
+744 entries, 542 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16385,7 +16385,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.269 (the stored probe): with `type NotA = string where value != "a"` in a named record field, `json.parse` on `{"s":"a"}` returns the issue message `expected NotA (string where !__glyph_eq(value, "a"))`, verbatim.*
 
-- **G397. An `Option` pattern against a scrutinee that is not an `Option`
+- **G397. [HALF FIXED] An `Option` pattern against a scrutinee that is not an `Option`
   passes Glyph's checker.** `match i.code { Some("missing") => "m", Some(c)
   => c, None => "none" }` on the ambient `Issue.code` passes `check --no-tsc`
   with no diagnostics; full `check` reports TS18048 and TS2339 (`Property
@@ -16444,6 +16444,18 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.269 (the stored probe): `Some`/`None` arms on `i.code ?? "type"` for an `Issue` (the `??` added because a bare optional read is E0235 under D102 since 0.1.236) are no diagnostics under `--no-tsc`, and full `check` reports TS2339 (`Property 'tag' does not exist on type ...`) and TS2551; on a plain `string` and a required `string` field the same arms draw only E0218, and on an optional field only E0235, with nothing saying `Some` is not a pattern for a `string`.*
 
+
+  Half fixed in 0.1.272 by G729's variant-head rule: on a plain `string`
+  and a required `string` field, `Some(x)` and `None` are E0274 ("the arm
+  `Some` can never match a value of type `string`, which is not a tagged
+  union"), with no E0218 beside them. The open half is the ambient
+  `Issue.code ?? "type"` scrutinee, which the checker leaves undecided, so
+  its `Some`/`None` arms still pass `check --no-tsc` and only full `check`
+  refuses them (TS2339).
+
+  *Reproduced against 0.1.272 (the dev build): the `issue` program is no
+  diagnostics under `--no-tsc` and TS2339 under full `check`; the `strings`
+  program gives four E0274 and one E0235.*
 - **G398. An inline record field reports `must be an object` for any inner
   issue.** With `type A3 = { t?: { a: int, b?: string, }, }`,
   `json.parse<A3>("{\"t\":{\"a\":\"x\"}}")` reports one issue,

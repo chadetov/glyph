@@ -29222,6 +29222,11 @@ fn label(s: Status) -> string {
     // scrutinee is. These pin that every exhaustiveness check reads it the
     // same way; four of them used to read it as a catch-all and report
     // nothing.
+    //
+    // Since G729 a variant head over a scrutinee that is not a tagged union
+    // (a `bool`, a `number`, a string-literal union, an array) is E0274, and
+    // coverage is not counted beside it. The head still absorbs nothing: the
+    // match is refused at the head.
     // ---------------------------------------------------------------------
 
     #[test]
@@ -29236,12 +29241,10 @@ fn label(s: Status) -> string {
              \x20 }\n\
              }\n",
         );
+        let refused: Vec<&TypeError> = errs.iter().filter(|e| e.code() == "E0274").collect();
         assert!(
-            errs.iter().any(|e| matches!(
-                e,
-                TypeError::NonExhaustiveBoolMatch { missing, .. } if missing == "`false`"
-            )),
-            "`Red` tests a tag, so `false` is still uncovered: {errs:?}"
+            matches!(refused[..], [TypeError::ImpossibleArm { arm, scrutinee, .. }] if arm == "Red" && scrutinee == "bool"),
+            "`Red` is refused over `bool`, not read as a catch-all: {errs:?}"
         );
     }
 
@@ -29257,12 +29260,10 @@ fn label(s: Status) -> string {
              \x20 }\n\
              }\n",
         );
+        let refused: Vec<&TypeError> = errs.iter().filter(|e| e.code() == "E0274").collect();
         assert!(
-            errs.iter().any(|e| matches!(
-                e,
-                TypeError::NonExhaustiveValueMatch { type_name, .. } if type_name == "number"
-            )),
-            "the rest of `number` is still uncovered: {errs:?}"
+            matches!(refused[..], [TypeError::ImpossibleArm { arm, scrutinee, .. }] if arm == "Red" && scrutinee == "number"),
+            "`Red` is refused over `number`, not read as a catch-all: {errs:?}"
         );
     }
 
@@ -29279,12 +29280,10 @@ fn label(s: Status) -> string {
              \x20 }\n\
              }\n",
         );
+        let refused: Vec<&TypeError> = errs.iter().filter(|e| e.code() == "E0274").collect();
         assert!(
-            errs.iter().any(|e| matches!(
-                e,
-                TypeError::NonExhaustiveMatch { missing, .. } if missing == "\"pro\""
-            )),
-            "`\"pro\"` is still uncovered: {errs:?}"
+            matches!(refused[..], [TypeError::ImpossibleArm { arm, scrutinee, .. }] if arm == "Red" && scrutinee == "Tier"),
+            "`Red` is refused over `Tier`, not read as a catch-all: {errs:?}"
         );
     }
 
@@ -29300,9 +29299,10 @@ fn label(s: Status) -> string {
              \x20 }\n\
              }\n",
         );
+        let refused: Vec<&TypeError> = errs.iter().filter(|e| e.code() == "E0274").collect();
         assert!(
-            errs.iter().any(|e| matches!(e, TypeError::NonExhaustiveArrayMatch { .. })),
-            "every length but 2 is still uncovered: {errs:?}"
+            matches!(refused[..], [TypeError::ImpossibleArm { arm, scrutinee, .. }] if arm == "Red" && scrutinee == "Array<number>"),
+            "`Red` is refused over `Array<number>`, not read as a catch-all: {errs:?}"
         );
     }
 

@@ -228,7 +228,10 @@ enum Command {
     /// compiler's analysis to a coding agent as eighteen tools: diagnostics,
     /// hover, definition, references, variants, impact, symbol, symbols,
     /// signatures, assignable, dependencies, exports, map, verify,
-    /// implementations, calls, plan, refactor. It also
+    /// implementations, calls, plan, refactor. By default it lists six: map,
+    /// plan, refactor, verify, symbol, and query, which takes a tool name and
+    /// its arguments and reaches the other twelve. `--all-tools` lists all
+    /// eighteen by name. It also
     /// serves the agent guide `glyph llms` prints, and each topic of the full
     /// reference, as resources under `glyph://guide`. `glyph query` asks the
     /// same tools from the command line. ROOT (or `--root`) is the project
@@ -241,6 +244,9 @@ enum Command {
         root: Option<std::path::PathBuf>,
         #[arg(long = "root", value_name = "ROOT")]
         root_flag: Option<std::path::PathBuf>,
+        /// List all eighteen tools by name instead of the core six.
+        #[arg(long = "all-tools")]
+        all_tools: bool,
     },
     /// Ask the compiler one question about a project and print its JSON.
     ///
@@ -1041,12 +1047,16 @@ fn main() {
             // itself: at `exit`, or when the editor closes stdin.
             glyph_lsp::run_stdio()
         }
-        Some(Command::Mcp { root, root_flag }) => {
+        Some(Command::Mcp { root, root_flag, all_tools }) => {
             // The MCP server runs until the agent closes stdin. Without a root
             // it places one from the current directory the way the CLI places
             // a project, and reports it at connect (G863).
             let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
-            glyph_lsp::run_mcp_stdio(root.or(root_flag), &cwd);
+            let listing = match all_tools {
+                true => glyph_lsp::Listing::All,
+                false => glyph_lsp::Listing::Core,
+            };
+            glyph_lsp::run_mcp_stdio(root.or(root_flag), &cwd, listing);
             std::process::exit(0);
         }
         Some(Command::Query { root, query }) => {

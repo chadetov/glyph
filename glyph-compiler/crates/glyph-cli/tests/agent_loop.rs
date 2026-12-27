@@ -73,7 +73,14 @@ struct McpProcess {
 }
 
 impl McpProcess {
+    /// `glyph mcp --all-tools ROOT`: every tool listed and callable by name,
+    /// which is what the tests of each tool's answer over the pipe ask of it.
     fn start(root: &Path) -> Self {
+        Self::spawn(Command::new(env!("CARGO_BIN_EXE_glyph")).arg("mcp").arg("--all-tools").arg(root))
+    }
+
+    /// `glyph mcp ROOT` as `glyph init`'s `.mcp.json` starts it: the core six.
+    fn start_default(root: &Path) -> Self {
         Self::spawn(Command::new(env!("CARGO_BIN_EXE_glyph")).arg("mcp").arg(root))
     }
 
@@ -84,6 +91,7 @@ impl McpProcess {
         Self::spawn(
             Command::new(env!("CARGO_BIN_EXE_glyph"))
                 .arg("mcp")
+                .arg("--all-tools")
                 .args(args)
                 .current_dir(cwd),
         )
@@ -331,6 +339,37 @@ fn the_initialize_handshake_is_an_ordered_exchange_over_stdio() {
 
     mcp.expect_silence("after the handshake and one list");
     assert_eq!(mcp.finish(), 0, "`glyph mcp` exits 0 when stdin closes");
+}
+
+/// `glyph mcp` with no flag lists the core six, and `glyph_query` reaches a
+/// tool it does not list with the same bytes `--all-tools` answers directly.
+#[test]
+fn the_default_server_lists_the_core_six_and_reaches_the_rest_through_glyph_query() {
+    let root = unique_tmp("core_listing");
+    std::fs::write(root.join("broken.glyph"), "module broken\npub fn f() -> number {\n  return \"nope\"\n}\n")
+        .expect("write the fixture");
+    let mut core = McpProcess::start_default(&root);
+    core.handshake(1);
+    let list = core.request(2, "tools/list", json!({}));
+    let names: Vec<&str> = list["result"]["tools"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no tool list: {list}"))
+        .iter()
+        .filter_map(|t| t["name"].as_str())
+        .collect();
+    assert_eq!(names, ["glyph_map", "glyph_plan", "glyph_refactor", "glyph_verify", "glyph_symbol", "glyph_query"]);
+    let arguments = json!({ "path": "broken.glyph" });
+    let through = core.call_tool_text(3, "glyph_query", json!({ "tool": "glyph_diagnostics", "arguments": arguments }));
+    let (refused, text) = core.call_tool_outcome(4, "glyph_diagnostics", arguments.clone());
+    assert!(refused && text.contains("glyph_query"), "{text}");
+    assert_eq!(core.finish(), 0);
+
+    let mut all = McpProcess::start(&root);
+    all.handshake(1);
+    let list = all.request(2, "tools/list", json!({}));
+    assert_eq!(list["result"]["tools"].as_array().map(Vec::len), Some(18), "{list}");
+    assert_eq!(all.call_tool_text(3, "glyph_diagnostics", arguments), through);
+    assert_eq!(all.finish(), 0);
 }
 
 #[test]

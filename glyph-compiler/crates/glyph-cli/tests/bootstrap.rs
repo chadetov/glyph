@@ -665,10 +665,14 @@ fn the_bootstrap_names_every_tool_the_server_serves_and_no_other() {
     named.dedup();
     for name in &named {
         assert!(
-            served.contains(name),
+            served.contains(name) || name == glyph_lsp::QUERY_TOOL,
             "AGENTS.md names `{name}`, which the server does not serve. The tools are: {served:?}"
         );
     }
+    assert!(
+        agents.contains(glyph_lsp::QUERY_TOOL) && agents.contains(glyph_lsp::ALL_TOOLS_FLAG),
+        "AGENTS.md must say how the default listing reaches the other tools"
+    );
 
     // The count sentence agrees with the tool list.
     const NUMBERS: &[(&str, usize)] = &[

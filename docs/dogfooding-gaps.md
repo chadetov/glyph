@@ -24409,7 +24409,7 @@ and is the owner's to confirm.
   instructions say "The project root is <dir>: the directory this server
   started in, which holds a `package.json` with a `"glyph"` key."*
 
-- **G870. D55 types a fixed parameter wider than `tsc` under a primitive
+- **G870. [FIXED] D55 types a fixed parameter wider than `tsc` under a primitive
   bound or a result context.** Since 0.1.267 the call's binding keeps the
   literal in both cases, as `tsc` does, but the lambda's omitted parameter
   is still typed with every fresh literal widened. With `fn gs<T:
@@ -24427,6 +24427,16 @@ and is the owner's to confirm.
   `Other | "a"`; the instrumented `tsc` 6.0.3 checker binds `Other | "a"`
   with `fixed=true widen=false` for the bound and reports no diagnostic for
   either.*
+
+  Fixed in 0.1.271. D55 typed the omitted parameter from the candidates the
+  other arguments gave, each fresh literal at an argument's top already
+  widened, and G851's fixed binding stepped in only where the literal
+  widens. Where it stays, under a bound that admits a primitive or a result
+  context, the parameter is now typed with the candidates as written, the
+  binding `tsc` 6.0.3 fixes (`fixed=true widen=false`). So `x` in both
+  programs above is `Other | "a"`, as the call binds, `let y: OA = x` is
+  accepted, and `let b = x == "zz"` in the same lambda is E0270, the TS2367
+  `tsc` gives. Checked against `tsc` with an exact-identity type on `x`.
 
 - **G871. A lambda inside a record argument does not fix `T`.** `tsc` fixes
   `T` through any contextually typed lambda with an omitted parameter,

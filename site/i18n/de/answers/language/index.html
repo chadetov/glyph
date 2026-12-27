@@ -1,7 +1,7 @@
 ---
 title: Ist das eine echte Sprache oder ein Spielzeug mit Lücken? · Glyph
 description: Modul-Sichtbarkeit, strukturelle Interfaces für generische Bounds, defer, strukturierte Nebenläufigkeit und match als Wert, und die JavaScript-Semantik, die es erbt.
-source_hash: 561a54c36bd578d5
+source_hash: cfa484df3e681ed7
 prev: /answers/state/ | &larr; Zurück | Wie teile ich veränderlichen Zustand zwischen Funktionen?
 next: /answers/finance/ | Weiter &rarr; | Kann ich ihm Geld anvertrauen und Eingaben, die ich nicht kontrolliere?
 ---
@@ -204,6 +204,63 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">Warum kann ich <code>s.tag</code> auf einer Union nicht lesen?<a class="ak-anchor" href="#union-members" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Eine Tagged Union hat in Glyph keine Member. <code>tag</code> und <code>value</code> sind die Art, wie das erzeugte TypeScript eine Variante kodiert, keine Felder des Typs. Eine Union liest man mit <code>match</code>, und die Hilfe des Fehlers schreibt dieses <code>match</code> für dich.
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return s.tag == "Circle"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">dieselbe Prüfung mit match</span>
+<pre>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return match s {
+    Circle(_) =&gt; true,
+    Empty =&gt; false,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">was <code>tsc</code> hier akzeptiert, und warum Glyph es nicht tut</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>, <code>s.value</code>, wenn jede Variante ein <code>value</code> hat, ein Feld, das jede Inline-Payload deklariert, und <code>s.toString()</code> lehnt nur Glyph ab. <code>tsc</code> akzeptiert jedes davon auf den erzeugten Objekten. Seine Antwort hängt davon ab, wie eine Payload geschrieben ist: Ein Inline-Record wird in das Variantenobjekt ausgebreitet, ein benannter Record liegt unter <code>value</code>. Deshalb bestand <code>p.id</code> bei <code>tsc</code> mit einer Inline-Payload und scheiterte mit einer benannten. Glyph gibt seit 0.1.276 für beide eine Antwort, E0210.
+        </p>
+        <p>
+          Dieselbe Regel gilt dort, wo ein Typ deklariert ist. Seit 0.1.277 wird eine Tagged Union, <code>Option</code> und <code>Result</code> eingeschlossen, abgelehnt, wo ein struktureller Record oder ein Interface deklariert ist, das ein Feld verlangt, als E0204 oder E0211. Ein Record, dessen Felder alle optional sind, nimmt sie weiterhin an. Die Entscheidung steht im Tagebuch: <a href="/diary/a-tagged-union-has-no-members/">eine Tagged Union hat keine Member</a>.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">Muss ich <code>pad_start</code> selbst schreiben?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Die erste Lücke, auf die du in einem Programm triffst, liegt nicht im Typsystem. Es ist der Griff nach <code>string.slice</code>, und da ist nichts.
@@ -403,7 +460,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
       <h2 class="ak-h" id="where-it-stands">Wo es steht<a class="ak-anchor" href="#where-it-stands" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Heute verfügbar <span class="count">20</span></h3>
 
           <p class="ak-st-group">Module und Typen</p>
           <ul class="ak-list">
@@ -415,6 +472,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Kontrollfluss und <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Ein Member-Zugriff auf eine Tagged Union wird abgelehnt, mit einem <code>match</code> zum Einfügen an seiner Stelle</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> als Wert eines <code>let</code> oder eines <code>mut</code> mit Blöcken, <code>await</code> und Schleifensteuerung in seinen Armen</span></span></li>

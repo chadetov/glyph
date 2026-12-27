@@ -1,7 +1,7 @@
 ---
 title: Это настоящий язык или игрушка с дырами? · Glyph
 description: Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.
-source_hash: 561a54c36bd578d5
+source_hash: cfa484df3e681ed7
 prev: /answers/state/ | &larr; Назад | Как разделять изменяемое состояние между функциями?
 next: /answers/finance/ | Далее &rarr; | Можно ли доверить ему деньги и ввод, который я не контролирую?
 ---
@@ -204,6 +204,63 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">Почему нельзя прочитать <code>s.tag</code> у объединения?<a class="ak-anchor" href="#union-members" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        В Glyph у размеченного объединения нет членов. <code>tag</code> и <code>value</code> показывают, как сгенерированный TypeScript кодирует вариант. Это не поля типа. Объединение читают через <code>match</code>, и подсказка ошибки пишет этот <code>match</code> за вас.
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return s.tag == "Circle"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">та же проверка через match</span>
+<pre>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return match s {
+    Circle(_) =&gt; true,
+    Empty =&gt; false,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что здесь принимает <code>tsc</code> и почему Glyph не принимает</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>, <code>s.value</code>, когда у каждого варианта есть <code>value</code>, поле, которое объявляет каждая встроенная нагрузка, и <code>s.toString()</code> отклоняет только Glyph. <code>tsc</code> принимает каждое из них на сгенерированных объектах. Его ответ зависит от того, как записана нагрузка: встроенная запись разворачивается в объект варианта, а именованная лежит под <code>value</code>. Поэтому <code>p.id</code> проходил <code>tsc</code> со встроенной нагрузкой и не проходил с именованной. С версии 0.1.276 Glyph даёт для обоих один ответ, E0210.
+        </p>
+        <p>
+          То же правило действует там, где объявлен тип. С версии 0.1.277 размеченное объединение, включая <code>Option</code> и <code>Result</code>, отклоняется там, где объявлена структурная запись или интерфейс с обязательным полем, как E0204 или E0211. Запись, все поля которой необязательны, по-прежнему его принимает. Решение описано в дневнике: <a href="/diary/a-tagged-union-has-no-members/">у размеченного объединения нет членов</a>.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">Придётся ли писать <code>pad_start</code> самому?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Первый пробел, на который натыкаешься в программе, находится не в системе типов. Это когда тянешься за <code>string.slice</code> и ничего там не находишь.
@@ -403,7 +460,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает <span class="count">20</span></h3>
 
           <p class="ak-st-group">Модули и типы</p>
           <ul class="ak-list">
@@ -415,6 +472,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Управление потоком и <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Чтение члена у размеченного объединения отклоняется, с <code>match</code>, который можно вставить вместо него</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> как значение <code>let</code> или <code>mut</code> с блоками, <code>await</code> и управлением циклом в ветках</span></span></li>

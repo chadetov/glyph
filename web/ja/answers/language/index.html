@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"これは本物の言語か、それとも穴だらけのおもちゃか","item":"https://glyphlang.io/ja/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/language/#article","headline":"これは本物の言語か、それとも穴だらけのおもちゃか","description":"モジュールの可視性、ジェネリクスの境界を指定する構造的インターフェース、defer、構造化並行性、値としての match、そして JavaScript から受け継ぐセマンティクス。","url":"https://glyphlang.io/ja/answers/language/","inLanguage":"ja","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ja/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ja/"},{"@type":"ListItem","position":2,"name":"Q&A","item":"https://glyphlang.io/ja/answers/"},{"@type":"ListItem","position":3,"name":"これは本物の言語か、それとも穴だらけのおもちゃか","item":"https://glyphlang.io/ja/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ja/answers/language/#article","headline":"これは本物の言語か、それとも穴だらけのおもちゃか","description":"モジュールの可視性、ジェネリクスの境界を指定する構造的インターフェース、defer、構造化並行性、値としての match、そして JavaScript から受け継ぐセマンティクス。","url":"https://glyphlang.io/ja/answers/language/","inLanguage":"ja","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ja/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -687,6 +687,63 @@
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">ユニオンで <code>s.tag</code> を読めないのはなぜ?<a class="ak-anchor" href="#union-members" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Glyph のタグ付きユニオンにはメンバーがありません。<code>tag</code> と <code>value</code> は、出力された TypeScript がバリアントを表現する方法であって、型のフィールドではありません。ユニオンは <code>match</code> で読みます。その <code>match</code> はエラーのヘルプが書いてくれます。
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> s.tag == <span class="s">"Circle"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0210]</span> <span class="e">Error:</span> typecheck: type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return s.tag == "Circle"
+   <span class="bx">│</span>          <span class="bx">──┬──</span>
+   <span class="bx">│</span>            <span class="bx">╰────</span> type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> <span class="q">`tag`</span> is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with <span class="q">`match s { Circle(c) =&gt; ..., Empty =&gt; ... }`</span>.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210</span> (or run <span class="q">`glyph --explain E0210`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">同じ判定を match で</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="t">Circle</span>(_) <span class="op">=&gt;</span> <span class="k">true</span>,
+    <span class="t">Empty</span> <span class="op">=&gt;</span> <span class="k">false</span>,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">ここで <code>tsc</code> が受け入れるもの、そして Glyph が受け入れない理由</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>、すべてのバリアントに <code>value</code> があるときの <code>s.value</code>、すべてのインラインペイロードが宣言するフィールド、そして <code>s.toString()</code> を拒否するのは Glyph だけです。<code>tsc</code> は出力されたオブジェクトの上でどれも受け入れます。その答えはペイロードの書き方で変わります。インラインのレコードはバリアントのオブジェクトに展開され、名前付きのレコードは <code>value</code> の下に置かれます。そのため <code>p.id</code> は、インラインのペイロードでは <code>tsc</code> を通り、名前付きでは失敗しました。0.1.276 から、Glyph はどちらにも同じ答え、E0210 を返します。
+        </p>
+        <p>
+          型を宣言する場所でも同じルールです。0.1.277 から、タグ付きユニオンは <code>Option</code> と <code>Result</code> も含め、フィールドを必須とする構造的なレコードやインターフェースが宣言された場所で E0204 または E0211 として拒否されます。すべてのフィールドが省略可能なレコードは引き続き受け入れます。この判断は日誌に書いています: <a href="/diary/a-tagged-union-has-no-members/">タグ付きユニオンにはメンバーがない</a>。
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code> は自分で書く必要があるか<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         プログラムで最初にぶつかる穴は、型システムにはありません。<code>string.slice</code> を使おうとしたら何もない、というものです。
@@ -886,7 +943,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 提供中 <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 提供中 <span class="count">20</span></h3>
 
           <p class="ak-st-group">モジュールと型</p>
           <ul class="ak-list">
@@ -898,6 +955,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
 
           <p class="ak-st-group">制御フローと <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">タグ付きユニオンのメンバー読み取りを拒否し、代わりに貼り付ける <code>match</code> を示す</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">アームにブロック・<code>await</code>・ループ制御を書ける、<code>let</code> や <code>mut</code> の値としての <code>match</code></span></span></li>
@@ -1014,7 +1072,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.277 で検証しています。最終更新：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">このページのコード例は、ビルドのたびに Glyph 0.1.277 で検証しています。最終更新：<time datetime="2026-12-28">2026年12月28日</time>。</p>
       <nav class="prevnext" aria-label="前へ・次へ">
         <a href="/ja/answers/state/">
           <span class="dir">&larr; 前へ</span>

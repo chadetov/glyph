@@ -542,6 +542,76 @@ fn same() -&gt; bool {
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor">Can I compare a <code>Result</code> with <code>Ok(..)</code>?<a class="ak-anchor" href="#compare-constructor" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        Yes. A constructor or a literal operand of <code>==</code> takes the other operand&rsquo;s
+        type as its context, the way an annotated <code>let</code> gives one. So the
+        <code>"pro"</code> inside <code>Ok("pro")</code> stays a <code>Plan</code>, and the
+        comparison against a <code>Result&lt;Plan, string&gt;</code> is accepted.
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre>module main
+
+type Plan = "basic" | "pro"
+
+fn parse_plan(s: string) -&gt; Result&lt;Plan, string&gt; {
+  return match s {
+    "pro" =&gt; Ok("pro"),
+    "basic" =&gt; Ok("basic"),
+    else =&gt; Err(s),
+  }
+}
+
+pub fn is_pro(s: string) -&gt; bool {
+  return parse_plan(s) == Ok("pro")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <p class="ak-lede">
+        A literal outside the set is refused. <code>==</code> is value equality, so a
+        <code>Plan</code> can never equal <code>"gold"</code> and the comparison can never be
+        true:
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270">module main
+
+type Plan = "basic" | "pro"
+
+pub fn is_gold(p: Plan) -&gt; bool {
+  return p == "gold"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return p == "gold"
+   │          ─────┬─────
+   │               ╰─────── `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   │
+   │ Help: Compare values of one type. `"gold"` is not one of `Plan`'s values (`"basic"`, `"pro"`).
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>History <span class="hint">before 0.1.276</span></summary><div class="body">
+        <p>
+          Before 0.1.276 the literal inside <code>Ok(..)</code> widened to <code>string</code>
+          before the comparison, so <code>plan.glyph</code> was refused with E0270 and the help
+          said to compare values of one type. <code>Ok("gold")</code> against that
+          <code>Result</code> is E0270 on both versions.
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">A loop binding keeps its element type<a class="ak-anchor" href="#loop-binding" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">exhaustiveness that evaporated inside a loop</span>
@@ -773,10 +843,11 @@ pub fn guest() -&gt; Profile {
       <h2 class="ak-h" id="where-it-stands">Where it stands<a class="ak-anchor" href="#where-it-stands" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Shipping today <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Shipping today <span class="count">22</span></h3>
 
           <p class="ak-st-group">Matching</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A comparison with <code>Ok(..)</code> or a literal typed by the other operand, and refused when it can never be true</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Exhaustive <code>match</code> over sealed unions: yours or a sibling module's, generic or not, and the standard library's, such as <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Exhaustive <code>match</code> over <code>number</code>/<code>string</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A typo'd variant arm caught as a compile error, with a nearest-variant suggestion</span><span class="chip code">E0220</span></span></li>

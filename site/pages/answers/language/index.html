@@ -308,6 +308,75 @@ for i, hop in path {               <span class="cm"># i is a number, so the inde
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">Why can&rsquo;t I read <code>s.tag</code> on a union?<a class="ak-anchor" href="#union-members" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        A tagged union has no members in Glyph. <code>tag</code> and <code>value</code> are how
+        the emitted TypeScript encodes a variant, not fields of the type. You read a union with
+        <code>match</code>, and the error&rsquo;s help writes that <code>match</code> for you.
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return s.tag == "Circle"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">the same check with match</span>
+<pre>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return match s {
+    Circle(_) =&gt; true,
+    Empty =&gt; false,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">what <code>tsc</code> accepts here, and why Glyph does not</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>, <code>s.value</code> when every variant has a <code>value</code>, a
+          field every inline payload declares, and <code>s.toString()</code> are refused only by
+          Glyph. <code>tsc</code> accepts each of them on the emitted objects. Its answer depends
+          on how a payload is written: an inline record is spread into the variant object, and a
+          named record sits under <code>value</code>. So <code>p.id</code> passed <code>tsc</code>
+          with an inline payload and failed with a named one. Glyph gives one answer for both,
+          E0210, since 0.1.276.
+        </p>
+        <p>
+          The same rule holds where a type is declared. Since 0.1.277 a tagged union,
+          <code>Option</code> and <code>Result</code> included, is refused where a structural
+          record or an interface that requires a field is declared, as E0204 or E0211. A record
+          whose fields are all optional still takes one. The decision is written up in the diary:
+          <a href="/diary/a-tagged-union-has-no-members/">a tagged union has no members</a>.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">Do I have to write <code>pad_start</code> myself?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         The first gap you hit in a program is not in the type system.
@@ -612,7 +681,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
       <h2 class="ak-h" id="where-it-stands">Where it stands<a class="ak-anchor" href="#where-it-stands" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Shipping today <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Shipping today <span class="count">20</span></h3>
 
           <p class="ak-st-group">Modules and types</p>
           <ul class="ak-list">
@@ -624,6 +693,7 @@ fn balance&lt;K, V&gt;(t: Tree&lt;K, V&gt;) -&gt; Tree&lt;K, V&gt; {
 
           <p class="ak-st-group">Control flow and <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A member read on a tagged union refused, with a <code>match</code> to paste in its place</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> as the value of a <code>let</code> or a <code>mut</code> with blocks, <code>await</code>, and loop control in its arms</span></span></li>

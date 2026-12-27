@@ -1,7 +1,7 @@
 ---
 title: Bir ajanın kodumu sessizce bozmasını ne engelliyor? · Glyph
 description: TypeScript'te derlenip sonra bozulan değişiklikler, örneğin eksik bir durum, ele alınmamış bir hata ya da adı değiştirilmiş bir alan, Glyph'te ajanın düzeltmek zorunda olduğu derleme hatalarıdır.
-source_hash: 88d6ce8ccc4443a8
+source_hash: 212244833603f42a
 next: /answers/diff-stability/ | Sonraki &rarr; | Ajan düzenlemeleri temiz mi kalacak, yoksa tüm dosyamı yeniden mi biçimlendirecek?
 ---
       <p class="q-eyebrow">01 &middot; Temel vaat</p>
@@ -378,6 +378,68 @@ fn same() -&gt; bool {
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor">Bir <code>Result</code>'ı <code>Ok(..)</code> ile karşılaştırabilir miyim?<a class="ak-anchor" href="#compare-constructor" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        Evet. <code>==</code>'nin bir işleneni yapıcı ya da sabit değer olduğunda, diğer işlenenin türünü bağlam olarak alır, tıpkı tür bildirilmiş bir <code>let</code>'in verdiği gibi. Böylece <code>Ok("pro")</code> içindeki <code>"pro"</code> bir <code>Plan</code> olarak kalır ve <code>Result&lt;Plan, string&gt;</code> ile karşılaştırma kabul edilir.
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre>module main
+
+type Plan = "basic" | "pro"
+
+fn parse_plan(s: string) -&gt; Result&lt;Plan, string&gt; {
+  return match s {
+    "pro" =&gt; Ok("pro"),
+    "basic" =&gt; Ok("basic"),
+    else =&gt; Err(s),
+  }
+}
+
+pub fn is_pro(s: string) -&gt; bool {
+  return parse_plan(s) == Ok("pro")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <p class="ak-lede">
+        Kümenin dışındaki bir sabit değer reddedilir. <code>==</code> değer eşitliğidir, bu yüzden bir <code>Plan</code> hiçbir zaman <code>"gold"</code>'a eşit olamaz ve karşılaştırma hiçbir zaman doğru olamaz:
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270">module main
+
+type Plan = "basic" | "pro"
+
+pub fn is_gold(p: Plan) -&gt; bool {
+  return p == "gold"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return p == "gold"
+   │          ─────┬─────
+   │               ╰─────── `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   │
+   │ Help: Compare values of one type. `"gold"` is not one of `Plan`'s values (`"basic"`, `"pro"`).
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">0.1.276'dan önce</span></summary><div class="body">
+        <p>
+          0.1.276'dan önce <code>Ok(..)</code> içindeki sabit değer karşılaştırmadan önce <code>string</code>'e genişletiliyordu, bu yüzden <code>plan.glyph</code> E0270 ile reddediliyor ve yardım satırı tek bir türün değerlerini karşılaştırmayı söylüyordu. O <code>Result</code>'a karşı <code>Ok("gold")</code> iki sürümde de E0270'tir.
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">Bir döngü binding'i eleman tipini korur<a class="ak-anchor" href="#loop-binding" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">bir döngünün içinde buharlaşan kapsam kontrolü</span>
@@ -529,10 +591,11 @@ pub fn guest() -&gt; Profile {
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün sunulanlar <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün sunulanlar <span class="count">22</span></h3>
 
           <p class="ak-st-group">Eşleştirme</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>Ok(..)</code> ya da bir sabit değerle karşılaştırma, diğer işlenenin türüyle tiplenir ve hiçbir zaman doğru olamıyorsa reddedilir</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Mühürlü union'lar üzerinde kapsamı tam <code>match</code>: sizin ya da kardeş bir modülün, generic olsun olmasın, ve standart kütüphanenin, örneğin <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>number</code>/<code>string</code> üzerinde kapsamı tam <code>match</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Yanlış yazılmış bir variant arm'ı, en yakın variant önerisiyle derleme hatası olarak yakalanır</span><span class="chip code">E0220</span></span></li>

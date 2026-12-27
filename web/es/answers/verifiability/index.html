@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Qué impide que un agente rompa mi código sin que nadie lo note?","item":"https://glyphlang.io/es/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/verifiability/#article","headline":"¿Qué impide que un agente rompa mi código sin que nadie lo note?","description":"Los cambios que en TypeScript compilan y luego fallan, como un caso que falta, un error sin manejar o un campo renombrado, son en Glyph errores de compilación que el agente tiene que corregir.","url":"https://glyphlang.io/es/answers/verifiability/","inLanguage":"es","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/verifiability/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/verifiability/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿Qué impide que un agente rompa mi código sin que nadie lo note?","item":"https://glyphlang.io/es/answers/verifiability/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/verifiability/#article","headline":"¿Qué impide que un agente rompa mi código sin que nadie lo note?","description":"Los cambios que en TypeScript compilan y luego fallan, como un caso que falta, un error sin manejar o un campo renombrado, son en Glyph errores de compilación que el agente tiene que corregir.","url":"https://glyphlang.io/es/answers/verifiability/","inLanguage":"es","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/verifiability/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/verifiability/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/verifiability/" />
@@ -858,6 +858,68 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor">¿Puedo comparar un <code>Result</code> con <code>Ok(..)</code>?<a class="ak-anchor" href="#compare-constructor" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        Sí. Un constructor o un literal como operando de <code>==</code> toma como contexto el tipo del otro operando, igual que lo da un <code>let</code> anotado. Así el <code>"pro"</code> dentro de <code>Ok("pro")</code> sigue siendo un <code>Plan</code>, y la comparación con un <code>Result&lt;Plan, string&gt;</code> se acepta.
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">fn</span> parse_plan(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">Result</span>&lt;<span class="t">Plan</span>, <span class="t">string</span>&gt; {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="s">"pro"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"pro"</span>),
+    <span class="s">"basic"</span> <span class="op">=&gt;</span> <span class="t">Ok</span>(<span class="s">"basic"</span>),
+    <span class="k">else</span> <span class="op">=&gt;</span> <span class="t">Err</span>(s),
+  }
+}
+
+<span class="k">pub</span> <span class="k">fn</span> is_pro(s: <span class="t">string</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> parse_plan(s) == <span class="t">Ok</span>(<span class="s">"pro"</span>)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <p class="ak-lede">
+        Un literal fuera del conjunto se rechaza. <code>==</code> es igualdad de valores, así que un <code>Plan</code> nunca puede ser igual a <code>"gold"</code> y la comparación nunca puede ser verdadera:
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Plan</span> = <span class="s">"basic"</span> | <span class="s">"pro"</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_gold(p: <span class="t">Plan</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> p == <span class="s">"gold"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0270]</span> <span class="e">Error:</span> typecheck: <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return p == "gold"
+   <span class="bx">│</span>          <span class="bx">─────┬─────</span>
+   <span class="bx">│</span>               <span class="bx">╰───────</span> <span class="q">`p`</span> is a <span class="q">`Plan`</span>, which never holds <span class="q">`"gold"`</span>, so <span class="q">`p == "gold"`</span> is always false
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> Compare values of one type. <span class="q">`"gold"`</span> is not one of <span class="q">`Plan`</span>'s values (<span class="q">`"basic"`</span>, <span class="q">`"pro"`</span>).
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270</span> (or run <span class="q">`glyph --explain E0270`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">antes de 0.1.276</span></summary><div class="body">
+        <p>
+          Antes de 0.1.276 el literal dentro de <code>Ok(..)</code> se ensanchaba a <code>string</code> antes de la comparación, así que <code>plan.glyph</code> se rechazaba con E0270 y la ayuda decía que se compararan valores de un mismo tipo. <code>Ok("gold")</code> contra ese <code>Result</code> es E0270 en ambas versiones.
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">Un binding de bucle mantiene el tipo de sus elementos<a class="ak-anchor" href="#loop-binding" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">exhaustividad que se evaporaba dentro de un bucle</span>
@@ -1009,10 +1071,11 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
       <h2 class="ak-h" id="where-it-stands">Dónde está<a class="ak-anchor" href="#where-it-stands" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponible hoy <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Disponible hoy <span class="count">22</span></h3>
 
           <p class="ak-st-group">Match</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Una comparación con <code>Ok(..)</code> o con un literal, tipada por el otro operando, y rechazada cuando nunca puede ser verdadera</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> exhaustivo sobre uniones selladas: las tuyas o las de un módulo hermano, genéricas o no, y las de la librería estándar, como <code>fs.ErrorKind</code></span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> exhaustivo sobre <code>number</code>/<code>string</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Un brazo de variante con una errata se detecta como error de compilación, con una sugerencia de la variante más cercana</span><span class="chip code">E0220</span></span></li>
@@ -1139,7 +1202,7 @@ Help: pass `users` and the same callback to `array.find`, which returns `Option&
           Por qué este es el primero de los cuatro pilares de Glyph, y dónde se detiene su garantía, está en la <a href="/es/pillars/verifiability/">página del pilar de verificabilidad</a>.
         </p>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.277 en cada build. Último cambio: <time datetime="2026-12-17">17 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.277 en cada build. Último cambio: <time datetime="2026-12-28">28 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <div class="spacer"></div>
         <a href="/es/answers/diff-stability/" class="nx cta">

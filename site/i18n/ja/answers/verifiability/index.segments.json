@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "ja",
-  "source_hash": "88d6ce8ccc4443a8",
+  "source_hash": "212244833603f42a",
   "segments": [
     {
       "id": "title",
@@ -683,6 +683,48 @@
       "tr": "<code>==</code> は値の等価性だと文書化されていましたが、<code>===</code> に変換されていました。これは、どちらかの辺がレコード、タグ付きユニオン、配列になった時点で<em>参照</em>の等価性です。同じ式が、テストでは構造で比較され、隣のプログラムでは同一性で比較されていたので、動かないコードに対してテストが成功を報告することがありました。"
     },
     {
+      "id": "h-37d7836c",
+      "kind": "html",
+      "en": "Can I compare a <code>Result</code> with <code>Ok(..)</code>?",
+      "tr": "<code>Result</code> を <code>Ok(..)</code> と比較できますか?"
+    },
+    {
+      "id": "h-510533a4",
+      "kind": "html",
+      "en": "Yes. A constructor or a literal operand of <code>==</code> takes the other operand&rsquo;s type as its context, the way an annotated <code>let</code> gives one. So the <code>\"pro\"</code> inside <code>Ok(\"pro\")</code> stays a <code>Plan</code>, and the comparison against a <code>Result&lt;Plan, string&gt;</code> is accepted.",
+      "tr": "できます。<code>==</code> のオペランドがコンストラクターかリテラルなら、もう一方のオペランドの型を文脈として受け取ります。型注釈付きの <code>let</code> と同じです。そのため <code>Ok(\"pro\")</code> の中の <code>\"pro\"</code> は <code>Plan</code> のままで、<code>Result&lt;Plan, string&gt;</code> との比較は受け入れられます。"
+    },
+    {
+      "id": "h-523da6d3",
+      "kind": "html",
+      "en": "0.1.277, glyph check (exit 0)",
+      "tr": "0.1.277, glyph check (exit 0)"
+    },
+    {
+      "id": "h-4fe92c22",
+      "kind": "html",
+      "en": "A literal outside the set is refused. <code>==</code> is value equality, so a <code>Plan</code> can never equal <code>\"gold\"</code> and the comparison can never be true:",
+      "tr": "集合の外のリテラルは拒否されます。<code>==</code> は値の等価性なので、<code>Plan</code> が <code>\"gold\"</code> と等しくなることはなく、比較は決して真になりません:"
+    },
+    {
+      "id": "h-2708b508",
+      "kind": "html",
+      "en": "0.1.277, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.277, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-2678b26c",
+      "kind": "html",
+      "en": "History <span class=\"hint\">before 0.1.276</span>",
+      "tr": "経緯 <span class=\"hint\">0.1.276 より前</span>"
+    },
+    {
+      "id": "h-8dffc1fb",
+      "kind": "html",
+      "en": "Before 0.1.276 the literal inside <code>Ok(..)</code> widened to <code>string</code> before the comparison, so <code>plan.glyph</code> was refused with E0270 and the help said to compare values of one type. <code>Ok(\"gold\")</code> against that <code>Result</code> is E0270 on both versions.",
+      "tr": "0.1.276 より前は、<code>Ok(..)</code> の中のリテラルが比較の前に <code>string</code> に広げられていました。そのため <code>plan.glyph</code> は E0270 で拒否され、ヘルプは同じ型の値を比較するよう言っていました。その <code>Result</code> に対する <code>Ok(\"gold\")</code> は、どちらのバージョンでも E0270 です。"
+    },
+    {
       "id": "h-5f4e8e26",
       "kind": "html",
       "en": "A loop binding keeps its element type",
@@ -929,16 +971,22 @@
       "tr": "現状"
     },
     {
-      "id": "h-cfd661b8",
+      "id": "h-ca52aee0",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">21</span>",
-      "tr": "提供中 <span class=\"count\">21</span>"
+      "en": "Shipping today <span class=\"count\">22</span>",
+      "tr": "提供中 <span class=\"count\">22</span>"
     },
     {
       "id": "h-f9b8704d",
       "kind": "html",
       "en": "Matching",
       "tr": "マッチ"
+    },
+    {
+      "id": "h-0ebd3c4d",
+      "kind": "html",
+      "en": "A comparison with <code>Ok(..)</code> or a literal typed by the other operand, and refused when it can never be true",
+      "tr": "<code>Ok(..)</code> やリテラルとの比較を、もう一方のオペランドの型で判定し、決して真にならないときは拒否"
     },
     {
       "id": "h-1822a7e3",

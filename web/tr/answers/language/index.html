@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","item":"https://glyphlang.io/tr/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/language/#article","headline":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","description":"Modül görünürlüğü, generic sınırları için yapısal interface'ler, defer, yapılandırılmış eşzamanlılık, bir değer olarak match ve JavaScript'ten devraldığı semantik.","url":"https://glyphlang.io/tr/answers/language/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","item":"https://glyphlang.io/tr/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/language/#article","headline":"Bu gerçek bir dil mi, yoksa eksikleri olan bir oyuncak mı?","description":"Modül görünürlüğü, generic sınırları için yapısal interface'ler, defer, yapılandırılmış eşzamanlılık, bir değer olarak match ve JavaScript'ten devraldığı semantik.","url":"https://glyphlang.io/tr/answers/language/","inLanguage":"tr","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -683,6 +683,63 @@
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">Bir birleşimde neden <code>s.tag</code> okuyamıyorum?<a class="ak-anchor" href="#union-members" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        Glyph'te etiketli bir birleşimin üyesi yoktur. <code>tag</code> ve <code>value</code>, üretilen TypeScript'in bir varyantı kodlama biçimidir, türün alanları değildir. Bir birleşimi <code>match</code> ile okursunuz, hatanın yardım satırı da bu <code>match</code>'i sizin için yazar.
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> s.tag == <span class="s">"Circle"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0210]</span> <span class="e">Error:</span> typecheck: type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return s.tag == "Circle"
+   <span class="bx">│</span>          <span class="bx">──┬──</span>
+   <span class="bx">│</span>            <span class="bx">╰────</span> type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> <span class="q">`tag`</span> is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with <span class="q">`match s { Circle(c) =&gt; ..., Empty =&gt; ... }`</span>.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210</span> (or run <span class="q">`glyph --explain E0210`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">aynı kontrol match ile</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="t">Circle</span>(_) <span class="op">=&gt;</span> <span class="k">true</span>,
+    <span class="t">Empty</span> <span class="op">=&gt;</span> <span class="k">false</span>,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint"><code>tsc</code>'nin burada kabul ettikleri ve Glyph'in neden kabul etmediği</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>, her varyantın bir <code>value</code>'su olduğunda <code>s.value</code>, her satır içi yükün bildirdiği bir alan ve <code>s.toString()</code> yalnızca Glyph tarafından reddedilir. <code>tsc</code> bunların her birini üretilen nesneler üzerinde kabul eder. Cevabı, yükün nasıl yazıldığına bağlıdır: satır içi bir kayıt varyant nesnesinin içine yayılır, adlandırılmış bir kayıt ise <code>value</code> altında durur. Bu yüzden <code>p.id</code>, satır içi yükle <code>tsc</code>'den geçiyor, adlandırılmış yükle başarısız oluyordu. Glyph 0.1.276'dan beri ikisine de tek cevap verir: E0210.
+        </p>
+        <p>
+          Aynı kural bir türün bildirildiği yerde de geçerlidir. 0.1.277'den beri etiketli bir birleşim, <code>Option</code> ve <code>Result</code> dahil, bir alanı zorunlu tutan yapısal bir kayıt ya da arayüz bildirilen yerde E0204 veya E0211 olarak reddedilir. Tüm alanları isteğe bağlı olan bir kayıt onu kabul etmeye devam eder. Karar günlükte anlatılıyor: <a href="/diary/a-tagged-union-has-no-members/">etiketli bir birleşimin üyesi yoktur</a>.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself"><code>pad_start</code>'ı kendim mi yazmak zorundayım?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Bir programda ilk karşılaştığınız eksik tip sisteminde değil. <code>string.slice</code>'a uzanıp orada hiçbir şey bulamamaktır.
@@ -882,7 +939,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       <h2 class="ak-h" id="where-it-stands">Şu anki durum<a class="ak-anchor" href="#where-it-stands" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün yayında <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Bugün yayında <span class="count">20</span></h3>
 
           <p class="ak-st-group">Modüller ve tipler</p>
           <ul class="ak-list">
@@ -894,6 +951,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
 
           <p class="ak-st-group">Kontrol akışı ve <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Etiketli bir birleşimde üye okuma reddedilir, yerine yapıştırılacak bir <code>match</code> ile birlikte</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Arm'larında bloklar, <code>await</code> ve döngü kontrolü olan, bir <code>let</code> ya da <code>mut</code>'un değeri olarak <code>match</code></span></span></li>
@@ -1010,7 +1068,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.277 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-17">17 Ara 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.277 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-28">28 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/state/">
           <span class="dir">&larr; Önceki</span>

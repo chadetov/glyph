@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "ko",
-  "source_hash": "561a54c36bd578d5",
+  "source_hash": "cfa484df3e681ed7",
   "segments": [
     {
       "id": "title",
@@ -461,6 +461,54 @@
       "tr": "0.1.55까지는 동등성으로 비교했으므로 <code>[]</code>는 불일치로 쳤고, 아래 반복문은 진단도 없고 <code>tsc --strict</code>도 통과한 빌드에서 <code>01:x</code>를 출력했습니다. 코드는 <a href=\"https://github.com/chadetov/glyph/blob/main/examples/apps/depsolve/main.glyph\"><code>examples/apps/depsolve/main.glyph</code></a>이며, 예전에는 이 타입 표기가 꼭 필요하다는 세 줄짜리 주석 아래에 <code>let path: Array&lt;string&gt;</code>으로 시작했습니다."
     },
     {
+      "id": "h-9c7bade7",
+      "kind": "html",
+      "en": "Why can&rsquo;t I read <code>s.tag</code> on a union?",
+      "tr": "유니온에서 <code>s.tag</code>를 읽을 수 없는 이유는?"
+    },
+    {
+      "id": "h-9840f1db",
+      "kind": "html",
+      "en": "A tagged union has no members in Glyph. <code>tag</code> and <code>value</code> are how the emitted TypeScript encodes a variant, not fields of the type. You read a union with <code>match</code>, and the error&rsquo;s help writes that <code>match</code> for you.",
+      "tr": "Glyph에서 태그드 유니온에는 멤버가 없습니다. <code>tag</code>와 <code>value</code>는 생성된 TypeScript가 변형을 인코딩하는 방식이지, 타입의 필드가 아닙니다. 유니온은 <code>match</code>로 읽고, 오류의 도움말이 그 <code>match</code>를 대신 써 줍니다."
+    },
+    {
+      "id": "h-2708b508",
+      "kind": "html",
+      "en": "0.1.277, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.277, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-aaca8a4b",
+      "kind": "html",
+      "en": "the same check with match",
+      "tr": "같은 검사를 match로"
+    },
+    {
+      "id": "h-523da6d3",
+      "kind": "html",
+      "en": "0.1.277, glyph check (exit 0)",
+      "tr": "0.1.277, glyph check (exit 0)"
+    },
+    {
+      "id": "h-d7789d72",
+      "kind": "html",
+      "en": "Details <span class=\"hint\">what <code>tsc</code> accepts here, and why Glyph does not</span>",
+      "tr": "자세히 <span class=\"hint\">여기서 <code>tsc</code>가 받아들이는 것, 그리고 Glyph가 받아들이지 않는 이유</span>"
+    },
+    {
+      "id": "h-399e0c39",
+      "kind": "html",
+      "en": "<code>s.tag</code>, <code>s.value</code> when every variant has a <code>value</code>, a field every inline payload declares, and <code>s.toString()</code> are refused only by Glyph. <code>tsc</code> accepts each of them on the emitted objects. Its answer depends on how a payload is written: an inline record is spread into the variant object, and a named record sits under <code>value</code>. So <code>p.id</code> passed <code>tsc</code> with an inline payload and failed with a named one. Glyph gives one answer for both, E0210, since 0.1.276.",
+      "tr": "<code>s.tag</code>, 모든 변형에 <code>value</code>가 있을 때의 <code>s.value</code>, 모든 인라인 페이로드가 선언하는 필드, 그리고 <code>s.toString()</code>은 Glyph만 거부합니다. <code>tsc</code>는 생성된 객체에서 이것들을 모두 받아들입니다. 그 답은 페이로드를 어떻게 썼느냐에 달려 있습니다. 인라인 레코드는 변형 객체 안에 펼쳐지고, 이름 붙은 레코드는 <code>value</code> 아래에 놓입니다. 그래서 <code>p.id</code>는 인라인 페이로드에서는 <code>tsc</code>를 통과하고 이름 붙은 페이로드에서는 실패했습니다. 0.1.276부터 Glyph는 둘 다에 같은 답, E0210을 줍니다."
+    },
+    {
+      "id": "h-c59ecddd",
+      "kind": "html",
+      "en": "The same rule holds where a type is declared. Since 0.1.277 a tagged union, <code>Option</code> and <code>Result</code> included, is refused where a structural record or an interface that requires a field is declared, as E0204 or E0211. A record whose fields are all optional still takes one. The decision is written up in the diary: <a href=\"/diary/a-tagged-union-has-no-members/\">a tagged union has no members</a>.",
+      "tr": "타입이 선언된 곳에서도 같은 규칙이 적용됩니다. 0.1.277부터 태그드 유니온은 <code>Option</code>과 <code>Result</code>를 포함해, 필드를 요구하는 구조적 레코드나 인터페이스가 선언된 곳에서 E0204 또는 E0211로 거부됩니다. 모든 필드가 선택적인 레코드는 여전히 받아들입니다. 이 결정은 일지에 적어 두었습니다: <a href=\"/diary/a-tagged-union-has-no-members/\">태그드 유니온에는 멤버가 없다</a>."
+    },
+    {
       "id": "h-2a137295",
       "kind": "html",
       "en": "Do I have to write <code>pad_start</code> myself?",
@@ -833,10 +881,10 @@
       "tr": "현재 상태"
     },
     {
-      "id": "h-6ce312f0",
+      "id": "h-2bf5bdf7",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">19</span>",
-      "tr": "지금 제공되는 것 <span class=\"count\">19</span>"
+      "en": "Shipping today <span class=\"count\">20</span>",
+      "tr": "지금 제공되는 것 <span class=\"count\">20</span>"
     },
     {
       "id": "h-62f78e53",
@@ -873,6 +921,12 @@
       "kind": "html",
       "en": "Control flow and <code>match</code>",
       "tr": "제어 흐름과 <code>match</code>"
+    },
+    {
+      "id": "h-da0552b3",
+      "kind": "html",
+      "en": "A member read on a tagged union refused, with a <code>match</code> to paste in its place",
+      "tr": "태그드 유니온의 멤버 읽기를 거부하고, 대신 붙여 넣을 <code>match</code>를 제시"
     },
     {
       "id": "h-1514da8c",

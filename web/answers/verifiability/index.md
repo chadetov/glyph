@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/verifiability/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/verifiability/, generated from the same source as the page. Last changed 2026-12-28. -->
 
 01 · The core promise
 
@@ -359,6 +359,73 @@ fn same() -> bool {
 
 `==` was documented as value equality and lowered to `===`, which is *reference* equality the moment either side is a record, a tagged union, or an array. The same expression compared structurally in a test and by identity in the program beside it, so a test could report success on code that did not work.
 
+### Can I compare a `Result` with `Ok(..)`?
+
+Yes. A constructor or a literal operand of `==` takes the other operand’s type as its context, the way an annotated `let` gives one. So the `"pro"` inside `Ok("pro")` stays a `Plan`, and the comparison against a `Result<Plan, string>` is accepted.
+
+plan.glyph
+
+```
+module main
+
+type Plan = "basic" | "pro"
+
+fn parse_plan(s: string) -> Result<Plan, string> {
+  return match s {
+    "pro" => Ok("pro"),
+    "basic" => Ok("basic"),
+    else => Err(s),
+  }
+}
+
+pub fn is_pro(s: string) -> bool {
+  return parse_plan(s) == Ok("pro")
+}
+```
+
+0.1.277, glyph check (exit 0)
+
+```
+glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+```
+
+A literal outside the set is refused. `==` is value equality, so a `Plan` can never equal `"gold"` and the comparison can never be true:
+
+gold.glyph
+
+```
+module main
+
+type Plan = "basic" | "pro"
+
+pub fn is_gold(p: Plan) -> bool {
+  return p == "gold"
+}
+```
+
+0.1.277, glyph check --no-tsc (exit 1)
+
+```
+[E0270] Error: typecheck: `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return p == "gold"
+   │          ─────┬─────
+   │               ╰─────── `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   │
+   │ Help: Compare values of one type. `"gold"` is not one of `Plan`'s values (`"basic"`, `"pro"`).
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)
+```
+
+**History before 0.1.276 **
+
+Before 0.1.276 the literal inside `Ok(..)` widened to `string` before the comparison, so `plan.glyph` was refused with E0270 and the help said to compare values of one type. `Ok("gold")` against that `Result` is E0270 on both versions.
+
 ### A loop binding keeps its element type
 
 exhaustiveness that evaporated inside a loop
@@ -517,10 +584,11 @@ It is judged wherever a written literal meets a declared type: a `let`, a `retur
 
 ## Where it stands
 
-### Shipping today 21
+### Shipping today 22
 
 Matching
 
+- A comparison with `Ok(..)` or a literal typed by the other operand, and refused when it can never be true E0270
 - Exhaustive `match` over sealed unions: yours or a sibling module's, generic or not, and the standard library's, such as `fs.ErrorKind` E0200
 - Exhaustive `match` over `number`/`string` E0218
 - A typo'd variant arm caught as a compile error, with a nearest-variant suggestion E0220
@@ -641,4 +709,4 @@ Tooling and the standard library
 
 Why this is the first of Glyph's four pillars, and where its guarantee stops, is on the [verifiability pillar page](https://glyphlang.io/pillars/verifiability/).
 
-Code examples on this page are checked against Glyph 0.1.277 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.277 on every build. Last changed 28 Dec 2026.

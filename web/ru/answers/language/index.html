@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Это настоящий язык или игрушка с дырами?","item":"https://glyphlang.io/ru/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/language/#article","headline":"Это настоящий язык или игрушка с дырами?","description":"Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.","url":"https://glyphlang.io/ru/answers/language/","inLanguage":"ru","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/language/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/language/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Это настоящий язык или игрушка с дырами?","item":"https://glyphlang.io/ru/answers/language/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/language/#article","headline":"Это настоящий язык или игрушка с дырами?","description":"Видимость модулей, структурные интерфейсы для ограничений дженериков, defer, структурированная конкурентность, match как значение и семантика, унаследованная от JavaScript.","url":"https://glyphlang.io/ru/answers/language/","inLanguage":"ru","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/language/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/language/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/language/" />
@@ -683,6 +683,63 @@
         </p>
       </div></details>
 
+      <h2 class="ak-h" id="union-members">Почему нельзя прочитать <code>s.tag</code> у объединения?<a class="ak-anchor" href="#union-members" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
+      <p class="ak-lede">
+        В Glyph у размеченного объединения нет членов. <code>tag</code> и <code>value</code> показывают, как сгенерированный TypeScript кодирует вариант. Это не поля типа. Объединение читают через <code>match</code>, и подсказка ошибки пишет этот <code>match</code> за вас.
+      </p>
+      <div class="code">
+        <span class="cap">is_circle.glyph</span>
+<pre data-check="expect-error E0210"><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> s.tag == <span class="s">"Circle"</span>
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre class="wraps"><span class="e">[E0210]</span> <span class="e">Error:</span> typecheck: type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">╭─</span>[ main:6:10 ]
+   <span class="bx">│</span>
+ 6 <span class="bx">│</span>   return s.tag == "Circle"
+   <span class="bx">│</span>          <span class="bx">──┬──</span>
+   <span class="bx">│</span>            <span class="bx">╰────</span> type <span class="q">`Shape`</span> has no field <span class="q">`tag`</span>: a tagged union has no members
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Help:</span> <span class="q">`tag`</span> is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with <span class="q">`match s { Circle(c) =&gt; ..., Empty =&gt; ... }`</span>.
+   <span class="bx">│</span>
+   <span class="bx">│</span> <span class="f">Note:</span> docs: <span class="lc">https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210</span> (or run <span class="q">`glyph --explain E0210`</span>)
+<span class="bx">───╯</span>
+
+glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">та же проверка через match</span>
+<pre><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
+
+<span class="k">pub</span> <span class="k">fn</span> is_circle(s: <span class="t">Shape</span>) <span class="op">-&gt;</span> <span class="t">bool</span> {
+  <span class="k">return</span> <span class="k">match</span> s {
+    <span class="t">Circle</span>(_) <span class="op">=&gt;</span> <span class="k">true</span>,
+    <span class="t">Empty</span> <span class="op">=&gt;</span> <span class="k">false</span>,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre><span class="f">glyph</span> check: 1 module(s) checked, no diagnostics.
+<span class="f">glyph</span> check: tsc <span class="fl">--strict</span> passed.</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">что здесь принимает <code>tsc</code> и почему Glyph не принимает</span></summary><div class="body">
+        <p>
+          <code>s.tag</code>, <code>s.value</code>, когда у каждого варианта есть <code>value</code>, поле, которое объявляет каждая встроенная нагрузка, и <code>s.toString()</code> отклоняет только Glyph. <code>tsc</code> принимает каждое из них на сгенерированных объектах. Его ответ зависит от того, как записана нагрузка: встроенная запись разворачивается в объект варианта, а именованная лежит под <code>value</code>. Поэтому <code>p.id</code> проходил <code>tsc</code> со встроенной нагрузкой и не проходил с именованной. С версии 0.1.276 Glyph даёт для обоих один ответ, E0210.
+        </p>
+        <p>
+          То же правило действует там, где объявлен тип. С версии 0.1.277 размеченное объединение, включая <code>Option</code> и <code>Result</code>, отклоняется там, где объявлена структурная запись или интерфейс с обязательным полем, как E0204 или E0211. Запись, все поля которой необязательны, по-прежнему его принимает. Решение описано в дневнике: <a href="/diary/a-tagged-union-has-no-members/">у размеченного объединения нет членов</a>.
+        </p>
+      </div></details>
+
       <h2 class="ak-h" id="do-i-have-to-write-pad-start-myself">Придётся ли писать <code>pad_start</code> самому?<a class="ak-anchor" href="#do-i-have-to-write-pad-start-myself" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         Первый пробел, на который натыкаешься в программе, находится не в системе типов. Это когда тянешься за <code>string.slice</code> и ничего там не находишь.
@@ -882,7 +939,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
       <h2 class="ak-h" id="where-it-stands">Текущее состояние<a class="ak-anchor" href="#where-it-stands" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает <span class="count">19</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> Уже работает <span class="count">20</span></h3>
 
           <p class="ak-st-group">Модули и типы</p>
           <ul class="ak-list">
@@ -894,6 +951,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
 
           <p class="ak-st-group">Управление потоком и <code>match</code></p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Чтение члена у размеченного объединения отклоняется, с <code>match</code>, который можно вставить вместо него</span><span class="chip code">E0210</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>defer</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/task</code> (<code>all</code>/<code>race</code>/<code>all_settled</code>/<code>pool</code>/<code>pool_settled</code>)</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>match</code> как значение <code>let</code> или <code>mut</code> с блоками, <code>await</code> и управлением циклом в ветках</span></span></li>
@@ -1010,7 +1068,7 @@ decimal(<span class="s">"9007199254740993"</span>)<span class="op">?.</span>add(
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.277 при каждой сборке. Последнее изменение: <time datetime="2026-12-17">17 дек 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.277 при каждой сборке. Последнее изменение: <time datetime="2026-12-28">28 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/state/">
           <span class="dir">&larr; Назад</span>

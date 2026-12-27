@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "tr",
-  "source_hash": "561a54c36bd578d5",
+  "source_hash": "cfa484df3e681ed7",
   "segments": [
     {
       "id": "title",
@@ -461,6 +461,54 @@
       "tr": "0.1.55'e kadar eşitlik için karşılaştırılıyorlardı, <code>[]</code> bir uyuşmazlık sayılıyordu ve aşağıdaki döngü, hiç diagnostic olmayan ve <code>tsc --strict</code>'ten geçen bir build'de <code>01:x</code> yazdırıyordu. Kod <a href=\"https://github.com/chadetov/glyph/blob/main/examples/apps/depsolve/main.glyph\"><code>examples/apps/depsolve/main.glyph</code></a>; eskiden annotation'ın yük taşıdığını açıklayan üç satırlık bir yorumun altında <code>let path: Array&lt;string&gt;</code> ile başlıyordu."
     },
     {
+      "id": "h-9c7bade7",
+      "kind": "html",
+      "en": "Why can&rsquo;t I read <code>s.tag</code> on a union?",
+      "tr": "Bir birleşimde neden <code>s.tag</code> okuyamıyorum?"
+    },
+    {
+      "id": "h-9840f1db",
+      "kind": "html",
+      "en": "A tagged union has no members in Glyph. <code>tag</code> and <code>value</code> are how the emitted TypeScript encodes a variant, not fields of the type. You read a union with <code>match</code>, and the error&rsquo;s help writes that <code>match</code> for you.",
+      "tr": "Glyph'te etiketli bir birleşimin üyesi yoktur. <code>tag</code> ve <code>value</code>, üretilen TypeScript'in bir varyantı kodlama biçimidir, türün alanları değildir. Bir birleşimi <code>match</code> ile okursunuz, hatanın yardım satırı da bu <code>match</code>'i sizin için yazar."
+    },
+    {
+      "id": "h-2708b508",
+      "kind": "html",
+      "en": "0.1.277, glyph check --no-tsc (exit 1)",
+      "tr": "0.1.277, glyph check --no-tsc (exit 1)"
+    },
+    {
+      "id": "h-aaca8a4b",
+      "kind": "html",
+      "en": "the same check with match",
+      "tr": "aynı kontrol match ile"
+    },
+    {
+      "id": "h-523da6d3",
+      "kind": "html",
+      "en": "0.1.277, glyph check (exit 0)",
+      "tr": "0.1.277, glyph check (exit 0)"
+    },
+    {
+      "id": "h-d7789d72",
+      "kind": "html",
+      "en": "Details <span class=\"hint\">what <code>tsc</code> accepts here, and why Glyph does not</span>",
+      "tr": "Ayrıntılar <span class=\"hint\"><code>tsc</code>'nin burada kabul ettikleri ve Glyph'in neden kabul etmediği</span>"
+    },
+    {
+      "id": "h-399e0c39",
+      "kind": "html",
+      "en": "<code>s.tag</code>, <code>s.value</code> when every variant has a <code>value</code>, a field every inline payload declares, and <code>s.toString()</code> are refused only by Glyph. <code>tsc</code> accepts each of them on the emitted objects. Its answer depends on how a payload is written: an inline record is spread into the variant object, and a named record sits under <code>value</code>. So <code>p.id</code> passed <code>tsc</code> with an inline payload and failed with a named one. Glyph gives one answer for both, E0210, since 0.1.276.",
+      "tr": "<code>s.tag</code>, her varyantın bir <code>value</code>'su olduğunda <code>s.value</code>, her satır içi yükün bildirdiği bir alan ve <code>s.toString()</code> yalnızca Glyph tarafından reddedilir. <code>tsc</code> bunların her birini üretilen nesneler üzerinde kabul eder. Cevabı, yükün nasıl yazıldığına bağlıdır: satır içi bir kayıt varyant nesnesinin içine yayılır, adlandırılmış bir kayıt ise <code>value</code> altında durur. Bu yüzden <code>p.id</code>, satır içi yükle <code>tsc</code>'den geçiyor, adlandırılmış yükle başarısız oluyordu. Glyph 0.1.276'dan beri ikisine de tek cevap verir: E0210."
+    },
+    {
+      "id": "h-c59ecddd",
+      "kind": "html",
+      "en": "The same rule holds where a type is declared. Since 0.1.277 a tagged union, <code>Option</code> and <code>Result</code> included, is refused where a structural record or an interface that requires a field is declared, as E0204 or E0211. A record whose fields are all optional still takes one. The decision is written up in the diary: <a href=\"/diary/a-tagged-union-has-no-members/\">a tagged union has no members</a>.",
+      "tr": "Aynı kural bir türün bildirildiği yerde de geçerlidir. 0.1.277'den beri etiketli bir birleşim, <code>Option</code> ve <code>Result</code> dahil, bir alanı zorunlu tutan yapısal bir kayıt ya da arayüz bildirilen yerde E0204 veya E0211 olarak reddedilir. Tüm alanları isteğe bağlı olan bir kayıt onu kabul etmeye devam eder. Karar günlükte anlatılıyor: <a href=\"/diary/a-tagged-union-has-no-members/\">etiketli bir birleşimin üyesi yoktur</a>."
+    },
+    {
       "id": "h-2a137295",
       "kind": "html",
       "en": "Do I have to write <code>pad_start</code> myself?",
@@ -833,10 +881,10 @@
       "tr": "Şu anki durum"
     },
     {
-      "id": "h-6ce312f0",
+      "id": "h-2bf5bdf7",
       "kind": "html",
-      "en": "Shipping today <span class=\"count\">19</span>",
-      "tr": "Bugün yayında <span class=\"count\">19</span>"
+      "en": "Shipping today <span class=\"count\">20</span>",
+      "tr": "Bugün yayında <span class=\"count\">20</span>"
     },
     {
       "id": "h-62f78e53",
@@ -873,6 +921,12 @@
       "kind": "html",
       "en": "Control flow and <code>match</code>",
       "tr": "Kontrol akışı ve <code>match</code>"
+    },
+    {
+      "id": "h-da0552b3",
+      "kind": "html",
+      "en": "A member read on a tagged union refused, with a <code>match</code> to paste in its place",
+      "tr": "Etiketli bir birleşimde üye okuma reddedilir, yerine yapıştırılacak bir <code>match</code> ile birlikte"
     },
     {
       "id": "h-1514da8c",

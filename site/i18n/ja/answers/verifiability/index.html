@@ -1,7 +1,7 @@
 ---
 title: エージェントがコードを気づかれずに壊すのを、何が防ぐのか · Glyph
 description: TypeScript ではコンパイルが通ってから壊れる変更（ケースの抜け、処理されないエラー、フィールド名の変更）が、Glyph ではエージェントが直さなければならないコンパイルエラーになります。
-source_hash: 88d6ce8ccc4443a8
+source_hash: 212244833603f42a
 next: /answers/diff-stability/ | 次へ &rarr; | エージェントの編集は差分がきれいなままか、それともファイル全体を整形し直してしまうのか？
 ---
       <p class="q-eyebrow">01 &middot; 中心となる約束</p>
@@ -378,6 +378,68 @@ fn same() -&gt; bool {
         </p>
       </div></details>
 
+      <h3 class="ak-h3" id="compare-constructor"><code>Result</code> を <code>Ok(..)</code> と比較できますか?<a class="ak-anchor" href="#compare-constructor" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
+      <p class="ak-lede">
+        できます。<code>==</code> のオペランドがコンストラクターかリテラルなら、もう一方のオペランドの型を文脈として受け取ります。型注釈付きの <code>let</code> と同じです。そのため <code>Ok("pro")</code> の中の <code>"pro"</code> は <code>Plan</code> のままで、<code>Result&lt;Plan, string&gt;</code> との比較は受け入れられます。
+      </p>
+      <div class="code">
+        <span class="cap">plan.glyph</span>
+<pre>module main
+
+type Plan = "basic" | "pro"
+
+fn parse_plan(s: string) -&gt; Result&lt;Plan, string&gt; {
+  return match s {
+    "pro" =&gt; Ok("pro"),
+    "basic" =&gt; Ok("basic"),
+    else =&gt; Err(s),
+  }
+}
+
+pub fn is_pro(s: string) -&gt; bool {
+  return parse_plan(s) == Ok("pro")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <p class="ak-lede">
+        集合の外のリテラルは拒否されます。<code>==</code> は値の等価性なので、<code>Plan</code> が <code>"gold"</code> と等しくなることはなく、比較は決して真になりません:
+      </p>
+      <div class="code">
+        <span class="cap">gold.glyph</span>
+<pre data-check="expect-error E0270">module main
+
+type Plan = "basic" | "pro"
+
+pub fn is_gold(p: Plan) -&gt; bool {
+  return p == "gold"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return p == "gold"
+   │          ─────┬─────
+   │               ╰─────── `p` is a `Plan`, which never holds `"gold"`, so `p == "gold"` is always false
+   │
+   │ Help: Compare values of one type. `"gold"` is not one of `Plan`'s values (`"basic"`, `"pro"`).
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint">0.1.276 より前</span></summary><div class="body">
+        <p>
+          0.1.276 より前は、<code>Ok(..)</code> の中のリテラルが比較の前に <code>string</code> に広げられていました。そのため <code>plan.glyph</code> は E0270 で拒否され、ヘルプは同じ型の値を比較するよう言っていました。その <code>Result</code> に対する <code>Ok("gold")</code> は、どちらのバージョンでも E0270 です。
+        </p>
+      </div></details>
+
       <h3 class="ak-h3" id="loop-binding">ループの束縛は要素の型を保つ<a class="ak-anchor" href="#loop-binding" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>
       <div class="code">
         <span class="cap">ループの中で消えていた網羅性</span>
@@ -529,10 +591,11 @@ pub fn guest() -&gt; Profile {
       <h2 class="ak-h" id="where-it-stands">現状<a class="ak-anchor" href="#where-it-stands" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <div class="ak-status">
         <section class="ak-st today" aria-labelledby="st-today">
-          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 提供中 <span class="count">21</span></h3>
+          <h3 class="ak-st-h" id="st-today"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg> 提供中 <span class="count">22</span></h3>
 
           <p class="ak-st-group">マッチ</p>
           <ul class="ak-list">
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>Ok(..)</code> やリテラルとの比較を、もう一方のオペランドの型で判定し、決して真にならないときは拒否</span><span class="chip code">E0270</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">封印されたユニオンに対する網羅的な <code>match</code>：自分のモジュールのものでも兄弟モジュールのものでも、ジェネリックでもそうでなくても、<code>fs.ErrorKind</code> のような標準ライブラリのものでも</span><span class="chip code">E0200</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>number</code>/<code>string</code> に対する網羅的な <code>match</code></span><span class="chip code">E0218</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">バリアントのアームのタイプミスを、最も近いバリアントを提案するコンパイルエラーとして検出</span><span class="chip code">E0220</span></span></li>

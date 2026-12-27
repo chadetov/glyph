@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-744 entries, 543 are fixed, 21 are partly fixed, 21 are decided or resolved, and
-159 are open. G144, the D28 boundary cast that never reached the returns a
+746 entries, 543 are fixed, 21 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24827,6 +24827,60 @@ and is the owner's to confirm.
   tools while the checker accepts it. Neither tool has a rule that accepts
   a declared record where a structural one is declared, so the answer is
   absent in both. It is not a disagreement between them.
+
+- **G884. Bare `glyph run` refuses a project whose module carries an
+  `@example`.** In a project made by `glyph init`, with `src/a.glyph`
+  holding `module a`, `@example one() == 1` and `pub fn one() -> number {
+  return 1 }`, and `main` doing `import a` and calling `a.one()`, `glyph
+  run` with no path exits 1:
+
+  ```
+  [E0104] Error: import: unresolved import `a`: no module `a` under the project root `$TMPDIR/glyph-examples-<pid>-0/src`. There is a `src/a.glyph` under the root; a local import path is resolved from the project root, not from the importing file's directory (D15/D41)
+     ╭─[ src/main:4:1 ]
+  glyph run: examples did not compile
+  ```
+
+  `glyph run --`, the scaffold's `npm start`, fails the same way. `glyph
+  run src`, `glyph run src/main.glyph`, `glyph check`, `glyph check
+  --no-tsc` and `glyph build src --out dist` all pass the example and the
+  program prints `one is 1`. A bare `glyph run` means `.`, and the
+  `@example` gate takes its project from `config::project_for_file(".")`.
+  The path `.` is not inside the `src` the manifest names, so the
+  function falls back to `.` itself, and the gate copies the whole project
+  folder into the temp copy's `src`. Every module then sits one folder too
+  deep and `import a` does not resolve. A project with no `@example` runs,
+  since the gate returns before copying. This is the first command the
+  scaffold and the guide give, so the first module a reader adds with an
+  example breaks it. Found writing a small project from the guide.
+
+  *Reproduced against 0.1.274 (the release build) and 0.1.273 (the
+  published package): bare `glyph run` and `glyph run --` exit 1 with the
+  E0104 above, and `glyph run src` exits 0 with "1 example(s) passed" and
+  `one is 1`. The same on published 0.1.272, 0.1.270, 0.1.258, 0.1.220,
+  0.1.150, 0.1.129 and 0.1.108. Published 0.1.66 (the first with a bare
+  `glyph run` and the gate in `run`) through 0.1.107 pass, so 0.1.108 is
+  the first failing published version; `project_for_file` is the same in
+  0.1.107, so the copy in the wrong place resolved there and stopped
+  resolving in 0.1.108.*
+
+- **G885. A `/// @example` is a comment, and nothing says so.** `///
+  @example one() == 2` above `fn one() -> number { return 1 }` gives no
+  diagnostic: `glyph check`, `check --no-tsc`, `glyph build src --out dist`
+  and `glyph run src` all exit 0, no example runs and no count of examples
+  is printed. Written `@example one() == 2`, the same line fails with
+  "glyph check: example failed: main::one example #1: (one()) != (2)" and
+  exit 1. `///` reads as a line comment (D14 reserves it for doc comments),
+  so a reader who writes the annotation in the doc-comment habit of Rust or
+  C# gets a test that never runs and a green build that looks like a
+  passing one. A warning on a comment line whose text starts with
+  `@example` (or `@doc`), pointing at the annotation form, would catch it.
+  Found writing a small project from the guide.
+
+  *Reproduced against 0.1.274 (the release build) and 0.1.273 (the
+  published package): the program above exits 0 under full `check`,
+  `check --no-tsc`, `build` and `run src` with no diagnostic and no example
+  run. The same on published 0.1.220, 0.1.150 and 0.1.66, so it has been
+  silent since the gate first ran in `check`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

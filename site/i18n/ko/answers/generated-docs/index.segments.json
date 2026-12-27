@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ko",
-  "source_hash": "5b8b721e439f4951",
+  "source_hash": "94118b0cfe8af5e7",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "진단 항목에는 목록의 설명 문장, 한 줄짜리 수정 방법, 자세한 설명, 그리고 컴파일러가 실제로 낸 진단에서 가져온 도움말과 참고 사항이 담깁니다."
     },
     {
-      "id": "h-be16dc1d",
+      "id": "h-2e4b814c",
       "kind": "html",
-      "en": "59 of the 105 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
-      "tr": "코드 105개 중 59개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 46개에는 코퍼스에 사례가 없다고 적혀 있습니다."
+      "en": "60 of the 106 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
+      "tr": "코드 106개 중 60개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 46개에는 코퍼스에 사례가 없다고 적혀 있습니다."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "자세히 <span class=\"hint\">사본 세 개를 하나로 합친 과정</span>"
     },
     {
-      "id": "h-935050d2",
+      "id": "h-e566b647",
       "kind": "html",
-      "en": "105 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "코드 105개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다."
+      "en": "106 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "코드 106개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다."
     },
     {
       "id": "h-7e62b4b3",
@@ -401,10 +401,10 @@
       "tr": "자세히"
     },
     {
-      "id": "h-85a61664",
+      "id": "h-cb768b42",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 105 diagnostic codes, 59 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 105개(그중 59개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 85개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열여덟 개입니다."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 106 diagnostic codes, 60 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 106개(그중 60개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 85개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열여덟 개입니다."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다"
     },
     {
-      "id": "h-d2c8fb6e",
+      "id": "h-7981bc0c",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 59 of the 105 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 105개 중 59개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 60 of the 106 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 106개 중 60개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다."
     },
     {
       "id": "h-21220580",

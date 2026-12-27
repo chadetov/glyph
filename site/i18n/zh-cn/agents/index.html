@@ -1,7 +1,7 @@
 ---
 title: 面向智能体和工具开发者 · Glyph
 description: 智能体如何与 Glyph 配合：一个提供十八个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。
-source_hash: 641db11d45755a43
+source_hash: 195538e34854a398
 next_steps: |
   每一部分的详细说明
   从这里开始 | /mcp/ | agents | MCP 服务器 | 配置方法、十八个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。 | 配置服务器
@@ -241,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">离线阅读语言</h2>
         <p>
-          <code>glyph llms</code> 打印核心指南：怎么工作、导致大多数错误的规则，以及十种常见错误。它不到 6 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。<code>glyph llms --topic language</code> 是一页纸讲完的语言，在写新代码之前阅读。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：105 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
+          <code>glyph llms</code> 打印核心指南：怎么工作、导致大多数错误的规则，以及十种常见错误。它不到 6 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。<code>glyph llms --topic language</code> 是一页纸讲完的语言，在写新代码之前阅读。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：106 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
         </p>
       </div>
 

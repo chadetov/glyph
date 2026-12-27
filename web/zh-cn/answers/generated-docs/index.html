@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fanswers%2Fgenerated-docs%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fanswers%2Fgenerated-docs%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fgenerated-docs%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本译文描述的是 Glyph 0.1.274；英文页面为最新版本。 <a href="/answers/generated-docs/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -554,10 +553,10 @@
       <p class="ak-lede">
         一个诊断条目包含目录中的说明句、一行修复提示、详细解释，以及从编译器实际给出的诊断中取得的 help 和 note。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>105 个错误码中有 59 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 46 个会说明语料库中没有它的案例。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>106 个错误码中有 60 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 46 个会说明语料库中没有它的案例。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">三份副本合并成一份</span></summary><div class="body">
         <p>
-          105 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。
+          106 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。
         </p>
       </div></details>
 
@@ -685,7 +684,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> 从编译器中输出七个部分</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p><code>glyph llms --json</code> 从编译器中输出七个部分：105 个诊断错误码，其中 59 个带有现场编译的反例；32 个保留字；25 个 prelude 名字；42 个标准库模块及其 371 个导出；从规范中解析出的 85 项语言决策；以及十八个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
+                <p><code>glyph llms --json</code> 从编译器中输出七个部分：106 个诊断错误码，其中 60 个带有现场编译的反例；32 个保留字；25 个 prelude 名字；42 个标准库模块及其 371 个导出；从规范中解析出的 85 项语言决策；以及十八个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> 和引导文档中的诊断表由编译器自己的错误码表写出</span></span>
@@ -708,7 +707,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">本页中出现了两个错误程序的数量，它们统计的东西不同</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>本页中出现了两个错误程序的数量，它们统计的东西不同：105 个错误码中有 59 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 65 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。</p>
+                <p>本页中出现了两个错误程序的数量，它们统计的东西不同：106 个错误码中有 60 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 65 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们。</span></span></li>

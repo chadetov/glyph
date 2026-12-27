@@ -5483,7 +5483,8 @@ impl Assigner<'_> {
                             || own.co_undecided.contains(k)
                             || own.contra_undecided.contains(k)
                     };
-                    let all_top: HashSet<ParamKey> = widening
+                    let all_top_of = |widening: &HashSet<ParamKey>| -> HashSet<ParamKey> {
+                        widening
                         .iter()
                         .filter(|k| {
                             owns.iter().all(|(_, slot, a, own)| {
@@ -5497,7 +5498,30 @@ impl Assigner<'_> {
                             })
                         })
                         .cloned()
-                        .collect();
+                        .collect()
+                    };
+                    let all_top = all_top_of(&widening);
+                    // G851, the refused-call direction: the binding of an
+                    // inference that skips the context-sensitive arguments,
+                    // so nothing fixes a parameter and its literals widen
+                    // only by G721's own rule. `tsc` 6.0.3's `chooseOverload`
+                    // infers that way first (`CheckMode.SkipContextSensitive`)
+                    // and reports that candidate when it is not applicable.
+                    let unfixed: Option<Subst> = (!fixed.is_empty() && generic_values.is_empty() && type_args.is_empty())
+                        .then(|| {
+                            let widening = self.literal_widening_params(return_ty, *is_async, &keys, &from_result, &HashSet::new());
+                            let all_top = all_top_of(&widening);
+                            let mut first = Candidates::default();
+                            let mut widened = HashSet::new();
+                            for (_, slot, a, own) in owns.iter().filter(|(_, _, a, _)| !context_sensitive(a)) {
+                                let mut own = own.clone();
+                                widened.extend(self.widen_fresh_candidates(&mut own, &widening, &all_top, slot, a));
+                                first.absorb(own);
+                            }
+                            let mut subst = first.resolve(&reads).0;
+                            self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
+                            subst
+                        });
                     for (i, slot, a, mut own) in owns {
                         widened.extend(self.widen_fresh_candidates(&mut own, &widening, &all_top, slot, a));
                         for (k, t) in own.resolve(&reads).0 {
@@ -5631,6 +5655,33 @@ impl Assigner<'_> {
                     }
                     let refused_bounds =
                         self.check_call_bounds(callee, &keys, &subst, &bound_by, &written_args, args);
+                    // G851: a call the fixed binding refuses reports the
+                    // binding of the inference that skipped the
+                    // context-sensitive arguments, where that binding refuses
+                    // every argument the fixed one refuses: `h("a", R, fn(x)
+                    // { })` binds `"a"` and its E0211 at `R` names `"a"`, as
+                    // `tsc`'s TS2345 does. Only those arguments are judged
+                    // against it, so the call's diagnostics stay where they
+                    // were and only the type they name moves.
+                    let reported: Option<(Subst, HashSet<usize>)> = unfixed.and_then(|mut first| {
+                        for k in &keys {
+                            first.entry(k.clone()).or_insert(Ty::Unknown);
+                        }
+                        let refused = |s: &Subst| -> HashSet<usize> {
+                            params
+                                .iter()
+                                .zip(args.iter())
+                                .enumerate()
+                                .filter(|(_, (p, a))| {
+                                    !context_sensitive(a)
+                                        && self.assign_incompatible(self.tm.get(a.span()), &substitute_type_params(&p.ty, s))
+                                })
+                                .map(|(i, _)| i)
+                                .collect()
+                        };
+                        let by_fixed = refused(&subst);
+                        (!by_fixed.is_empty() && by_fixed.is_subset(&refused(&first))).then_some((first, by_fixed))
+                    });
                     let written_subst: Subst = written_args
                         .iter()
                         .filter_map(|(k, _)| Some((k.clone(), subst.get(k)?.clone())))
@@ -5659,7 +5710,10 @@ impl Assigner<'_> {
                                 Some(t) => t,
                                 None => continue,
                             },
-                            None => substitute_type_params(&p.ty, &subst),
+                            None => match &reported {
+                                Some((first, at)) if at.contains(&i) => substitute_type_params(&p.ty, first),
+                                _ => substitute_type_params(&p.ty, &subst),
+                            },
                         };
                         let found = self.tm.get(a.span()).clone();
                         let expected = match concat_elem {
@@ -5778,6 +5832,9 @@ impl Assigner<'_> {
                     // result (G675, G676): `cat(u, loose())` is an
                     // `Array<?>`, not an `Array<T>` naming the callee's own
                     // parameter. A written type argument still decides it.
+                    if let Some((first, _)) = reported {
+                        subst.extend(first.into_iter().filter(|(_, t)| !t.is_unknown()));
+                    }
                     let mut result_subst = subst.clone();
                     for k in undecided {
                         result_subst.entry(k).or_insert(Ty::Unknown);
@@ -38720,6 +38777,24 @@ pub fn f() -> number {
         assert_eq!(shown("g(o, fn(x: string) { }, \"a\")"), "Other | \"a\"");
         assert_eq!(shown("gn(o, fn(n) { }, \"a\")"), "Other | \"a\"");
         assert!(r251_diags(&src).is_empty(), "{:?}", r251_diags(&src));
+    }
+
+    /// G851, the refused-call direction. `tsc` 6.0.3's `chooseOverload`
+    /// first infers with the context-sensitive lambda skipped, so nothing
+    /// fixes `T`, `"a"` stays, and that candidate is the one its TS2345
+    /// names when `R` does not fit it. The call binds `"a"` and its E0211 at
+    /// `R` names `"a"`; the call is refused there either way.
+    #[test]
+    fn a_refused_call_reports_the_binding_that_skips_the_lambda() {
+        let src = "module x\n\
+             type Rec = { name: string, n: number }\n\
+             fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T {\n  return p0\n}\n\
+             pub fn c(r: Rec) -> void {\n  let _j = h(\"a\", r, fn(x) { })\n}\n";
+        assert_eq!(crate::display_ty(&object_ty(src, "h(\"a\", r, fn(x) { })")), "\"a\"");
+        let diags = r251_diags(src);
+        assert_eq!(diags.len(), 1, "{diags:?}");
+        assert_eq!(diags[0].1, "E0211", "{diags:?}");
+        assert!(diags[0].2.contains("expected `\"a\"`, found `Rec`"), "{diags:?}");
     }
 
     const G847_DECLS: &str = "module x\n\

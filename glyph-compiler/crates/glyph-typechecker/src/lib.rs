@@ -946,6 +946,30 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// A member written with `.` or `?.` on a tagged union (G731, D18, D49):
+    /// a read, a call or a write. A tagged union has no members; its variants
+    /// are read with a `match` (D9). `tag` and `value` are how the emitted
+    /// TypeScript encodes a union, not members of it, for every union as for
+    /// `Option` and `Result`. The receiver is read through second names
+    /// (D46), through a `Nullable` after `?.` (D45) and through a type
+    /// parameter's bound (D58). The prelude `Option` and `Result` keep their
+    /// own E0210 (`UnknownField` with `tagged`).
+    #[error("type `{type_name}` has no {} `{field}`: a tagged union has no members", if *.method { "member" } else { "field" })]
+    MemberOnUnion {
+        field: String,
+        type_name: String,
+        /// The union's declaration, when it has one to address.
+        union: Option<DiagnosticDecl>,
+        /// Every variant the union declares, in declaration order.
+        variants: Vec<String>,
+        /// The `match` the help writes, in the program's own names:
+        /// `match SH { Circle(c) => ..., Empty => ... }`.
+        open: String,
+        /// The member is the callee of a call (`s.describe()`).
+        method: bool,
+        span: Span,
+    },
+
     /// `r.name` where `r` is a `Record<K, V>` map.
     ///
     /// A map's keys are arbitrary, so the compiler cannot know the key is
@@ -2215,6 +2239,18 @@ fn literal_field_help(field: &str, type_name: &str, declared: bool, suggestion: 
     }
 }
 
+/// The help for a member written on a tagged union (G731): the `match` that
+/// reads the variant's payload, and for `tag` and `value` why they are not
+/// members.
+fn union_member_help(field: &str, open: &str) -> String {
+    if is_tagged_encoding_name(field) {
+        return format!(
+            "`{field}` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `{open}`."
+        );
+    }
+    format!("Read the variant and its payload with `{open}`, and use the payload's field inside the arm.")
+}
+
 fn tagged_member_help(field: &str, t: &TaggedMember) -> String {
     let TaggedMember { container, receiver, binding, payload, method } = t;
     let open = match container {
@@ -2650,6 +2686,7 @@ impl TypeError {
             TypeError::RedactUnknownField { span, .. } => *span,
             TypeError::UnknownAnnotation { span, .. } => *span,
             TypeError::UnknownField { span, .. } => *span,
+            TypeError::MemberOnUnion { span, .. } => *span,
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::UnknownTopUse { span, .. } => *span,
             TypeError::BodyEndsWithoutValue { span, .. } => *span,
@@ -2728,6 +2765,7 @@ impl TypeError {
             TypeError::RedactUnknownField { .. } => "E0219",
             TypeError::UnknownAnnotation { .. } => "E0221",
             TypeError::UnknownField { .. } => "E0210",
+            TypeError::MemberOnUnion { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
             TypeError::UnknownTopUse { .. } => "E0265",
             TypeError::BodyEndsWithoutValue { .. } => "E0266",
@@ -2976,6 +3014,9 @@ impl TypeError {
         if let TypeError::UnknownField { tagged: Some(t), field, .. } = self {
             return Some(Cow::Owned(tagged_member_help(field, t)));
         }
+        if let TypeError::MemberOnUnion { field, open, .. } = self {
+            return Some(Cow::Owned(union_member_help(field, open)));
+        }
         if let TypeError::UnknownField {
             literal: Some(_),
             field,
@@ -3144,6 +3185,7 @@ impl TypeError {
             TypeError::NoOverlapComparison { .. } => unreachable!("NoOverlapComparison's help is computed above"),
             TypeError::UnorderedOperands { .. } => unreachable!("UnorderedOperands' help is computed above"),
             TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
+            TypeError::MemberOnUnion { .. } => unreachable!("MemberOnUnion's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
             }
@@ -3609,6 +3651,7 @@ impl TypeError {
         match self {
             TypeError::NonExhaustiveMatch { union, .. } => union.as_ref(),
             TypeError::UnknownField { record, .. } => record.as_ref(),
+            TypeError::MemberOnUnion { union, .. } => union.as_ref(),
             TypeError::UnfinishedTodo { payload, .. } => payload.as_ref(),
             TypeError::ImpossibleArm { cause, .. } => cause.as_ref(),
             TypeError::JsxSpreadCarriesKey { component, .. } => component.as_ref(),

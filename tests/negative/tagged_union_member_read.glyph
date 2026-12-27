@@ -1,0 +1,9 @@
+module neg
+
+// E0210. A tagged union has no members (G731, D18, D49). `Empty` has no
+// `radius`, and `tsc` refuses the read too; read the variant with `match`.
+type Shape = Circle({ radius: number }) | Empty
+
+pub fn radius(s: Shape) -> number {
+  return s.radius
+}

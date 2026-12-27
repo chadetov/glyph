@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-748 entries, 548 are fixed, 20 are partly fixed, 21 are decided or resolved, and
-159 are open. G144, the D28 boundary cast that never reached the returns a
+748 entries, 549 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+158 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -26461,7 +26461,7 @@ and is the owner's to confirm.
   `Result<Point, string>`, E0220 since G146, is E0274 now, the code the
   same head gets at the top. Array elements are not judged. The stored
   probe is deleted with the gap.
-- **G731. A field read on a tagged union passes.** With `type Shape =
+- **G731. [FIXED] A field read on a tagged union passes.** With `type Shape =
   Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes
   `check --no-tsc`, and so does `g(loose(), SH).n` where a generic call
   returns the union; `tsc` refuses both (TS2339 "Property 'n' does not exist on type
@@ -26502,6 +26502,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.269 (the stored probe): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on the call and full `check` refuses it (TS2339 "Property 'n' does not exist on type 'Shape'"); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. The declared-`const` case `let _n = SH.n` also passes `check --no-tsc` and full `check` refuses it with the same TS2339.*
 
   *Reproduced against 0.1.275 (the stored probe): seed 1 program 2238 passes `check --no-tsc` with hover `Shape` on the call and full `check` refuses it (TS2339 "Property 'n' does not exist on type 'Shape'"); it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`. The declared-`const` case `let _n = SH.n` also passes `check --no-tsc` and full `check` refuses it with the same TS2339.*
+
+  Fixed in 0.1.276. A member written with `.` or `?.` on a tagged union the
+  program declares, a read, a call or a write, is E0210 when not every
+  variant's emitted object carries it: "type `Shape` has no field `n`: a
+  tagged union has no members", with a help that writes the `match` in the
+  program's own names (`match s { Circle(c) => ..., Empty => ... }`). The
+  receiver is read through second names (D46), a `Nullable` after `?.`
+  (D45), a type parameter's bound (D58) and its identity (D49), so a local
+  union, one imported by name and one through a namespace get one verdict.
+  The refused node is untyped, so `g(L).n.m` gives one error. `Option` and
+  `Result` keep their own E0210 and E0236, and an undecided receiver is not
+  judged. Every refusal is one `tsc` makes (TS2339). The 8 seed 236 rows
+  (1423, 1709, 1968, 2331, 3169, 3396, 4660, 4867) and seed 1 program 2238
+  agree-refuse, and the stored probe is deleted with the gap.
 
 - **G732. [HALF FIXED] A variant arm over an `unknown` scrutinee is not refused.**
   `match U { Circle(k) => .., Empty => .. }` with `const U: unknown` passes

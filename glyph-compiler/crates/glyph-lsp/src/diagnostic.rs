@@ -1103,6 +1103,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::OwnedNotConsumed { .. }
         | T::OwnedUsedAfterMove { .. }
         | T::NonExhaustiveArrayMatch { .. }
+        | T::MemberOnUnion { .. }
         | T::MapFieldAccess { .. }
         | T::ArgumentTypeMismatch { .. }
         | T::JsxSpreadCarriesKey { .. }

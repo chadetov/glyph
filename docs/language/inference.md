@@ -100,7 +100,9 @@ The choice goes in this order:
    one base type, so `g3([o], m, r)` with `o: Other`, `m: Mode` and `r: Rec`
    binds `Other`.
 3. The candidates written as object or array literals move after the rest,
-   as `tsc` orders them (G840). Where they have one shape it stands once,
+   as `tsc` orders them (G840). A literal a lambda returns is not one of
+   them: `tsc` widens a lambda's inferred return, which drops the literal
+   flag, so it stays where the lambda is written (G853). Where they have one shape it stands once,
    last. Where they have several, `tsc` binds a union of them Glyph cannot
    spell, so only a candidate written before them that takes every shape can
    be chosen, and with none the parameter is undecided.
@@ -335,7 +337,15 @@ the literals have two shapes, as in `pair(["a"], { name: "x", n: 2, })`,
 An omitted lambda parameter takes its type from the binding the other
 arguments make (D55). As `tsc` does, the checker first binds from every
 argument that is not a lambda with an omitted parameter, wherever it is
-written, and then types those lambdas from that binding, left to right. An
+written, and then types those lambdas from that binding, left to right.
+A lambda with every parameter annotated is not context-sensitive to `tsc`
+unless a value it returns is or holds a lambda with an omitted parameter,
+so it is walked in
+argument order, against the candidates of the arguments before it, and a
+call in a later argument reads its candidate (G853, G852): with `fn
+g3<T>(p0: fn() -> T, p1: Option<T>, p2: T) -> T`, `g3(fn() { l },
+Some(jn(m, "c")), r)` gives `jn` the `Lit` that `l` holds and refuses the
+`Option` argument, as `tsc` does (TS2345). An
 omitted parameter gives no candidate of its own. This is probe 12:
 
 ```glyph

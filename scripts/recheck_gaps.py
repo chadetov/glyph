@@ -62,7 +62,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 VERSION = re.compile(r"(\d+\.\d+\.\d+)")
 PLACEHOLDER = re.compile(r"\{[A-Za-z_]+\}")
 DEFAULT_TIMEOUT = 180
-KINDS = ("glyph", "fuzz")
+KINDS = ("glyph", "fuzz", "script")
 TSC_VERBS = ("check", "build", "run")
 
 
@@ -139,6 +139,10 @@ def load_probe(folder: pathlib.Path) -> tuple[dict | None, list[str]]:
             problems.append(f"{where}: `cwd` {cwd!r} is not a folder of the probe")
         elif kind == "glyph":
             manifests.add(cwd)
+        if kind == "script" and isinstance(args, list) and args and isinstance(args[0], str):
+            script = pathlib.PurePosixPath(args[0])
+            if script.is_absolute() or ".." in script.parts or script.suffix != ".py" or not (folder / script).is_file():
+                problems.append(f"{where}: a script command's first arg is a .py file of the probe")
         if "stdin" in c and not isinstance(c["stdin"], str):
             problems.append(f"{where}: `stdin` must be a string")
         if "timeout" in c and not isinstance(c["timeout"], int):
@@ -303,9 +307,12 @@ def run_probe(folder: pathlib.Path, binary: pathlib.Path, version: str,
             kind = c.get("kind", "glyph")
             if kind == "fuzz":
                 argv = [sys.executable, str(FUZZER), *c["args"]]
+            elif kind == "script":
+                argv = [sys.executable, "-I", str(tree / c["args"][0]), *c["args"][1:]]
+                env["GLYPH_REPO"] = str(ROOT)
             else:
                 argv = [str(binary), *c["args"]]
-            label = ("fuzz_inference.py " if kind == "fuzz" else "glyph ") + " ".join(c["args"])
+            label = {"fuzz": "fuzz_inference.py ", "script": "python3 "}.get(kind, "glyph ") + " ".join(c["args"])
             try:
                 r = subprocess.run(argv, cwd=tree / c.get("cwd", "."), input=c.get("stdin"),
                                    capture_output=True, text=True, env=env,

@@ -83,6 +83,11 @@ when a broken `package.json` is the point of the probe.
     binary, with `GLYPH_BIN` set to the compiler under test. Its exit status
     follows the fuzzer's table of known findings, so a fuzz command may leave
     `exit` out.
+  - `"kind": "script"` runs a Python file of the probe (`args[0]`, then its
+    arguments) with `GLYPH_BIN` set to the compiler under test and
+    `GLYPH_REPO` to the repository. It is for a gap whose evidence is a
+    measurement: the script that took the measure is kept as the probe, so
+    the next stamp re-runs the same measure.
 - `expect` is checked against stdout and stderr together. Color is off, and the
   temp folder's path reads as `<probe>`.
   - `exit` is the exit code.

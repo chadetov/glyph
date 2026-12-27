@@ -1,0 +1,17 @@
+{
+  "gap": "G171",
+  "commands": [
+    {
+      "kind": "script",
+      "args": ["measure.py"],
+      "cwd": ".",
+      "timeout": 900,
+      "expect": {
+        "exit": 0,
+        "contains": ["inside function bodies: majority"],
+        "matches": ["^diagnostics: \\d+, indented \\d+ \\(\\d+\\.\\d%\\)$"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} by the stored probe (a narrower measure than the original count): diagnostics across `catches/`, `tests/negative` and `examples/apps` under `check --no-tsc --json`, a majority of them on a line indented two or more spaces."
+}

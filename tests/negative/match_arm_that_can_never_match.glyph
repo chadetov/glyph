@@ -1,0 +1,10 @@
+module neg
+
+type Rec = { name: string, n: number, }
+
+fn label(r: Rec) -> string {
+  return match r {
+    "a" => "a",
+    else => "other",
+  }
+}

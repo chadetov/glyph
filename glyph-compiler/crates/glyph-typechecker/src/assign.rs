@@ -5518,6 +5518,8 @@ impl Assigner<'_> {
                         .filter(|k| {
                             owns.iter().all(|(_, slot, a, own)| {
                                 omits_param_type(a)
+                                    || (matches!(a, Expr::Object { .. })
+                                        && !self.params_fixed_by_lambda(slot, a, &keys).is_empty())
                                     || !any_param(slot, &|name, owner| owner == &k.0 && name == &k.1)
                                     || !gives_candidate(own, k)
                                     || self.param_at_return_top(slot, k)
@@ -15395,8 +15397,26 @@ impl Assigner<'_> {
     /// parameter annotated fixes nothing. The slot is read through a
     /// `Nullable`, as `tsc` takes the contextual signature from the
     /// function member of `fn(T) -> void | null`.
+    ///
+    /// A lambda written as a field of a record argument fixes what it would
+    /// fix passed directly, against the field's type (G871): `tsc` fixes
+    /// through any contextually typed function, a property of an object
+    /// literal included.
     fn params_fixed_by_lambda(&self, slot: &Ty, arg: &Expr, keys: &[ParamKey]) -> HashSet<ParamKey> {
         let mut out = HashSet::new();
+        if let Expr::Object { fields, .. } = arg {
+            let Some(declared) = self.record_fields_of(slot) else {
+                return out;
+            };
+            for f in fields {
+                if let ObjectField::KeyValue { key, value, .. } = f {
+                    if let Some(d) = declared.iter().find(|d| d.name == *key) {
+                        out.extend(self.params_fixed_by_lambda(&d.ty, value, keys));
+                    }
+                }
+            }
+            return out;
+        }
         let Expr::Lambda { params: written, .. } = arg else {
             return out;
         };
@@ -38833,6 +38853,32 @@ pub fn f() -> number {
         );
         let diags = r251_diags(&eq);
         assert_eq!(diags.iter().map(|d| d.1).collect::<Vec<_>>(), ["E0270"], "{diags:?}");
+    }
+
+    /// G871. A lambda written as a field of a record argument fixes `T` as
+    /// one passed directly does: `tsc` 6.0.3 logs `fixed=true widen=true`
+    /// and binds `string` for `gr(o, { f: fn(x) { }, }, "a")`, and types `x`
+    /// with it. A lambda with its parameter annotated fixes nothing, and a
+    /// bound that admits a primitive or a result context keeps the literal,
+    /// each binding `Other | "a"` as `tsc` does (exact-identity types).
+    #[test]
+    fn a_lambda_in_a_record_argument_fixes_t() {
+        let src = "module x\n\
+             type Other = \"x\" | \"y\"\n\
+             type OA = \"x\" | \"y\" | \"a\"\n\
+             fn gr<T>(p0: T, p1: { f: fn(T) -> void }, p2: T) -> T {\n  return p0\n}\n\
+             fn grs<T: string>(p0: T, p1: { f: fn(T) -> void }, p2: T) -> T {\n  return p0\n}\n\
+             pub fn e1(o: Other) -> void {\n  let k = gr(o, { f: fn(x) { }, }, \"a\")\n}\n\
+             pub fn e2(o: Other) -> void {\n  let k = gr(o, { f: fn(x: string) { }, }, \"a\")\n}\n\
+             pub fn e3(o: Other) -> void {\n  let k = grs(o, { f: fn(x) { }, }, \"a\")\n}\n\
+             pub fn e4(o: Other) -> OA {\n  return gr(o, { f: fn(w) { }, }, \"a\")\n}\n";
+        let shown = |call: &str| crate::display_ty(&object_ty(src, call));
+        assert_eq!(shown("gr(o, { f: fn(x) { }, }, \"a\")"), "string");
+        assert_eq!(shown("fn(x) { }"), "fn(string) -> void");
+        assert_eq!(shown("gr(o, { f: fn(x: string) { }, }, \"a\")"), "Other | \"a\"");
+        assert_eq!(shown("grs(o, { f: fn(x) { }, }, \"a\")"), "Other | \"a\"");
+        assert_eq!(shown("gr(o, { f: fn(w) { }, }, \"a\")"), "Other | \"a\"");
+        assert!(r251_diags(src).is_empty(), "{:?}", r251_diags(src));
     }
 
     /// G851, the refused-call direction. `tsc` 6.0.3's `chooseOverload`

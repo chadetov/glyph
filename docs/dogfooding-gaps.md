@@ -24438,7 +24438,7 @@ and is the owner's to confirm.
   accepted, and `let b = x == "zz"` in the same lambda is E0270, the TS2367
   `tsc` gives. Checked against `tsc` with an exact-identity type on `x`.
 
-- **G871. A lambda inside a record argument does not fix `T`.** `tsc` fixes
+- **G871. [FIXED] A lambda inside a record argument does not fix `T`.** `tsc` fixes
   `T` through any contextually typed lambda with an omitted parameter,
   including one that is a property of an object literal. With `fn gr<T>(p0:
   T, p1: { f: fn(T) -> void }, p2: T) -> T`, `gr(O, { f: fn(x) { }, },
@@ -24449,6 +24449,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.267 (the dev build): the call above hovers
   `Other | "a"`; the instrumented `tsc` 6.0.3 checker logs the fix with
   `fixed=true widen=true` and binds `string`.*
+
+  Fixed in 0.1.271. A lambda written as a field of a record argument now
+  fixes what it would fix passed directly, read against the field's type,
+  and the record does not count against G721's top-level condition, as a
+  lambda passed directly does not. `gr(O, { f: fn(x) { }, }, "a")` binds
+  `string` and types `x` as `string`. With the parameter annotated
+  (`fn(x: string)`), under `T: string`, and under a result context `-> OA`,
+  the call binds `Other | "a"`. Each of the four is `tsc` 6.0.3's binding,
+  checked with an exact-identity type.
 
 - **G872. An `Option<T>` cannot fill an optional field `f?: T` in a
   literal.** With `type View = { name: string, note?: string }` and `note:

@@ -28,8 +28,8 @@ the binary, and `--write` cannot repair any of them:
 
 - `glyph llms --full` is `AGENTS.md` byte for byte, so the full reference the
   binary ships is the one in the tree;
-- `glyph llms` has filled in both of the core guide's generated parts, the tool
-  list and the topic names, and is under the size the guide exists to keep;
+- `glyph llms` has filled in the core guide's generated part, the topic
+  names, and is under the size the guide exists to keep;
 - every diagnostic code the core guide names is a code in the catalogue.
 """
 
@@ -47,9 +47,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ERROR_CODES = ROOT / "docs" / "error-codes.md"
 AGENTS = ROOT / "AGENTS.md"
 CORE = ROOT / "docs" / "reference" / "agent-guide.md"
-CORE_MARKERS = ("<!-- glyph:tools -->", "<!-- glyph:topics -->")
+CORE_MARKERS = ("<!-- glyph:topics -->",)
 # What `glyph llms` may print. The CLI suite holds the same limit.
-CORE_LIMIT = 16_384
+CORE_LIMIT = 8_192
 CODE = re.compile(r"\bE\d{4}\b")
 MIRRORS = [ROOT / "llms.txt", ROOT / "web" / "llms.txt"]
 

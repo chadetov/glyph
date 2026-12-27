@@ -14,22 +14,18 @@
 //! not name still becomes a topic, under a name derived from its heading; a
 //! test in `glyph-cli` fails until the table names it.
 //!
-//! Two parts of the core guide are rendered here rather than written in the
-//! file, because they are facts about this binary: the tool list, from
-//! [`crate::mcp::tool_when`] and the tool catalogue the server serves, and the
-//! topic names, from the cut below.
-
-use crate::mcp;
+//! One part of the core guide is rendered here rather than written in the
+//! file, because it is a fact about this binary: the topic names, from the cut
+//! below. The guide no longer lists the tools. Each tool's schema says when to
+//! call it, so a list here was read twice in every session.
 
 /// The full reference, `AGENTS.md`, embedded so it prints with no checkout.
 pub const FULL: &str = include_str!("../../../../AGENTS.md");
 
-/// The core guide's source. Two marker lines in it are replaced when it is
+/// The core guide's source. One marker line in it is replaced when it is
 /// rendered; see [`core`].
 pub const CORE_SOURCE: &str = include_str!("../../../../docs/reference/agent-guide.md");
 
-/// Replaced by one line per MCP tool.
-pub const TOOLS_MARKER: &str = "<!-- glyph:tools -->";
 /// Replaced by the topic names.
 pub const TOPICS_MARKER: &str = "<!-- glyph:topics -->";
 
@@ -258,28 +254,9 @@ pub fn topic(name: &str) -> Option<Topic> {
         .find(|t| t.name == name || t.aliases.iter().any(|a| a == name))
 }
 
-/// The core guide, with the tool list and the topic names filled in.
+/// The core guide, with the topic names filled in.
 pub fn core() -> String {
-    CORE_SOURCE
-        .replace(TOOLS_MARKER, &tool_lines())
-        .replace(TOPICS_MARKER, &topic_line())
-}
-
-/// One line per tool the server serves, in the order it serves them: the MCP
-/// name, the `glyph query` verb, and when to use it.
-fn tool_lines() -> String {
-    let specs = mcp::tool_specs();
-    let tools = specs.as_array().cloned().unwrap_or_default();
-    tools
-        .iter()
-        .filter_map(|t| t.get("name").and_then(|n| n.as_str()).map(str::to_string))
-        .map(|name| {
-            let verb = name.strip_prefix("glyph_").unwrap_or(&name).to_string();
-            let when = mcp::tool_when(&name).unwrap_or("");
-            format!("- `{name}` (`glyph query {verb}`). {when}")
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
+    CORE_SOURCE.replace(TOPICS_MARKER, &topic_line())
 }
 
 /// The topic names, groups first, then the leaves in document order.

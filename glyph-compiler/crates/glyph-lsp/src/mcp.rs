@@ -719,7 +719,7 @@ pub fn resource_list() -> Value {
             "uri": GUIDE_URI,
             "name": "core",
             "title": "Glyph core guide",
-            "description": "Read first: the workflow, when to use each tool, the language rules that most often trip people, and the common errors. The same text `glyph llms` prints.",
+            "description": "Read first: the workflow, the language on one page, and the common errors. The same text `glyph llms` prints.",
             "mimeType": "text/markdown",
             "size": crate::guide::core().len(),
         }),

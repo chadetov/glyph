@@ -14,16 +14,14 @@
 //! Each test writes a project with a `node_modules/@types/react/package.json`
 //! naming a version, and runs `check --no-tsc` through the binary.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn project(prefix: &str, react_types: Option<&str>, src: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_react_rules_{prefix}_{}_{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn project(prefix: &str, react_types: Option<&str>, src: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_react_rules_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     if let Some(version) = react_types {
         let types = dir.join("node_modules/@types/react");

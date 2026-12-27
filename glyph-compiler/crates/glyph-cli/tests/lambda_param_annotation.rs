@@ -8,20 +8,14 @@
 //! annotation is emitted and `tsc` refuses the body, as it refuses the same
 //! function written directly in TypeScript. The omitted form is unchanged.
 
-use glyph_cli::test_support::tsc_available;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn stage(name: &str, main: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let root = std::env::temp_dir().join(format!(
-        "glyph_lambda_param_{name}_{}_{}",
-        std::process::id(),
-        n
-    ));
-    let _ = std::fs::remove_dir_all(&root);
+use glyph_cli::test_support::tsc_available;
+use std::path::Path;
+use std::process::Command;
+
+fn stage(name: &str, main: &str) -> support::Scratch {
+    let root = support::Scratch::new(&format!("glyph_lambda_param_{name}"));
     std::fs::create_dir_all(root.join("src")).expect("mkdir src");
     std::fs::write(
         root.join("package.json"),

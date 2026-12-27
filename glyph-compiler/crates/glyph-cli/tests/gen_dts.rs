@@ -12,20 +12,14 @@
 //! that cleanly and the test is skipped, the same contract the unit tests in
 //! `gen.rs` hold.
 
-use glyph_cli::test_support::{tool_missing, tsc_available};
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!(
-        "glyph_gen_dts_test_{prefix}_{}_{}",
-        std::process::id(),
-        n
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
+use glyph_cli::test_support::{tool_missing, tsc_available};
+use std::path::Path;
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_gen_dts_test_{prefix}"));
     std::fs::create_dir_all(&dir).expect("create temp dir");
     dir
 }
@@ -40,7 +34,7 @@ fn write_file(dir: &Path, relpath: &str, text: &str) {
 
 /// A project root with a fake installed package `marky` whose declarations are
 /// `dts`. The `glyph` key marks the resolution root, as `glyph init` writes it.
-fn project_with_package(prefix: &str, dts: &str) -> PathBuf {
+fn project_with_package(prefix: &str, dts: &str) -> support::Scratch {
     let root = unique_tmp(prefix);
     write_file(&root, "package.json", r#"{ "name": "proj", "version": "0.0.0", "glyph": {} }"#);
     write_file(

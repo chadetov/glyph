@@ -1,16 +1,14 @@
 //! `glyph init` scaffolding: the starter is written, re-running never clobbers,
 //! and the generated program compiles through the real pipeline.
 
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
 use glyph_cli::build::build_project_inner;
 use glyph_cli::init::{scaffold, scaffold_template, Template};
 
-fn unique_tmp() -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    std::env::temp_dir().join(format!("glyph_init_{}_{}", std::process::id(), n))
+/// A fresh, empty directory for one test, removed when the test ends.
+fn unique_tmp() -> support::Scratch {
+    support::Scratch::new("glyph_init")
 }
 
 #[test]
@@ -174,7 +172,6 @@ fn a_scaffolded_project_runs_from_its_own_directory_with_no_path() {
         "and it holds the entry the scaffolder wrote"
     );
 
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// A scaffolded project records which Glyph built it.
@@ -213,7 +210,6 @@ fn a_scaffold_pins_the_compiler_that_wrote_it() {
         "and still pin the TypeScript toolchain, got:\n{manifest}"
     );
 
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// The scaffold writes the two files a coding agent reads without being asked.
@@ -288,8 +284,6 @@ fn the_scaffold_recommends_the_editor_extension() {
         .unwrap()
         .contains("other.ext"));
 
-    let _ = std::fs::remove_dir_all(&dir);
-    let _ = std::fs::remove_dir_all(&edited);
 }
 
 /// The common case is a project that already exists, where `glyph init` would

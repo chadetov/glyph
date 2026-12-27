@@ -13,17 +13,14 @@
 //! Each test runs the compiler on a scratch project, and most compare the
 //! alias spelling with the written one: the two must get one answer.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_alias_reads_{prefix}_{}_{}", std::process::id(), n);
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_alias_reads_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     std::fs::write(
         dir.join("package.json"),
@@ -34,7 +31,7 @@ fn unique_tmp(prefix: &str) -> PathBuf {
 }
 
 /// A project holding each `(file, text)` under `src/`.
-fn project(prefix: &str, files: &[(&str, &str)]) -> PathBuf {
+fn project(prefix: &str, files: &[(&str, &str)]) -> support::Scratch {
     let dir = unique_tmp(prefix);
     for (name, text) in files {
         std::fs::write(dir.join("src").join(name), text).expect("write module");
@@ -42,7 +39,7 @@ fn project(prefix: &str, files: &[(&str, &str)]) -> PathBuf {
     dir
 }
 
-fn single(prefix: &str, src: &str) -> PathBuf {
+fn single(prefix: &str, src: &str) -> support::Scratch {
     project(prefix, &[("main.glyph", src)])
 }
 

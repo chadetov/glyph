@@ -10,21 +10,19 @@
 //! the todo app's React 18 types when this was written; the suite has no
 //! TypeScript to ask.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn project(prefix: &str, src: &str) -> PathBuf {
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn project(prefix: &str, src: &str) -> support::Scratch {
     project_on(prefix, "18.3.31", src)
 }
 
 /// A project whose `@types/react` is `version`.
-fn project_on(prefix: &str, version: &str, src: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_refs_{prefix}_{}_{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+fn project_on(prefix: &str, version: &str, src: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_refs_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     let types = dir.join("node_modules/@types/react");
     std::fs::create_dir_all(&types).expect("create types dir");

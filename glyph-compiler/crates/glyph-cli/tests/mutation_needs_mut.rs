@@ -10,23 +10,20 @@
 //! member is judged in neither direction. Each test checks a real project through the binary, the way an
 //! agent sees it, and the help tests apply the help and build the result.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_mutation_{prefix}_{}_{}", std::process::id(), n);
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_mutation_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     dir
 }
 
 /// A project holding `modules` under `src/`, as `(file name, source)`.
-fn project_modules(prefix: &str, modules: &[(&str, &str)]) -> PathBuf {
+fn project_modules(prefix: &str, modules: &[(&str, &str)]) -> support::Scratch {
     let dir = unique_tmp(prefix);
     for (name, src) in modules {
         std::fs::write(dir.join("src").join(name), src).expect("write module");
@@ -34,7 +31,7 @@ fn project_modules(prefix: &str, modules: &[(&str, &str)]) -> PathBuf {
     dir
 }
 
-fn project(prefix: &str, src: &str) -> PathBuf {
+fn project(prefix: &str, src: &str) -> support::Scratch {
     project_modules(prefix, &[("main.glyph", src)])
 }
 

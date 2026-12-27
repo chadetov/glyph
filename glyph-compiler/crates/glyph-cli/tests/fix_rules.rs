@@ -11,19 +11,14 @@
 //! quiet when it cannot answer is worse than one that never ran, because the
 //! caller reads "nothing to fix" as "nothing is wrong".
 
-use std::path::{Path, PathBuf};
+mod support;
+
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 /// A uniquely named temp project with `src/main.glyph` holding `source`.
-fn project(prefix: &str, source: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!(
-        "glyph_fix_rules_{prefix}_{}_{n}",
-        std::process::id()
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
+fn project(prefix: &str, source: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_fix_rules_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp project");
     std::fs::write(dir.join("src/main.glyph"), source).expect("write fixture");
     dir
@@ -93,7 +88,7 @@ fn source_of(dir: &Path) -> String {
 
 /// A temp project holding several modules under `src/`, as
 /// `(file name, source)`. The cross-module rules need one.
-fn project_modules(prefix: &str, modules: &[(&str, &str)]) -> PathBuf {
+fn project_modules(prefix: &str, modules: &[(&str, &str)]) -> support::Scratch {
     let dir = project(prefix, "module main\n");
     for (name, source) in modules {
         std::fs::write(dir.join("src").join(name), source).expect("write module");

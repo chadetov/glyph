@@ -11,16 +11,14 @@
 //! xs = [..]` then `for x in xs`, and asserts the two read the same, accepted
 //! or refused with the same message.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn project(src: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_for_literal_{}_{}", std::process::id(), n));
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn project(src: &str) -> support::Scratch {
+    let dir = support::Scratch::new("glyph_for_literal");
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     std::fs::write(dir.join("src").join("main.glyph"), src).expect("write module");
     dir

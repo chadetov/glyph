@@ -7,6 +7,8 @@
 //! what sits between them and the editor (the overlay, the cross-module
 //! lookup, the position mapping) is invisible there.
 
+mod support;
+
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -208,17 +210,8 @@ fn uri(path: &Path) -> String {
 
 /// A uniquely named, canonical temp directory. Canonical because the server
 /// answers with the path it resolved, and `/tmp` is a symlink on macOS.
-fn tmp_dir(prefix: &str) -> PathBuf {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    static N: AtomicU64 = AtomicU64::new(0);
-    let dir = std::env::temp_dir().join(format!(
-        "glyph_lsp_protocol_{prefix}_{}_{}",
-        std::process::id(),
-        N.fetch_add(1, Ordering::Relaxed)
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).expect("create temp dir");
-    dir.canonicalize().expect("canonical temp dir")
+fn tmp_dir(prefix: &str) -> support::Scratch {
+    support::Scratch::new(&format!("glyph_lsp_protocol_{prefix}"))
 }
 
 const UI: &str = "module ui\n\npub type Props = { label: string, }\n\n\
@@ -939,7 +932,7 @@ fn answer_codes(answer: &Value, field: &str) -> Vec<String> {
 }
 
 /// A project of `files`, a server on it, and `open` opened.
-fn gate_project(prefix: &str, files: &[(&str, &str)], open: &str) -> (PathBuf, PathBuf, Lsp) {
+fn gate_project(prefix: &str, files: &[(&str, &str)], open: &str) -> (support::Scratch, PathBuf, Lsp) {
     let dir = tmp_dir(prefix);
     for (name, text) in files {
         std::fs::write(dir.join(name), text).expect("write a fixture");
@@ -1178,7 +1171,7 @@ fn elsewhere_codes(answer: &Value, file: &Path, field: &str) -> Vec<String> {
 }
 
 /// A project of `files` with a server on it and every name in `open` opened.
-fn gate_project_open(prefix: &str, files: &[(&str, &str)], open: &[&str]) -> (PathBuf, Lsp) {
+fn gate_project_open(prefix: &str, files: &[(&str, &str)], open: &[&str]) -> (support::Scratch, Lsp) {
     let dir = tmp_dir(prefix);
     for (name, text) in files {
         std::fs::write(dir.join(name), text).expect("write a fixture");
@@ -1913,7 +1906,7 @@ fn a_client_that_closes_after_ready_has_received_the_registration() {
 // ---------------------------------------------------------------------------
 
 /// The fixture `check_exact_or_absent.py` reads as `implementation-sites`.
-fn implementation_fixture() -> PathBuf {
+fn implementation_fixture() -> support::Scratch {
     let dir = tmp_dir("impl");
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("package.json"), "{ \"name\": \"fx\", \"private\": true, \"glyph\": {} }\n").unwrap();

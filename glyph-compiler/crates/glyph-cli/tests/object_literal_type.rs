@@ -24,10 +24,11 @@
 //! `tsc --strict`, so a Glyph diagnostic on one of them is a program the
 //! back end accepts and the front end rejected.
 
+mod support;
+
 use glyph_cli::test_support::tsc_available;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 /// A program in either corpus: a directory name and the modules it holds as
 /// `(relative path under src/, source)`.
@@ -482,20 +483,13 @@ const WIDER_VALUES_ACCEPTED: &[Program] = &[Program {
     )],
 }];
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!(
-        "glyph_object_literal_{prefix}_{}_{}",
-        std::process::id(),
-        n
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_object_literal_{prefix}"));
     std::fs::create_dir_all(&dir).expect("create temp dir");
     dir
 }
 
-fn stage(program: &Program) -> PathBuf {
+fn stage(program: &Program) -> support::Scratch {
     let root = unique_tmp(program.name);
     std::fs::write(
         root.join("package.json"),

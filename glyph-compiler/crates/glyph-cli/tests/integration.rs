@@ -5,8 +5,9 @@
 //! on the `BuildReport`. Cleanup is best-effort — `std::env::temp_dir()`
 //! is the OS temp dir, periodically cleaned by the system.
 
+mod support;
+
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use glyph_cli::test_support::{js_toolchain_available, tool_missing, tsc_available};
 use glyph_cli::{build::build_project_inner, build_project};
@@ -21,12 +22,8 @@ use glyph_cli::{build::build_project_inner, build_project};
 /// pids and the counter restarts), and nothing cleans these up, so the
 /// directory is removed before it is created: an appending test that
 /// inherited a previous run's file saw doubled content and failed.
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_cli_test_{prefix}_{}_{}", std::process::id(), n);
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_cli_test_{prefix}"));
     std::fs::create_dir_all(&dir).expect("create temp dir");
     dir
 }
@@ -1297,7 +1294,8 @@ fn repo_examples_emit_typescript_without_diagnostics() {
     );
 
     for app in &apps {
-        let app_out = unique_tmp("exampleapp").join("dist");
+        let app_root = unique_tmp("exampleapp");
+        let app_out = app_root.join("dist");
         let report = build_project_inner(app, &app_out, false).expect("build app ok");
         assert!(
             !report.has_errors(),
@@ -4704,7 +4702,7 @@ fn property_tests_run_through_examples() {
 /// `tinypad`, built by hand in `node_modules` so no network is needed. `main`
 /// imports it and carries `@example double(21) == <rhs>`; `index_js` is the
 /// package's runtime body. Returns the project root.
-fn npm_example_project(prefix: &str, rhs: &str, index_js: &str) -> PathBuf {
+fn npm_example_project(prefix: &str, rhs: &str, index_js: &str) -> support::Scratch {
     let root = unique_tmp(prefix);
     write_file(
         &root,
@@ -4862,7 +4860,7 @@ fn an_example_harness_that_stops_early_is_never_a_pass() {
 /// prints a value computed through `tinypad`, so a run that got past the gate
 /// shows on stdout. `tests` is placed above `padded`: an `@example` or a
 /// `@doc` carrying a `@run` block.
-fn npm_run_project(prefix: &str, tests: &str, index_js: &str) -> PathBuf {
+fn npm_run_project(prefix: &str, tests: &str, index_js: &str) -> support::Scratch {
     let root = npm_example_project(prefix, "42", index_js);
     write_file(
         &root,
@@ -4986,7 +4984,7 @@ fn a_failing_doc_run_block_fails_in_a_module_that_imports_an_npm_package() {
 
 /// `npm_example_project`'s package and manifest, with a module that carries
 /// one benchmark calling through `tinypad` instead of examples.
-fn npm_bench_project(prefix: &str, index_js: &str) -> PathBuf {
+fn npm_bench_project(prefix: &str, index_js: &str) -> support::Scratch {
     let root = npm_example_project(prefix, "42", index_js);
     write_file(
         &root,
@@ -5058,7 +5056,7 @@ fn a_bench_that_runs_reports_its_benchmarks() {
 /// A scaffold-shaped project (`package.json` with a `"glyph"` key, the entry
 /// at `src/main.glyph`) whose `main` prints its argv joined with `|`, plus a
 /// `good.json` beside the manifest. Returns the project root.
-fn argv_echo_project(prefix: &str) -> PathBuf {
+fn argv_echo_project(prefix: &str) -> support::Scratch {
     let root = unique_tmp(prefix);
     write_file(
         &root,
@@ -7080,8 +7078,8 @@ fn concurrent_runs_of_two_entries_each_run_their_own_main() {
         })
     };
     for round in 0..10 {
-        let a = run("src/probe.glyph", root.clone());
-        let b = run("src/app/probe.glyph", root.clone());
+        let a = run("src/probe.glyph", root.to_path_buf());
+        let b = run("src/app/probe.glyph", root.to_path_buf());
         assert_eq!(a.join().expect("thread"), "root probe", "round {round}");
         assert_eq!(b.join().expect("thread"), "nested probe", "round {round}");
     }
@@ -9697,7 +9695,7 @@ fn kill_the_whole_tree(child: &mut std::process::Child) {
     let _ = child.wait();
 }
 
-fn failing_example_project(prefix: &str) -> (PathBuf, PathBuf, PathBuf) {
+fn failing_example_project(prefix: &str) -> (support::Scratch, PathBuf, PathBuf) {
     let root = unique_tmp(prefix);
     let src = root.join("src");
     let out = root.join("dist");
@@ -13223,7 +13221,7 @@ fn a_nested_projects_tsc_only_error_still_fails_the_tree_build() {
 /// nested project's. Two sibling subdirectories do not reproduce it: there the
 /// root contributes no sources, every remaining project carries a directory of
 /// its own, and no path can shadow another.
-fn build_root_and_nested_beta(tag: &str) -> (PathBuf, PathBuf, glyph_cli::build::TreeReport) {
+fn build_root_and_nested_beta(tag: &str) -> (support::Scratch, support::Scratch, glyph_cli::build::TreeReport) {
     let root = unique_tmp(tag);
     let out = unique_tmp(&format!("{tag}_out"));
 
@@ -17145,7 +17143,7 @@ fn check_project_of(tag: &str, files: &[(&str, &str)], no_tsc: bool) -> (i32, St
     if no_tsc {
         args.push(std::ffi::OsStr::new("--no-tsc"));
     }
-    let dir = root.clone();
+    let dir = root.to_path_buf();
     args.push(dir.as_os_str());
     let (code, stdout, stderr, _) = spawn_glyph(&args);
     (code, format!("{stdout}\n{stderr}"))
@@ -18257,7 +18255,9 @@ fn an_imported_parameter_type_is_judged_by_its_declaration_for_e0229() {
 /// `useState` has, and whose `main.glyph` destructures it with `body`. The
 /// checker sees the extern function as a value it cannot look into, so the
 /// length and the element types are `tsc`'s to prove (D48).
-fn destructure_project(tag: &str, body: &str) -> (PathBuf, PathBuf) {
+/// The project's scratch root comes back first and must be held: dropping it
+/// removes the directory `src` and `out` are in.
+fn destructure_project(tag: &str, body: &str) -> (support::Scratch, PathBuf, PathBuf) {
     let root = unique_tmp(tag);
     let src = root.join("src");
     write_file(
@@ -18271,7 +18271,7 @@ fn destructure_project(tag: &str, body: &str) -> (PathBuf, PathBuf) {
         &format!("module main\n\nimport extern/hooks {{ useState }}\n\nfn main() {{\n{body}\n}}\n"),
     );
     let out = root.join("dist");
-    (src, out)
+    (root, src, out)
 }
 
 #[test]
@@ -18287,7 +18287,7 @@ fn a_destructured_tuple_keeps_its_element_types_under_tsc() {
     }
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
 
-    let (src, out) = destructure_project(
+    let (_root, src, out) = destructure_project(
         "d48-tsc-clean",
         "  let [count, set_count] = useState(0)\n  set_count(count + 1)\n  let [_, set_name] = useState(\"a\")\n  set_name(\"b\")",
     );
@@ -18299,7 +18299,7 @@ fn a_destructured_tuple_keeps_its_element_types_under_tsc() {
         TscOutcome::NotFound => return tool_missing("tsc"),
     }
 
-    let (src, out) = destructure_project(
+    let (_root, src, out) = destructure_project(
         "d48-tsc-narrow",
         "  let [count, set_count] = useState(0)\n  let n: string = count\n  set_count(1)\n  print(n)",
     );
@@ -18364,7 +18364,7 @@ fn a_destructuring_of_the_wrong_arity_is_refused_by_tsc() {
         return;
     }
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    let (src, out) = destructure_project(
+    let (_root, src, out) = destructure_project(
         "d48-tsc-arity",
         "  let [a, b, c] = useState(0)\n  b(a)\n  print(\"${c}\")",
     );
@@ -18385,7 +18385,7 @@ fn a_destructuring_let_runs_end_to_end() {
         eprintln!("skipping destructuring run: node/tsx not available");
         return;
     }
-    let (src, _out) = destructure_project(
+    let (_root, src, _out) = destructure_project(
         "d48-run",
         "  let [count, set_count] = useState(41)\n  set_count(count)\n  mut count = count + 1\n  let [_, [x, y], ...rest] = [0, [1, 2], 3, 4]\n  print(\"${count} ${x + y} ${rest.length}\")",
     );

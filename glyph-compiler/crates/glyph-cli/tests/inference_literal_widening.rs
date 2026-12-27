@@ -10,15 +10,13 @@
 //! does not keep the literal, and every slot naming it names it at the top.
 //! The same top-level test decides where G658's `let` widening applies.
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn project(source: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_g721_{}_{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+use std::path::Path;
+use std::process::Command;
+
+fn project(source: &str) -> support::Scratch {
+    let dir = support::Scratch::new("glyph_g721");
     std::fs::create_dir_all(dir.join("src")).expect("create temp project");
     std::fs::write(dir.join("src").join("main.glyph"), source).expect("write module");
     dir

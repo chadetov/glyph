@@ -10,17 +10,15 @@
 //! x {`@example`, `@doc @run`}, plus mixed async and sync examples on one
 //! function and the lambda case.
 
-use std::path::{Path, PathBuf};
+mod support;
+
+use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use glyph_cli::test_support::{js_toolchain_available, tool_missing};
 
-fn project(prefix: &str, src: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("glyph_async_ex_{prefix}_{}_{n}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+fn project(prefix: &str, src: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_async_ex_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create project");
     std::fs::write(
         dir.join("package.json"),

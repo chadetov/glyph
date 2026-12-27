@@ -9,22 +9,19 @@
 //! (an `extern_ts` or `typeof` type, a lambda parameter nothing typed, a join
 //! with an undecided member) is not `unknown`, and is never refused here.
 
-use serde_json::Value;
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn unique_tmp(prefix: &str) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let name = format!("glyph_unknown_reads_{prefix}_{}_{}", std::process::id(), n);
-    let dir = std::env::temp_dir().join(name);
-    let _ = std::fs::remove_dir_all(&dir);
+use serde_json::Value;
+use std::path::Path;
+use std::process::Command;
+
+fn unique_tmp(prefix: &str) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_unknown_reads_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp dir");
     dir
 }
 
-fn project(prefix: &str, src: &str) -> PathBuf {
+fn project(prefix: &str, src: &str) -> support::Scratch {
     let dir = unique_tmp(prefix);
     std::fs::write(dir.join("src").join("main.glyph"), src).expect("write module");
     dir

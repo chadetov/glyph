@@ -8,18 +8,13 @@
 //! namespace import, and a diagnostic that later compares the joined binding
 //! names `Mode` under both spellings.
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicU64, Ordering};
+mod support;
 
-fn project(prefix: &str, modules: &[(&str, &str)]) -> PathBuf {
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!(
-        "glyph_literal_join_{prefix}_{}_{n}",
-        std::process::id()
-    ));
-    let _ = std::fs::remove_dir_all(&dir);
+use std::path::Path;
+use std::process::Command;
+
+fn project(prefix: &str, modules: &[(&str, &str)]) -> support::Scratch {
+    let dir = support::Scratch::new(&format!("glyph_literal_join_{prefix}"));
     std::fs::create_dir_all(dir.join("src")).expect("create temp project");
     for (name, source) in modules {
         std::fs::write(dir.join("src").join(name), source).expect("write module");

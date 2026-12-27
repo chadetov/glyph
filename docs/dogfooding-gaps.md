@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-732 entries, 530 are fixed, 18 are partly fixed, 21 are decided or resolved, and
-163 are open. G144, the D28 boundary cast that never reached the returns a
+732 entries, 532 are fixed, 18 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -7359,6 +7359,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.262 (the release build), with the same coarse proxy over `tests/negative` (135 entries), the 57 `catches/` cases and all 32 `examples/apps`: 21,047 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%); each `tests/negative` entry's own files give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172. Identical to 0.1.256; the conclusion stands.*
 
+  *Reproduced against 0.1.268 (the dev build), with a narrower proxy, since the script behind the earlier counts was not kept: `check --no-tsc --json` on a scratch copy of each of the 57 `catches/` cases, the 136 `tests/negative` entries (files and directories) and the 32 `examples/apps`, counting each diagnostic whose primary line is indented two or more spaces: 224 diagnostics, 165 of them indented (73.7%); errors alone, 156 of 183 (85.2%); the `tests/negative` entries give 174, 121 indented. The share inside function bodies stays a majority; the conclusion stands.*
+
 - **G172. A file's own `module` line and the path the project keys it by can disagree, and nothing says so.**
   `glyph-cli`'s `derive_module_path` and the language server's `module_path_of`
   key a file by where it sits. The typechecker keys a locally declared type by
@@ -14323,6 +14325,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.256 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
   *Reproduced against 0.1.262 (the release build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
+
+  *Reproduced against 0.1.268 (the dev build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` past type errors ("Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist").*
 
 - **G353. An applyEdit that writes one of an E0200's missing arms is refused
   as introducing an E0200.** An E0200's identity includes its list of missing
@@ -23833,6 +23837,8 @@ and is the owner's to confirm.
   entries, each `consequence` UNDETERMINED with `because`
   "`glyph_implementations` lists this site and states no consequence for
   it, and no other query this plan ran returned it with one".*
+
+  *Reproduced against 0.1.268 (the dev build): `glyph query plan --entity pay::PaymentProcessor --change add_member --field refund` on `tests/exact-or-absent/implementation-sites` lists five implementation entries, each `consequence` UNDETERMINED with `because` "`glyph_implementations` lists this site and states no consequence for it, and no other query this plan ran returned it with one".*
 
 - **G860. `glyph_references` and `glyph_impact` hold no object-pattern field,
   so a field rename's plan misses every pattern that destructures it.** In

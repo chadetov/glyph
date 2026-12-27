@@ -1,7 +1,7 @@
 ---
 title: 에이전트와 도구 개발자를 위한 안내 · Glyph
 description: 에이전트가 Glyph와 함께 일하는 방법: 도구 열여덟 개를 갖춘 MCP 서버, 편집할 때마다 돌리는 검사, 실패한 빌드를 고치기 위한 glyph check --agent.
-source_hash: 6469f957f2ad56ee
+source_hash: 1ce98b03387ee413
 next_steps: |
   각 부분 자세히 보기
   여기서 시작하기 | /mcp/ | agents | MCP 서버 | 설정, 인자를 포함한 도구 열여덟 개, <code>glyph query</code> 동사, 그리고 서버가 아직 하지 못하는 것. | 서버 설정하기
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">에이전트를 위한 컴파일러 인터페이스</h1>
 
       <p class="short-answer">
-        에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열여덟 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. <code>glyph llms</code>는 각 도구를 언제 쓰는지 알려 주는 짧은 가이드를 출력합니다.
+        에이전트는 Glyph 컴파일러에게 심볼이 무엇인지, 편집이 무엇을 깨뜨릴지, 빌드가 왜 실패했는지 묻고 JSON으로 답을 받을 수 있습니다. <code>glyph mcp</code>는 stdio로 도구 열여덟 개를 제공하며, 각 도구는 <code>glyph query</code> 동사로도 쓸 수 있습니다. 기본으로는 여섯 개를 나열하고 나머지는 <code>glyph_query</code>로 닿으며, <code>glyph llms</code>는 작업 흐름을 담은 짧은 가이드를 출력합니다.
       </p>
 
       <div class="detail">
@@ -241,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">오프라인에서 언어 읽기</h2>
         <p>
-          <code>glyph llms</code>는 핵심 가이드를 출력합니다. 작업하는 방법, 각 도구를 언제 쓰는지, 가장 많이 걸리는 규칙, 흔한 오류입니다. 하네스가 매 턴 에이전트의 컨텍스트에 넣기 때문에 짧습니다. 전체 레퍼런스는 <code>glyph llms --full</code>이며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. 문서 자체의 제목으로 주제가 나뉘어 있습니다. <code>glyph llms --list-topics</code>는 주제를 나열하고, <code>glyph llms --topic std/array</code>는 하나를 출력하며, MCP 서버는 각 주제를 <code>glyph://guide/&lt;topic&gt;</code> 리소스로 제공합니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 104개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 언어 결정 85개, 그리고 도구 열여덟 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
+          <code>glyph llms</code>는 핵심 가이드를 출력합니다. 작업하는 방법, 한 페이지로 정리한 언어, 흔한 오류입니다. 하네스가 매 턴 에이전트의 컨텍스트에 넣기 때문에 8 KB 미만이며, 도구 설명은 각 도구의 스키마에 맡깁니다. 전체 레퍼런스는 <code>glyph llms --full</code>이며, 이 사이트의 <code>/llms.txt</code>도 같은 문서입니다. 문서 자체의 제목으로 주제가 나뉘어 있습니다. <code>glyph llms --list-topics</code>는 주제를 나열하고, <code>glyph llms --topic std/array</code>는 하나를 출력하며, MCP 서버는 각 주제를 <code>glyph://guide/&lt;topic&gt;</code> 리소스로 제공합니다. <code>glyph llms --json</code>은 같은 지식을 컴파일러 자체 테이블에서 읽은 데이터로 제공합니다. 진단 코드 104개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 언어 결정 85개, 그리고 도구 열여덟 개입니다. <code>glyph llms --negative</code>는 0.1.229에서 잘못된 프로그램 172개를 각 프로그램이 일으키는 코드와 함께 반환하며, 요청할 때 컴파일합니다. 레퍼런스의 진단 테이블과 예약어 테이블이 컴파일러 자체 테이블과 어긋나면 <code>scripts/check_llms_sync.py</code>가 실패합니다.
         </p>
       </div>
 

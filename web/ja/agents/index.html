@@ -416,7 +416,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">この翻訳は Glyph 0.1.269 の内容です。最新の内容は英語版のページにあります。 <a href="/agents/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -438,7 +437,7 @@
       <h1 class="q-title">エージェントのためのコンパイラのインターフェース</h1>
 
       <p class="short-answer">
-        エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 18 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。<code>glyph llms</code> は、それぞれをいつ問い合わせるかを書いた短いガイドを出力します。
+        エージェントは Glyph のコンパイラに、シンボルが何なのか、編集が何を壊すのか、ビルドがなぜ失敗したのかを問い合わせ、JSON で答えを受け取れます。<code>glyph mcp</code> は stdio 上で 18 個のツールを提供し、どれも <code>glyph query</code> のサブコマンドとしても使えます。デフォルトでは 6 個を一覧し、残りには <code>glyph_query</code> から届きます。<code>glyph llms</code> は作業の流れを書いた短いガイドを出力します。
       </p>
 
       <div class="detail">
@@ -664,7 +663,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">オフラインで言語を読む<a class="h-anchor" href="#reading-the-language-offline" aria-label="このセクションへのリンク">#</a></h2>
         <p>
-          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、各ツールを使う場面、つまずきやすいルール、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので、短くしてあります。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 104 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
+          <code>glyph llms</code> はコアガイドを出力します。作業の進め方、1 ページにまとめた言語、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので 8 KB 未満に収めてあり、ツールの説明はそれぞれのスキーマに任せています。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 104 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。
         </p>
       </div>
 

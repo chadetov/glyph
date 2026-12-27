@@ -1,7 +1,7 @@
 ---
 title: MCP でエージェントを Glyph につなぐ · Glyph
-description: glyph mcp は 18 個のツールを持つ MCP サーバーを起動します。プロジェクトの地図、変更が何を壊すか、ある変更に必要な編集の一覧とそのパッチ、編集のたびに行う検査です。
-source_hash: caa939d20144d8f4
+description: glyph mcp は 18 個のツールを持つ MCP サーバーを起動し、デフォルトでは 6 個を一覧します。プロジェクトの地図、ある変更の編集一覧とそのパッチ、編集のたびに行う検査です。
+source_hash: cbd98a5b18ffc801
 ---
       <p class="q-eyebrow">エージェント向け &middot; Model Context Protocol</p>
       <h1 class="q-title">エージェントを Glyph のコンパイラにつなぐ</h1>
@@ -36,10 +36,10 @@ source_hash: caa939d20144d8f4
 
       <div class="detail">
         <p>
-          最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出し、サーバーは下の 18 個のツールを報告します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。
+          最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出します。デフォルトでサーバーが一覧するのは 6 個のツールです：<code>glyph_map</code>、<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_query</code>。<code>glyph_query</code> は <code>{ tool, arguments }</code> を受け取って残りの 12 個のどれでも実行し、そのツールとまったく同じ答えを返します。テストがすべてのツールを両方の方法で呼び出し、同じバイト列であることを確かめています。<code>glyph mcp --all-tools</code> は、エディタやそれらを必要とするクライアントのために 18 個すべてを名前で一覧します。0.1.270 から、デフォルトのサーバーは 12 個のいずれかへの直接の呼び出しを拒否し、そこへ届く <code>glyph_query</code> の呼び出しを示します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。
         </p>
         <p>
-          各ツールの説明は 2 文です。いつ呼び出すか（"Before changing a type or function: ..."、"After every edit: ..."）と、何に答えるかです。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。0.1.261 で 16 個のツールになったときは、29,369 バイトの応答のうち 13,815 バイトでした。0.1.262 で各説明を 2 文にし、同じ 16 個のツールで 19,679 バイトの応答のうち 4,125 バイトになりました。18 個のツールでは 22,540 バイトで、応答を平均 1 ツールあたり 1,700 バイト、全体で 30,000 バイト以内に収めることをテストが確かめています。削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。<a href="/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
+          各ツールの説明は 2 文です。いつ呼び出すか（"Before changing a type or function: ..."、"After every edit: ..."）と、何に答えるかです。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。0.1.261 で 16 個のツールになったときは、29,369 バイトの応答のうち 13,815 バイトでした。0.1.262 で各説明を 2 文にし、同じ 16 個のツールで 19,679 バイトの応答のうち 4,125 バイトになりました。0.1.270 でデフォルトの一覧は上の 6 個のツールになり、その応答は 25,838 バイトから 7,509 バイトに減りました。テストがこれを 8 KB 未満に、完全な一覧を 30,000 バイト以内に保っています。削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。同じリリースで答えもコンパクトになりました。<code>glyph_plan</code> は各エントリの場所、編集、影響、元のクエリを返し、<code>verbose: true</code> を付けると範囲と理由が加わります。78 モジュールのアプリケーションでの 15 エントリのプランは 10,093 バイトから 3,033 バイトになりました。各答えが常に満たす保証はマニュアルに一度だけ書かれ、<code>glyph_plan</code> と <code>glyph_refactor</code> の答えの最後には、対象ファイルに対する <code>glyph_verify</code> の呼び出しである <code>next</code> が付きます。<a href="/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
         </p>
 
         <h2 class="block-label">18 個のツール</h2>
@@ -371,11 +371,11 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
       <div class="status-row">
         <div class="status-card today">
           <h3 class="h">提供中</h3>
-          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 18 個のツール：<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。</p>
+          <p>stdio で動く <code>glyph mcp [root]</code> サーバーと 18 個のツール：<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_impact</code>、<code>glyph_assignable</code>、<code>glyph_diagnostics</code>、<code>glyph_hover</code>、<code>glyph_definition</code>、<code>glyph_references</code>（ワークスペース全体）、<code>glyph_variants</code>、<code>glyph_symbols</code>、<code>glyph_signatures</code>、<code>glyph_dependencies</code>、<code>glyph_exports</code>、<code>glyph_map</code>、<code>glyph_implementations</code>、<code>glyph_calls</code>。デフォルトで一覧されるのは 6 個で、残りには <code>glyph_query</code> から届きます。<code>--all-tools</code> は 18 個すべてを一覧します。それぞれに同じ JSON を出力する <code>glyph query</code> の動詞があります。答えはコンパイラ自身のクエリから得られます。ツールが持っていない事実はどれも null になり、その理由を述べる <code>&lt;key&gt;_absent</code> の一文が隣に付きます。ホバーは別のモジュールで宣言された名前でも答えます。そのため、呼び出し箇所でのインポートした関数にも、インポートしたレコードから読んだフィールドにも型が表示されます。エンティティの同一性は標準ライブラリにも及びます。プレリュードの <code>Result</code> は <code>std/result::Result</code> です。リゾルバはこのモジュールの下に登録し、エミッタはこのモジュールからインポートします。それに対する <code>glyph_symbol</code> は <code>Ok(T)</code> と <code>Err(E)</code> を答え、<code>std/result</code> に対する <code>glyph_exports</code> は公開面を一覧します。その背後に Glyph のソースはないので、<code>path</code> と <code>range</code> はその理由とともに null になります。</p>
         </div>
         <div class="status-card next">
           <h3 class="h">予定</h3>
-          <p>ツールは読み取りだけです。<code>glyph_refactor</code> はリネーム、新しいバリアント、新しいメンバー、パラメーターの追加や削除をファイルに書かずにパッチとして書き、コマンドラインの <code>glyph refactor</code> がそれを適用します。それ以外の編集はあなたか <code>glyph fix</code> が行います。プランはまだ <code>@example</code> の中の <code>match</code> を列挙しないので、そこでの新しいバリアントのアームは名前が挙がり、あなたに任されます。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。<code>tools/list</code> の応答は 45,509 バイトから 22,540 バイトに減りました。それでも、どのセッションも接続時にそのコンテキストを支払います。</p>
+          <p>ツールは読み取りだけです。<code>glyph_refactor</code> はリネーム、新しいバリアント、新しいメンバー、パラメーターの追加や削除をファイルに書かずにパッチとして書き、コマンドラインの <code>glyph refactor</code> がそれを適用します。それ以外の編集はあなたか <code>glyph fix</code> が行います。プランはまだ <code>@example</code> の中の <code>match</code> を列挙しないので、そこでの新しいバリアントのアームは名前が挙がり、あなたに任されます。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。デフォルトの <code>tools/list</code> の応答は 7,509 バイト、コアガイドは 7,996 バイトです。それでも、どのセッションも接続時にそのコンテキストを支払います。</p>
         </div>
       </div>
 

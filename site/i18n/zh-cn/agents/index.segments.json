@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "zh-cn",
-  "source_hash": "6469f957f2ad56ee",
+  "source_hash": "1ce98b03387ee413",
   "segments": [
     {
       "id": "title",
@@ -119,12 +119,10 @@
       "tr": "编译器面向智能体的接口"
     },
     {
-      "id": "h-7e384767",
+      "id": "h-2aed14c0",
       "kind": "html",
-      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves eighteen tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints a short guide that says when to ask each one.",
-      "tr": "智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十八个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 打印一份简短的指南，说明什么时候该问哪个工具。",
-      "was_en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves twelve tools over stdio, each one also a <code>glyph query</code> verb, and <code>glyph llms</code> prints the language reference offline.",
-      "was_tr": "智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十二个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 可以离线打印语言参考。"
+      "en": "An agent can ask Glyph's compiler what a symbol is, what an edit will break, and why a build failed, and get JSON back. <code>glyph mcp</code> serves eighteen tools over stdio, each one also a <code>glyph query</code> verb. It lists six by default and reaches the rest through <code>glyph_query</code>, and <code>glyph llms</code> prints a short guide to the workflow.",
+      "tr": "智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十八个工具，每个工具同时也是一个 <code>glyph query</code> 子命令。默认只列出六个，其余的通过 <code>glyph_query</code> 调用；<code>glyph llms</code> 打印一份简短的工作流程指南。"
     },
     {
       "id": "h-a044b673",
@@ -343,12 +341,10 @@
       "tr": "离线阅读语言"
     },
     {
-      "id": "h-649291b7",
+      "id": "h-b9663421",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the core guide: how to work, when to use each tool, the rules that trip people most, and the common errors. It is short because harnesses put it in the agent's context on every turn. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 104 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> 打印核心指南：怎么工作、什么时候用哪个工具、最容易出错的规则，以及常见错误。它写得很短，因为工具链会在每一轮都把它放进智能体的上下文。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：104 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。",
-      "was_en": "<code>glyph llms</code> prints the language reference, and <code>/llms.txt</code> on this site is the same document. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 97 diagnostic codes, 24 prelude names, 42 stdlib modules with 367 exports, 80 language decisions, and the twelve tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "was_tr": "<code>glyph llms</code> 打印语言参考，本站的 <code>/llms.txt</code> 是同一份文档。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：97 个诊断码、24 个 prelude 名称、42 个标准库模块共 367 个导出、80 项语言决策，以及十二个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
+      "en": "<code>glyph llms</code> prints the core guide: how to work, the language on one page, and the common errors. It is under 8 KB because harnesses put it in the agent's context on every turn, and it leaves the tools to their own schemas. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 104 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> 打印核心指南：怎么工作、一页纸讲完的语言，以及常见错误。它不到 8 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：104 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
     },
     {
       "id": "h-d7b19eb8",

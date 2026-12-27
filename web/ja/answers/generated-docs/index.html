@@ -424,7 +424,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>このページは翻訳です。英語版が正式な内容です。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28ja%29%3A+%2Fja%2Fanswers%2Fgenerated-docs%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fja%2Fanswers%2Fgenerated-docs%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fanswers%2Fgenerated-docs%2F%0A%0AWhat+is+wrong%3A%0A">翻訳の問題を報告する</a></p>
-      <p class="i18n-stale">この翻訳は Glyph 0.1.269 の内容です。最新の内容は英語版のページにあります。 <a href="/answers/generated-docs/" hreflang="en" data-lang="en">最新の英語版を読む</a></p>
     </div>
     <script>
       (function () {
@@ -661,7 +660,7 @@
 
       <h2 class="ak-h" id="what-it-costs-to-hand-over-and-what-it-stopped-costing">受け渡しのコストと、かからなくなったコスト<a class="ak-anchor" href="#what-it-costs-to-hand-over-and-what-it-stopped-costing" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        11 個の MCP ツールは以前、マニュアル全文を <code>tools/list</code> の応答に載せていて、すべてのセッションが接続時にそのコストを払っていました。45,509 バイトの応答のうち 31,446 バイトが説明でした。その後、同じ 11 個のツールで 20,386 バイトの応答のうち 8,627 バイトになり、今は 18 個のツールで 22,540 バイトです。
+        11 個の MCP ツールは以前、マニュアル全文を <code>tools/list</code> の応答に載せていて、すべてのセッションが接続時にそのコストを払っていました。45,509 バイトの応答のうち 31,446 バイトが説明でした。その後、同じ 11 個のツールで 20,386 バイトの応答のうち 8,627 バイトになりました。0.1.270 からサーバーはデフォルトで 6 個のツールを 7,509 バイトの応答で一覧し、残りの 12 個には <code>glyph_query</code> から届きます。<code>--all-tools</code> では 18 個のツールで 23,609 バイトです。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>削除したものはありません。以前の文章はツール名をキーにしてそのまま保持され、<code>glyph llms --json</code> の中で公開されています。呼び出す瞬間に必要な契約は説明に入っていて、残りはコマンド 1 つで取得できます。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">件数を守るテスト</span></summary><div class="body">

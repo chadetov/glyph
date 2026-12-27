@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Esta página é uma tradução. A versão em inglês é a referência. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28pt-br%29%3A+%2Fpt-br%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fpt-br%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">Relatar um problema na tradução</a></p>
-      <p class="i18n-stale">Esta tradução descreve o Glyph 0.1.269; a página em inglês está atualizada. <a href="/agents/" hreflang="en" data-lang="en">Ler a versão atual em inglês</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <h1 class="q-title">A interface do compilador para agentes</h1>
 
       <p class="short-answer">
-        Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve dezoito ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>, e <code>glyph llms</code> imprime um guia curto que diz quando fazer cada pergunta.
+        Um agente pode perguntar ao compilador do Glyph o que é um símbolo, o que uma edição vai quebrar e por que um build falhou, e receber JSON de volta. <code>glyph mcp</code> serve dezoito ferramentas via stdio, cada uma também um verbo do <code>glyph query</code>. Por padrão ele lista seis e alcança o resto pelo <code>glyph_query</code>, e <code>glyph llms</code> imprime um guia curto do fluxo de trabalho.
       </p>
 
       <div class="detail">
@@ -660,7 +659,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">Lendo a linguagem offline<a class="h-anchor" href="#reading-the-language-offline" aria-label="Link para esta seção">#</a></h2>
         <p>
-          <code>glyph llms</code> imprime o guia principal: como trabalhar, quando usar cada ferramenta, as regras que mais pegam as pessoas e os erros comuns. Ele é curto porque os harnesses o colocam no contexto do agente a cada turno. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 104 códigos de diagnóstico, 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem e as dezoito ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador.
+          <code>glyph llms</code> imprime o guia principal: como trabalhar, a linguagem em uma página e os erros comuns. Ele tem menos de 8 KB porque os harnesses o colocam no contexto do agente a cada turno, e deixa as ferramentas para os próprios schemas. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 104 códigos de diagnóstico, 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem e as dezoito ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador.
         </p>
       </div>
 

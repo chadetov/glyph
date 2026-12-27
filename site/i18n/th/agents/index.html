@@ -1,7 +1,7 @@
 ---
 title: สำหรับเอเจนต์และคนสร้างเครื่องมือ · Glyph
 description: เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบแปดเครื่องมือ การตรวจที่ใช้หลังแก้ทุกครั้ง และ glyph check --agent สำหรับซ่อม build ที่แดง
-source_hash: 6469f957f2ad56ee
+source_hash: 1ce98b03387ee413
 next_steps: |
   แต่ละส่วนแบบละเอียด
   เริ่มที่นี่ | /mcp/ | agents | เซิร์ฟเวอร์ MCP | การตั้งค่า เครื่องมือสิบแปดตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้ | ตั้งค่าเซิร์ฟเวอร์
@@ -15,7 +15,7 @@ next_steps: |
       <h1 class="q-title">อินเทอร์เฟซของคอมไพเลอร์สำหรับเอเจนต์</h1>
 
       <p class="short-answer">
-        เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบแปดเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย และ <code>glyph llms</code> พิมพ์คู่มือสั้นๆ ที่บอกว่าควรถามแต่ละตัวเมื่อไร
+        เอเจนต์ถามคอมไพเลอร์ของ Glyph ได้ว่าสัญลักษณ์คืออะไร การแก้จะทำอะไรพัง และทำไม build ล้มเหลว แล้วได้คำตอบเป็น JSON <code>glyph mcp</code> ให้บริการสิบแปดเครื่องมือผ่าน stdio แต่ละตัวเป็นคำสั่งย่อยของ <code>glyph query</code> ด้วย โดยค่าเริ่มต้นจะแสดงหกตัว และเข้าถึงตัวที่เหลือผ่าน <code>glyph_query</code> และ <code>glyph llms</code> พิมพ์คู่มือสั้นๆ เรื่องขั้นตอนการทำงาน
       </p>
 
       <div class="detail">
@@ -241,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">อ่านภาษาแบบออฟไลน์</h2>
         <p>
-          <code>glyph llms</code> พิมพ์คู่มือหลัก: วิธีทำงาน ควรใช้แต่ละเครื่องมือเมื่อไร กฎที่คนพลาดบ่อยที่สุด และ error ที่พบบ่อย มันสั้นเพราะ harness ใส่มันไว้ใน context ของเอเจนต์ทุกรอบ เอกสารอ้างอิงฉบับเต็มคือ <code>glyph llms --full</code> และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน มันถูกแบ่งเป็นหัวข้อตาม heading ของมันเอง: <code>glyph llms --list-topics</code> แสดงรายการหัวข้อ <code>glyph llms --topic std/array</code> พิมพ์หนึ่งหัวข้อ และเซิร์ฟเวอร์ MCP ให้บริการแต่ละหัวข้อเป็น resource ที่ <code>glyph://guide/&lt;topic&gt;</code> <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 104 ตัว ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อ และเครื่องมือสิบแปดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
+          <code>glyph llms</code> พิมพ์คู่มือหลัก: วิธีทำงาน ภาษาในหน้าเดียว และ error ที่พบบ่อย มันมีขนาดไม่ถึง 8 KB เพราะ harness ใส่มันไว้ใน context ของเอเจนต์ทุกรอบ และปล่อยให้ schema ของแต่ละเครื่องมืออธิบายเครื่องมือเอง เอกสารอ้างอิงฉบับเต็มคือ <code>glyph llms --full</code> และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน มันถูกแบ่งเป็นหัวข้อตาม heading ของมันเอง: <code>glyph llms --list-topics</code> แสดงรายการหัวข้อ <code>glyph llms --topic std/array</code> พิมพ์หนึ่งหัวข้อ และเซิร์ฟเวอร์ MCP ให้บริการแต่ละหัวข้อเป็น resource ที่ <code>glyph://guide/&lt;topic&gt;</code> <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 104 ตัว ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อ และเครื่องมือสิบแปดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
         </p>
       </div>
 

@@ -174,16 +174,19 @@ default server refuses a direct call to one of the twelve and names the
   (`ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text`).
   A line longer than 320 characters is cut at a name and ends in `...`. Call it
   first to orient instead of reading files, then ask `glyph_exports` for the
-  signatures of the module you will touch. `signatures: true` gives one line
-  per export with its signature, at most 400 characters a module, with the
-  rest counted in `more` (`glyph_symbol` gives one declaration whole), and
-  `under` narrows the map to a path prefix.
+  signatures of the module you will touch. `under` narrows the map to a path
+  prefix. `signatures: true` with `under` gives one line per export with its
+  signature, at most 400 characters a module, with the rest counted in
+  `more`. Without `under` it is refused: name a directory, or ask
+  `glyph_symbol` for one declaration whole.
 - `glyph_verify` — the check after every edit. Send `paths`, the files you
   changed. It checks them and every module that imports them, directly or
   through another module, with Glyph's own checker and the server's warm
   database, so a caller the edit broke is reported in the same answer.
-  `summary` says whether it is `clean`, counts errors and warnings, and names
-  the touched and dependent files it checked. `files` lists each touched file
+  When nothing is wrong the answer is one line,
+  `{"checked":3,"clean":true,"not_run":["tsc","E0104","examples"]}`.
+  Otherwise `summary` says whether it is `clean`, counts errors and warnings,
+  and names the touched and dependent files it checked. `files` lists each touched file
   with all its diagnostics and each dependent with its errors, each carrying
   `next`. A dependent's warning is reported too when it cites a touched file:
   one on an `import` of a touched module, or one that names a declaration of

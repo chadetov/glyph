@@ -89,7 +89,7 @@ glyph query impact --path value.glyph --entity value::Value \
 
 ## First: the map of the project
 
-`glyph_map` answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; `glyph_exports` gives the signatures of the module you are about to touch, and `signatures: true` puts them in the map. On `examples/apps/csvql` (11 modules, 2,793 lines) the answer is 1,731 bytes.
+`glyph_map` answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; `glyph_exports` gives the signatures of the module you are about to touch, and `signatures: true` with `under` puts one directory's in the map. A whole-project request for signatures is refused with the two calls that answer it. On `examples/apps/csvql` (11 modules, 2,793 lines) the answer is 1,731 bytes.
 
 $ glyph query map, four of csvql's eleven lines
 
@@ -203,7 +203,7 @@ For a rename, a new variant, a new member, or an added or removed parameter, `gl
 
 ## After every edit: verify
 
-`glyph_verify` (`glyph query verify --path <file>`) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its `next` query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On `examples/apps/csvql` a call on `fail.glyph` checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; `glyph check` adds `tsc --strict` and the `@example` tests, and is the last call before you finish.
+`glyph_verify` (`glyph query verify --path <file>`) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its `next` query. When nothing is wrong the answer is one line: clean, how many files it checked, and the checks it left to `glyph check`. Otherwise it opens with a summary: the counts and the files it looked at. On `examples/apps/csvql` a call on `fail.glyph` checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; `glyph check` adds `tsc --strict` and the `@example` tests, and is the last call before you finish.
 
 ## After a red build: what does the fix have to keep?
 
@@ -211,12 +211,13 @@ For a rename, a new variant, a new member, or an added or removed parameter, `gl
 
 ## Reading the language offline
 
-`glyph llms` prints the core guide: how to work, the language on one page, and the common errors. It is under 8 KB because harnesses put it in the agent's context on every turn, and it leaves the tools to their own schemas. The full reference is `glyph llms --full`, and `/llms.txt` on this site is the same document. It is cut into topics by its own headings: `glyph llms --list-topics` lists them, `glyph llms --topic std/array` prints one, and the MCP server serves each as a resource at `glyph://guide/<topic>`. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 105 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
+`glyph llms` prints the core guide: how to work, the rules that cause most errors, and the ten common errors. It is under 6 KB because harnesses put it in the agent's context on every turn, and it leaves the tools to their own schemas. `glyph llms --topic language` is the language on one page, to read before writing new code. The full reference is `glyph llms --full`, and `/llms.txt` on this site is the same document. It is cut into topics by its own headings: `glyph llms --list-topics` lists them, `glyph llms --topic std/array` prints one, and the MCP server serves each as a resource at `glyph://guide/<topic>`. `glyph llms --json` is that knowledge as data, read from the compiler's own tables: 105 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. `glyph llms --negative` returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. `scripts/check_llms_sync.py` fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.
 
 offline entry points
 
 ```
 glyph llms                  # the core guide
+glyph llms --topic language # the language on one page
 glyph llms --topic std/fs   # one topic of the full reference
 glyph llms --list-topics    # every topic, with its size
 glyph llms --full           # the whole reference, as prose

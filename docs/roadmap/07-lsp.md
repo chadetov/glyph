@@ -364,6 +364,29 @@ already there).
   and `glyph llms`) fell from 40,646 bytes to 17,463, about 10,200 tokens to
   4,400 at four bytes a token.
 
+## Increment 13 (landed for 0.1.274): the agent surface, a second pass
+
+- **Core schemas at one line per argument.** A core tool's description is its
+  one sentence on when to call it, and each argument carries one short line or
+  none; the manual in `glyph llms --json` holds the rest. `glyph_query` lists
+  the tools it reaches with their arguments and a few words each. The default
+  `tools/list` reply is 3,956 bytes (7,509 before), held to 4 KB by a test.
+- **The core guide is 5,217 bytes**, held to 6,144. It keeps the workflow, a
+  short program, the rules behind the ten common errors and the errors
+  themselves. The language on one page is the `language` topic
+  (`glyph llms --topic language`, `glyph://guide/language`), a section of
+  `AGENTS.md`, and the guide says to read it before writing new code.
+- **No whole-project signatures.** `glyph_map` with `signatures` needs
+  `under`; without it the request is refused in one line naming `under` and
+  `glyph_symbol`. The default map is unchanged.
+- **A clean verify is one line:**
+  `{"checked":3,"clean":true,"not_run":["tsc","E0104","examples"]}`. The full
+  shape comes back when there is a diagnostic or an unreadable file.
+- The fixed context a session reads at connect (instructions, `tools/list`
+  and `glyph llms`) fell from 17,528 bytes to 11,290, about 4,400 tokens to
+  2,800 at four bytes a token. A client adds framing per tool schema, so the
+  tokens it counts run higher.
+
 ## Updates from brainstorm session 1 (2026-05-26)
 
 - **Q5 → hybrid compiler architecture.** The typechecker is built around salsa-style queries from day one (in step 4). Step 7's 4-week LSP budget is preserved — diagnostics, hover, and go-to-def reuse the existing compiler queries; no compiler refactor needed before LSP work starts.

@@ -557,7 +557,9 @@
           for: one line per module with the project modules it imports and the names it exports,
           grouped by kind. Names come first because the map stays in the agent's context for the
           rest of the session; <code>glyph_exports</code> gives the signatures of the module you
-          are about to touch, and <code>signatures: true</code> puts them in the map. On
+          are about to touch, and <code>signatures: true</code> with <code>under</code> puts one
+          directory's in the map. A whole-project request for signatures is refused with the two
+          calls that answer it. On
           <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.
         </p>
       </div>
@@ -726,8 +728,9 @@ unindexed: []</pre>
           <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call
           after each edit. It checks the files you changed and every module that imports them, so
           a caller the edit broke in another file is in the same answer, with its
-          <code>next</code> query. The answer opens with a summary: whether it is clean, the
-          counts, and the files it looked at. On <code>examples/apps/csvql</code> a call on
+          <code>next</code> query. When nothing is wrong the answer is one line: clean, how many
+          files it checked, and the checks it left to <code>glyph check</code>. Otherwise it opens
+          with a summary: the counts and the files it looked at. On <code>examples/apps/csvql</code> a call on
           <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's
           own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code>
           and the <code>@example</code> tests, and is the last call before you finish.
@@ -746,9 +749,11 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">Reading the language offline<a class="h-anchor" href="#reading-the-language-offline" aria-label="Link to this section">#</a></h2>
         <p>
-          <code>glyph llms</code> prints the core guide: how to work, the language on one page, and
-          the common errors. It is under 8 KB because harnesses put it in the agent's context on
-          every turn, and it leaves the tools to their own schemas. The full reference is <code>glyph llms --full</code>,
+          <code>glyph llms</code> prints the core guide: how to work, the rules that cause most
+          errors, and the ten common errors. It is under 6 KB because harnesses put it in the
+          agent's context on every turn, and it leaves the tools to their own schemas.
+          <code>glyph llms --topic language</code> is the language on one page, to read before
+          writing new code. The full reference is <code>glyph llms --full</code>,
           and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its
           own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic
           std/array</code> prints one, and the MCP server serves each as a resource at
@@ -764,6 +769,7 @@ unindexed: []</pre>
       <div class="code">
         <span class="cap">offline entry points</span>
 <pre><span class="f">glyph</span> llms                  <span class="cm"># the core guide</span>
+<span class="f">glyph</span> llms <span class="fl">--topic</span> language <span class="cm"># the language on one page</span>
 <span class="f">glyph</span> llms <span class="fl">--topic</span> std/fs   <span class="cm"># one topic of the full reference</span>
 <span class="f">glyph</span> llms <span class="fl">--list-topics</span>    <span class="cm"># every topic, with its size</span>
 <span class="f">glyph</span> llms <span class="fl">--full</span>           <span class="cm"># the whole reference, as prose</span>

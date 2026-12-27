@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-729 entries, 530 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+730 entries, 530 are fixed, 17 are partly fixed, 21 are decided or resolved, and
 161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -24052,6 +24052,28 @@ and is the owner's to confirm.
   }`". A named record keeps its name (`Rec`). Only messages change: the fuzz
   verdicts at seed 236 do not move and seven programs' messages change, the
   corpus and the 32 apps give the same output.
+
+- **G869. `project_root` in tool answers names the module source root,
+  while the connect-time instructions call the server's root "the project
+  root".** `glyph_verify`, `glyph_diagnostics`, `glyph_exports` and
+  `glyph_map` answer a `project_root` field that holds the directory the
+  modules resolve from, relative to the server's root: `"src"` in a project
+  whose modules live under `src/`. `glyph check --json` prints the same
+  directory as `"./src"`. The connect-time instructions, every path
+  argument's schema and the manual use "the project root" for the directory
+  that holds the `package.json` with a `"glyph"` key, which relative paths
+  resolve against. One term names two directories. The fix renames the
+  field in every tool and in `check --json` at once (for example
+  `source_root`), with the manual and the schemas, in the phase 2 query and
+  message release. Filed at 0.1.267.
+
+  *Reproduced against 0.1.267 (the dev build): in a project with
+  `package.json` and `src/main.glyph`, `glyph query --root . verify --path
+  src/main.glyph` and `glyph query --root . diagnostics --path
+  src/main.glyph` answer `"project_root": "src"`, `glyph check --no-tsc
+  --json` prints `"project_root": "./src"`, and `glyph mcp`'s `initialize`
+  instructions say "The project root is <dir>: the directory this server
+  started in, which holds a `package.json` with a `"glyph"` key."*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

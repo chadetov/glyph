@@ -371,7 +371,7 @@ already there).
   none; the manual in `glyph llms --json` holds the rest. `glyph_query` lists
   the tools it reaches with their arguments and a few words each. The default
   `tools/list` reply is 3,956 bytes (7,509 before), held to 4 KB by a test.
-- **The core guide is 5,217 bytes**, held to 6,144. It keeps the workflow, a
+- **The core guide was cut to 5,217 bytes**, held to 6,144. It keeps the workflow, a
   short program, the rules behind the ten common errors and the errors
   themselves. The language on one page is the `language` topic
   (`glyph llms --topic language`, `glyph://guide/language`), a section of
@@ -382,9 +382,15 @@ already there).
 - **A clean verify is one line:**
   `{"checked":3,"clean":true,"not_run":["tsc","E0104","examples"]}`. The full
   shape comes back when there is a diagnostic or an unreadable file.
+- **The guide points at the topic list.** It names no topic but `language`;
+  `glyph llms --list-topics` lists them, `language` first. The guide is
+  4,389 bytes.
+- **The instructions hold what the guide does not:** the guide pointer, the
+  update commands, and the project root with the relative-path rule. They
+  are 746 bytes in a marked project (1,936 before), held to 1 KB.
 - The fixed context a session reads at connect (instructions, `tools/list`
-  and `glyph llms`) fell from 17,528 bytes to 11,290, about 4,400 tokens to
-  2,800 at four bytes a token. A client adds framing per tool schema, so the
+  and `glyph llms`) fell from 17,441 bytes to 9,091, about 4,360 tokens to
+  2,270 at four bytes a token. A client adds framing per tool schema, so the
   tokens it counts run higher.
 
 ## Updates from brainstorm session 1 (2026-05-26)

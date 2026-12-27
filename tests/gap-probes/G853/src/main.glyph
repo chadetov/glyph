@@ -1,9 +1,0 @@
-module main
-
-fn g<T>(p0: fn() -> T, p1: T) -> Array<T> {
-  return extern_ts("undefined as any")
-}
-
-pub fn site() -> void {
-  let _xs = g(fn() { ["a", "c"] }, "c")
-}

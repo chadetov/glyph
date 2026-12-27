@@ -23720,7 +23720,7 @@ and is the owner's to confirm.
   either, which an exact-identity type shows where a mutual-assignability
   test cannot tell `string[]` from `any[]`.
 
-- **G851. [HALF FIXED] A lambda parameter that fixes `T` widens `tsc`'s literal
+- **G851. [FIXED] A lambda parameter that fixes `T` widens `tsc`'s literal
   candidates, and Glyph models it in the wrong cases.** The accepted-call
   direction is fixed in 0.1.267 (below). The refused-call direction is
   open: `h("a", R, fn(x) { })` still binds `string` where `tsc` reports
@@ -23781,6 +23781,21 @@ and is the owner's to confirm.
   The probe now holds the refused-call half.
 
   *Reproduced against 0.1.267 (the stored probe): the accepted-call half stays fixed (`g(O, fn(x) { }, "a")` with `fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T` hovers `string`); `h("a", R, fn(x) { })` with `fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T` hovers `string` and is E0211 "expected `string`, found `Rec`" under `check --no-tsc`; seed 236 programs 1896 and 2622 are E0211 "expected `string`, found `Shape`" where `tsc`'s TS2345 names parameter type `"a"`.*
+
+  The refused-call direction is fixed in 0.1.271. `tsc` 6.0.3's
+  `chooseOverload` first infers with `CheckMode.SkipContextSensitive`, so the
+  lambda is skipped and nothing fixes `T`, and when that candidate is not
+  applicable it is the one the error reports. Glyph now computes the same
+  binding beside the fixed one: the candidates of every argument that is not
+  context-sensitive, widened by G721's rule with no parameter fixed. When the
+  fixed binding refuses arguments and this one refuses each of them too, the
+  call reports this binding, and those arguments are judged against it. So
+  `h("a", R, fn(x) { })` binds `"a"` and is E0211 "expected `"a"`, found
+  `Rec`", and seed 236 programs 489, 1896 and 2622 name `"a"` as `tsc`'s
+  TS2322 and TS2345 do. The call's diagnostics stay where they were; only
+  the type they name moves. Programs 371 and 2862 now name `int` where they
+  named `number`, from the literal `1`, as the same call without the lambda
+  names it; `tsc` names `number`, which `int` stands for.
 
 - **G852. [FIXED] G721 widens a literal candidate read from inside an array.**
   `tsc` widens fresh literal candidates only when every candidate was

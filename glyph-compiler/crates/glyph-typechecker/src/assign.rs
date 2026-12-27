@@ -3346,6 +3346,11 @@ impl Assigner<'_> {
     /// as an arbitrary type the program never chose. Each walked lambda's own
     /// signature, its omitted parameters left out, then binds what it can for
     /// the lambdas after it.
+    ///
+    /// Only the arguments `tsc` calls context-sensitive are deferred here
+    /// (`deferred`); one that needs a context but is not context-sensitive
+    /// was walked in argument order by [`Self::walk_in_order_arg`] and is a
+    /// candidate like any other argument (G853).
     fn walk_contextual_args(
         &mut self,
         callee: &Expr,
@@ -3354,6 +3359,64 @@ impl Assigner<'_> {
         deferred: &[bool],
         result: Option<&Ty>,
     ) {
+        let Some(mut setup) = self.contextual_setup(callee, type_args, args, &|i| deferred.get(i) != Some(&true), result) else {
+            for (i, (a, _)) in args.iter().zip(deferred).enumerate().filter(|(_, (_, d))| **d) {
+                if let Some(slot) = self.builtin_callback_slot(callee, args, i) {
+                    self.register_lambda_context(a, &slot);
+                }
+                self.walk_expr(a);
+            }
+            return;
+        };
+        // D55, `tsc`'s order (G736, record 248): a deferred argument that is
+        // not a lambda with an omitted parameter binds first, wherever it is
+        // written; then each lambda with an omitted parameter is typed from
+        // that binding, left to right.
+        let omits = |a: &Expr| matches!(a, Expr::Lambda { params, .. } if params.iter().any(|p| p.ty.is_none()));
+        let order: Vec<usize> = (0..args.len())
+            .filter(|i| deferred.get(*i) == Some(&true) && !omits(&args[*i]))
+            .chain((0..args.len()).filter(|i| deferred.get(*i) == Some(&true) && omits(&args[*i])))
+            .collect();
+        for i in order {
+            self.walk_deferred_arg(callee, args, i, &mut setup);
+        }
+    }
+
+    /// G853: walk argument `i`, which needs a contextual type (D55, D98) but
+    /// is not context-sensitive in `tsc`'s sense (`isContextSensitive`: a
+    /// lambda with every parameter annotated whose returned values are not
+    /// context-sensitive either), in argument order. `tsc` 6.0.3 checks such
+    /// an argument on the first pass of `inferTypeArguments`, in order, with
+    /// only the arguments before it inferred, and infers from its type
+    /// there. So its candidate stands where it is written, and a call passed
+    /// in a later argument reads it through the outer inference so far
+    /// (G852): `g(fn() { o }, Some(jn(m, "c")), r)` gives `jn` the `Other`
+    /// the lambda returns.
+    fn walk_in_order_arg(&mut self, callee: &Expr, type_args: &[TypeExpr], args: &[Expr], i: usize, result: Option<&Ty>) {
+        match self.contextual_setup(callee, type_args, args, &|j| j < i, result) {
+            Some(mut setup) => self.walk_deferred_arg(callee, args, i, &mut setup),
+            None => {
+                if let Some(slot) = self.builtin_callback_slot(callee, args, i) {
+                    self.register_lambda_context(&args[i], &slot);
+                }
+                self.walk_expr(&args[i]);
+            }
+        }
+    }
+
+    /// What a deferred argument is walked against: the candidates the
+    /// arguments `source` picks have given (each already walked), written
+    /// type arguments and a stdlib row's own answers (`fixed`), and what the
+    /// call's position declares for its result. `None` when the callee is
+    /// not a function type.
+    fn contextual_setup(
+        &mut self,
+        callee: &Expr,
+        type_args: &[TypeExpr],
+        args: &[Expr],
+        source: &dyn Fn(usize) -> bool,
+        result: Option<&Ty>,
+    ) -> Option<ContextualSetup> {
         let callee_ty = self.tm.get(callee.span()).clone();
         let Ty::Fn {
             params,
@@ -3362,13 +3425,7 @@ impl Assigner<'_> {
             ..
         } = &callee_ty
         else {
-            for (i, (a, _)) in args.iter().zip(deferred).enumerate().filter(|(_, (_, d))| **d) {
-                if let Some(slot) = self.builtin_callback_slot(callee, args, i) {
-                    self.register_lambda_context(a, &slot);
-                }
-                self.walk_expr(a);
-            }
-            return;
+            return None;
         };
         // The parameters the callee binds, by owner and name: its declared
         // list, else (a stdlib signature, modeled without one) every
@@ -3388,8 +3445,8 @@ impl Assigner<'_> {
             Some(r) => self.bindings_from_result(callee_return, r, &keys),
             None => HashMap::new(),
         };
-        for (i, ((p, a), d)) in params.iter().zip(args).zip(deferred).enumerate() {
-            if !*d {
+        for (i, (p, a)) in params.iter().zip(args).enumerate() {
+            if source(i) {
                 let found = self.widen_fresh_literals(a, self.tm.get(a.span()).clone());
                 // G744 as the call's own binding reads it (G844), so a
                 // lambda's omitted parameter is typed from what `tsc` binds:
@@ -3428,47 +3485,49 @@ impl Assigner<'_> {
                 }
             }
         }
-        // D55, `tsc`'s order (G736, record 248): a deferred argument that is
-        // not a lambda with an omitted parameter binds first, wherever it is
-        // written; then each lambda with an omitted parameter is typed from
-        // that binding, left to right.
-        let omits = |a: &Expr| matches!(a, Expr::Lambda { params, .. } if params.iter().any(|p| p.ty.is_none()));
-        let order: Vec<usize> = (0..args.len())
-            .filter(|i| deferred.get(*i) == Some(&true) && !omits(&args[*i]))
-            .chain((0..args.len()).filter(|i| deferred.get(*i) == Some(&true) && omits(&args[*i])))
-            .collect();
-        for i in order {
-            let a = &args[i];
-            if let Some(p) = params.get(i) {
-                let mut at = cands.resolve(&self.binder_reads()).0;
-                at.extend(fixed.iter().map(|(k, t)| (k.clone(), t.clone())));
-                for k in &keys {
-                    at.entry(k.clone()).or_insert(Ty::Unknown);
-                }
-                let mut expected = substitute_type_params(&p.ty, &at);
-                // A built-in method's generated row models its callback as
-                // `unknown`; the element type supplies the context instead.
-                if self.fn_params_of(&expected).is_none() {
-                    if let Some(slot) = self.builtin_callback_slot(callee, args, i) {
-                        expected = slot;
-                    }
-                }
-                self.register_lambda_context(a, &expected);
-                self.note_type_parameter_return(a, &p.ty, &at, &keys, &from_result);
-                self.walk_expr(a);
-                let found = self.tm.get(a.span()).clone();
-                // An omitted parameter's type came from this binding, so it
-                // is no candidate of its own: counting it bound `T` to one
-                // argument's type and then refused the lambda against the
-                // whole binding (G736).
-                let (slot, found) = without_omitted_params(&p.ty, found, a);
-                cands.position = i;
-                let reads = self.binder_reads();
-                collect_type_param_bindings(&slot, &found, &mut cands, &keys, &reads, literal_candidate(&p.ty, a), Some(a));
-            } else {
-                self.walk_expr(a);
+        Some(ContextualSetup {
+            params: params.clone(),
+            keys,
+            cands,
+            fixed,
+            from_result,
+        })
+    }
+
+    /// Walk deferred argument `i` against its slot as `setup` instantiates
+    /// it, then add what it gives to `setup`'s candidates for the arguments
+    /// walked after it.
+    fn walk_deferred_arg(&mut self, callee: &Expr, args: &[Expr], i: usize, setup: &mut ContextualSetup) {
+        let a = &args[i];
+        let Some(p) = setup.params.get(i) else {
+            self.walk_expr(a);
+            return;
+        };
+        let mut at = setup.cands.resolve(&self.binder_reads()).0;
+        at.extend(setup.fixed.iter().map(|(k, t)| (k.clone(), t.clone())));
+        for k in &setup.keys {
+            at.entry(k.clone()).or_insert(Ty::Unknown);
+        }
+        let mut expected = substitute_type_params(&p.ty, &at);
+        // A built-in method's generated row models its callback as
+        // `unknown`; the element type supplies the context instead.
+        if self.fn_params_of(&expected).is_none() {
+            if let Some(slot) = self.builtin_callback_slot(callee, args, i) {
+                expected = slot;
             }
         }
+        self.register_lambda_context(a, &expected);
+        self.note_type_parameter_return(a, &p.ty, &at, &setup.keys, &setup.from_result);
+        self.walk_expr(a);
+        let found = self.tm.get(a.span()).clone();
+        // An omitted parameter's type came from this binding, so it
+        // is no candidate of its own: counting it bound `T` to one
+        // argument's type and then refused the lambda against the
+        // whole binding (G736).
+        let (slot, found) = without_omitted_params(&p.ty, found, a);
+        setup.cands.position = i;
+        let reads = self.binder_reads();
+        collect_type_param_bindings(&slot, &found, &mut setup.cands, &setup.keys, &reads, literal_candidate(&p.ty, a), Some(a));
     }
 
     /// D98 (G406, G503): what a sync lambda with no written return type
@@ -5069,12 +5128,21 @@ impl Assigner<'_> {
                     self.absent_consumers.insert(a.span(), consumer);
                 }
                 let deferred: Vec<bool> = args.iter().map(needs_context).collect();
+                // G853: of those, one `tsc` does not call context-sensitive
+                // is walked in argument order, below; the rest wait for the
+                // others to bind.
+                let in_order: Vec<bool> = args.iter().zip(&deferred).map(|(a, d)| *d && !context_sensitive(a)).collect();
+                let waits: Vec<bool> = deferred.iter().zip(&in_order).map(|(d, o)| *d && !*o).collect();
                 // G660: what this call's position declares for its result,
                 // and for a call passed as an argument, the parameter's type
                 // when no type parameter is in it (`takes(ap(fn() { "a" }))`).
                 let result = self.call_result_contexts.remove(&span.start);
                 let result_fresh = self.fresh_result_contexts.remove(&span.start);
-                for (i, (a, _)) in args.iter().zip(&deferred).enumerate().filter(|(_, (_, d))| !**d) {
+                for (i, (a, _)) in args.iter().zip(&waits).enumerate().filter(|(_, (_, d))| !**d) {
+                    if in_order[i] {
+                        self.walk_in_order_arg(callee, type_args, args, i, result.as_ref());
+                        continue;
+                    }
                     match declared.get(i) {
                         Some(t) if !ty_has_param(t) => self.register_result_context(a, t),
                         // A call in a generic slot, or one inside an array,
@@ -5094,8 +5162,8 @@ impl Assigner<'_> {
                     }
                     self.walk_expr(a);
                 }
-                if deferred.iter().any(|d| *d) {
-                    self.walk_contextual_args(callee, type_args, args, &deferred, result.as_ref());
+                if waits.iter().any(|d| *d) {
+                    self.walk_contextual_args(callee, type_args, args, &waits, result.as_ref());
                 }
                 // `option.from_optional` takes a read that may be absent, which
                 // no Glyph type spells (D102), so it is typed here rather than
@@ -19672,6 +19740,36 @@ fn needs_context(e: &Expr) -> bool {
     }
 }
 
+/// Whether `tsc` 6.0.3 calls `e`, an argument, context-sensitive
+/// (`isContextSensitive`), so `inferTypeArguments` skips it on its first
+/// pass and checks it once the other arguments have inferred (G853). A
+/// lambda is when a parameter has no annotation, or, with no written return
+/// type, when a value it returns is (`hasContextSensitiveReturnExpression`
+/// over the `return` statements the emitter writes, G457). An object or
+/// array literal is when a value in it is, and `??` and `||` when a side is.
+/// A `match` is counted when an arm's value is, which keeps it deferred as
+/// before whichever form the emitter gives it. Anything else is not.
+fn context_sensitive(e: &Expr) -> bool {
+    match e {
+        Expr::Lambda { params, return_ty, body, .. } => {
+            params.iter().any(|p| p.ty.is_none())
+                || (return_ty.is_none() && lambda_returned_exprs(body).0.iter().any(|v| context_sensitive(v)))
+        }
+        Expr::Object { fields, .. } => fields
+            .iter()
+            .any(|f| matches!(f, ObjectField::KeyValue { value, .. } if context_sensitive(value))),
+        Expr::Array { elements, .. } => elements.iter().any(|el| matches!(el, ArrayElem::Expr(e) if context_sensitive(e))),
+        Expr::Binary {
+            op: glyph_ast::BinOp::NullishCoalesce | glyph_ast::BinOp::LogicalOr,
+            left,
+            right,
+            ..
+        } => context_sensitive(left) || context_sensitive(right),
+        Expr::Match { arms, .. } => arms.iter().any(|a| arm_value(a).is_some_and(context_sensitive)),
+        _ => false,
+    }
+}
+
 /// A lambda argument's type and its slot with the parameters the lambda
 /// leaves unannotated taken out of both, so they give no candidate (D55,
 /// G736). Anything else is returned as it is.
@@ -19700,11 +19798,15 @@ fn without_omitted_params(slot: &Ty, found: Ty, arg: &Expr) -> (Ty, Ty) {
 /// Whether the candidates `arg` gives through `slot` are object or array
 /// literals, which `tsc` unions with one another before it looks for a
 /// common supertype (D92, record 248): the argument itself where the slot is
-/// a type parameter or a `Nullable` of one, every element of an array literal in an `Array<T>`
-/// slot, and every value a lambda with no written return type returns. A
-/// literal passed through a call, `Some({ .. })` included, is not one: the
-/// inner call infers and widens its own parameter first, so its result
-/// carries no object-literal flag in `tsc`.
+/// a type parameter or a `Nullable` of one, and every element of an array
+/// literal in an `Array<T>` slot. A literal passed through a call,
+/// `Some({ .. })` included, is not one: the inner call infers and widens its
+/// own parameter first, so its result carries no object-literal flag in
+/// `tsc`. Nor is a literal a lambda returns (G853): `tsc` 6.0.3's
+/// `getReturnTypeFromBody` widens the inferred return with
+/// `getWidenedType`, which rebuilds an object or array literal type without
+/// its `ObjectLiteral` or `ArrayLiteral` flag, so
+/// `unionObjectAndArrayLiteralCandidates` leaves it in argument order.
 fn literal_candidate(slot: &Ty, arg: &Expr) -> bool {
     let written = |e: &Expr| matches!(e, Expr::Object { .. } | Expr::Array { .. });
     match (slot, arg) {
@@ -19722,10 +19824,6 @@ fn literal_candidate(slot: &Ty, arg: &Expr) -> bool {
                 && elements
                     .iter()
                     .all(|el| matches!(el, ArrayElem::Expr(e) if literal_candidate(&args[0], e)))
-        }
-        (Ty::Fn { return_ty, .. }, Expr::Lambda { body, return_ty: None, .. }) => {
-            let (values, _) = lambda_returned_exprs(body);
-            !values.is_empty() && values.iter().all(|v| literal_candidate(return_ty, v))
         }
         _ => false,
     }
@@ -21221,6 +21319,18 @@ type ParamKey = (ParamOwner, Ident);
 /// `wrap(xs)` inside `fn f<T>` binds `wrap`'s `T` to `Array<T>` and leaves
 /// `f`'s `T` as it is.
 type Subst = HashMap<ParamKey, Ty>;
+
+/// What [`Assigner::walk_deferred_arg`] walks a deferred argument
+/// against (D55): the callee's parameters, the keys of the type parameters
+/// it binds, the candidates collected so far, what no argument may change,
+/// and what the call's position declares.
+struct ContextualSetup {
+    params: Vec<FnParam>,
+    keys: Vec<ParamKey>,
+    cands: Candidates,
+    fixed: Subst,
+    from_result: Subst,
+}
 
 /// How many interface pairings the relation compares inside one another
 /// before it stops and refuses nothing (G461). A pairing that names itself
@@ -38030,6 +38140,85 @@ pub fn f() -> number {
         assert_eq!(shown("h(fn() { \"c\" }, r)"), "string");
         assert_eq!(shown("hb(fn() { \"c\" }, m)"), "\"c\" | Mode");
         assert_eq!(shown("h4(m, fn(x) { \"c\" })"), "Mode");
+    }
+
+    const G853_DECLS: &str = "module x\n\
+         type Mode = \"a\" | \"b\"\n\
+         type Other = { kind: string }\n\
+         type Rec = { r: number }\n\
+         type Lit = \"x\" | \"y\"\n\
+         fn g<T>(p0: fn() -> T, p1: T) -> Array<T> {\n  return [p1]\n}\n\
+         fn h<T>(p0: fn(number) -> T, p1: T) -> Array<T> {\n  return [p1]\n}\n\
+         fn jn<T>(a: T, b: T) -> T {\n  return a\n}\n\
+         fn g3<T>(p0: fn() -> T, p1: Option<T>, p2: T) -> T {\n  return p2\n}\n";
+
+    /// G853. A lambda `tsc` does not call context-sensitive (every parameter
+    /// annotated, none here returned context-sensitive) gives its return
+    /// candidate in argument order, and a literal it returns is not read
+    /// after the other candidates: `tsc` 6.0.3 checks it on the first pass
+    /// of `inferTypeArguments`, in order, and `getReturnTypeFromBody` widens
+    /// its return, dropping the object or array literal flag. So with no
+    /// common supertype the lambda's candidate stands, as `tsc` binds
+    /// `string[][]`, `{ name: string; n: number; }[]`, `string[][]` and
+    /// `Other`, refusing the later argument (TS2345). A call in a later
+    /// argument reads the lambda's candidate through the outer inference so
+    /// far, so `jn` in `g3` is given the lambda's `Lit`.
+    #[test]
+    fn a_lambda_that_is_not_context_sensitive_binds_in_argument_order() {
+        let src = format!(
+            "{G853_DECLS}\
+             pub fn a1() -> void {{\n  let k = g(fn() {{ [\"a\", \"c\"] }}, \"c\")\n}}\n\
+             pub fn a2(m: Mode) -> void {{\n  let k = g(fn() {{ {{ name: \"x\", n: 2, }} }}, m)\n}}\n\
+             pub fn a3() -> void {{\n  let k = h(fn(n: number) {{ [\"a\"] }}, \"c\")\n}}\n\
+             pub fn a4(m: Mode, o: Other, r: Rec) -> void {{\n  let k = g3(fn() {{ o }}, Some(jn(m, \"c\")), r)\n}}\n\
+             pub fn a5(o: Other, r: Rec) -> void {{\n  let k = g(fn() {{ o }}, r)\n}}\n\
+             pub fn a6() -> void {{\n  let k = g(fn() {{ \"b\" }}, \"c\")\n}}\n\
+             pub fn a7(m: Mode, l: Lit, r: Rec) -> void {{\n  let k = g3(fn() {{ l }}, Some(jn(m, \"c\")), r)\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("g(fn() { [\"a\", \"c\"] }, \"c\")"), "Array<Array<string>>");
+        assert_eq!(shown("g(fn() { { name: \"x\", n: 2, } }, m)"), "Array<{ name: string, n: number }>");
+        assert_eq!(shown("h(fn(n: number) { [\"a\"] }, \"c\")"), "Array<Array<string>>");
+        assert_eq!(shown("g3(fn() { o }, Some(jn(m, \"c\")), r)"), "Other");
+        assert_eq!(shown("g(fn() { o }, r)"), "Array<Other>");
+        assert_eq!(shown("g(fn() { \"b\" }, \"c\")"), "Array<string>");
+        let diags = r251_diags(&src);
+        let at = |needle: &str| -> Vec<String> {
+            let line = line_of(&src, needle);
+            diags.iter().filter(|d| d.0 == line).map(|d| d.2.clone()).collect()
+        };
+        assert!(at("g(fn() { [").iter().any(|m| m.contains("expected `Array<string>`, found `string`")), "{diags:?}");
+        assert!(at("g(fn() { { name").iter().any(|m| m.contains("expected `{ name: string, n: number }`, found `Mode`")), "{diags:?}");
+        assert!(at("h(fn(n: number)").iter().any(|m| m.contains("expected `Array<string>`, found `string`")), "{diags:?}");
+        assert!(at("g3(fn() { o }").iter().any(|m| m.contains("expected `Option<Other>`")), "{diags:?}");
+        assert!(at("g(fn() { o }, r)").iter().any(|m| m.contains("expected `Other`, found `Rec`")), "{diags:?}");
+        assert!(at("g(fn() { \"b\" }").is_empty(), "{diags:?}");
+        // Seed 236 program 3345's shape: `jn` reads `Lit` from the lambda
+        // before it, so its `"c"` stays a literal, and the `Option` argument
+        // is refused, the TS2345 `tsc` gives (`Opt<"c" | Mode>`).
+        assert_eq!(shown("g3(fn() { l }, Some(jn(m, \"c\")), r)"), "Lit");
+        assert!(
+            at("g3(fn() { l }").iter().any(|m| m.contains("expected `Option<Lit>`, found `Option<Mode | \"c\">`")),
+            "{diags:?}"
+        );
+        // No refusal falls on a lambda: each is the argument `tsc` keeps.
+        assert!(!diags.iter().any(|d| d.2.contains("expected `fn()")), "{diags:?}");
+    }
+
+    /// G853's line with G851: a lambda with an omitted parameter is
+    /// context-sensitive and still waits for the other arguments (D55), and
+    /// so does an annotated lambda that returns one, as `tsc`'s
+    /// `hasContextSensitiveReturnExpression` reads it.
+    #[test]
+    fn a_context_sensitive_lambda_still_waits_for_the_other_arguments() {
+        use glyph_ast::{Decl, Stmt};
+        let src = "module x\n\
+             fn f() -> void {\n  k(fn() { 1 }, fn(n: number) { n }, fn(x) { x }, fn() { fn(x) { x } }, { a: fn(x) { x }, }, { a: fn() { 1 }, })\n}\n";
+        let m = glyph_parser::parse(src).expect("parse failed");
+        let Decl::Fn(f) = &m.items[0] else { panic!("{:?}", m.items) };
+        let Some(Stmt::Expr(Expr::Call { args, .. })) = f.body.stmts.first() else { panic!("{:?}", f.body) };
+        let got: Vec<bool> = args.iter().map(super::context_sensitive).collect();
+        assert_eq!(got, vec![false, false, true, true, true, false]);
     }
 
     const G847_DECLS: &str = "module x\n\

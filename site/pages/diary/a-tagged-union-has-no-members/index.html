@@ -1,0 +1,410 @@
+---
+title: Why a tagged union has no members in Glyph · Glyph
+description: tsc lets you read a property every variant object carries. Why Glyph refuses s.tag, s.value and shared fields on a tagged union, and reads it with match.
+layout: article
+nav: diary
+date: 2026-12-28
+covers: 0.1.276
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.276/ | file | The 0.1.276 release notes | The member rule, the comparison fixes and the breaking-change measurement.
+  /releases/0.1.277/ | file | The 0.1.277 release notes | The same rule where a structural type is declared.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">A tagged union has no members</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does.
+        A tagged union is a type like <code>Circle(number) | Empty</code>, and Glyph emits each
+        variant as an object with a <code>tag</code> field. <code>tsc</code> lets you read any
+        property every one of those objects carries. Since 0.1.276 Glyph lets you read none of
+        them. You read a tagged union with <code>match</code>. This post covers where TypeScript
+        starts, the options we had, what the rule cost, and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          In TypeScript a discriminated union is a union of object types. A property is readable
+          on the union when every member declares it. So <code>s.tag</code> type-checks,
+          <code>p.value.id</code> type-checks when every variant has a <code>value</code>, and
+          <code>s.toString()</code> type-checks because every object has one. <code>tsc</code>
+          6.0.3 accepts this file:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">shape.ts, which tsc --strict --noEmit accepts (exit 0)</span>
+<pre>type Shape = { tag: "Circle"; value: number } | { tag: "Empty" };
+
+export function isCircle(s: Shape): boolean {
+  return s.tag === "Circle";
+}
+
+type Bill = { id: string; total: number };
+
+type Pay =
+  | { tag: "Paid"; value: Bill }
+  | { tag: "Due"; value: Bill };
+
+export function payId(p: Pay): string {
+  return p.value.id;
+}
+
+export function show(s: Shape): string {
+  return s.toString();
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Glyph writes its unions the same way. A variant with no payload is
+          <code>{ tag: "Empty" }</code>. A payload that is a record written inline is spread
+          into the variant object beside <code>tag</code>. Any other payload, a named record
+          included, sits under <code>value</code>. That last rule is where the trouble starts.
+        </p>
+
+        <h2 class="block-label">Glyph before 0.1.276</h2>
+        <p>
+          Before 0.1.276 Glyph's own checker did not judge a member read on a tagged union at
+          all. <code>check --no-tsc</code>, the checker your editor runs, passed every read, and
+          full <code>check</code> passed whatever <code>tsc</code> accepted on the emitted
+          objects. Here are two unions with the same meaning. Each variant holds an id and a
+          number. The first writes the record inline:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">inline.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Pay = Paid({ id: string, at: number }) | Due({ id: string, days: number })
+
+pub fn pay_id(p: Pay) -&gt; string {
+  return p.id
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.275, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The second names the record:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">named.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Bill = { id: string, total: number }
+
+type Pay = Paid(Bill) | Due(Bill)
+
+pub fn pay_id(p: Pay) -&gt; string {
+  return p.id
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.275, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.275, glyph check (exit 1)</span>
+<pre>[TS2339] Error: tsc: Property 'id' does not exist on type 'Pay'.
+   ╭─[ main:8:10 ]
+   │
+ 8 │   return p.id
+   │          ──┬─
+   │            ╰─── Property 'id' does not exist on type 'Pay'.
+   │
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Property 'id' does not exist on type '{ tag: "Paid"; value: Bill; }'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The inline payload is spread into the variant, so every object has an
+          <code>id</code> and <code>tsc</code> accepts <code>p.id</code>. The named payload sits
+          under <code>value</code>, so <code>tsc</code> refuses the same read and accepts
+          <code>p.value.id</code> instead. Two spellings of one type gave two answers. Renaming
+          an inline record into a named one, which looks like a refactor that changes nothing,
+          broke every read of a shared field, and only at the end of a full build.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What you may read</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Follow <code>tsc</code></td><td>Whatever every emitted object carries: <code>tag</code>, a shared <code>value</code>, a field every inline payload declares, <code>toString()</code></td><td>The answer depends on how a payload is spelled</td></tr>
+              <tr><td>Common fields only</td><td>A field every variant's payload declares, inline or named</td><td>Still depends on the encoding, and on every variant at once</td></tr>
+              <tr><td>No members</td><td>Nothing. A <code>match</code> reads the variant and its payload</td><td>Programs that read <code>tag</code> or a shared field have to be rewritten</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          We turned the first down because of the two programs above. Matching <code>tsc</code>
+          would mean matching the encoding, and the encoding treats an inline record and a named
+          one differently. A rule that changes its answer when you give a record a name is a rule
+          about how Glyph writes objects, not about your type.
+        </p>
+        <p>
+          We turned the second down for the same reason. To read <code>p.id</code> through a
+          named payload Glyph would have to look under <code>value</code>, and to read it through
+          an inline one it would not. The checker would accept a read that the emitted code
+          answers in two different ways, and adding one variant without the field would break
+          every read at once. It also keeps <code>tag</code> and <code>value</code> visible,
+          which are part of the encoding.
+        </p>
+        <p>
+          We took the third. A tagged union has no members. <code>tag</code> and
+          <code>value</code> are how the emitted TypeScript encodes it, not fields of it. Every
+          read goes through <code>match</code>, and <code>match</code> gives the same answer
+          for both spellings:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">match.glyph</span>
+<pre>module main
+
+type Bill = { id: string, total: number }
+
+type Pay = Paid(Bill) | Due(Bill)
+
+pub fn pay_id(p: Pay) -&gt; string {
+  return match p {
+    Paid(b) =&gt; b.id,
+    Due(b) =&gt; b.id,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.276, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What it looks like now</h2>
+        <p>
+          A member written on a tagged union is E0210, and the help writes the
+          <code>match</code> in your program's names. Both spellings of <code>Pay</code> give the
+          same error. This is the named one on 0.1.276:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.276, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Pay` has no field `id`: a tagged union has no members
+   ╭─[ main:8:10 ]
+   │
+ 8 │   return p.id
+   │          ──┬─
+   │            ╰─── type `Pay` has no field `id`: a tagged union has no members
+   │
+   │ Help: Read the variant and its payload with `match p { Paid(v) =&gt; ..., Due(d) =&gt; ... }`, and use the payload's field inside the arm.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tag</code> gets a help of its own, because it is the read a TypeScript habit
+          reaches for first:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">shtag.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn is_circle(s: Shape) -&gt; bool {
+  return s.tag == "Circle"
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.276, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `Shape` has no field `tag`: a tagged union has no members
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.tag == "Circle"
+   │          ──┬──
+   │            ╰──── type `Shape` has no field `tag`: a tagged union has no members
+   │
+   │ Help: `tag` is part of how the emitted TypeScript encodes a tagged union, not a member of it (D18, D49). Read the variant with `match s { Circle(c) =&gt; ..., Empty =&gt; ... }`.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0210 (or run `glyph --explain E0210`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Four of these refusals are Glyph's own. <code>tsc</code> accepts <code>s.tag</code>,
+          <code>p.value.id</code> when every variant has a <code>value</code>, a field every
+          inline payload declares, and <code>s.toString()</code>. The same reads written by hand
+          in TypeScript pass <code>tsc --strict</code>, as <code>shape.ts</code> above does. Glyph
+          refuses them because it does not read a union through its encoding.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran the published 0.1.275 and 0.1.276 on the same programs and compared exit codes,
+          under <code>check --no-tsc</code> and then full <code>check</code>.
+          <code>value.glyph</code> is <code>named.glyph</code> with <code>p.value.id</code>,
+          <code>tostr.glyph</code> and <code>shn.glyph</code> read <code>s.toString()</code> and
+          <code>s.n</code> on <code>type Shape = Circle(number) | Empty</code>.
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.275</th><th>0.1.276</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Program"><code>shn.glyph</code>, <code>s.n</code></td><td data-label="0.1.275">0, 1 (TS2339)</td><td data-label="0.1.276">1, 1 (E0210)</td></tr>
+              <tr><td data-label="Program"><code>named.glyph</code>, <code>p.id</code> with a named payload</td><td data-label="0.1.275">0, 1 (TS2339)</td><td data-label="0.1.276">1, 1 (E0210)</td></tr>
+              <tr><td data-label="Program"><code>inline.glyph</code>, <code>p.id</code> with inline payloads</td><td data-label="0.1.275">0, 0</td><td data-label="0.1.276">1, 1 (E0210)</td></tr>
+              <tr><td data-label="Program"><code>shtag.glyph</code>, <code>s.tag</code></td><td data-label="0.1.275">0, 0</td><td data-label="0.1.276">1, 1 (E0210)</td></tr>
+              <tr><td data-label="Program"><code>value.glyph</code>, <code>p.value.id</code></td><td data-label="0.1.275">0, 0</td><td data-label="0.1.276">1, 1 (E0210)</td></tr>
+              <tr><td data-label="Program"><code>tostr.glyph</code>, <code>s.toString()</code></td><td data-label="0.1.275">0, 0</td><td data-label="0.1.276">1, 1 (E0210)</td></tr>
+              <tr><td data-label="Program"><code>match.glyph</code>, the same read with <code>match</code></td><td data-label="0.1.275">0, 0</td><td data-label="0.1.276">0, 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first two rows are reads <code>tsc</code> already refused. They move only under
+          <code>--no-tsc</code>, and the error now lands on the read with a <code>match</code> to
+          paste. The next four moved under full <code>check</code> too, and those are the
+          refusals only Glyph makes. The <code>match</code> passes on both.
+        </p>
+        <p>
+          We also ran both versions on the programs we use to watch for changes. The 32 sample
+          apps and the 78-module application give the same output, and the 688 corpus programs
+          compile to the same TypeScript. None of them read a member of a tagged union. The test generator we use to compare
+          Glyph's checker with <code>tsc</code> gave the same verdicts over 5,000 programs at
+          each of two seeds, apart from eight programs that read a member <code>tsc</code>
+          refuses. Glyph's checker passed those on 0.1.275 and refuses them now.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          A union could still stand where a structural type requires a field, which let the
+          encoding back in through the type relation. <code>tsc</code> accepts this, because
+          every variant object has a <code>tag</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">struct.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+type Shape = Circle(number) | Empty
+
+fn read_tag(h: { tag: string }) -&gt; string {
+  return h.tag
+}
+
+pub fn label(s: Shape) -&gt; string {
+  return read_tag(s)
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.276, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `{ tag: string }`, found `Shape`
+    ╭─[ main:10:19 ]
+    │
+ 10 │   return read_tag(s)
+    │                   ┬
+    │                   ╰── argument type mismatch: expected `{ tag: string }`, found `Shape`
+    │
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │
+    │ Note: next: `glyph query impact --entity main::read_tag --change change_signature_type --path src/main.glyph` lists every site that depends on the declared type of `main::read_tag` and which of them break if it changes
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.277 closes it as gap G888. A tagged union, <code>Option</code> and
+          <code>Result</code> included, is refused where a structural record or an interface
+          that requires a field is declared. That refusal is Glyph's own as well. A record whose
+          fields are all optional, and the empty record <code>{ }</code>, still take a union.
+        </p>
+        <p>
+          An index read with a string literal is still open, gap G889. Glyph's checker passes it,
+          and only <code>tsc</code> refuses it in a full build:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">index.glyph</span>
+<pre data-check="expect-error TS7053">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn size(s: Shape) -&gt; unknown {
+  return s["n"]
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.277, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.277, glyph check (exit 1)</span>
+<pre>[TS7053] Error: tsc: Element implicitly has an 'any' type because expression of type '"n"' can't be used to index type 'Shape'.
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s["n"]
+   │          ┬
+   │          ╰── Element implicitly has an 'any' type because expression of type '"n"' can't be used to index type 'Shape'.
+   │
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Property 'n' does not exist on type 'Shape'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The planned rule is E0210 for a literal key a record does not declare, and E0210 for
+          any literal key on a tagged union, since a union has no members.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rule is in D18 and D49 of the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
+          and <code>glyph --explain E0210</code> prints it with examples. The 0.1.275 and 0.1.276
+          outputs above came from the published packages, installed from npm. The 0.1.277
+          outputs came from the release build of that version. The TypeScript example ran on
+          <code>tsc</code> 6.0.3.
+        </p>
+      </div>

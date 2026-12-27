@@ -1,7 +1,7 @@
 //! Guards for the agent guide `glyph llms` prints.
 //!
 //! `glyph llms` prints the core guide (`docs/reference/agent-guide.md`, with
-//! the tool list and the topic names filled in), `--full` prints `AGENTS.md`,
+//! the topic names filled in), `--full` prints `AGENTS.md`,
 //! and `--topic` prints one topic cut from it. The core guide exists because a
 //! harness puts whatever `glyph llms` prints into the agent's context on every
 //! turn, so its size is a limit and not a hope; the topics exist so nothing in
@@ -13,7 +13,7 @@ use std::process::{Command, Output};
 
 /// The most `glyph llms` may print. `scripts/check_llms_sync.py` holds the
 /// same limit against the built binary.
-const CORE_LIMIT: usize = 16_384;
+const CORE_LIMIT: usize = 8_192;
 
 fn repo_file(rel: &str) -> PathBuf {
     [env!("CARGO_MANIFEST_DIR"), "..", "..", "..", rel]
@@ -47,37 +47,36 @@ fn the_default_is_the_core_guide_and_stays_under_the_limit() {
     let source = fs::read_to_string(repo_file("docs/reference/agent-guide.md")).expect("read guide");
     let title = source.lines().next().expect("the guide has a title");
     assert!(core.starts_with(title), "`glyph llms` does not open with the core guide's title");
-    for marker in [glyph_lsp::guide::TOOLS_MARKER, glyph_lsp::guide::TOPICS_MARKER] {
-        assert!(source.contains(marker), "the guide lost its `{marker}` line");
-        assert!(!core.contains(marker), "`glyph llms` printed `{marker}` unfilled");
-    }
+    let marker = glyph_lsp::guide::TOPICS_MARKER;
+    assert!(source.contains(marker), "the guide lost its `{marker}` line");
+    assert!(!core.contains(marker), "`glyph llms` printed `{marker}` unfilled");
     // The workflow comes first, before any language detail.
     let workflow = core.find("## How to work").expect("the guide has its workflow section");
     let first_fence = core.find("```glyph").expect("the guide shows a program");
     assert!(workflow < first_fence, "the workflow must come before the language");
 }
 
+/// The guide does not list the tools: each tool's schema says when to call
+/// it, so a list here was read twice. It names the six the server lists by
+/// default, gives `glyph_verify`'s exact call, and puts the project's own
+/// validation after it.
 #[test]
-fn the_core_guide_lists_every_tool_with_when_to_use_it() {
+fn the_core_guide_names_the_default_tools_and_the_verify_call() {
     let core = stdout(&llms(&[]));
-    let served: Vec<String> = glyph_lsp::tool_specs()
-        .as_array()
-        .expect("tool_specs answers an array")
-        .iter()
-        .filter_map(|t| t.get("name")?.as_str().map(str::to_string))
-        .collect();
-    assert!(!served.is_empty(), "the server serves no tools");
-    for name in &served {
-        let verb = name.strip_prefix("glyph_").unwrap_or(name);
-        let when = glyph_lsp::tool_when(name)
-            .unwrap_or_else(|| panic!("`{name}` has no TOOL_WHEN sentence"));
-        let line = format!("- `{name}` (`glyph query {verb}`). {when}");
-        assert!(core.contains(&line), "the core guide has no line for `{name}`:\n{line}");
+    assert!(!core.contains("## The tools"), "the guide lists the tools again");
+    for name in glyph_lsp::CORE_TOOLS.iter().chain(std::iter::once(&glyph_lsp::QUERY_TOOL)) {
+        assert!(core.contains(&format!("`{name}`")), "the core guide never names `{name}`");
     }
-    // No sentence for a tool the server does not serve.
-    for (name, _) in glyph_lsp::TOOL_WHEN {
-        assert!(served.iter().any(|s| s == name), "TOOL_WHEN names `{name}`, which is not served");
+    for name in glyph_lsp::query_tools() {
+        assert!(
+            glyph_lsp::tool_when(name).is_some(),
+            "`{name}` is reached by glyph_query and has no TOOL_WHEN sentence"
+        );
     }
+    let step = core.find("4. **After each edit, call `glyph_verify`").expect("step 4 names glyph_verify");
+    let call = core.find(r#"`{"paths": ["src/orders.glyph"]}`"#).expect("the guide gives glyph_verify's exact call");
+    let last = core.find("The project's own validation still comes last").expect("the project's validation comes last");
+    assert!(step < call && call < last, "verify after each edit, then the project's validation");
 }
 
 #[test]

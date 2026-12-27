@@ -25132,9 +25132,9 @@ and is the owner's to confirm.
   an `--explain` entry and a negative case. The stored probe is deleted
   with the gap.
 
-- **G887. [FIXED] An `==` operand built with a variant constructor widens
-  its written literals before the comparison, so E0270 refuses a comparison
-  `tsc` accepts.** With `type Plan = "basic" | "pro"` and `fn
+- **G887. [FIXED] An `==` operand built with a variant constructor or
+  written as a literal widens its written literals before the comparison, so
+  E0270 refuses a comparison `tsc` accepts.** With `type Plan = "basic" | "pro"` and `fn
   parse_plan(s: string) -> Result<Plan, string>`, a plain function body
   holding `parse_plan("pro") == Ok("pro")` is refused under `check` and
   `check --no-tsc`:
@@ -25152,10 +25152,16 @@ and is the owner's to confirm.
   `parse_method` (4), `parse_refund_reason` (2), `start` (2),
   `parse_currency`, `decode_currency`, `decode_engine`,
   `decode_account_open`, `spent_today`, `prepare`, `add`, `sub`, `compare`,
-  `convert` and `quote`.
+  `convert` and `quote`. A 23rd is an object-literal operand: `at("NOT_FOUND",
+  "args.account_id") == { code: "NOT_FOUND", field:
+  nullable.of("args.account_id") }`, with `field: Nullable<string>` and
+  `code` of a string-literal union. Reduced, `at("BAD") == { code: "BAD",
+  field: nullable.of("f") }` is E0270, "the left side is a `Body` and the
+  right side is a `record`": the field `code` widened to `string` while the
+  call kept its `Nullable<"f">`.
 
-  *Reproduced against 0.1.275 (the published package): the body above exits
-  1 with the E0270 under both modes.*
+  *Reproduced against 0.1.275 (the published package): both bodies exit 1
+  with the E0270 under both modes.*
 
   Fixed in 0.1.276. When one operand of `==` or `!=` is a variant-constructor
   call (`Ok`, `Err`, `Some`, or a union's own constructor, generic or not)
@@ -25165,8 +25171,23 @@ and is the owner's to confirm.
   it, on either side of the operator, inside a record literal and inside a
   constructor nested in the call. `parse_plan("pro") == Ok("zz")` and `==
   Ok(1)` stay E0270, and two constructor operands give each other nothing.
+  This form matches `tsc`, which infers `Ok<"zz">` and gives TS2367.
+
+  An object literal or array literal operand takes the same context: each
+  field and element is judged against the other operand's field or element
+  type at any depth, and a generic call inside takes its field's context.
+  The `at` comparison above and `xs == ["read"]` with `xs: Array<Mode>` are
+  accepted. The literal keeps its literal type by D30, since an operand is
+  not a binding, so `{ code: "ZZ", .. }` against a `code` of a set without
+  `"ZZ"`, and `["zz"]` against an `Array<Mode>`, are E0270: under value
+  equality (D42) they are never equal. This part is Glyph's own. `tsc`
+  widens the literal, accepts the comparison and warns only that objects
+  compare by reference (TS2839). A field of another kind (`field: 1`) and
+  two declarations (D49) stay refused, and two literal operands give each
+  other nothing.
+
   The `eq-overlap` invariant (E0270 exactly where `glyph_assignable` fails
-  both ways) holds over six new comparisons.
+  both ways) holds over ten new comparisons.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

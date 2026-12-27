@@ -1816,6 +1816,11 @@ struct Assigner<'a> {
     /// `tsc` makes it, so the call is not a fresh candidate where it is
     /// passed on.
     literal_kept_calls: HashSet<Span>,
+    /// The type the other operand of an `==` or `!=` gives an object- or
+    /// array-literal operand, by the literal's span (G887): its written
+    /// literals are widened against it, as `tsc` widens a literal under a
+    /// contextual type.
+    comparison_contexts: HashMap<Span, Ty>,
     /// G387, D52: each local `let`'s initializer and the locals a `mut`
     /// reassigns, read to decide whether a `sqlite.Sql` value's text is fixed
     /// when the program is written. See `sql_query`.
@@ -2023,6 +2028,7 @@ impl<'a> Assigner<'a> {
             fresh_result_contexts: HashSet::new(),
             written_literal_lambdas: HashSet::new(),
             literal_kept_calls: HashSet::new(),
+            comparison_contexts: HashMap::new(),
             sql_facts,
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
@@ -14922,18 +14928,27 @@ impl Assigner<'_> {
         matches!(e, Expr::Call { callee, .. } if self.constructor_value_ty(callee).is_some())
     }
 
+    /// Whether an operand of `==` takes the other operand's type as its
+    /// context (G887): a variant-constructor call, an object literal or an
+    /// array literal.
+    fn takes_comparison_context(&self, e: &Expr) -> bool {
+        matches!(e, Expr::Object { .. } | Expr::Array { .. }) || self.is_constructor_call(e)
+    }
+
     /// Walk the operands of a binary operator. For `==` and `!=` with a
-    /// variant-constructor call on one side, the other side is walked first,
+    /// variant-constructor call, an object literal or an array literal on one
+    /// side, the other side is walked first,
     /// and its decided type is the constructor call's result context (G887,
     /// G721, G881): `parse_plan("pro") == Ok("pro")` keeps the `"pro"` the
     /// `Plan` in `Result<Plan, string>` admits, as `tsc` types the call
-    /// against the other operand. Either side may hold the constructor, and
-    /// the context reaches a record literal or a constructor inside it. Two
-    /// constructor operands give each other nothing, and nor does an
-    /// undecided operand.
+    /// against the other operand. Either side may hold it, and the context
+    /// reaches each field and element at any depth, and a generic call inside
+    /// (G852): `at("BAD") == { code: "BAD", field: nullable.of("f") }`. Two
+    /// such operands give each other nothing, and nor does an undecided
+    /// operand.
     fn walk_comparison_operands(&mut self, op: glyph_ast::BinOp, left: &Expr, right: &Expr) {
         let comparison = matches!(op, glyph_ast::BinOp::Eq | glyph_ast::BinOp::NotEq);
-        let (ctor, other) = match (comparison, self.is_constructor_call(left), self.is_constructor_call(right)) {
+        let (ctor, other) = match (comparison, self.takes_comparison_context(left), self.takes_comparison_context(right)) {
             (true, true, false) => (left, right),
             (true, false, true) => (right, left),
             _ => {
@@ -14946,6 +14961,9 @@ impl Assigner<'_> {
         let context = self.compared_ty(other);
         if !equality::undecided(&self.expand_transparent(&context)) {
             self.register_result_context(ctor, &context);
+            if matches!(ctor, Expr::Object { .. } | Expr::Array { .. }) {
+                self.comparison_contexts.insert(ctor.span(), context);
+            }
         }
         self.walk_expr(ctor);
     }
@@ -30108,6 +30126,7 @@ component View(props: { s: Status }) -> Component {
             fresh_result_contexts: HashSet::new(),
             written_literal_lambdas: HashSet::new(),
             literal_kept_calls: HashSet::new(),
+            comparison_contexts: HashMap::new(),
             sql_facts: sql_query::SqlFacts::default(),
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),

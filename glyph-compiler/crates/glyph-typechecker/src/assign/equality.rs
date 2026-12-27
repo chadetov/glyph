@@ -63,7 +63,12 @@ impl Assigner<'_> {
         if matches!(e, Expr::String { .. }) {
             return ty;
         }
-        let ty = self.widen_fresh_literals(e, ty);
+        // A literal operand the other operand gave a context (G887) widens
+        // only what that context does not admit.
+        let ty = match self.comparison_contexts.get(&e.span()) {
+            Some(context) => self.widen_fresh_strings_inside(e, &ty, Some(context)),
+            None => self.widen_fresh_literals(e, ty),
+        };
         let ty = self.widen_written_literal_call(e, ty);
         self.widen_unannotated_const(e, ty)
     }

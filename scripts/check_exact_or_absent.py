@@ -3548,6 +3548,10 @@ EQ_SITES = [
     (49, "Result<Mode, string>", "Result<\"read\", never>"), (50, "Result<\"read\", never>", "Result<Mode, string>"),
     (51, "Result<Mode, string>", "Result<\"zzz\", never>"), (52, "Result<\"zzz\", never>", "Result<Mode, string>"),
     (53, "Result<Mode, string>", "Result<int, never>"), (54, "Option<Mode>", "Option<\"write\">"),
+    # An object- or array-literal operand keeps its written literals (D30):
+    # it is not a binding, so nothing widens them (G887).
+    (61, "Array<Mode>", "Array<\"read\">"), (62, "Array<\"zzz\">", "Array<Mode>"),
+    (63, "Tagged", "{ mode: \"write\", }"), (64, "{ mode: \"zzz\", }", "Tagged"),
 ]
 
 #: Comparisons with an undecided part, as (line, left, right, refused). An

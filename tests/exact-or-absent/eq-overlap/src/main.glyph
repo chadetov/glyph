@@ -54,3 +54,13 @@ pub fn q(rm: Result<Mode, string>, om: Option<Mode>) -> bool {
   let e6 = om == Some("write")
   return e1 && e2 && e3 && e4 && e5 && e6
 }
+
+pub type Tagged = { mode: Mode, }
+
+pub fn w(xs: Array<Mode>, t: Tagged) -> bool {
+  let l1 = xs == ["read"]
+  let l2 = ["zzz"] == xs
+  let l3 = t == { mode: "write", }
+  let l4 = { mode: "zzz", } != t
+  return l1 && l2 && l3 && l4
+}

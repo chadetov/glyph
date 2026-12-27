@@ -1,0 +1,14 @@
+module neg
+
+// E0211. A tagged union has no members (G888, D49), so it fits no
+// structural record that requires a field, even `tag`, which every emitted
+// variant object carries and `tsc` accepts. Pass the payload after a `match`.
+type Shape = Circle(number) | Empty
+
+fn read_tag(h: { tag: string }) -> string {
+  return h.tag
+}
+
+pub fn label(s: Shape) -> string {
+  return read_tag(s)
+}

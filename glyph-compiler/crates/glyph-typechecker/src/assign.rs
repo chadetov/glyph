@@ -664,6 +664,10 @@ pub enum RecordMisfit {
     /// The value is an `Array` and the declared type a structural record
     /// that requires this field, which no array has (G866).
     ArrayLacks(String),
+    /// The value is a tagged union and the declared type a structural record
+    /// that requires this field. A tagged union has no members (D18, D49), so
+    /// it fits no record with a required field (G888).
+    NoMembers(String),
     /// The value is a tagged union and the declared type a structural record,
     /// and the object this variant emits (D8) is refused there (G854).
     Variant {
@@ -710,6 +714,11 @@ impl RecordMisfit {
                 "`{found}` is an array and `{expected}` is a structural record, and the checker \
                  refuses an array where a record requires a field that is not a member of every \
                  array (G866): missing field `{f}`"
+            ),
+            RecordMisfit::NoMembers(f) => format!(
+                "`{found}` is a tagged union and `{expected}` is a structural record, and a \
+                 tagged union has no members (D18, D49), so the checker refuses it where a \
+                 record with a required field is declared (G888): `{expected}` requires `{f}`"
             ),
             RecordMisfit::Variant { variant, why } => {
                 let reason = match why {
@@ -11294,6 +11303,13 @@ impl Assigner<'_> {
             return None;
         };
         let found = self.canonicalize_aliases(found);
+        // G888. A tagged union has no members (D18, D49), so it fits no
+        // record that requires a field, whatever its variants emit.
+        if let Some(required) = declared.iter().find(|f| !f.optional) {
+            if self.is_tagged_union(&found) {
+                return Some(RecordMisfit::NoMembers(required.name.to_string()));
+            }
+        }
         let objects = self.variant_objects(&found)?;
         let pair = (found.clone(), expected.clone());
         if self.relating.borrow().contains(&pair) || self.relating.borrow().len() >= RELATING_DEPTH {
@@ -11306,6 +11322,15 @@ impl Assigner<'_> {
         });
         self.relating.borrow_mut().pop();
         misfit
+    }
+
+    /// G888. Whether `ty` is a tagged union: the prelude `Option` and
+    /// `Result`, a stdlib union such as `fs.ErrorKind`, and a union declared
+    /// here or in another module, generic or through a second name.
+    fn is_tagged_union(&self, ty: &Ty) -> bool {
+        self.variant_objects(ty).is_some()
+            || self.required_variants(ty).is_some()
+            || self.required_variants(&self.expand_transparent(ty)).is_some()
     }
 
     /// The first reason the object `have` is refused where the record
@@ -16717,6 +16742,9 @@ impl Assigner<'_> {
                     self.relating.borrow_mut().pop();
                     refused
                 }
+                // G888. A tagged union has no members (D18, D49), so it
+                // fits no interface that requires one.
+                None if members.iter().any(|m| !m.optional) && self.is_tagged_union(found) => true,
                 // G502. A primitive or an array carries no field set, and is
                 // compared through its apparent members instead.
                 // Anything else undecidable (an open generic, an unresolved
@@ -17019,7 +17047,9 @@ impl Assigner<'_> {
         }
         // G854, the reverse of G843. A tagged union where a
         // structural record is declared: refused when the object one of its
-        // variants emits does not fit the record, as `tsc` refuses it.
+        // variants emits does not fit the record, as `tsc` refuses it. G888:
+        // refused whenever the record requires a field, since a tagged union
+        // has no members (D18, D49), even where `tsc` accepts it.
         if matches!(expected, Ty::Record { .. }) && self.union_record_misfit(&found, &expected).is_some() {
             return true;
         }
@@ -39779,10 +39809,9 @@ pub fn f(v: Loose) -> Array<"a"> {
     /// TS2345): a field no variant has, a field one variant lacks, a field
     /// whose type a variant's payload does not fit, an `Option`, a `Result`,
     /// a generic union applied, a second name, an argument, and the bound
-    /// `U: T` of seed 236 program 3767. A record every variant fits is left
-    /// undecided, as `tsc` accepts it: `{ value: string }` for `Two`,
-    /// `{ id: string }` for `Pay`, whose record payloads are spread flat, and
-    /// `{ tag: string }` for any union.
+    /// `U: T` of seed 236 program 3767. Each of these records requires a
+    /// field, so G888 refuses the union there as well; the records every
+    /// variant fits are in G888's test.
     #[test]
     fn a_tagged_union_is_refused_where_a_record_no_variant_fits_is_declared() {
         let src = format!(
@@ -39794,11 +39823,7 @@ pub fn f(v: Loose) -> Array<"a"> {
              pub fn v5(p: Pay) -> number {{\n  let r: {{ id: string, n: number }} = p\n  return 1\n}}\n\
              pub fn v6(c: C2) -> number {{\n  return takes(c)\n}}\n\
              pub fn v7(c: Cell) -> number {{\n  let r: {{ value: string }} = c\n  return 1\n}}\n\
-             pub fn v8() -> number {{\n  let k = bound({{ name: \"x\", n: 2, }}, Num(2))\n  return 1\n}}\n\
-             pub fn k1(t: Two) -> number {{\n  let r: {{ value: string }} = t\n  return 1\n}}\n\
-             pub fn k2(p: Pay) -> number {{\n  let r: {{ id: string }} = p\n  return 1\n}}\n\
-             pub fn k3(c: Cell) -> number {{\n  let r: {{ tag: string }} = c\n  return 1\n}}\n\
-             pub fn k4(x: Result<string, string>) -> number {{\n  let r: {{ tag: string, value: string }} = x\n  return 1\n}}\n"
+             pub fn v8() -> number {{\n  let k = bound({{ name: \"x\", n: 2, }}, Num(2))\n  return 1\n}}\n"
         );
         assert_eq!(
             r251_codes(&src),
@@ -39811,6 +39836,58 @@ pub fn f(v: Loose) -> Array<"a"> {
                 (line_of(&src, "return takes(c)"), "E0211"),
                 (line_of(&src, "let r: { value: string } = c"), "E0204"),
                 (line_of(&src, "let k = bound("), "E0211"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+    }
+
+    /// G888. A tagged union has no members (D18, D49), so it fits no
+    /// structural record or interface that requires a field, even one every
+    /// variant's emitted object carries, which `tsc` accepts: `{ tag: string }`
+    /// for any union, `{ value: string }` for `Two`, `{ id: string }` for
+    /// `Pay`, whose record payloads are spread flat, an `Option`, a `Result`,
+    /// a generic union applied, a second name, `fs.ErrorKind`, an argument, a
+    /// `return`, and the same pairing inside an `Array` or a `Nullable`. A
+    /// record or interface whose fields are all optional, and the empty
+    /// record, are left to the rest of the relation.
+    #[test]
+    fn a_tagged_union_fits_no_record_that_requires_a_field() {
+        let decls = G854_DECLS.replacen("module x\n", "module x\nimport std/fs { ErrorKind }\n", 1);
+        let src = format!(
+            "{decls}\
+             interface HasTag {{\n  tag: string\n}}\n\
+             interface Soft {{\n  tag?: string\n}}\n\
+             fn read_inline(h: {{ tag: string }}) -> string {{\n  return \"x\"\n}}\n\
+             fn read_tag(h: HasTag) -> string {{\n  return \"x\"\n}}\n\
+             fn soft(h: Soft) -> number {{\n  return 1\n}}\n\
+             fn empty(h: {{ }}) -> number {{\n  return 1\n}}\n\
+             fn opt(h: {{ tag?: string }}) -> number {{\n  return 1\n}}\n\
+             pub fn n1(t: Two) -> number {{\n  let r: {{ value: string }} = t\n  return 1\n}}\n\
+             pub fn n2(p: Pay) -> number {{\n  let r: {{ id: string }} = p\n  return 1\n}}\n\
+             pub fn n3(c: Cell) -> number {{\n  let r: {{ tag: string }} = c\n  return 1\n}}\n\
+             pub fn n4(x: Result<string, string>) -> {{ tag: string }} {{\n  return x\n}}\n\
+             pub fn n5(c: C2) -> string {{\n  return read_tag(c)\n}}\n\
+             pub fn n6() -> string {{\n  return read_inline(Some(1))\n}}\n\
+             pub fn n7(b: Box<number>) -> number {{\n  let r: HasTag = b\n  return 1\n}}\n\
+             pub fn n8(k: ErrorKind) -> number {{\n  let r: {{ tag: string }} = k\n  return 1\n}}\n\
+             pub fn n9(xs: Array<Cell>) -> number {{\n  let r: Array<{{ tag: string }}> = xs\n  return 1\n}}\n\
+             pub fn n10(c: Nullable<Cell>) -> number {{\n  let r: Nullable<{{ tag: string }}> = c\n  return 1\n}}\n\
+             pub fn k1(c: Cell) -> number {{\n  return soft(c) + empty(c) + opt(c)\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "let r: { value: string } = t"), "E0204"),
+                (line_of(&src, "let r: { id: string } = p"), "E0204"),
+                (line_of(&src, "let r: { tag: string } = c"), "E0204"),
+                (line_of(&src, "return x"), "E0204"),
+                (line_of(&src, "return read_tag(c)"), "E0211"),
+                (line_of(&src, "return read_inline(Some(1))"), "E0211"),
+                (line_of(&src, "let r: HasTag = b"), "E0204"),
+                (line_of(&src, "let r: { tag: string } = k"), "E0204"),
+                (line_of(&src, "let r: Array<{ tag: string }> = xs"), "E0204"),
+                (line_of(&src, "let r: Nullable<{ tag: string }> = c"), "E0204"),
             ],
             "{:?}",
             r251_diags(&src)

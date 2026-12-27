@@ -24053,7 +24053,7 @@ and is the owner's to confirm.
   and the frozen benchmark app give the same output. Breaking under `--no-tsc`
   only, class (a): each new refusal is one full `check` already made.
 
-- **G867. With more than one candidate that accepts all the others, the
+- **G867. [FIXED] With more than one candidate that accepts all the others, the
   binder keeps the leftmost; `tsc` folds left to right in every case.**
   `tsc`'s `getCommonSupertype` is the left fold `isTypeSubtypeOf(s, t) ? t :
   s` over every candidate. Glyph picks the leftmost candidate that accepts
@@ -24074,6 +24074,32 @@ and is the owner's to confirm.
   `{ name: string, n: number }` on the call, and the binding probe reads
   `tsc`'s type as `Rec`; `tsc` 6.0.3 on the hand program finds the binding
   identical to `Rec` with an exact-identity type.*
+
+  Fixed in 0.1.268, as record 352 restated the rule. `tsc` 6.0.3's
+  `getCommonSupertype` calls `getSingleCommonSupertype`, which runs a strict
+  fold first (`isTypeStrictSubtypeOf(s, t) ? t : s`) and keeps its result
+  when every candidate is that result or a subtype of it; otherwise it runs
+  the plain fold. The binder now does the same in every case, after G840's
+  ordering, D92's join and the `Nullable` strip. A candidate is a strict
+  subtype of a later one when the relation accepts it there and not the
+  reverse, or when the two are one structure (a declared record and the
+  same fields written inline, second names followed), which `tsc` relates
+  both ways. Two candidates each accepted into the other that are not one
+  structure leave the parameter undecided. Two that differ only in `int`
+  against `number` are one type to `tsc` and stay D31's join to the
+  `number`, inside a record too: with `type Acc = { id: string, n: int }`,
+  `first(r, { id: "d", n: 0, })` binds `{ id: string, n: number }`, as
+  `tsc` does, where it bound `Acc`. Program 1837 binds `Rec`: the instrumented
+  `tsc` logs `FOLD-STRICT { name: string; n: number; } <: Rec move` and `Rec`
+  as a supertype of every candidate. `p2({ name: "x", n: 2, }, r)` binds the
+  structural type in either written order, as `tsc` does. Measured on top of
+  G864: the binding sweep's four classes do not move, and seven programs
+  change the name of an equal binding between `Rec` and its structure, each
+  now the name `tsc` prints (1332, 1422, 1681, 1837, 3949, 4298, 4303); no
+  refusal appears or disappears, and program 1681's E0211 names the
+  structural element type, as `tsc`'s TS2345 does; the fuzz verdicts at seed
+  236 and seed 254, the corpus, the 32 apps and a frozen outside application
+  do not move.
 
 - **G868. [FIXED] A lambda's return refusal names a structural record as
   `record` in its cause line.** With `xs: Array<string>`, `let f: fn() -> {

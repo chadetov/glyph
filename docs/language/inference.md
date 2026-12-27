@@ -106,13 +106,20 @@ The choice goes in this order:
    last. Where they have several, `tsc` binds a union of them Glyph cannot
    spell, so only a candidate written before them that takes every shape can
    be chosen, and with none the parameter is undecided.
-4. The covariant choice is the leftmost candidate that a rule of the
-   assignability relation accepts every other candidate for: the common
-   supertype (G725). A declared record is compared with a literal through
-   its fields.
+4. The covariant choice is `tsc`'s `getSingleCommonSupertype` (G867). A
+   strict fold starts at the first candidate and moves to each later one it
+   is a strict subtype of: the relation accepts it there and not the
+   reverse, or the two are one structure, a declared record and the same
+   fields written inline, which `tsc` relates both ways. Where every
+   candidate is accepted into the one it ends on, that is the common
+   supertype (G725). So `g(fn() { { name: "x", n: 2, } }, r)` with `p1:
+   Nullable<T>` binds `Rec`, and `g({ name: "x", n: 2, }, r)` binds `{ name:
+   string, n: number }` in either order. Two candidates each accepted into
+   the other that are not one structure leave the parameter undecided, and
+   an `int` and a `number` stay joined to the `number`.
 5. With no contravariant candidate, that choice binds. Where there is no
-   common supertype, the left fold of the candidates by the subtype relation
-   stands (G847), and the others are judged against it: the fold starts at
+   common supertype, the plain left fold of the candidates by the subtype
+   relation stands (G847), and the others are judged against it: the fold starts at
    the first candidate and moves to each later one the relation accepts it
    into, as `tsc`'s `getCommonSupertype` does. So `g(am, r, xs)` with `am:
    Array<Mode>`, `r: Rec` and `xs: Array<string>` binds `Array<string>` and

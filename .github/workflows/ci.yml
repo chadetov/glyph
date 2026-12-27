@@ -168,6 +168,16 @@ jobs:
       - name: Check doc claims against the suite
         run: python3 scripts/check_doc_claims.py
 
+      # Text a user reads cites a decision by its D-number or gap number. The
+      # ledger, the roadmap and code comments may name where a decision came
+      # from; the site, the guide, the explain catalogue and the compiler's
+      # messages may not.
+      - name: Check user-facing text for record citations
+        run: |
+          set -e
+          python3 scripts/test_check_record_citations.py
+          python3 scripts/check_record_citations.py
+
       - name: Type-check the examples with tsc --strict
         working-directory: glyph-compiler
         # `glyph build` type-checks with tsc and runs every `@example` / `@doc

@@ -298,7 +298,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/language/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/language/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/language/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/answers/long-running/</loc>
@@ -448,7 +448,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/verifiability/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/verifiability/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/verifiability/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/answers/vs-tooled-ts/</loc>
@@ -590,6 +590,10 @@
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
+    <loc>https://glyphlang.io/diary/a-tagged-union-has-no-members/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
     <loc>https://glyphlang.io/diary/a-variant-you-build-has-a-type/</loc>
     <lastmod>2026-12-25</lastmod>
   </url>
@@ -625,7 +629,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/" />
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/inferring-type-arguments-in-tsc-order/</loc>
@@ -844,6 +848,10 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/releases/0.1.277/</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
   <url>

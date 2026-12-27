@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-730 entries, 530 are fixed, 18 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+732 entries, 530 are fixed, 18 are partly fixed, 21 are decided or resolved, and
+163 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23479,8 +23479,8 @@ and is the owner's to confirm.
   candidates, and Glyph models it in the wrong cases.** The accepted-call
   direction is fixed in 0.1.267 (below). The refused-call direction is
   open: `h("a", R, fn(x) { })` still binds `string` where `tsc` reports
-  `"a"`, and seed 236 programs 489, 1896 and 2622 stay glyph-wider. The
-  original entry follows. `tsc` infers the
+  `"a"`, and seed 236 programs 489, 1896 and 2622 stay glyph-wider. It is
+  scheduled for 0.1.270, with G870 and G871. The original entry follows. `tsc` infers the
   arguments that do not depend on context first. A lambda with an omitted
   parameter typed `T` fixes `T`, and a fixed parameter widens its fresh
   literal candidates, so an accepted call binds `string` where the
@@ -24098,6 +24098,37 @@ and is the owner's to confirm.
   --json` prints `"project_root": "./src"`, and `glyph mcp`'s `initialize`
   instructions say "The project root is <dir>: the directory this server
   started in, which holds a `package.json` with a `"glyph"` key."*
+
+- **G870. D55 types a fixed parameter wider than `tsc` under a primitive
+  bound or a result context.** Since 0.1.267 the call's binding keeps the
+  literal in both cases, as `tsc` does, but the lambda's omitted parameter
+  is still typed with every fresh literal widened. With `fn gs<T:
+  string>(p0: T, p1: fn(T) -> void, p2: T) -> T`, `gs(O, fn(x) { let y: OA
+  = x }, "a")` binds `Other | "a"` and types `x` as `string`, so `let y: OA
+  = x` is E0204 "expected `OA`, found `string`". `return g(O, fn(x) { let
+  y: OA = x }, "a")` under `-> OA` is the same. `tsc` 6.0.3 fixes `T` at
+  `Other | "a"` in both (the primitive constraint keeps the literal; the
+  result context makes it regular), types `x` as `Other | "a"` and accepts
+  both. A narrower parameter type can also miss a refusal inside the body.
+  Found reviewing 0.1.267.
+
+  *Reproduced against 0.1.267 (the dev build): the two programs above are
+  E0204 under `check --no-tsc`, `x` hovers `string`, and the call hovers
+  `Other | "a"`; the instrumented `tsc` 6.0.3 checker binds `Other | "a"`
+  with `fixed=true widen=false` for the bound and reports no diagnostic for
+  either.*
+
+- **G871. A lambda inside a record argument does not fix `T`.** `tsc` fixes
+  `T` through any contextually typed lambda with an omitted parameter,
+  including one that is a property of an object literal. With `fn gr<T>(p0:
+  T, p1: { f: fn(T) -> void }, p2: T) -> T`, `gr(O, { f: fn(x) { }, },
+  "a")` binds `Other | "a"` in Glyph, where `tsc` 6.0.3 fixes `T`, widens
+  the fresh `"a"` and binds `string`. G851's rule reads only a lambda passed
+  directly. Found reviewing 0.1.267.
+
+  *Reproduced against 0.1.267 (the dev build): the call above hovers
+  `Other | "a"`; the instrumented `tsc` 6.0.3 checker logs the fix with
+  `fixed=true widen=true` and binds `string`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

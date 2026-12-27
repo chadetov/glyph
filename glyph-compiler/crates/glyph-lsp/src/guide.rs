@@ -14,9 +14,11 @@
 //! not name still becomes a topic, under a name derived from its heading; a
 //! test in `glyph-cli` fails until the table names it.
 //!
-//! One part of the core guide is rendered here rather than written in the
-//! file, because it is a fact about this binary: the topic names, from the cut
-//! below. The guide no longer lists the tools. Each tool's schema says when to
+//! One line of the core guide is rendered here rather than written in the
+//! file: the pointer to `--list-topics`, which names the `language` topic the
+//! listing puts first. The guide listed every topic name until 0.1.274; the
+//! list is one command away and the guide is read on every turn. The guide no
+//! longer lists the tools. Each tool's schema says when to
 //! call it, so a list here was read twice in every session.
 
 /// The full reference, `AGENTS.md`, embedded so it prints with no checkout.
@@ -26,7 +28,7 @@ pub const FULL: &str = include_str!("../../../../AGENTS.md");
 /// rendered; see [`core`].
 pub const CORE_SOURCE: &str = include_str!("../../../../docs/reference/agent-guide.md");
 
-/// Replaced by the topic names.
+/// Replaced by the pointer to the topic list.
 pub const TOPICS_MARKER: &str = "<!-- glyph:topics -->";
 
 /// The `##` sections whose `###` subsections are topics of their own. Every
@@ -255,28 +257,19 @@ pub fn topic(name: &str) -> Option<Topic> {
         .find(|t| t.name == name || t.aliases.iter().any(|a| a == name))
 }
 
-/// The core guide, with the topic names filled in.
+/// The core guide, with the pointer to the topic list filled in.
 pub fn core() -> String {
     CORE_SOURCE.replace(TOPICS_MARKER, &topic_line())
 }
 
-/// The topic names, groups first, then the leaves in document order.
+/// The topic the guide tells an agent to read before writing new code, and
+/// the one `--list-topics` names first.
+pub const LANGUAGE_TOPIC: &str = "language";
+
+/// Where the topic names are. The list itself is `--list-topics`, which costs
+/// nothing until it is asked for; the guide is read on every turn.
 fn topic_line() -> String {
-    let all = topics();
-    let groups: Vec<&str> = all.iter().filter(|t| t.is_group()).map(|t| t.name.as_str()).collect();
-    let leaves: Vec<&str> = all.iter().filter(|t| !t.is_group()).map(|t| t.name.as_str()).collect();
-    let mut out = String::new();
-    if !groups.is_empty() {
-        out.push_str(&format!(
-            "Whole sections: {}.\n\n",
-            groups.iter().map(|g| format!("`{g}`")).collect::<Vec<_>>().join(", ")
-        ));
-    }
-    out.push_str(&format!(
-        "Topics: {}.",
-        leaves.iter().map(|l| format!("`{l}`")).collect::<Vec<_>>().join(", ")
-    ));
-    out
+    format!("`glyph llms --list-topics` lists them; the `{LANGUAGE_TOPIC}` topic comes first.")
 }
 
 /// What `glyph llms --list-topics` prints: one line per topic, with its size,
@@ -285,7 +278,13 @@ pub fn listing() -> String {
     let all = topics();
     let width = all.iter().map(|t| t.name.len()).max().unwrap_or(0);
     let mut out = String::new();
-    for t in &all {
+    // The language page first, since the guide sends an agent there before
+    // it writes new code; the rest in document order.
+    let ordered = all
+        .iter()
+        .filter(|t| t.name == LANGUAGE_TOPIC)
+        .chain(all.iter().filter(|t| t.name != LANGUAGE_TOPIC));
+    for t in ordered {
         let what = match t.is_group() {
             true => format!("{} (all of: {})", t.title, t.members.join(", ")),
             false => t.title.clone(),

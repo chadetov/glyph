@@ -209,3 +209,21 @@ fn the_flags_do_not_combine() {
         assert!(!out.status.success(), "`glyph llms {}` should be refused", args.join(" "));
     }
 }
+
+/// The guide points at `--list-topics` rather than listing every topic, and
+/// the pointer's claim holds: the listing names the `language` topic first,
+/// the page the guide says to read before writing new code.
+#[test]
+fn the_guide_points_at_the_topic_list_and_language_comes_first() {
+    let core = stdout(&llms(&[]));
+    assert!(
+        core.contains("`glyph llms --list-topics` lists them; the `language` topic comes first."),
+        "the guide lost its pointer to the topic list"
+    );
+    assert!(!core.contains("`std/array`, `std/string`"), "the guide lists the topics again");
+    assert!(core.contains("glyph llms --topic language"), "the guide no longer names the language topic");
+    let listing = stdout(&llms(&["--list-topics"]));
+    let first = listing.lines().next().and_then(|l| l.split_whitespace().next());
+    assert_eq!(first, Some(glyph_lsp::guide::LANGUAGE_TOPIC), "{listing}");
+    assert!(stdout(&llms(&["--topic", "language"])).starts_with("## The language on one page"));
+}

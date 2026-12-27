@@ -98,8 +98,6 @@ on its own.
 
 ## More
 
-`glyph llms --topic std/array` prints one topic, and `glyph llms
---list-topics` lists them with their sizes; over MCP a topic is
+`glyph llms --topic std/array` prints one topic; over MCP a topic is
 `glyph://guide/<topic>`. `glyph --explain E0200` explains one code.
-
 <!-- glyph:topics -->

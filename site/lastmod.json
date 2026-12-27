@@ -1,6 +1,6 @@
 {
   "/": {"date": "2026-12-20", "hash": "da157ff4a1402def"},
-  "/agents/": {"date": "2026-12-27", "hash": "b834096bd4e724ed"},
+  "/agents/": {"date": "2026-12-27", "hash": "6dd3a993bb0ebf7e"},
   "/answers/": {"date": "2026-12-17", "hash": "7e7f0bef466ae1ce"},
   "/answers/ai-authoring/": {"date": "2026-12-26", "hash": "4a5f488b2afa99e8"},
   "/answers/ask-the-compiler/": {"date": "2026-12-20", "hash": "13fa79d00f8c1019"},
@@ -12,7 +12,7 @@
   "/answers/early-errors/": {"date": "2026-12-17", "hash": "8eb5b021ae7346eb"},
   "/answers/embedding/": {"date": "2026-12-17", "hash": "ce8dd8a8d9a0ea75"},
   "/answers/finance/": {"date": "2026-12-17", "hash": "3e3a61503a23b2ae"},
-  "/answers/generated-docs/": {"date": "2026-12-27", "hash": "e9385a6d10a5fabe"},
+  "/answers/generated-docs/": {"date": "2026-12-27", "hash": "eb31d7bcfac922d4"},
   "/answers/greppability/": {"date": "2026-12-17", "hash": "e86a97a9f19c35d0"},
   "/answers/human-value/": {"date": "2026-12-17", "hash": "9ef2fc3def71f181"},
   "/answers/impact/": {"date": "2026-12-20", "hash": "048b3d1e58acf96d"},

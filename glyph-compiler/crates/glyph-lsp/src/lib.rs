@@ -57,10 +57,11 @@ pub use mcp::{
 };
 
 /// Run the Model Context Protocol server over stdio, exposing Glyph's language
-/// analysis to a coding agent as tools (see `mcp`). `root` is the project the
-/// workspace queries operate over.
-pub fn run_mcp_stdio(root: std::path::PathBuf) {
-    mcp::run_stdio(root);
+/// analysis to a coding agent as tools (see `mcp`). `root` is the project root
+/// the command line named; without one the server places the root from `cwd`
+/// the way the CLI places a project, and reports it at connect (G863).
+pub fn run_mcp_stdio(root: Option<std::path::PathBuf>, cwd: &std::path::Path) {
+    mcp::run_stdio(root, cwd);
 }
 
 /// Answer one MCP tool call and return its JSON, without a transport.

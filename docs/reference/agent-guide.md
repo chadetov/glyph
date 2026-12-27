@@ -39,8 +39,10 @@ common errors. The full reference is split into topics at the end.
    the `@example` tests.
 
 `glyph mcp` serves the tools below over MCP; the `.mcp.json` that `glyph init`
-writes registers it. Without an MCP client, `glyph query <verb>` asks the same
-tool and prints the same JSON:
+writes registers it. A tool's relative path resolves against the project root
+the server reports at connect. Without an MCP client, `glyph query <verb>` asks
+the same tool and prints the same JSON, and its `--path` is relative to the
+shell's current directory:
 
 ```sh
 glyph query impact --entity orders::Status --change add_variant --variant Refunded

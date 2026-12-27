@@ -77,9 +77,23 @@ struct McpProcess {
 
 impl McpProcess {
     fn start(root: &Path) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_glyph"))
-            .arg("mcp")
-            .arg(root)
+        Self::spawn(Command::new(env!("CARGO_BIN_EXE_glyph")).arg("mcp").arg(root))
+    }
+
+    /// `glyph mcp` started in `cwd` with `args` after it, which is how an
+    /// agent's client starts it: from wherever the client runs, often with
+    /// no root at all (G863).
+    fn start_in(cwd: &Path, args: &[&str]) -> Self {
+        Self::spawn(
+            Command::new(env!("CARGO_BIN_EXE_glyph"))
+                .arg("mcp")
+                .args(args)
+                .current_dir(cwd),
+        )
+    }
+
+    fn spawn(command: &mut Command) -> Self {
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -248,6 +262,21 @@ impl McpProcess {
             "`{name}` failed: {text}"
         );
         text
+    }
+
+    /// The call's text and whether it was a refusal, for an assertion that
+    /// covers both outcomes.
+    fn call_tool_outcome(&mut self, id: u64, name: &str, arguments: Value) -> (bool, String) {
+        let answer = self.request(
+            id,
+            "tools/call",
+            json!({ "name": name, "arguments": arguments }),
+        );
+        let text = answer["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap_or_else(|| panic!("`{name}` returned no text content: {answer}"))
+            .to_string();
+        (answer["result"]["isError"] == json!(true), text)
     }
 
     /// Close stdin and wait. `run_stdio` returns when stdin closes, so a
@@ -443,6 +472,175 @@ fn a_malformed_line_gets_no_answer_and_does_not_end_the_server() {
         0,
         "a line the server could not read must not end it"
     );
+}
+
+// ---------------------------------------------------------------------------
+// G863: a relative path resolves against the root the server reports.
+// ---------------------------------------------------------------------------
+
+/// A workspace holding one project, `proj` (the implementation-sites fixture
+/// and a union module), and an unrelated sibling directory, `sib`.
+fn placement_workspace(prefix: &str) -> PathBuf {
+    let ws = unique_tmp(prefix);
+    let src = ws.join("proj").join("src");
+    std::fs::create_dir_all(&src).expect("create proj/src");
+    std::fs::create_dir_all(ws.join("sib")).expect("create sib");
+    std::fs::write(ws.join("proj/package.json"), "{ \"name\": \"p\", \"private\": true, \"glyph\": {} }\n")
+        .expect("write package.json");
+    std::fs::write(
+        src.join("pay.glyph"),
+        include_str!("../../../../tests/exact-or-absent/implementation-sites/src/pay.glyph"),
+    )
+    .expect("write pay.glyph");
+    std::fs::write(
+        src.join("shop.glyph"),
+        include_str!("../../../../tests/exact-or-absent/implementation-sites/src/shop.glyph"),
+    )
+    .expect("write shop.glyph");
+    std::fs::write(
+        src.join("status.glyph"),
+        "module status\n\npub type Status =\n  | Open\n  | Closed\n\npub fn label(s: Status) -> string {\n  return match s {\n    Open => \"o\",\n    Closed => \"c\",\n  }\n}\n",
+    )
+    .expect("write status.glyph");
+    ws
+}
+
+/// One call of every tool that takes a path, each with a path relative to the
+/// project root.
+fn path_taking_calls() -> Vec<(&'static str, Value)> {
+    vec![
+        ("glyph_diagnostics", json!({ "path": "src/shop.glyph" })),
+        ("glyph_hover", json!({ "path": "src/pay.glyph", "line": 11, "character": 8 })),
+        ("glyph_definition", json!({ "path": "src/shop.glyph", "line": 15, "character": 2 })),
+        ("glyph_references", json!({ "path": "src/pay.glyph", "name": "charge_card" })),
+        ("glyph_variants", json!({ "path": "src/status.glyph", "name": "Status" })),
+        ("glyph_impact", json!({ "entity": "pay::charge_card", "change": { "kind": "rename" }, "path": "src/pay.glyph" })),
+        ("glyph_symbol", json!({ "entity": "pay::run", "path": "src/pay.glyph" })),
+        ("glyph_symbol", json!({ "path": "src/pay.glyph", "line": 11, "character": 8 })),
+        ("glyph_assignable", json!({ "path": "src/pay.glyph", "from": "number", "to": "string" })),
+        ("glyph_signatures", json!({ "type": "fn(string) -> string", "path": "src/pay.glyph" })),
+        ("glyph_dependencies", json!({ "entity": "shop::checkout", "path": "src/shop.glyph" })),
+        ("glyph_exports", json!({ "module": "pay", "path": "src/pay.glyph" })),
+        ("glyph_map", json!({ "path": "src/pay.glyph" })),
+        ("glyph_verify", json!({ "paths": ["src/pay.glyph", "src/shop.glyph"] })),
+        ("glyph_implementations", json!({ "entity": "pay::PaymentProcessor", "path": "src/pay.glyph" })),
+        ("glyph_calls", json!({ "entity": "pay::run", "direction": "incoming", "path": "src/pay.glyph" })),
+        ("glyph_plan", json!({ "entity": "status::Status", "change": "add_variant", "variant": "Pending", "path": "src/status.glyph" })),
+        ("glyph_refactor", json!({ "kind": "add_variant", "entity": "status::Status", "variant": "Pending", "path": "src/status.glyph" })),
+    ]
+}
+
+/// Every answer, by call, from a server started in `cwd` with `args`.
+fn answers_from(cwd: &Path, args: &[&str]) -> (String, Vec<String>) {
+    let mut mcp = McpProcess::start_in(cwd, args);
+    let hello = mcp.handshake(1);
+    let instructions = hello["result"]["instructions"].as_str().unwrap_or_default().to_string();
+    let mut out = Vec::new();
+    for (i, (tool, arguments)) in path_taking_calls().into_iter().enumerate() {
+        let (refused, text) = mcp.call_tool_outcome(10 + i as u64, tool, arguments.clone());
+        assert!(
+            !refused,
+            "`{tool}` {arguments} refused from {} {args:?}: {text}",
+            cwd.display()
+        );
+        out.push(text);
+    }
+    assert_eq!(mcp.finish(), 0);
+    (instructions, out)
+}
+
+#[test]
+fn every_path_taking_tool_answers_the_same_from_the_parent_the_root_and_a_sibling() {
+    let ws = placement_workspace("placement");
+    let proj = ws.join("proj");
+    // The tests before G863 always started the server in the project root,
+    // which is the one directory where the two readings of "relative" agree.
+    let (at_root, root_answers) = answers_from(&proj, &[]);
+    let (at_parent, parent_answers) = answers_from(&ws, &[]);
+    let (at_src, src_answers) = answers_from(&proj.join("src"), &[]);
+    let (at_sibling, sibling_answers) = answers_from(&ws.join("sib"), &["--root", "../proj"]);
+    let (_, positional_answers) = answers_from(&ws.join("sib"), &["../proj"]);
+    let calls = path_taking_calls();
+    for (i, (tool, _)) in calls.iter().enumerate() {
+        assert_eq!(root_answers[i], parent_answers[i], "`{tool}` differs from the parent");
+        assert_eq!(root_answers[i], src_answers[i], "`{tool}` differs from `src/`");
+        assert_eq!(root_answers[i], sibling_answers[i], "`{tool}` differs from a sibling with --root");
+        assert_eq!(root_answers[i], positional_answers[i], "`{tool}` differs from a sibling with ROOT");
+    }
+    // Each server names the root it placed, and why.
+    let root = proj.display().to_string();
+    for (from, text, why) in [
+        ("the root", &at_root, "the directory this server started in, which holds a `package.json`"),
+        ("the parent", &at_parent, "the one Glyph project"),
+        ("src/", &at_src, "the nearest directory holding a `package.json`"),
+        ("a sibling", &at_sibling, "the root this server was started with"),
+    ] {
+        assert!(
+            text.contains(&format!("The project root is {root}: {why}")),
+            "started from {from}, the instructions do not name the root: {text}"
+        );
+        assert!(text.contains("`glyph query ... --path` is relative to the shell's current directory"), "{text}");
+    }
+}
+
+#[test]
+fn a_server_that_cannot_place_a_relative_path_refuses_it_with_the_reason() {
+    let ws = placement_workspace("unplaced");
+    // A sibling with no root given: no marker at, above or below it.
+    let mut mcp = McpProcess::start_in(&ws.join("sib"), &[]);
+    mcp.handshake(1);
+    let (refused, text) = mcp.call_tool_outcome(2, "glyph_verify", json!({ "paths": ["src/pay.glyph"] }));
+    assert!(refused, "{text}");
+    assert!(text.starts_with("cannot place `src/pay.glyph`"), "{text}");
+    assert!(text.contains("No `package.json` with a `\"glyph\"` key is at, above or below it"), "{text}");
+    assert!(text.contains("--root <project>"), "{text}");
+    // An absolute path is placed by its own project.
+    let abs = ws.join("proj/src/pay.glyph").display().to_string();
+    let (refused, text) = mcp.call_tool_outcome(3, "glyph_verify", json!({ "paths": [abs] }));
+    assert!(!refused, "{text}");
+    assert_eq!(mcp.finish(), 0);
+
+    // From the parent, the old spelling relative to where the server started
+    // is refused, naming the root it resolves against.
+    let mut mcp = McpProcess::start_in(&ws, &[]);
+    mcp.handshake(1);
+    let (refused, text) = mcp.call_tool_outcome(2, "glyph_diagnostics", json!({ "path": "proj/src/pay.glyph" }));
+    assert!(refused, "{text}");
+    assert!(
+        text.contains(&format!("under {}, the project root", ws.join("proj").display())),
+        "{text}"
+    );
+    assert_eq!(mcp.finish(), 0);
+
+    // Two projects below: the starting directory stays the root, and a path
+    // relative to it is placed.
+    let other = ws.join("other");
+    std::fs::create_dir_all(other.join("src")).unwrap();
+    std::fs::write(other.join("package.json"), "{ \"glyph\": {} }\n").unwrap();
+    std::fs::write(other.join("src/main.glyph"), "module main\n\npub fn one() -> int {\n  return 1\n}\n").unwrap();
+    let mut mcp = McpProcess::start_in(&ws, &[]);
+    let hello = mcp.handshake(1);
+    let instructions = hello["result"]["instructions"].as_str().unwrap_or_default();
+    assert!(instructions.contains("more than one Glyph project"), "{instructions}");
+    let (refused, text) = mcp.call_tool_outcome(2, "glyph_verify", json!({ "paths": ["proj/src/pay.glyph"] }));
+    assert!(!refused, "{text}");
+    let (refused, text) = mcp.call_tool_outcome(3, "glyph_verify", json!({ "paths": ["src/pay.glyph"] }));
+    assert!(refused, "{text}");
+    assert!(text.contains("more than one Glyph project"), "{text}");
+    assert_eq!(mcp.finish(), 0);
+}
+
+#[test]
+fn glyph_query_paths_stay_relative_to_the_shell() {
+    let ws = placement_workspace("query_cwd");
+    // From the parent, the command line reads `proj/src/pay.glyph`, the path
+    // from the shell's directory, as it always has.
+    let out = Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .args(["query", "verify", "--path", "proj/src/pay.glyph"])
+        .current_dir(&ws)
+        .output()
+        .expect("run glyph query");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
 }
 
 // ---------------------------------------------------------------------------

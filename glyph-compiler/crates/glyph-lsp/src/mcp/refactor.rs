@@ -970,6 +970,13 @@ fn refactor(args: &Value, server: &mut Server) -> Result<Value, String> {
     if let Some(w) = wire {
         answer["wire_change"] = w;
     }
+    // The call to make once the patch is written, for the files it writes.
+    let written: Vec<String> = file_list.iter().map(|f| str_of(f, "path")).collect();
+    match (applies, verify_next(&written)) {
+        (true, Some(next)) => answer["next"] = next,
+        (false, _) => answer["next_absent"] = json!("the patch is refused, so nothing is written to check"),
+        (true, None) => answer["next_absent"] = json!("the patch changes no file, so there is nothing to check"),
+    }
     if verify.is_null() {
         answer["verify_absent"] = match refused_early {
             true => json!("the change was refused, so the patched tree was not verified"),
@@ -997,6 +1004,7 @@ fn refused_answer(ask: &Ask, refused: Vec<Refusal>, plan: Option<&Value>) -> Val
         },
         "verify": Value::Null,
         "verify_absent": "the change was refused before a patch existed",
+        "next_absent": "the patch is refused, so nothing is written to check",
     })
 }
 
@@ -2145,6 +2153,11 @@ mod tests {
             assert_eq!(str_of(f, "hash"), content_hash(&std::fs::read_to_string(root.join(&p)).unwrap()));
             assert_eq!(str_of(f, "new_hash"), content_hash(&patched(&root, &a, &p)));
         }
+        // The answer ends with the `glyph_verify` call for the files it writes.
+        let written: Vec<String> = a["files"].as_array().unwrap().iter().map(|f| str_of(f, "path")).collect();
+        assert_eq!(a["next"]["tool"], "glyph_verify", "{a}");
+        assert_eq!(a["next"]["arguments"], json!({ "paths": written }), "{a}");
+        assert!(str_of(&a["next"], "command").starts_with("glyph query verify --path src/"), "{a}");
     }
 
     /// After the rename the tree reports what it reported before, and the

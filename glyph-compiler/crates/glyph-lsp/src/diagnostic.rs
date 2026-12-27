@@ -415,7 +415,7 @@ impl NextQuery {
 
 /// `value` as one shell word: bare when it holds nothing a POSIX shell would
 /// split or expand, single-quoted otherwise.
-fn shell_word(value: &str) -> String {
+pub(crate) fn shell_word(value: &str) -> String {
     let bare = !value.is_empty()
         && value
             .chars()

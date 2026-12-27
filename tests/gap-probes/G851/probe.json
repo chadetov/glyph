@@ -31,7 +31,7 @@
       "expect": {
         "exit": 0,
         "contains": [
-          "\"Other | \\\"a\\\"\""
+          "\"string\""
         ]
       }
     },
@@ -87,5 +87,5 @@
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): `g(O, fn(x) { }, \"a\")` with `fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T` hovers `Other | \"a\"`; `h(\"a\", R, fn(x) { })` with `fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T` hovers `string` and is E0211 \"expected `string`, found `Rec`\" under `check --no-tsc`; seed 236 programs 1896 and 2622 are E0211 \"expected `string`, found `Shape`\" where `tsc`'s TS2345 names parameter type `\"a\"`."
+  "stamp": "Reproduced against {version} (the stored probe): the accepted-call half stays fixed (`g(O, fn(x) { }, \"a\")` with `fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T` hovers `string`); `h(\"a\", R, fn(x) { })` with `fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T` hovers `string` and is E0211 \"expected `string`, found `Rec`\" under `check --no-tsc`; seed 236 programs 1896 and 2622 are E0211 \"expected `string`, found `Shape`\" where `tsc`'s TS2345 names parameter type `\"a\"`."
 }

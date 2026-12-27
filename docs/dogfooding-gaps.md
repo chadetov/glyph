@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-730 entries, 530 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+730 entries, 530 are fixed, 18 are partly fixed, 21 are decided or resolved, and
 161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -23475,8 +23475,12 @@ and is the owner's to confirm.
   either, which an exact-identity type shows where a mutual-assignability
   test cannot tell `string[]` from `any[]`.
 
-- **G851. A lambda parameter that fixes `T` widens `tsc`'s literal
-  candidates, and Glyph models it in the wrong cases.** `tsc` infers the
+- **G851. [HALF FIXED] A lambda parameter that fixes `T` widens `tsc`'s literal
+  candidates, and Glyph models it in the wrong cases.** The accepted-call
+  direction is fixed in 0.1.267 (below). The refused-call direction is
+  open: `h("a", R, fn(x) { })` still binds `string` where `tsc` reports
+  `"a"`, and seed 236 programs 489, 1896 and 2622 stay glyph-wider. The
+  original entry follows. `tsc` infers the
   arguments that do not depend on context first. A lambda with an omitted
   parameter typed `T` fixes `T`, and a fixed parameter widens its fresh
   literal candidates, so an accepted call binds `string` where the
@@ -23512,6 +23516,26 @@ and is the owner's to confirm.
   *Reproduced against 0.1.260 (the release build): `g(O, fn(x) { }, "a")` hovers `Other | "a"` where `tsc` binds `string`; `h("a", R, fn(x) { })` hovers `string` and is E0211 "expected `string`, found `Rec`" under `check --no-tsc` where `tsc`'s TS2345 names `"a"`; the binding probe reads seed 236 programs 2581 and 3957 as tsc-wider against `string`, and 489, 1896 and 2622 as glyph-wider (`string` against `"a"`).*
 
   *Reproduced against 0.1.264 (the stored probe): `g(O, fn(x) { }, "a")` with `fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T` hovers `Other | "a"`; `h("a", R, fn(x) { })` with `fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T` hovers `string` and is E0211 "expected `string`, found `Rec`" under `check --no-tsc`; seed 236 programs 1896 and 2622 are E0211 "expected `string`, found `Shape`" where `tsc`'s TS2345 names parameter type `"a"`.*
+
+  The accepted-call direction is fixed in 0.1.267. `tsc` 6.0.3 types a
+  lambda's omitted parameter by instantiating the contextual signature with
+  the fixing mapper (`makeFixingMapperForContext`), which fixes every type
+  parameter the parameter's type names, and `getCovariantInference` widens
+  a fixed parameter's fresh literal candidates even at the top of the
+  return (`topLevel && (isFixed || ..)`). Glyph now does the same: a lambda
+  whose omitted parameter its slot types with `T` fixes `T`, and `T`'s fresh
+  literal candidates widen under G721's other conditions. A bound that
+  admits a primitive keeps them, and so does a result context, which makes
+  the literal regular. A lambda with every parameter annotated fixes
+  nothing, and neither does an omitted parameter whose type does not name
+  `T`. The omitted parameter is typed with the fixed binding, the bound
+  where the widened binding fails it. So `g(O, fn(x) { }, "a")` binds
+  `string`, and `g2r(jn(M, "c"), fn(x) { })` with `fn g2r<T>(p0: T, p1:
+  fn(T) -> void) -> Array<T>` binds `Array<string>`, so `mut j = ["z"]` after
+  it is no longer refused. Seed 236 programs 2581 and 3957 bind `string`.
+  The probe now holds the refused-call half.
+
+  *Reproduced against 0.1.267 (the stored probe): the accepted-call half stays fixed (`g(O, fn(x) { }, "a")` with `fn g<T>(p0: T, p1: fn(T) -> void, p2: T) -> T` hovers `string`); `h("a", R, fn(x) { })` with `fn h<T>(p0: T, p1: T, p2: fn(T) -> void) -> T` hovers `string` and is E0211 "expected `string`, found `Rec`" under `check --no-tsc`; seed 236 programs 1896 and 2622 are E0211 "expected `string`, found `Shape`" where `tsc`'s TS2345 names parameter type `"a"`.*
 
 - **G852. [FIXED] G721 widens a literal candidate read from inside an array.**
   `tsc` widens fresh literal candidates only when every candidate was

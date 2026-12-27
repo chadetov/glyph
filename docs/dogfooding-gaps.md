@@ -7359,7 +7359,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.262 (the release build), with the same coarse proxy over `tests/negative` (135 entries), the 57 `catches/` cases and all 32 `examples/apps`: 21,047 diagnostics, 13,233 of them (62.9%) on a line indented two or more spaces; errors alone, 12,498 of 17,014 (73.5%); each `tests/negative` entry's own files give 159 diagnostics, 107 indented (67.3%), and checking `tests/negative` whole gives 172. Identical to 0.1.256; the conclusion stands.*
 
-  *Reproduced against 0.1.268 (the dev build), with a narrower proxy, since the script behind the earlier counts was not kept: `check --no-tsc --json` on a scratch copy of each of the 57 `catches/` cases, the 136 `tests/negative` entries (files and directories) and the 32 `examples/apps`, counting each diagnostic whose primary line is indented two or more spaces: 224 diagnostics, 165 of them indented (73.7%); errors alone, 156 of 183 (85.2%); the `tests/negative` entries give 174, 121 indented. The share inside function bodies stays a majority; the conclusion stands.*
+  From 0.1.268 the measure is the one the stored probe takes
+  (`tests/gap-probes/G171/measure.py`): `check --no-tsc --json` on a scratch
+  copy of each `catches/` case, each `tests/negative` entry and each
+  `examples/apps` app, counting the diagnostics whose primary line is
+  indented two or more spaces. Against 0.1.268 it gives 224 diagnostics,
+  73.7% indented, and errors alone 156 of 183 (85.2%). The method behind the
+  original count of 21,047 was not preserved, and the two numbers are not
+  comparable.
+
+  *Reproduced against 0.1.268 by the stored probe (a narrower measure than the original count): diagnostics across `catches/`, `tests/negative` and `examples/apps` under `check --no-tsc --json`, a majority of them on a line indented two or more spaces.*
 
 - **G172. A file's own `module` line and the path the project keys it by can disagree, and nothing says so.**
   `glyph-cli`'s `derive_module_path` and the language server's `module_path_of`

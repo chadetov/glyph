@@ -1316,7 +1316,7 @@ mod tests {
         assert_eq!(next["arguments"], json!({ "paths": files }), "{plan}");
         assert_eq!(next["command"], format!("glyph query verify {}", files.iter().map(|f| format!("--path {f}")).collect::<Vec<_>>().join(" ")));
         let verify = ask(&mut server, "glyph_verify", next["arguments"].clone());
-        assert_eq!(verify["summary"]["clean"], true, "{verify}");
+        assert!(crate::mcp::verify_is_clean(&verify), "{verify}");
     }
 
     #[test]

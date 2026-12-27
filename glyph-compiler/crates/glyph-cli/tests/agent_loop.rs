@@ -436,8 +436,8 @@ fn a_tools_call_over_stdio_answers_from_the_project_on_disk() {
 }
 
 /// `glyph query verify` on the command line and `glyph_verify` over stdio answer
-/// the same bytes, clean and broken, and the CLI's exit code follows
-/// `summary.clean`.
+/// the same bytes, clean and broken, and the CLI's exit code follows whether
+/// the answer is clean: one line when it is, `summary.clean` when not.
 #[test]
 fn glyph_verify_answers_the_same_on_the_command_line_and_over_mcp() {
     let root = unique_tmp("verify");
@@ -463,6 +463,7 @@ fn glyph_verify_answers_the_same_on_the_command_line_and_over_mcp() {
     let (code, on_cli) = cli(&["--path", "prices.glyph"]);
     assert_eq!(code, Some(0), "{on_cli}");
     assert_eq!(on_cli, over_mcp);
+    assert_eq!(on_cli, r#"{"checked":2,"clean":true,"not_run":["tsc","E0104","examples"]}"#);
 
     // Change the export's type: the importer is refused, on both surfaces.
     put("prices.glyph", "module prices\n\npub fn total(a: number) -> string {\n  return \"${a}\"\n}\n");

@@ -89,6 +89,11 @@ fn print_verify(label: &str, v: &Value) {
     if v.is_null() {
         return;
     }
+    // A clean answer is the one-line shape: nothing to count or list.
+    if v["clean"] == true {
+        println!("{label}: 0 errors, 0 warnings");
+        return;
+    }
     let s = &v["summary"];
     println!(
         "{label}: {} {}, {} {}",

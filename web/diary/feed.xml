@@ -8,6 +8,14 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Why Glyph refuses a match arm that can never match</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/match-arms-that-can-never-match/" />
+    <id>https://glyphlang.io/diary/match-arms-that-can-never-match/</id>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>TypeScript refuses an impossible case label with TS2678. How Glyph came to refuse the same match arm before tsc runs, with a code of its own. Covers 0.1.272.</summary>
+  </entry>
+  <entry>
     <title>Why Glyph infers type arguments in the order tsc does</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/inferring-type-arguments-in-tsc-order/" />
     <id>https://glyphlang.io/diary/inferring-type-arguments-in-tsc-order/</id>

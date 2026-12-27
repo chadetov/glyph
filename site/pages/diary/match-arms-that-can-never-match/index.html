@@ -1,0 +1,612 @@
+---
+title: Why Glyph refuses a match arm that can never match · Glyph
+description: TypeScript refuses an impossible case label with TS2678. How Glyph came to refuse the same match arm before tsc runs, with a code of its own.
+layout: article
+nav: diary
+date: 2026-12-27
+covers: 0.1.272
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.272/ | file | The 0.1.272 release notes | E0274, the rules it follows and the breaking-change measurement.
+  /diary/comparisons-that-are-always-false/ | file | Comparisons that are always false | The rule for `==` that every arm is now judged by.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why Glyph refuses a <code>match</code> arm that can never match</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does.
+        A <code>match</code> arm that tests for a value the scrutinee can never hold is dead
+        code that looks like handling. <code>tsc</code> refuses it in the TypeScript Glyph
+        writes, but only in a full build. Since 0.1.272 Glyph's own checker refuses it too, with
+        a new code, E0274. This post covers where TypeScript draws the line, why the arm got a
+        code of its own, the rules that came with it, what it cost, and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          <code>tsc</code> compares each <code>case</code> label with the value the
+          <code>switch</code> tests. When the two types are not comparable, the case can never
+          run, and <code>tsc</code> 6.0.3 refuses it with TS2678:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rec.ts</span>
+<pre>type Rec = { name: string; n: number };
+
+export function label(r: Rec): string {
+  switch (r) {
+    case "a":
+      return "a";
+    default:
+      return "other";
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit rec.ts (exit 2)</span>
+<pre>rec.ts(5,10): error TS2678: Type 'string' is not comparable to type 'Rec'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The same mistake one level up is a tag read. Glyph compiles a variant arm to a
+          <code>switch</code> on the value's <code>tag</code>. On a type that is not a union,
+          <code>tsc</code> refuses that read with TS2339:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">tag.ts</span>
+<pre>type Rec = { name: string; n: number };
+
+export function size(r: Rec): number {
+  switch (r.tag) {
+    case "Circle":
+      return r.value;
+    default:
+      return 0;
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit tag.ts (exit 2)</span>
+<pre>tag.ts(4,13): error TS2339: Property 'tag' does not exist on type 'Rec'.
+tag.ts(6,16): error TS2339: Property 'value' does not exist on type 'Rec'.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Glyph before 0.1.272</h2>
+        <p>
+          Here is <code>rec.ts</code> in Glyph. 0.1.271 passed it under
+          <code>check --no-tsc</code>, which is the checker your editor runs.
+          Only full <code>check</code> caught it, through <code>tsc</code>, with the caret over
+          the whole statement:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">rec.glyph</span>
+<pre data-check="expect-error E0274">module main
+
+type Rec = { name: string, n: number }
+
+pub fn label(r: Rec) -&gt; string {
+  return match r {
+    "a" =&gt; "a",
+    else =&gt; "other",
+  }
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.271, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.271, glyph check (exit 1)</span>
+<pre>[TS2678] Error: tsc: Type 'string' is not comparable to type 'Rec'.
+   ╭─[ main:6:3 ]
+   │
+ 6 │ ╭─▶   return match r {
+   ┆ ┆
+ 9 │ ├─▶   }
+   │ │
+   │ ╰───────── Type 'string' is not comparable to type 'Rec'.
+   │
+   │     Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The arm reads like a case someone handled. In the editor the file is clean. The error
+          arrives at the end of the build, and it points at the <code>match</code>, not at the
+          arm. A variant arm over a record went the same way: 0.1.271 passed
+          <code>match r { Circle(k) =&gt; k, else =&gt; 0, }</code> under
+          <code>--no-tsc</code>, and full <code>check</code> gave the two TS2339 errors above.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <p>
+          Glyph already had a code for an arm the scrutinee does not have. E0220 refuses a
+          misspelled variant, and a string outside a string-literal union:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">mode.glyph</span>
+<pre data-check="expect-error E0220">module main
+
+type Mode = "a" | "b"
+
+pub fn label(m: Mode) -&gt; number {
+  return match m {
+    "a" =&gt; 0,
+    "c" =&gt; 2,
+    else =&gt; 1,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 1)</span>
+<pre>[E0220] Error: typecheck: `"c"` is not a value of `Mode`; did you mean `"b"`?
+   ╭─[ main:8:5 ]
+   │
+ 8 │     "c" =&gt; 2,
+   │     ─┬─
+   │      ╰─── `"c"` is not a value of `Mode`; did you mean `"b"`?
+   │
+   │ Help: Check the literal for a typo, or add the value to the union. If the arm is for a value the union no longer has, delete it.
+   │
+   │ Note: A string-literal union is a closed set of values (D30), so a value outside it never reaches the match and the arm is dead code.
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0220 (or run `glyph --explain E0220`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Widen E0220</td><td>Every arm that cannot match is E0220</td><td>One code for two mistakes that need different help</td></tr>
+              <tr><td>A new code, E0274</td><td>E0220 keeps the near misses. E0274 takes the arms that cannot match at all</td><td>One more code to learn</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          We turned the first down. E0220 is a near miss. The author meant a value of the right
+          kind and typed the wrong one, so a did-you-mean is the help. <code>"a"</code> over a
+          record is a different mistake. The author misread the type of the value, and no
+          spelling of the arm fixes that. The help that fits is the type itself. So E0274 says
+          the arm can never match and names the type, and its <code>next</code> line points at
+          the type's declaration:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc rec.glyph (exit 1)</span>
+<pre>[E0274] Error: typecheck: the arm `"a"` can never match a value of type `Rec`
+   ╭─[ main:7:5 ]
+   │
+ 7 │     "a" =&gt; "a",
+   │     ─┬─
+   │      ╰─── the arm `"a"` can never match a value of type `Rec`
+   │
+   │ Help: Write arms of the scrutinee's own type, or match the part of the value the arm is about. Delete the arm if it is left over from another type.
+   │
+   │ Note: A literal arm compares the scrutinee with the literal, and a value of this type is never equal to it, so the arm never runs (D9).
+   │       next: `glyph query symbol --entity main::Rec --path src/main.glyph` lists the fields and variants of `main::Rec`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0274 (or run `glyph --explain E0274`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A variant head over a value that is not a tagged union gets the same code. D9 reads a
+          capitalized arm head as a variant of the scrutinee's own union, and a record has none:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">vrec.glyph</span>
+<pre data-check="expect-error E0274">module main
+
+type Shape = Circle(number) | Empty
+
+type Rec = { name: string, n: number }
+
+pub fn size(r: Rec) -&gt; number {
+  return match r {
+    Circle(k) =&gt; k,
+    else =&gt; 0,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 1)</span>
+<pre>[E0274] Error: typecheck: the arm `Circle` can never match a value of type `Rec`, which is not a tagged union
+   ╭─[ main:9:5 ]
+   │
+ 9 │     Circle(k) =&gt; k,
+   │     ────┬────
+   │         ╰────── the arm `Circle` can never match a value of type `Rec`, which is not a tagged union
+   │
+   │ Help: Variant arms test the tag of a tagged union. Match a value of the union the variant belongs to, or write arms of the scrutinee's own type.
+   │
+   │ Note: A PascalCase arm head names a variant of the scrutinee's own union (D9). This scrutinee is not a tagged union, so the head names nothing it can hold.
+   │       next: `glyph query symbol --entity main::Rec --path src/main.glyph` lists the fields and variants of `main::Rec`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0274 (or run `glyph --explain E0274`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A <code>match</code> with a refused arm gets no coverage error beside it. Some of these
+          programs used to draw one that blamed a missing case, which sent the author to add an
+          arm.
+        </p>
+
+        <h2 class="block-label">A bound is judged as the bound</h2>
+        <p>
+          Each arm is judged before the cases are counted, by the rule that refuses an
+          <code>==</code> that is always false (E0270). Four rules came with that. The first is
+          about type parameters. <code>tsc</code> compares a case label with a type parameter's
+          constraint, so <code>case "a"</code> over <code>T extends number</code> is TS2678
+          ("'T' could be instantiated with an arbitrary type which could be unrelated to
+          'string'"). Glyph does the same:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">bound.glyph</span>
+<pre data-check="expect-error E0274">module main
+
+pub fn label&lt;T: number&gt;(x: T) -&gt; string {
+  return match x {
+    "a" =&gt; "a",
+    else =&gt; "other",
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 1)</span>
+<pre>[E0274] Error: typecheck: the arm `"a"` can never match a value of type `T`
+   ╭─[ main:5:5 ]
+   │
+ 5 │     "a" =&gt; "a",
+   │     ─┬─
+   │      ╰─── the arm `"a"` can never match a value of type `T`
+   │
+   │ Help: Write arms of the scrutinee's own type, or match the part of the value the arm is about. Delete the arm if it is left over from another type.
+   │
+   │ Note: A literal arm compares the scrutinee with the literal, and a value of this type is never equal to it, so the arm never runs (D9).
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0274 (or run `glyph --explain E0274`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.271 passed it under <code>--no-tsc</code>, and full <code>check</code> gave that
+          TS2678. A type parameter with no bound is not judged. With <code>fn label&lt;T&gt;(x: T)</code>
+          and the same arm, both versions and <code>tsc</code> accept the program, because
+          <code>T</code> could be <code>string</code>.
+        </p>
+
+        <h2 class="block-label">A container is never a string</h2>
+        <p>
+          A type with a part Glyph has not decided is normally not judged, because a refusal
+          would rest on a guess. Containers are the exception. An <code>Array</code>, an
+          <code>Option</code>, a <code>Result</code> or a tagged union never equals a string or a
+          number, whatever its element is. <code>tsc</code> agrees: <code>case "a"</code> over
+          <code>unknown[]</code> is TS2678.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arr.glyph</span>
+<pre data-check="expect-error E0274">module main
+
+pub fn label(xs: Array&lt;unknown&gt;) -&gt; string {
+  return match xs {
+    "a" =&gt; "a",
+    else =&gt; "other",
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 1)</span>
+<pre>[E0274] Error: typecheck: the arm `"a"` can never match a value of type `Array`
+   ╭─[ main:5:5 ]
+   │
+ 5 │     "a" =&gt; "a",
+   │     ─┬─
+   │      ╰─── the arm `"a"` can never match a value of type `Array`
+   │
+   │ Help: Write arms of the scrutinee's own type, or match the part of the value the arm is about. Delete the arm if it is left over from another type.
+   │
+   │ Note: A literal arm compares the scrutinee with the literal, and a value of this type is never equal to it, so the arm never runs (D9).
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0274 (or run `glyph --explain E0274`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The message names the type by its kind, <code>Array</code>, and does not print an
+          element Glyph could not decide. A record with an undecided field stays unjudged.
+          <code>tsc</code> lets a string fit a record type like <code>{ length: number }</code>,
+          so for a record, whether <code>tsc</code> refuses depends on the fields, and an
+          undecided field leaves that open.
+        </p>
+
+        <h2 class="block-label"><code>==</code> follows the same rule</h2>
+        <p>
+          An arm and a comparison now read one helper, so they cannot disagree about a pair of
+          types. The container rule reached <code>==</code> with it:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">eq.glyph</span>
+<pre data-check="expect-error E0270">module main
+
+pub fn same(xs: Array&lt;unknown&gt;, s: string) -&gt; bool {
+  return xs == s
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.271, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 1)</span>
+<pre>[E0270] Error: typecheck: `xs` is an `Array` and `s` is a `string`; no value is both, so `xs == s` is always false
+   ╭─[ main:4:10 ]
+   │
+ 4 │   return xs == s
+   │          ───┬───
+   │             ╰───── `xs` is an `Array` and `s` is a `string`; no value is both, so `xs == s` is always false
+   │
+   │ Help: Compare values of one type.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0270 (or run `glyph --explain E0270`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Glyph compiles <code>==</code> to a value-equality helper, here
+          <code>__glyph_eq(xs, s)</code>, so <code>tsc</code> never sees this comparison and
+          0.1.271 passed it in both modes. 0.1.272 refuses it in both.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran the published 0.1.271 and the 0.1.272 build on the programs in this post and
+          compared exit codes, under <code>check --no-tsc</code> and full <code>check</code>.
+          <code>len.glyph</code> is the record below.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.271</th><th>0.1.272</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Program"><code>rec.glyph</code>, <code>"a"</code> over a record</td><td data-label="0.1.271">0, 1 (TS2678)</td><td data-label="0.1.272">1, 1 (E0274)</td></tr>
+              <tr><td data-label="Program"><code>vrec.glyph</code>, a variant head over a record</td><td data-label="0.1.271">0, 1 (TS2339)</td><td data-label="0.1.272">1, 1 (E0274)</td></tr>
+              <tr><td data-label="Program"><code>bound.glyph</code>, <code>"a"</code> over <code>T: number</code></td><td data-label="0.1.271">0, 1 (TS2678)</td><td data-label="0.1.272">1, 1 (E0274)</td></tr>
+              <tr><td data-label="Program"><code>arr.glyph</code>, <code>"a"</code> over <code>Array&lt;unknown&gt;</code></td><td data-label="0.1.271">0, 1 (TS2678)</td><td data-label="0.1.272">1, 1 (E0274)</td></tr>
+              <tr><td data-label="Program"><code>mode.glyph</code>, <code>"c"</code> over <code>Mode</code></td><td data-label="0.1.271">1, 1 (E0220)</td><td data-label="0.1.272">1, 1 (E0220)</td></tr>
+              <tr><td data-label="Program"><code>"a"</code> over an unbounded <code>T</code></td><td data-label="0.1.271">0, 0</td><td data-label="0.1.272">0, 0</td></tr>
+              <tr><td data-label="Program"><code>eq.glyph</code>, an <code>Array</code> <code>==</code> a <code>string</code></td><td data-label="0.1.271">0, 0</td><td data-label="0.1.272">1, 1 (E0270)</td></tr>
+              <tr><td data-label="Program"><code>tagged.glyph</code>, a variant head over a record with <code>tag</code> and <code>value</code></td><td data-label="0.1.271">0, 0</td><td data-label="0.1.272">1, 1 (E0274)</td></tr>
+              <tr><td data-label="Program"><code>len.glyph</code>, <code>"a"</code> over <code>{ length: number }</code></td><td data-label="0.1.271">0, 0</td><td data-label="0.1.272">1, 1 (E0274)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first four rows are refusals full <code>check</code> already made through
+          <code>tsc</code>. They move only under <code>--no-tsc</code>, and the error now lands
+          on the arm. The last three move under full <code>check</code> too, and
+          <code>tsc</code> accepts each. For <code>eq.glyph</code> that is because
+          <code>tsc</code> never sees the comparison. The other two are refusals only Glyph
+          makes, and the next section says why.
+        </p>
+        <p>
+          We also ran both versions on 5000 programs from a test generator, at one seed. Each
+          program goes through Glyph's checker and through <code>tsc</code>. On 0.1.271, 43 of
+          them passed Glyph's checker while <code>tsc</code> refused them. On 0.1.272 Glyph
+          refuses all 43. Another 26, where 0.1.271 left a type undecided and missed
+          <code>tsc</code>'s refusal, are matches over an <code>Array</code> with an undecided
+          element, and both tools refuse them now. The 1088 programs both tools accepted on
+          0.1.271 are still accepted by both.
+        </p>
+
+        <h2 class="block-label">Two refusals only Glyph makes</h2>
+        <p>
+          A record that happens to have <code>tag</code> and <code>value</code> fields looks like
+          a tagged union to the code Glyph writes:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">tagged.glyph</span>
+<pre data-check="expect-error E0274">module main
+
+type Shape = Circle(number) | Empty
+
+type Tagged = { tag: string, value: number }
+
+pub fn size(t: Tagged) -&gt; number {
+  return match t {
+    Circle(k) =&gt; k,
+    else =&gt; 0,
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 1)</span>
+<pre>[E0274] Error: typecheck: the arm `Circle` can never match a value of type `Tagged`, which is not a tagged union
+   ╭─[ main:9:5 ]
+   │
+ 9 │     Circle(k) =&gt; k,
+   │     ────┬────
+   │         ╰────── the arm `Circle` can never match a value of type `Tagged`, which is not a tagged union
+   │
+   │ Help: Variant arms test the tag of a tagged union. Match a value of the union the variant belongs to, or write arms of the scrutinee's own type.
+   │
+   │ Note: A PascalCase arm head names a variant of the scrutinee's own union (D9). This scrutinee is not a tagged union, so the head names nothing it can hold.
+   │       next: `glyph query symbol --entity main::Tagged --path src/main.glyph` lists the fields and variants of `main::Tagged`
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0274 (or run `glyph --explain E0274`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>tsc</code> accepts this program. The emitted <code>switch</code> reads
+          <code>t.tag</code>, and <code>Tagged</code> declares a <code>tag</code> field of type
+          <code>string</code>, so the read type-checks. The same code written by hand in
+          TypeScript passes <code>tsc --strict</code>. At run time the arm would run whenever
+          <code>tag</code> holds <code>"Circle"</code> and take <code>value</code> as its
+          payload. That is two field names lining up, not a variant. D9 reads
+          <code>Circle(k)</code> as a variant of the scrutinee's own union, and
+          <code>Tagged</code> is not a union, so Glyph refuses it. If the string test is what you
+          meant, write it: <code>match t.tag { "Circle" =&gt; t.value, else =&gt; 0, }</code>
+          passes both tools.
+        </p>
+        <p>
+          The second is <code>"a"</code> over a declared <code>{ length: number }</code>.
+          <code>tsc</code> accepts that case label, because a string has a
+          <code>length</code>. Glyph does not let a string into that type at all:
+          <code>let x: { length: number, } = "abc"</code> is E0204 on both versions, and
+          <code>x == "a"</code> was already E0270 on 0.1.271. Inside a Glyph program the arm can
+          never run, so E0274 follows E0270 and refuses it.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          0.1.272 judges an arm at the top of the pattern. An arm one level down is not judged
+          yet:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">some.glyph</span>
+<pre data-check="expect-error TS2678">module main
+
+pub fn label(o: Option&lt;number&gt;) -&gt; string {
+  return match o {
+    Some("a") =&gt; "a",
+    else =&gt; "other",
+  }
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check (exit 1)</span>
+<pre>[TS2678] Error: tsc: Type 'string' is not comparable to type 'number'.
+   ╭─[ main:4:3 ]
+   │
+ 4 │ ╭─▶   return match o {
+   ┆ ┆
+ 7 │ ├─▶   }
+   │ │
+   │ ╰───────── Type 'string' is not comparable to type 'number'.
+   │
+   │     Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          A payload literal is the same case. With <code>type Shape = Circle(number) | Empty</code>,
+          the arm <code>Circle("a")</code> passes <code>--no-tsc</code> on 0.1.272, and full
+          <code>check</code> gives the same TS2678. Nested positions are the open half of gap
+          G729.
+        </p>
+        <p>
+          Glyph does not refuse everything TypeScript refuses. Other families of refusals are
+          still <code>tsc</code>'s alone. One is a field read on a tagged union, gap G731:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">field.glyph</span>
+<pre data-check="expect-error TS2339">module main
+
+type Shape = Circle(number) | Empty
+
+pub fn size(s: Shape) -&gt; number {
+  return s.n
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.272, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.272, glyph check (exit 1)</span>
+<pre>[TS2339] Error: tsc: Property 'n' does not exist on type 'Shape'.
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return s.n
+   │          ─┬─
+   │           ╰─── Property 'n' does not exist on type 'Shape'.
+   │
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Property 'n' does not exist on type '{ tag: "Circle"; value: number; }'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          We find these families the way we found this one: programs where the two tools give
+          different answers. Each family gets its own rule, measured against <code>tsc</code>
+          on the same programs.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rule is in D9 of the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
+          and <code>glyph --explain E0274</code> prints it with examples. An earlier post,
+          <a href="/diary/comparisons-that-are-always-false/">comparisons that are always
+          false</a>, covers the <code>==</code> rule every arm is now judged by. The 0.1.271
+          outputs above came from the published package, <code>@glyphlang/glyph@0.1.271</code>,
+          installed from npm. The 0.1.272 outputs came from the release build of that version.
+          The TypeScript examples ran on <code>tsc</code> 6.0.3.
+        </p>
+      </div>

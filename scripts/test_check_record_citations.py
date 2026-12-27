@@ -77,6 +77,33 @@ class RecordCitations(unittest.TestCase):
         })
         self.assertEqual(gate.scan(root), [])
 
+    def test_the_public_docs_are_read_and_a_line_break_does_not_hide_a_citation(self):
+        root = tree({
+            "docs/language/inference.md": "Unit tests and record\n254's probes hold it.\n",
+            "docs/guide/cookbook.md": "As records 12 and 13 say.\n",
+            "docs/reference/stdlib.md": "(decision record 154)\n",
+            "docs/README.md": "see record 9\n",
+        })
+        self.assertEqual(gate.scan(root), [
+            "docs/README.md:1: `record 9`",
+            "docs/guide/cookbook.md:1: `records 12`",
+            "docs/reference/stdlib.md:1: `record 154`",
+            "docs/language/inference.md:1: `record 254`",
+        ])
+
+    def test_the_decision_history_is_exempt(self):
+        root = tree({
+            "docs/implementation-plan.md": "record 10\n",
+            "docs/open-questions.md": "record 11\n",
+            "docs/roadmap/overview.md": "record 12\n",
+            "archive/old.md": "record 13\n",
+        })
+        self.assertEqual(gate.scan(root), [])
+
+    def test_a_blank_line_or_a_version_after_record_is_not_a_citation(self):
+        root = tree({"site/pages/a.md": "comments document a record\n\n0.1.38: the file\na record 0.1.38 shipped\n"})
+        self.assertEqual(gate.scan(root), [])
+
     def test_a_record_type_is_not_a_citation(self):
         root = tree({"site/pages/a.html": "<p>a record with 3 fields, record types, record.get</p>\n"})
         self.assertEqual(gate.scan(root), [])

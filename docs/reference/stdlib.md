@@ -284,7 +284,7 @@ starts there, as a one- or two-unit string or as its code point. They answer
 included), and when it falls on the second half of a pair or on a lone
 surrogate. On `"a😀"`, `char_at` at 1 is `Some("😀")` and at 2 is `None`. They
 are the `Option` forms of `s.at(i)` and `s.codePointAt(i)`, which E0242 refuses
-(decision record 154). There is no `chars`. A program that has to walk
+(G392). There is no `chars`. A program that has to walk
 codepoints (a percent-encoder, a width calculator) can also encode to bytes
 first with `encoding.hex_encode` and read two hex digits at a time;
 `examples/apps/shortlink/main.glyph` does that in its slug encoder.

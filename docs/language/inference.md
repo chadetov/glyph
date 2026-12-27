@@ -125,8 +125,7 @@ The choice goes in this order:
    Array<Mode>`, `r: Rec` and `xs: Array<string>` binds `Array<string>` and
    refuses `r`. A `Nullable` candidate is read through its `Nullable` for the
    choice, which then puts it back.
-6. With contravariant candidates, three rules follow `tsc` 6.0.3 (D92,
-   records 249 and 250):
+6. With contravariant candidates, three rules follow `tsc` 6.0.3 (D92):
    - A callback parameter typed `any` or undecided takes the covariant
      candidates' common supertype; with none, the parameter is undecided,
      as `tsc` binds the `any` and accepts.
@@ -241,7 +240,7 @@ Glyph: E0211 at `s`, "expected `Mode`, found `string`". `tsc`: refuses at the
 same argument (TS2345).
 
 When one candidate is a supertype of the others, it binds, wherever it is
-written. This is probe 1 of record 248:
+written. This is the first case G725 settled:
 
 ```glyph
 module main
@@ -505,8 +504,7 @@ An `int` and a `number` join the same way a literal and its base type do: the
 join is the `number`, in either order and at any depth, so `pair(a, n)` and
 `pair(n, a)` with `a: int` and `n: number` both bind `number`, and
 `pair([a], [n])` binds `Array<number>`. Only `int` candidates bind `int`, and
-a written integer literal is one (rule 5), so `pair(a, 3)` is an `int` (D31,
-record 254). The relation lets a `number` stand where an `int` is declared,
+a written integer literal is one (rule 5), so `pair(a, 3)` is an `int` (D31). The relation lets a `number` stand where an `int` is declared,
 but that is D31's permission in a value position, not a supertype, so the
 leftmost-candidate choice never picks `int` because of it.
 
@@ -686,7 +684,7 @@ A `typeof` or `extern_ts` callback parameter reads as undecided to Glyph
 too, whatever the `extern_ts` body says (`extern_ts("any[]")` included),
 though `tsc` types it. So this call is judged by `tsc` alone, and so is
 `g(true, fn(x: LooseArr) { })` under `T: Mode` with `type LooseArr =
-extern_ts("any[]")` (record 252):
+extern_ts("any[]")`:
 
 ```glyph expect-error TS2345
 module main
@@ -779,20 +777,20 @@ React's `useMemo` follows the same rule; that needs React's types, so
 
 A written number literal has a type of its own, as a written string does: a
 literal in D13's integer form (`3`, `-3`, `1_000`) is an `int`, and one written
-with a fraction or an exponent (`3.0`, `1e3`) is a `number` (D31, record 254).
+with a fraction or an exponent (`3.0`, `1e3`) is a `number` (D31).
 It widens to `number` exactly where a string literal widens to `string`: at an
 unannotated `let`, at a lambda's inferred return, and at an unannotated `let`
 reading a generic call that took it, or an unannotated `const` that holds it.
 So `let i = 0` is a `number` and `mut i = 0.5` is accepted, while `const N = 3`
 is an `int`, and so is `id(3)` read by an annotation or under `T: number`. An
-operator whose operands are all written widens the same way (record 259):
+operator whose operands are all written widens the same way (G723):
 `let r = 1 + 2` and `let k = N + 1` are `number`s and `const C = 60 * 60` is an
 `int`. It is not a literal, so a bound that admits a primitive does not keep
 it: `id(1 + 2)` under `T: number` is a `number` at an unannotated `let`.
 
 At an unannotated `let` and a lambda's inferred return, a `match` is read
 through each arm it ends in, a block arm through its tail, and each arm is
-widened as it would be alone before the arms join (G757, record 260). So a
+widened as it would be alone before the arms join (G757). So a
 declared `int` arm beside an integer literal arm is a `number`, and a block arm
 ending in `3` widens as a plain arm `3` does. An unannotated `const` holding a
 written value is written wherever it is read (G758): with `const K = 3`,
@@ -876,8 +874,8 @@ An integer literal inside an object or array literal is a `number` wherever
 its type is inferred, as `tsc` widens it: inside a literal a generic call takes,
 and as a literal-bound call read inside a literal by an unannotated `let`, a
 lambda's inferred return or an unannotated `const`, through each arm of a
-`match` the value ends in (record 256). A bound that admits a primitive keeps it, and a
-declared `int` inside a literal keeps its type (D31, record 255). A string
+`match` the value ends in. A bound that admits a primitive keeps it, and a
+declared `int` inside a literal keeps its type (D31). A string
 literal written inside an object or array literal a generic call takes widens too, as the next paragraphs after G721's rule say (G744); a literal-bound call read inside a literal by an unannotated `let` is still kept (G753); records whose rows differ only in written string fields join to `string` there (G755), and a join where rows differ in a kept literal stays undecided.
 
 ```glyph
@@ -912,7 +910,7 @@ pub fn widened(c: bool) -> number {
 Glyph: exit 0. `tsc`: accepts.
 
 The arms of a `match` and the elements of an array literal join records field
-by field (G755, record 259): a field the rows type alike keeps its type, `int`
+by field (G755): a field the rows type alike keeps its type, `int`
 beside `number` is a `number`, and a field where the rows hold different
 written strings is a `string`, as `tsc` widens it.
 
@@ -1347,8 +1345,7 @@ and `l && b` with an undecided `l` is undecided, as `tsc` types it `any`.
 The rest of this rule is pinned in `glyph-cli/tests/comparison_results.rs`,
 including the hover on a comparison binding.
 
-An arithmetic, bitwise or shift operator's result has a type too (G723,
-record 259). In this rule a number is an `int` or a `number`, and a string is
+An arithmetic, bitwise or shift operator's result has a type too (G723). In this rule a number is an `int` or a `number`, and a string is
 a `string` or a string-literal set; a second name, a `where` refinement and a
 type parameter's bound are read through to what they name.
 
@@ -1555,7 +1552,7 @@ These are false refusals.
 ### Glyph refuses by its own rule where `tsc` reads `any`
 
 Two refusals stay where `tsc` accepts, because each is a Glyph rule about
-something the undecided type does not change (record 251). `tsc` accepts
+something the undecided type does not change (D45). `tsc` accepts
 only because `any | null` is `any`.
 
 D45: a plain-dot read through a `Nullable` is E0235, whatever its inner
@@ -1642,7 +1639,7 @@ pub fn pick(sd: Seed, s: Nullable<string>) -> number {
 
 ### Glyph refuses by its own rule where `tsc` reads `number`
 
-Two Glyph-only rules reach through an `int` result (record 259). `let r =
+Two Glyph-only rules reach through an `int` result (G723). `let r =
 a + 1` with `a: int` is an `int`, so a non-whole literal written into it is
 refused by D31's exception 2:
 
@@ -1677,7 +1674,7 @@ pub fn counts(i: int) -> number {
 Glyph: E0204, "expected `Record<number, number>`, found `Record<int,
 number>`". `tsc`: accepts.
 
-Two refusals that keep an `int` where `tsc` reads `number` (record 260): a
+Two refusals that keep an `int` where `tsc` reads `number`: a
 generic call binds `int` from a declared `int` beside a literal (D92), and a
 `const` holding a declared `int` keeps it inside a literal (D31):
 
@@ -1749,7 +1746,7 @@ The run fails on two things:
   decision. E0200 and E0218 count there only when Glyph's type for the call
   equals `tsc`'s, or, for E0218, when hover on the call is undecided and
   `tsc`'s own type for the call is not a set of string literals the arms
-  name in full (record 251).
+  name in full.
 - a decided disagreement: Glyph accepts with a decided type, and `tsc`
   refuses. A miss is allowed only when hover on the call shows an undecided
   type, which is the binder saying it does not know. A hover that shows the
@@ -1768,7 +1765,7 @@ shipped binder rule reverted and require the seeded run to fail, so the gate
 is shown to see a regression. `--seed` and `--count` run longer locally, and
 `--only N` prints one program with both verdicts.
 
-A second population holds `int` against `number` (record 254):
+A second population holds `int` against `number` (D31):
 `--population int`, the CI step "Check int against tsc on generated
 programs", with its own seed (254), count and `known_int` rows. Its values
 are an `int` returned by a call, the literals `1`, `-1` and `3.0`, and a
@@ -1780,11 +1777,11 @@ allowlist row admits a refusal there, `Record<int, V>` against
 `--control g395` removes the relation's arm that lets `int` and `number`
 stand for each other in a value position, and the seeded run must then fail.
 The key rule itself has no control: a compiler without it accepts what `tsc`
-accepts, so no generated program can show it gone. Unit tests and record
-254's probes hold it, and the non-whole-literal refusal (G752), which is not
+accepts, so no generated program can show it gone. Unit tests and hand-written
+probes hold it, and the non-whole-literal refusal (G752), which is not
 an inference rule, is held by unit tests alone. The population also gives an array or record literal holding an integer
 literal to a generic and writes `0.5` into the result, which must be
-accepted (record 255), and binds whole initializers in record 257's shapes
+accepted, and binds whole initializers in these shapes
 (rows of records that differ in a string field, a declared `int` beside a
 literal, `match` arms of literals with a block arm, a `match` inside a
 literal) and writes into them. The binding probe cannot tell `{ n: int }` from `tsc`'s
@@ -1792,7 +1789,7 @@ literal) and writes into them. The binding probe cannot tell `{ n: int }` from `
 rest of that rule.
 
 About one in ten of the population's remaining programs comes from a fourth
-stream, the arithmetic of record 259: an operator expression over `I`, `1`,
+stream, the arithmetic of G723: an operator expression over `I`, `1`,
 `-1`, `3.0`, `N` and a declared `string` `S`, with `+ - * / % |` and unary
 `-` and `~`, nested at most two deep, a string only under `+`. It stands as a whole
 initializer (bare, in an object or array literal, in `match` arms, in a block

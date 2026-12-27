@@ -14064,6 +14064,8 @@ and is the owner's to confirm.
   catalogue fix says "add it to the type". The stored probe checks the
   call-receiver, `Option<?>` and catalogue faces.*
 
+  *Reproduced against 0.1.269 (the stored probe): the call-receiver help is still `match parse(...) { ... }` and mentions `Nullable`, a type parameter still prints `Option<?>` and `Nullable<?>`, and the catalogue fix in `glyph llms --full` (where the full reference moved in 0.1.258) still reads "Fix the field name / add it to the type".*
+
 - **G347. [FIXED] A generic record's own fields get no runtime check.** With `type
   Page<T> = { items: Array<T>, h: H }` and `H = extern_ts(...)`,
   `json.parse<Page<User>>`, `Page.parse<User>(v)`, a record field typed

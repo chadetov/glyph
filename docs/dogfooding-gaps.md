@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-724 entries, 525 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+724 entries, 526 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -23807,7 +23807,7 @@ and is the owner's to confirm.
   (the dev build); `--entity pay::Paid` prints `{"character":16,"line":9}`
   and `{"character":17,"line":9}`.*
 
-- **G862. `check_i18n` flags a translation only when it is empty or its page is
+- **G862. [FIXED] `check_i18n` flags a translation only when it is empty or its page is
   behind, so a filled front-matter string whose English changed stays
   stale.** A front-matter segment (`title`, `description`, `prev.*`,
   `next.*`, `ns.*`) has a fixed id, so `i18n_extract.py` writes the new
@@ -23825,6 +23825,17 @@ and is the owner's to confirm.
   pillar pages kept the old order for many releases: in every language the
   abstraction page said "fourth pillar" and the diff-stability page "third",
   and their previous and next links pointed at the old neighbours.*
+
+  Fixed in 0.1.265. When `i18n_extract.py` keeps a translation under an id
+  whose English changed, it records `en_hash`, the hash of the English the
+  translation was made from. `check_i18n.py --strict` fails a filled segment
+  whose `en_hash` is not the hash of its English, and without `--strict` it
+  reports it, until the translation is redone and `en_hash` removed. A
+  segment with no `en_hash` was translated from the English beside it. The
+  current tree passes, and the history check above, rerun, finds no filled
+  segment whose English moved since its translation last changed; on the
+  tree before the 0.1.264 corrections it finds 95. `scripts/test_i18n_source_hash.py`
+  covers the merge and both modes of the check.
 
 - **G863. [FIXED] An MCP tool resolves a relative path against the directory
   the server started in, not the project root its schema names.** Every

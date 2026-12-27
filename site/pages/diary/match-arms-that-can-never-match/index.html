@@ -569,7 +569,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">field.glyph</span>
-<pre data-check="expect-error TS2339">module main
+<pre data-check="expect-error E0210">module main
 
 type Shape = Circle(number) | Empty
 
@@ -603,6 +603,10 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           We find these families the way we found this one: programs where the two tools give
           different answers. Each family gets its own rule, measured against <code>tsc</code>
           on the same programs.
+        </p>
+        <p>
+          Since 0.1.276, Glyph refuses that read itself, as E0210: a tagged union has no
+          members, and a <code>match</code> reads its variants.
         </p>
       </div>
 

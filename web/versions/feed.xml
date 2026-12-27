@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.271 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.271/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.271</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.271 accepts a literal record field inside Err(...) in a generic Result slot again, and checks async lambda returns the way tsc does.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.270 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.270/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.270</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.242</id>
     <updated>2026-12-23T00:00:00Z</updated>
     <summary>Glyph 0.1.242 refuses == and != between two types no value can share, such as an id record against a string, which TypeScript misses.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.241 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.241/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.241</id>
-    <updated>2026-12-23T00:00:00Z</updated>
-    <summary>Glyph 0.1.241 types what map and map_err return on a Result, so the value after ? is checked and found by references and hover.</summary>
   </entry>
 </feed>

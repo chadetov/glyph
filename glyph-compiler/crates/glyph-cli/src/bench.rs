@@ -94,8 +94,11 @@ pub fn run_benchmarks(src: &Path) -> Result<BenchReport, BenchError> {
         return Ok(report);
     }
 
-    // Build the project into a throwaway out dir (unique per process).
-    let out = std::env::temp_dir().join(format!("glyph-bench-{}", std::process::id()));
+    // Build the project into a throwaway out dir, unique per call: the process
+    // id and a counter, so two calls in one process never share it.
+    static BENCH_COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = BENCH_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let out = std::env::temp_dir().join(format!("glyph-bench-{}-{n}", std::process::id()));
     let _ = std::fs::remove_dir_all(&out);
     let build = build_project_inner(src, &out, false)
         .map_err(|e| BenchError::Io(format!("build: {e}")))?;

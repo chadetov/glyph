@@ -24527,7 +24527,8 @@ and is the owner's to confirm.
   anything already at the path. `scripts/check_temp_dirs.py`, run in CI and
   by `check_release.py`, refuses a path built from the process id without the
   time anywhere in the crates. Eight per-call directories of the shipped
-  compiler, each cleared before use, are listed in it by name.
+  compiler, each named by the process id and a counter so it is unique per
+  call, and cleared before use, are listed in it by name.
 
 - **G878. An async lambda returning a value passes where `async fn() -> void`
   is declared.** `let v: async fn() -> void = async fn() { 5 }` passes

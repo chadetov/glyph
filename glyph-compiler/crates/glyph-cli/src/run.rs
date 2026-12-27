@@ -293,7 +293,13 @@ pub fn run_file(
         .map(|fp| located_fingerprint(&fp, src));
     let out = match &fingerprint {
         Some(fp) => std::env::temp_dir().join("glyph-run-cache").join(fp),
-        None => std::env::temp_dir().join(format!("glyph-run-{stem}-{}", std::process::id())),
+        // Unique per call: the process id and a counter, so two runs in one
+        // process never build into one directory.
+        None => std::env::temp_dir().join(format!(
+            "glyph-run-{stem}-{}-{}",
+            std::process::id(),
+            STAGING_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        )),
     };
     let tsc_marker = out.join(".glyph-tsc-ok");
     // Cache validity is signalled by a marker written only after a build runs to

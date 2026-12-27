@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-748 entries, 549 are fixed, 20 are partly fixed, 21 are decided or resolved, and
-158 are open. G144, the D28 boundary cast that never reached the returns a
+750 entries, 549 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25226,6 +25226,38 @@ and is the owner's to confirm.
 
   The `eq-overlap` invariant (E0270 exactly where `glyph_assignable` fails
   both ways) holds over ten new comparisons.
+
+- **G888. A tagged union fits a structural record type with a required
+  field.** With `interface HasTag { tag: string }`, `fn read_tag(h: HasTag)`
+  and `fn read_inline(h: { tag: string })`, `read_tag(s)` with `s: Shape`
+  (`type Shape = Circle(number) | Empty`) and `read_inline(Some(1))` pass
+  `check --no-tsc` and full `check`. `tsc` accepts both, because every
+  variant object it is given has a `tag`. A tagged union has no members
+  (D18, G731), so it cannot hold a field a structural type requires: the
+  relation lets the encoding back in where member access no longer does.
+  The rule: a tagged union, `Option` and `Result` included, never fits a
+  structural record type or interface with a required field. A refusal
+  only Glyph makes. D49 already refuses the reverse pairing. Found while
+  scoping G731.
+
+  *Reproduced against 0.1.275 (the published package) and 0.1.276 (the dev
+  build): the program in `tests/gap-probes/G888` exits 0 under `check
+  --no-tsc` and full `check`.*
+
+- **G889. A string-literal index read of a field the record does not
+  declare passes without `tsc`.** With `type Rec = { name: string, n:
+  number }` and `type Shape = Circle(number) | Empty`, `r["zz"]` on a `Rec`
+  and `s["n"]` on a `Shape` pass `check --no-tsc`. Full `check` refuses
+  both: `[TS7053] Element implicitly has an 'any' type because expression
+  of type '"zz"' can't be used to index type 'Rec'`, and the same for
+  `"n"` on `Shape`. The rule: an index read with a string literal on a
+  record whose fields do not include that literal is E0210, and on a
+  tagged union it is E0210 (a union has no members, G731). A `Record<K,
+  V>` map keeps its own rule. Found while scoping G731.
+
+  *Reproduced against 0.1.275 (the published package) and 0.1.276 (the dev
+  build): the program in `tests/gap-probes/G889` exits 0 under `check
+  --no-tsc` and 1 under full `check` with the two TS7053.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

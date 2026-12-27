@@ -515,7 +515,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">some.glyph</span>
-<pre data-check="expect-error TS2678">module main
+<pre data-check="expect-error E0274">module main
 
 pub fn label(o: Option&lt;number&gt;) -&gt; string {
   return match o {
@@ -552,6 +552,14 @@ glyph check: 1 error(s) across 1 module(s)</pre>
           the arm <code>Circle("a")</code> passes <code>--no-tsc</code> on 0.1.272, and full
           <code>check</code> gives the same TS2678. Nested positions are the open half of gap
           G729.
+        </p>
+        <p>
+          <em>Update, 0.1.275.</em> Nested positions are judged now. <code>Some("a")</code>
+          above and <code>Circle("a")</code> are E0274 under <code>--no-tsc</code>, "the pattern
+          <code>"a"</code> can never match a value of type <code>number</code>", and so is
+          <code>{ name: 1, n }</code> over a record whose <code>name</code> is a
+          <code>string</code>. A string outside a string-literal union inside an arm is E0220,
+          as it is at the top. G729 is closed.
         </p>
         <p>
           Glyph does not refuse everything TypeScript refuses. Other families of refusals are

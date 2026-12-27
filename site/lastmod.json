@@ -176,7 +176,7 @@
   "/diary/inferring-type-arguments-in-tsc-order/": {"date": "2026-12-27", "hash": "24fe94d7742f330c"},
   "/diary/int-map-keys-and-written-literals/": {"date": "2026-12-20", "hash": "86c76e20a4c60d05"},
   "/diary/line-start-paren-and-bracket/": {"date": "2026-12-23", "hash": "d054d00f8037d660"},
-  "/diary/match-arms-that-can-never-match/": {"date": "2026-12-27", "hash": "7668bfd95c7be85e"},
+  "/diary/match-arms-that-can-never-match/": {"date": "2026-12-27", "hash": "533aad66f8412ead"},
   "/diary/react-19-context-and-custom-hooks/": {"date": "2026-12-18", "hash": "fb51a6f47144e0ac"},
   "/diary/truthiness-and-bool-conditions/": {"date": "2026-12-20", "hash": "b4f81e8af1313de5"},
   "/diary/typed-defaults-for-nullish-coalescing/": {"date": "2026-12-23", "hash": "b3ef05f12c4ae8eb"},

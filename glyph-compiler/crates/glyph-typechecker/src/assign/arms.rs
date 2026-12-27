@@ -20,6 +20,13 @@
 //! own did-you-mean. The union reached through a `Nullable` is held to the
 //! same rule here, since the coverage path reads only a bare union.
 //!
+//! A variant head (`Circle`, `Circle(k)`, `Shape.Circle`) is refused when
+//! the scrutinee's type, read through a `Nullable`, is decided at its top and
+//! is not a tagged union: D9 reads the head as a variant of the scrutinee's
+//! own union, and a record, an array or a primitive has none. `tsc` refuses
+//! the emitted `.tag` read (TS2339), except over a record that happens to
+//! have `tag` and `value` fields, which is refused here alone (class b).
+//!
 //! Not judged: a scrutinee the checker does not type, `unknown`, a type
 //! parameter and a pending value, exactly what E0270 leaves alone. A `match`
 //! with a refused arm gets no coverage error, so the one mistake is reported
@@ -27,7 +34,7 @@
 
 use glyph_ast::{LiteralPattern, MatchArm, Pattern};
 
-use super::{nearest_name, number_literal_primitive, split_type_app, Assigner};
+use super::{nearest_name, number_literal_primitive, split_type_app, Assigner, ImportedTypeVisibility};
 use crate::ty::{ty_display, Primitive, Ty};
 use crate::{DiagnosticDecl, TypeError};
 
@@ -38,9 +45,26 @@ impl Assigner<'_> {
     /// reads to leave coverage uncounted.
     pub(super) fn judge_impossible_arms(&mut self, decided: &Ty, arms: &[MatchArm]) -> bool {
         let scrutinee = self.coverage_end(decided);
-        let shown = ty_display(decided);
+        let shown = crate::display_ty(decided);
         let mut refused = false;
+        let not_a_union = self.not_a_union(&scrutinee);
         for arm in arms {
+            if let Some(head) = variant_head(&arm.pattern) {
+                // A head that names nothing is the resolver's E0103 already:
+                // one mistake, one diagnostic.
+                let resolved = self.resolved.resolutions.get(arm.pattern.span()).is_some();
+                if not_a_union && resolved {
+                    refused = true;
+                    self.errors.push(TypeError::ImpossibleArm {
+                        arm: head,
+                        scrutinee: shown.clone(),
+                        variant: true,
+                        cause: self.scrutinee_decl(&scrutinee),
+                        span: arm.pattern.span(),
+                    });
+                }
+                continue;
+            }
             let Pattern::Literal { value, span } = &arm.pattern else {
                 continue;
             };
@@ -66,6 +90,29 @@ impl Assigner<'_> {
             }
         }
         refused
+    }
+
+    /// Whether a variant head can never match `scrutinee`: its type is
+    /// decided at the top, read through a `Nullable` (D45), and is not a
+    /// tagged union. Only the top decides, since no array, record or
+    /// primitive is a union whatever its parts are. A type from a module this
+    /// compile cannot read is not judged.
+    fn not_a_union(&self, scrutinee: &Ty) -> bool {
+        let inner = self.nullable_inner(scrutinee).unwrap_or_else(|| scrutinee.clone());
+        if !matches!(self.imported_type_visibility(&inner), ImportedTypeVisibility::Visible) {
+            return false;
+        }
+        if self.required_variants(&inner).is_some() {
+            return false;
+        }
+        let top = self.expand_transparent(&inner);
+        if self.required_variants(&top).is_some() {
+            return false;
+        }
+        !matches!(
+            top,
+            Ty::Unknown | Ty::UnknownTop | Ty::Param { .. } | Ty::Pending(_) | Ty::Never | Ty::Union { .. }
+        )
     }
 
     /// G305 through a `Nullable`: a string literal over `Nullable<U>`, where
@@ -105,6 +152,19 @@ impl Assigner<'_> {
             Ty::Named { .. } if self.local_type_decl(base).is_some() => self.string_literal_union_ref(base),
             _ => None,
         }
+    }
+}
+
+/// A variant head as written (`Circle`, `Shape.Circle`), when `pattern` is
+/// one: a constructor pattern, or a bare PascalCase name, which D9 reads as a
+/// variant reference and never as a binding.
+fn variant_head(pattern: &Pattern) -> Option<String> {
+    match pattern {
+        Pattern::Constructor { path, .. } => {
+            Some(path.iter().map(|s| s.as_ref()).collect::<Vec<&str>>().join("."))
+        }
+        Pattern::Ident { name, .. } if name.starts_with(|c: char| c.is_ascii_uppercase()) => Some(name.to_string()),
+        _ => None,
     }
 }
 
@@ -235,6 +295,63 @@ mod tests {
         assert_eq!(codes, ["E0274", "E0274"]);
         let codes2 = crate::assign::arms::tests::codes("pub fn f(x: Rec) -> number { return match x { \"a\" => 0, } }");
         assert_eq!(codes2, ["E0274"]);
+    }
+
+    /// The variant half of the refuse matrix: a variant head, bare or with a
+    /// payload, over a decided scrutinee that is not a tagged union. `Tagged`
+    /// has the fields the emitted `.tag` read needs, so `tsc` accepts it; D9
+    /// refuses it (class b).
+    #[test]
+    fn variant_heads_over_a_scrutinee_that_is_not_a_union_are_refused() {
+        let cases = [
+            ("Rec", "Circle(k) => k, Empty => 1,", 2),
+            ("Rec", "Circle(k) => k, else => 1,", 1),
+            ("Array<string>", "Circle(k) => k, else => 1,", 1),
+            ("Array<string>", "Circle(k) => k, Empty => 1,", 2),
+            ("Array<unknown>", "Circle(k) => k, else => 1,", 1),
+            ("Mode", "Circle(k) => k, else => 1,", 1),
+            ("Mode", "Circle(k) => k, Empty => 1,", 2),
+            ("number", "Circle(k) => k, else => 1,", 1),
+            ("string", "Empty => 0, else => 1,", 1),
+            ("bool", "Circle(k) => k, else => 1,", 1),
+            ("Nullable<Rec>", "Circle(k) => k, else => 1,", 1),
+            ("Tagged", "Circle(k) => k, Empty => 1,", 2),
+            ("Tagged", "Shape.Empty => 0, else => 1,", 1),
+        ];
+        for (ty, arms, want) in cases {
+            let body = format!("type Tagged = {{ tag: string, value: number, }}\npub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            let errs = errors_of(&body);
+            let got: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+            assert_eq!(got, vec!["E0274"; want], "{ty} with {arms}: {errs:?}");
+        }
+        let errs = errors_of("pub fn f(x: Rec) -> number { return match x { Circle(k) => k, else => 1, } }");
+        assert_eq!(
+            errs[0].to_string(),
+            "the arm `Circle` can never match a value of type `Rec`, which is not a tagged union"
+        );
+    }
+
+    /// Variant heads over a union, an undecided scrutinee or a binding draw
+    /// nothing new.
+    #[test]
+    fn variant_heads_over_a_union_or_an_undecided_scrutinee_are_not_judged() {
+        let cases = [
+            ("Shape", "Circle(k) => k, Empty => 1,"),
+            ("Nullable<Shape>", "Circle(k) => k, Empty => 1, else => 2,"),
+            ("Option<number>", "Some(k) => k, None => 1,"),
+            ("unknown", "x => 1,"),
+            ("Rec", "r => 1,"),
+        ];
+        for (ty, arms) in cases {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            let errs = errors_of(&body);
+            assert!(errs.iter().all(|e| e.code() != "E0274"), "{ty} with {arms}: {errs:?}");
+        }
+        let generic = codes("pub fn f<T>(x: T) -> number { return match x { Circle(k) => k, else => 1, } }");
+        assert!(!generic.contains(&"E0274"), "{generic:?}");
+        // A head no union in scope declares is the resolver's E0103 alone.
+        let unresolved = codes("pub fn f(x: Rec) -> number { return match x { Square(k) => k, else => 1, } }");
+        assert!(!unresolved.contains(&"E0274"), "{unresolved:?}");
     }
 
     /// G305 through a `Nullable`: `"c"` over `Nullable<Mode>` is E0220 with

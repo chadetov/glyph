@@ -1992,14 +1992,21 @@ pub fn explain(code: &str) -> Option<&'static str> {
             A literal arm compares the scrutinee with its literal (D9). When \
             the scrutinee's type is decided and no value of it is ever equal \
             to the literal, by the rule E0270 applies to `==`, the arm never \
-            runs and is refused (G729):\n\n\
+            runs and is refused (G729). A variant head is refused over a \
+            scrutinee that is not a tagged union, since D9 reads it as a \
+            variant of the scrutinee's own union:\n\n\
             type Rec = { name: string, n: number, }\n\
+            type Shape = Circle(int) | Empty\n\
             fn f(r: Rec) -> int { return match r { \"a\" => 0, else => 1, } }      // E0274\n\
             fn g(s: string) -> int { return match s { 1 => 0, else => 1, } }      // E0274\n\
             fn h(n: number) -> int { return match n { true => 0, false => 1, } }  // E0274\n\
+            fn v(r: Rec) -> int { return match r { Circle(k) => k, else => 0, } }  // E0274\n\
             fn k(s: string) -> int { return match s { \"a\" => 0, else => 1, } }  // accepted\n\n\
             `tsc` refuses the same arms (TS2678, or TS2559 for a record whose \
-            fields are all optional). A `Nullable<T>` is judged as `T` or \
+            fields are all optional, and TS2339 on the `.tag` read a variant \
+            arm compiles to). A record with `tag` and `value` fields matched \
+            with variant heads is refused too, though `tsc` accepts its \
+            emitted read. A `Nullable<T>` is judged as `T` or \
             null (D45), and a string literal outside a string-literal union \
             stays E0220, with its did-you-mean. Not judged: `unknown`, an \
             untyped value, a type parameter, and `{}`, which \
@@ -3401,7 +3408,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0274",
         phase: "typechecker",
-        meaning: "A `match` arm that can never match the scrutinee, whose type is decided (G729, D9): a literal arm no value of the type is ever equal to, by the rule E0270 applies to `==` (`\"a\"` over a record or an array, `1` over a `string`, `true` over a string-literal union). `tsc` refuses the same arms (TS2678, TS2559). A `Nullable<T>` is judged as `T` or null (D45). A string literal outside a string-literal union stays E0220. `unknown`, an untyped value, a type parameter and `{}` are not judged. Its `next` is the `glyph_symbol` query for the scrutinee's type, when that type is a declaration",
+        meaning: "A `match` arm that can never match the scrutinee, whose type is decided (G729, D9): a literal arm no value of the type is ever equal to, by the rule E0270 applies to `==` (`\"a\"` over a record or an array, `1` over a `string`, `true` over a string-literal union), or a variant head over a scrutinee that is not a tagged union (`Circle(k)` over a record, an array or a primitive). `tsc` refuses the same arms (TS2678, TS2559, and TS2339 on the emitted `.tag` read), apart from a variant head over a record that has `tag` and `value` fields, which Glyph alone refuses. A `Nullable<T>` is judged as `T` or null (D45). A string literal outside a string-literal union stays E0220. `unknown`, an untyped value, a type parameter and `{}` are not judged. Its `next` is the `glyph_symbol` query for the scrutinee's type, when that type is a declaration",
         fix: "Write arms of the scrutinee's own type, or match the part of the value the arm is about",
     },
     // ----- emitter (E03xx) -----

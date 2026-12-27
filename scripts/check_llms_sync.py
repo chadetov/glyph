@@ -28,8 +28,8 @@ the binary, and `--write` cannot repair any of them:
 
 - `glyph llms --full` is `AGENTS.md` byte for byte, so the full reference the
   binary ships is the one in the tree;
-- `glyph llms` has filled in the core guide's generated part, the topic
-  names, and is under the size the guide exists to keep;
+- `glyph llms` has filled in the core guide's generated part, the pointer to
+  the topic list, and is under the size the guide exists to keep;
 - every diagnostic code the core guide names is a code in the catalogue.
 """
 

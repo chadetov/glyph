@@ -412,7 +412,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>Bu sayfa bir çeviridir. Referans alınan sürüm İngilizce sürümdür. <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28tr%29%3A+%2Ftr%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Ftr%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">Çeviriyle ilgili bir sorun bildir</a></p>
-      <p class="i18n-stale">Bu çeviri Glyph 0.1.269 sürümünü anlatıyor; güncel olan İngilizce sayfadır. <a href="/agents/" hreflang="en" data-lang="en">Güncel İngilizce sürümü oku</a></p>
     </div>
     <script>
       (function () {
@@ -434,7 +433,7 @@
       <h1 class="q-title">Derleyicinin ajanlara yönelik arayüzü</h1>
 
       <p class="short-answer">
-        Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on sekiz araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. <code>glyph llms</code> ise hangisinin ne zaman sorulacağını anlatan kısa bir rehber yazdırır.
+        Bir ajan Glyph derleyicisine bir sembolün ne olduğunu, bir düzenlemenin neyi bozacağını ve bir build'in neden başarısız olduğunu sorabilir ve JSON olarak yanıt alır. <code>glyph mcp</code>, stdio üzerinden on sekiz araç sunar; her biri aynı zamanda bir <code>glyph query</code> fiilidir. Varsayılan olarak altısını listeler ve geri kalanlara <code>glyph_query</code> üzerinden ulaşır. <code>glyph llms</code> ise iş akışını anlatan kısa bir rehber yazdırır.
       </p>
 
       <div class="detail">
@@ -660,7 +659,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">Dili çevrimdışı okumak<a class="h-anchor" href="#reading-the-language-offline" aria-label="Bu bölümün bağlantısı">#</a></h2>
         <p>
-          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, her aracın ne zaman kullanılacağı, en çok takılınan kurallar ve sık görülen hatalar. Kısadır, çünkü harness'lar onu her turda ajanın bağlamına koyar. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 104 diagnostic kodu, 25 prelude ismi, 371 export içeren 42 stdlib modülü, 85 dil kararı ve on sekiz araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
+          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, tek sayfada dil ve sık görülen hatalar. 8 KB'nin altındadır, çünkü harness'lar onu her turda ajanın bağlamına koyar; araçları da kendi şemalarına bırakır. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 104 diagnostic kodu, 25 prelude ismi, 371 export içeren 42 stdlib modülü, 85 dil kararı ve on sekiz araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
       </div>
 

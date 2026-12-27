@@ -1,7 +1,7 @@
 ---
 title: เอกสารที่เอเจนต์อ่านถูก generate ขึ้นมาหรือเปล่า? · Glyph
 description: glyph llms --json emit diagnostic, prelude, signature ของ stdlib และ decision ของภาษา ออกมาจากตารางของคอมไพเลอร์เอง มันจึงเพี้ยนไม่ได้
-source_hash: b599fa9a1efae049
+source_hash: e8af12b83df5c17a
 prev: /answers/repair-protocol/ | &larr; ก่อนหน้า | เมื่อ build ล้มเหลว คอมไพเลอร์บอกเอเจนต์ไหมว่าต้องแก้อย่างไร?
 next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเจนต์ import ไลบรารีตัวดิบได้ไหม ในเมื่อเรามี wrapper ของมันอยู่แล้ว?
 ---
@@ -177,7 +177,7 @@ next: /answers/banned-imports/ | ถัดไป &rarr; | ห้ามเอเ�
 
       <h2 class="ak-h" id="what-it-costs-to-hand-over-and-what-it-stopped-costing">ต้นทุนของการส่งมอบ และสิ่งที่ไม่ต้องจ่ายอีกแล้ว<a class="ak-anchor" href="#what-it-costs-to-hand-over-and-what-it-stopped-costing" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        เครื่องมือ MCP สิบเอ็ดตัวเคยแบกคู่มือทั้งหมดไว้ใน reply ของ <code>tools/list</code> ซึ่งทุก session จ่ายตอนเชื่อมต่อ: คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ ต่อมาเครื่องมือสิบเอ็ดตัวเดิมแบก 8,627 ใน reply ขนาด 20,386 ไบต์ และวันนี้เครื่องมือสิบแปดตัวรวมเป็น 22,540 ไบต์
+        เครื่องมือ MCP สิบเอ็ดตัวเคยแบกคู่มือทั้งหมดไว้ใน reply ของ <code>tools/list</code> ซึ่งทุก session จ่ายตอนเชื่อมต่อ: คำอธิบาย 31,446 ไบต์ ใน reply ขนาด 45,509 ไบต์ ต่อมาเครื่องมือสิบเอ็ดตัวเดิมแบก 8,627 ใน reply ขนาด 20,386 ไบต์ ตั้งแต่ 0.1.270 เซิร์ฟเวอร์แสดงหกเครื่องมือโดยค่าเริ่มต้น ใน reply ขนาด 7,509 ไบต์ และเข้าถึงอีกสิบสองตัวผ่าน <code>glyph_query</code> ส่วนเมื่อใช้ <code>--all-tools</code> เครื่องมือสิบแปดตัวรวมเป็น 23,609 ไบต์
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>ไม่มีอะไรถูกลบ ข้อความเดิมถูกเก็บไว้ตรงตัว ใช้ชื่อเครื่องมือเป็น key และเผยแพร่ภายใน <code>glyph llms --json</code> ข้อตกลงที่คุณต้องใช้ตอนเรียกจึงอยู่ในคำอธิบาย และส่วนที่เหลืออยู่ห่างไปหนึ่งคำสั่ง</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">เทสต์ที่ยึดจำนวนไว้</span></summary><div class="body">

@@ -1,7 +1,7 @@
 ---
 title: 智能体读的文档是生成的吗？ · Glyph
 description: glyph llms --json 从编译器自己的表中输出诊断、prelude、标准库签名和语言决策，所以它们不会与编译器产生偏差。
-source_hash: b599fa9a1efae049
+source_hash: e8af12b83df5c17a
 prev: /answers/repair-protocol/ | &larr; 上一篇 | 构建失败时，编译器会告诉智能体怎么修吗？
 next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，能阻止智能体直接导入原始库吗？
 ---
@@ -177,7 +177,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
 
       <h2 class="ak-h" id="what-it-costs-to-hand-over-and-what-it-stopped-costing">交付它的成本，以及省下的成本<a class="ak-anchor" href="#what-it-costs-to-hand-over-and-what-it-stopped-costing" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        十一个 MCP 工具以前把整份手册都放在 <code>tools/list</code> 回复中，而每个会话在连接时都要为它付出代价：45,509 字节的回复中有 31,446 字节是描述。之后同样十一个工具在 20,386 字节的回复中描述占 8,627 字节，如今十八个工具共 22,540 字节。
+        十一个 MCP 工具以前把整份手册都放在 <code>tools/list</code> 回复中，而每个会话在连接时都要为它付出代价：45,509 字节的回复中有 31,446 字节是描述。之后同样十一个工具在 20,386 字节的回复中描述占 8,627 字节。从 0.1.270 起，服务器默认只列出六个工具，回复为 7,509 字节，其余十二个通过 <code>glyph_query</code> 调用；使用 <code>--all-tools</code> 时，十八个工具共 23,609 字节。
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>什么都没有删。以前的文字原样保留，按工具名索引，发布在 <code>glyph llms --json</code> 中，所以调用时需要的约定在描述里，其余部分只需一条命令就能拿到。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">保证数量正确的测试</span></summary><div class="body">

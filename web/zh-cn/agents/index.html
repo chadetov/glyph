@@ -416,7 +416,6 @@
     </div>
     <div class="i18n-note" role="note">
       <p>本页是译文，以英文版为准。 <a href="https://github.com/chadetov/glyph/issues/new?title=Translation+%28zh-cn%29%3A+%2Fzh-cn%2Fagents%2F&amp;body=Page%3A+https%3A%2F%2Fglyphlang.io%2Fzh-cn%2Fagents%2F%0AEnglish%3A+https%3A%2F%2Fglyphlang.io%2Fagents%2F%0A%0AWhat+is+wrong%3A%0A">报告翻译问题</a></p>
-      <p class="i18n-stale">本译文描述的是 Glyph 0.1.269；英文页面为最新版本。 <a href="/agents/" hreflang="en" data-lang="en">阅读最新的英文版</a></p>
     </div>
     <script>
       (function () {
@@ -438,7 +437,7 @@
       <h1 class="q-title">编译器面向智能体的接口</h1>
 
       <p class="short-answer">
-        智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十八个工具，每个工具同时也是一个 <code>glyph query</code> 子命令；<code>glyph llms</code> 打印一份简短的指南，说明什么时候该问哪个工具。
+        智能体可以问 Glyph 编译器：某个符号是什么，一次编辑会破坏什么，构建为什么失败，并得到 JSON 结果。<code>glyph mcp</code> 通过 stdio 提供十八个工具，每个工具同时也是一个 <code>glyph query</code> 子命令。默认只列出六个，其余的通过 <code>glyph_query</code> 调用；<code>glyph llms</code> 打印一份简短的工作流程指南。
       </p>
 
       <div class="detail">
@@ -664,7 +663,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">离线阅读语言<a class="h-anchor" href="#reading-the-language-offline" aria-label="链接到本节">#</a></h2>
         <p>
-          <code>glyph llms</code> 打印核心指南：怎么工作、什么时候用哪个工具、最容易出错的规则，以及常见错误。它写得很短，因为工具链会在每一轮都把它放进智能体的上下文。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：104 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
+          <code>glyph llms</code> 打印核心指南：怎么工作、一页纸讲完的语言，以及常见错误。它不到 8 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：104 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
         </p>
       </div>
 

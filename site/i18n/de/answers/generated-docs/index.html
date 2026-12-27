@@ -1,7 +1,7 @@
 ---
 title: Wird die Dokumentation, die mein Agent liest, generiert? · Glyph
 description: glyph llms --json gibt die Diagnosen, das Prelude, die Stdlib-Signaturen und die Sprachentscheidungen aus den eigenen Tabellen des Compilers aus, also können sie nicht veralten.
-source_hash: b599fa9a1efae049
+source_hash: e8af12b83df5c17a
 prev: /answers/repair-protocol/ | &larr; Zurück | Wenn der Build fehlschlägt, sagt der Compiler meinem Agenten, wie er es behebt?
 next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein Agent die rohe Bibliothek importiert, wenn wir einen Wrapper dafür haben?
 ---
@@ -177,7 +177,7 @@ next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein A
 
       <h2 class="ak-h" id="what-it-costs-to-hand-over-and-what-it-stopped-costing">Was die Übergabe kostet, und was sie nicht mehr kostet<a class="ak-anchor" href="#what-it-costs-to-hand-over-and-what-it-stopped-costing" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Die elf MCP-Tools trugen früher ihr ganzes Handbuch in der Antwort auf <code>tools/list</code>, die jede Session beim Verbinden bezahlt: 31.446 Bytes Beschreibung in einer Antwort von 45.509 Bytes. Dieselben elf Tools trugen danach 8.627 in einer Antwort von 20.386 Bytes, und heute kommen achtzehn Tools auf 22.540 Bytes.
+        Die elf MCP-Tools trugen früher ihr ganzes Handbuch in der Antwort auf <code>tools/list</code>, die jede Session beim Verbinden bezahlt: 31.446 Bytes Beschreibung in einer Antwort von 45.509 Bytes. Dieselben elf Tools trugen danach 8.627 in einer Antwort von 20.386 Bytes. Seit 0.1.270 listet der Server standardmäßig sechs Tools, in einer Antwort von 7.509 Bytes, und erreicht die anderen zwölf über <code>glyph_query</code>; mit <code>--all-tools</code> kommen achtzehn Tools auf 23.609 Bytes.
       </p>
       <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>Nichts wurde gelöscht. Der bisherige Text wird wörtlich aufbewahrt, nach Toolnamen geordnet, und in <code>glyph llms --json</code> veröffentlicht. Der Vertrag, den du im Moment des Aufrufs brauchst, steht also in der Beschreibung, und der Rest ist einen Befehl entfernt.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">der Test, der die Zahl festhält</span></summary><div class="body">

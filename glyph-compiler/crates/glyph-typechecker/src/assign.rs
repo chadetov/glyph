@@ -5038,8 +5038,7 @@ impl Assigner<'_> {
                 if let Some((name_span, call)) = split_generic_call(*op, left, right) {
                     self.split_generic_calls.insert((name_span.start, name_span.end), call);
                 }
-                self.walk_expr(left);
-                self.walk_expr(right);
+                self.walk_comparison_operands(*op, left, right);
                 match op {
                     glyph_ast::BinOp::LogicalAnd if self.jsx_child_and == Some(*span) => {
                         self.refuse_jsx_child_and(left, *span);
@@ -14914,6 +14913,41 @@ impl Assigner<'_> {
                 span: r.span,
             }
         });
+    }
+
+    /// Whether `e` is a call of a variant constructor: the prelude's `Some`,
+    /// `Ok` and `Err`, or a program union's, in any spelling
+    /// `constructor_value_ty` reads.
+    fn is_constructor_call(&self, e: &Expr) -> bool {
+        matches!(e, Expr::Call { callee, .. } if self.constructor_value_ty(callee).is_some())
+    }
+
+    /// Walk the operands of a binary operator. For `==` and `!=` with a
+    /// variant-constructor call on one side, the other side is walked first,
+    /// and its decided type is the constructor call's result context (G887,
+    /// G721, G881): `parse_plan("pro") == Ok("pro")` keeps the `"pro"` the
+    /// `Plan` in `Result<Plan, string>` admits, as `tsc` types the call
+    /// against the other operand. Either side may hold the constructor, and
+    /// the context reaches a record literal or a constructor inside it. Two
+    /// constructor operands give each other nothing, and nor does an
+    /// undecided operand.
+    fn walk_comparison_operands(&mut self, op: glyph_ast::BinOp, left: &Expr, right: &Expr) {
+        let comparison = matches!(op, glyph_ast::BinOp::Eq | glyph_ast::BinOp::NotEq);
+        let (ctor, other) = match (comparison, self.is_constructor_call(left), self.is_constructor_call(right)) {
+            (true, true, false) => (left, right),
+            (true, false, true) => (right, left),
+            _ => {
+                self.walk_expr(left);
+                self.walk_expr(right);
+                return;
+            }
+        };
+        self.walk_expr(other);
+        let context = self.compared_ty(other);
+        if !equality::undecided(&self.expand_transparent(&context)) {
+            self.register_result_context(ctor, &context);
+        }
+        self.walk_expr(ctor);
     }
 
     /// The prelude constructor `callee` names, when it is `Some`, `Ok` or

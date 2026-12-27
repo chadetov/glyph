@@ -44,3 +44,13 @@ pub fn h<T>(ys: Array<unknown>, s: string, o: Option<T>, r: { v: T, }, res: Resu
   let d4 = res == 1
   return d1 && d2 && d3 && d4
 }
+
+pub fn q(rm: Result<Mode, string>, om: Option<Mode>) -> bool {
+  let e1 = rm == Ok("read")
+  let e2 = Ok("read") == rm
+  let e3 = rm == Ok("zzz")
+  let e4 = Ok("zzz") != rm
+  let e5 = rm == Ok(1)
+  let e6 = om == Some("write")
+  return e1 && e2 && e3 && e4 && e5 && e6
+}

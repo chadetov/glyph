@@ -3543,6 +3543,11 @@ EQ_SITES = [
     # A constructor is typed since 0.1.255 (G344), so `Some(s)` and
     # `Some("x")` are `Option<string>` operands.
     (29, "Option<UserId>", "Option<string>"), (30, "Option<int>", "Option<string>"),
+    # A constructor operand takes the other operand's type as its result
+    # context (G887), so a literal that type admits stays a literal.
+    (49, "Result<Mode, string>", "Result<\"read\", never>"), (50, "Result<\"read\", never>", "Result<Mode, string>"),
+    (51, "Result<Mode, string>", "Result<\"zzz\", never>"), (52, "Result<\"zzz\", never>", "Result<Mode, string>"),
+    (53, "Result<Mode, string>", "Result<int, never>"), (54, "Option<Mode>", "Option<\"write\">"),
 ]
 
 #: Comparisons with an undecided part, as (line, left, right, refused). An

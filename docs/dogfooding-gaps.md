@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-746 entries, 546 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+747 entries, 547 are fixed, 20 are partly fixed, 21 are decided or resolved, and
 159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -25131,6 +25131,42 @@ and is the owner's to confirm.
   A `////` comment and text inside a `@doc` string are not read. E0405 has
   an `--explain` entry and a negative case. The stored probe is deleted
   with the gap.
+
+- **G887. [FIXED] An `==` operand built with a variant constructor widens
+  its written literals before the comparison, so E0270 refuses a comparison
+  `tsc` accepts.** With `type Plan = "basic" | "pro"` and `fn
+  parse_plan(s: string) -> Result<Plan, string>`, a plain function body
+  holding `parse_plan("pro") == Ok("pro")` is refused under `check` and
+  `check --no-tsc`:
+
+  ```
+  [E0270] Error: typecheck: `parse_plan("pro")` is a `Result<Plan, string>` and `Ok("pro")` is a `Result<string, never>`; no value is both, so `parse_plan("pro") == Ok("pro")` is always false
+  ```
+
+  `tsc` accepts the emitted comparison. The `"pro"` inside `Ok(..)` widened
+  to `string`, as it does where nothing gives the call a context. The same
+  holds for a record literal inside the constructor (`spent() == Err({
+  left: "EUR", right: "USD" })` with `left: Currency`) and for a union of
+  the program's own. Found while building a large application, where 22
+  comparisons of this form sit in examples: of `parse_plan` (3),
+  `parse_method` (4), `parse_refund_reason` (2), `start` (2),
+  `parse_currency`, `decode_currency`, `decode_engine`,
+  `decode_account_open`, `spent_today`, `prepare`, `add`, `sub`, `compare`,
+  `convert` and `quote`.
+
+  *Reproduced against 0.1.275 (the published package): the body above exits
+  1 with the E0270 under both modes.*
+
+  Fixed in 0.1.276. When one operand of `==` or `!=` is a variant-constructor
+  call (`Ok`, `Err`, `Some`, or a union's own constructor, generic or not)
+  and the other operand's type is decided, that type is the call's result
+  context, the rule G721 and G881 give a call where its position declares a
+  type. A written literal keeps its literal type where the context admits
+  it, on either side of the operator, inside a record literal and inside a
+  constructor nested in the call. `parse_plan("pro") == Ok("zz")` and `==
+  Ok(1)` stay E0270, and two constructor operands give each other nothing.
+  The `eq-overlap` invariant (E0270 exactly where `glyph_assignable` fails
+  both ways) holds over six new comparisons.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

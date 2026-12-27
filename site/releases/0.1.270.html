@@ -1,0 +1,54 @@
+---
+version: 0.1.270
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: The MCP server lists six tools by default and reaches the rest through glyph_query, the agent guide is under 8 KB, and plan answers are compact
+title: A smaller MCP tool list and compact answers for agents
+description: Glyph 0.1.270 lists six MCP tools by default and reaches twelve more through one dispatcher, cutting what a session reads at connect from 40 KB to 17 KB.
+related: /mcp/, /agents/, /answers/generated-docs/, /releases/0.1.269/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its compiler runs an MCP server, <code>glyph mcp</code>, that answers an agent's questions about a project. This release makes what that server sends smaller.</p>
+            <p>An MCP client reads the server's tool list when it connects, and keeps it in the model's context for the whole session. Until now that list held all eighteen tools, about 26 KB. By default it now holds six: <code>glyph_map</code>, <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code>, and <code>glyph_query</code>, which runs any of the other twelve by name. The reply is 7,509 bytes.</p>
+<pre><code>module orders
+
+pub type Status =
+  | Pending
+  | Paid
+  | Cancelled
+
+pub fn label(s: Status) -&gt; string {
+  return match s {
+    Pending =&gt; "pending",
+    Paid =&gt; "paid",
+    Cancelled =&gt; "cancelled",
+  }
+}</code></pre>
+<pre><code>$ cat call.jsonl
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"glyph_query","arguments":{"tool":"glyph_variants","arguments":{"path":"src/orders.glyph","name":"Status","proposed_variant":"Refunded"}}}}
+$ glyph mcp &lt; call.jsonl | tail -1 | jq -r '.result.content[0].text' | jq -c '.sites[] | {declaration, state, consequence}'
+{"declaration":"orders::label","state":"exhaustive","consequence":"WILL_FAIL"}</code></pre>
+            <p><code>glyph_query</code> returns exactly what the tool returns when it is called directly. <code>glyph mcp --all-tools</code> lists all eighteen by name, for an editor or a client that wants them. The agent guide that <code>glyph llms</code> prints went from 12,866 bytes to 7,996, because it no longer repeats the tool descriptions the schemas already carry.</p>
+            <p><code>glyph_plan</code> answers compactly by default: each site to edit as a file and line, the edit, the consequence and the query behind it. It ends with <code>next</code>, the <code>glyph_verify</code> call for the files it lists, and <code>glyph_refactor</code> does the same for the files it writes.</p>
+<pre><code>$ glyph query plan --entity orders::Status --change add_variant --variant Refunded | jq -c '.plan[], .next'
+{"at":"src/orders.glyph:3","consequence":null,"edit":"add the variant `Refunded` to `Status`","group":"declaration","source":"symbol"}
+{"at":"src/orders.glyph:9","consequence":"WILL_FAIL","edit":"add an arm for `Refunded`","group":"caller","source":"variants"}
+{"arguments":{"paths":["src/orders.glyph"]},"command":"glyph query verify --path src/orders.glyph","tool":"glyph_verify"}</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>Everything a server sends at connect is paid for on every turn of a session, whether the agent uses it or not. Together the connect-time instructions, the tool list and the guide came to 40,646 bytes, about 10,000 tokens. They are now 17,463 bytes, about 4,400. Tool answers were large too. On a 78-module application a 15-entry plan was 10,093 bytes and is now 3,033. <code>verbose: true</code> still returns every range, reason and source, and the compiler's own checks read that full form. A fixed paragraph each answer repeated about what it guarantees is now stated once, in each tool's manual in <code>glyph llms --json</code>.</p>
+            <p>The <code>next</code> call is there because the check after an edit should be the obvious next step. <code>glyph_verify</code> checks the changed files and every module that imports them, within a second. The project's own validation, such as <code>glyph check</code>, still comes last.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The default server refuses a direct call to one of the twelve tools it does not list, and the refusal names the call that reaches it. An MCP client may only call tools it was shown, and a client set up against an older release reads exactly what to send. The full listing is the eighteen tools as before; <code>glyph_query</code> stays callable there and is not listed, so each mode has one way to reach each tool. <code>glyph query</code> on the command line reaches every tool, unchanged.</p>
+            <p>G877: the compiler's unit tests named 45 temporary directories by process id alone, which a later run could inherit. Each now takes a name that adds the time, and a new check refuses a name built from the process id alone anywhere in the compiler. The few directories the shipped compiler itself creates are now unique per call, so two calls in one long-running server never share one. G881 was found while measuring this release: a record literal inside <code>Err(...)</code> passed to a generic <code>Result</code> parameter is refused where <code>tsc</code> accepts it. That has been true since 0.1.255. It is the first fix of 0.1.271, and from now on the sample applications are measured with their <code>@example</code> tests on.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If your agent talks to <code>glyph mcp</code>, its context starts about 6,000 tokens smaller, and the tool answers it reads while editing are a third the size or less. Nothing changes in how Glyph checks your programs or in the TypeScript it writes. If your client or a script calls a tool such as <code>glyph_impact</code> or <code>glyph_variants</code> by name, route the call through <code>glyph_query</code> or start the server with <code>--all-tools</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking for MCP clients only. We ran 0.1.269 and 0.1.270 on the same <code>tools/call</code> naming <code>glyph_variants</code> directly. 0.1.269 answers it with <code>isError</code> false and 0.1.270 refuses it with <code>isError</code> true, naming the <code>glyph_query</code> call; under <code>--all-tools</code> 0.1.270 answers it. No program's verdict changed. That was established the same way, by running both builds: 690 corpus units give the same output and the same 3,577,038 emitted bytes, the 32 sample apps give the same output and exit codes with and without <code>tsc</code>, with all 434 of their examples passing, and 15,000 generated programs give the same verdict on each.</p>
+<pre><code>$ glyph mcp &lt; direct.jsonl | tail -1 | jq -r '.result.content[0].text'
+`glyph_variants` is reached through `glyph_query`: call it with {"arguments":{"name":"Status","path":"src/orders.glyph"},"tool":"glyph_variants"}. Start the server with `glyph mcp --all-tools` to list every tool by name.</code></pre>

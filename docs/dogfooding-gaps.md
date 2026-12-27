@@ -25956,7 +25956,12 @@ and is the owner's to confirm.
   `Array`, an `Option`, a `Result` or a tagged union whatever is undecided
   inside it, since the container's kind alone never holds a primitive, in
   both rules and in `==`, and names the container by its kind; a record
-  with an undecided field stays unjudged. The last seven rows (649, 1770,
+  with an undecided field stays unjudged. A string, number or bool literal
+  arm over a decided structural record type (`{ length: number }`) is E0274
+  too, a refusal of Glyph's own: Glyph does not read a primitive through
+  its apparent type, so `tsc` accepts the `"abc"` arm there, and E0270 has
+  refused the equivalent `x == "a"` since before this release.
+  The last seven rows (649, 1770,
   2424, 3004, 3810, 4071 and 4622, a string or number arm over
   `Array<unknown>`) leave the table with it. The open half is the nested
   positions, scheduled for 0.1.274: a payload literal (`Circle("a")` over

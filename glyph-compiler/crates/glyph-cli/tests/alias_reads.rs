@@ -154,12 +154,16 @@ fn g817_the_alias_and_the_written_form_agree() {
         let full = check(&dir, false);
         assert!(full["ok"] == true && full["tsc"] == "passed", "{label}: {full:#}");
     }
-    // The binding is an `Acc` under the alias, so its fields are checked.
+    // The binding is decided under the alias, so its fields are checked. It
+    // is the literal's structure `{ id: string, n: number }`, as `tsc` binds
+    // it: the literal is read last (G840), `Acc` differs from it only in
+    // `int` against `number`, and the strict fold holds the `number` (G867,
+    // record 352; D31).
     let typed = G817.replace("  return v.n\n}\n\nfn main", "  let z: string = v.n\n  return v.n\n}\n\nfn main");
     let got = errors(&check(&single("typed", &typed), true));
     assert_eq!(got.len(), 1, "{got:?}");
     assert_eq!((got[0].1, got[0].2.as_str()), (18, "E0204"), "{got:?}");
-    assert!(got[0].3.contains("expected `string`, found `int`"), "{got:?}");
+    assert!(got[0].3.contains("expected `string`, found `number`"), "{got:?}");
 }
 
 /// A generic alias (`Res<Acc>`) binds the parameter its body puts in: `E =
@@ -499,7 +503,9 @@ pub fn slots() -> int {
     let got = errors(&check(&project("chain", &[("lib.glyph", lib), ("main.glyph", main)]), true));
     let at: Vec<(u64, &str)> = got.iter().map(|e| (e.1, e.2.as_str())).collect();
     assert_eq!(at, vec![(25, "E0204"), (31, "E0204"), (36, "E0204"), (37, "E0204")], "{got:?}");
-    assert!(got[0].3.contains("expected `string`, found `int`"), "{got:?}");
+    // `{ id: string, n: number }`, the literal's structure, as `tsc` binds
+    // it (G867, record 352).
+    assert!(got[0].3.contains("expected `string`, found `number`"), "{got:?}");
     assert_eq!(got[0].3, got[1].3);
     assert!(got[2].3.contains("the function takes 2 parameters"), "{got:?}");
 }

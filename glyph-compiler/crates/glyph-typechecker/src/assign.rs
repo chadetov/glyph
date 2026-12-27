@@ -10926,6 +10926,7 @@ impl Assigner<'_> {
             lits: Box::new(move |t| self.string_literal_union_values(t)),
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
             any: Box::new(move |t| self.is_extern_any(t)),
+            structure: Box::new(move |t| self.structure_of(t)),
             opaque: Box::new(move |t| self.mentions_opaque(t, 0)),
             nullable: Box::new(move |t| self.nullable_inner(t)),
             make_nullable: Box::new(move |t| crate::stdlib::nullable_ty(self.lowerer.prelude, t)),
@@ -15809,6 +15810,23 @@ impl Assigner<'_> {
     /// this body and no other. Every other `extern_ts` or `typeof` body stays
     /// unread (D29, D32): an `extern_ts("any[]")` gives `T` the candidate
     /// `any` in an `Array<T>` slot.
+    /// A type's structure, second names followed and a declared record read
+    /// as its fields (G867): `Rec` gives `{ name: string, n: number }` under
+    /// `type Rec = { name: string, n: number }`. Two candidates of one
+    /// structure are one type to `tsc`, whose strict subtype relation relates
+    /// them both ways, so the binder's strict fold moves from one to the
+    /// other. Only the binder asks.
+    fn structure_of(&self, t: &Ty) -> Ty {
+        let canon = self.canonicalize_aliases(t);
+        match &canon {
+            Ty::Named { .. } | Ty::Imported { .. } => match self.record_fields_of(&canon) {
+                Some(fields) => self.canonicalize_aliases(&Ty::Record { fields }),
+                None => canon,
+            },
+            _ => canon,
+        }
+    }
+
     fn is_extern_any(&self, ty: &Ty) -> bool {
         let end = self.resolve_alias_chain(split_type_app(ty).0);
         matches!(&end, Ty::Named { .. })
@@ -20704,15 +20722,21 @@ impl Candidates {
     ///   them into a union Glyph cannot spell: only a candidate before them
     ///   that takes every shape can be C, and with none the parameter is
     ///   undecided.
-    /// - C is then the leftmost candidate a rule of the assignability
-    ///   relation accepts every other candidate for, the common supertype
-    ///   (G725): `g("c", u, m)` with `u: unknown` binds `unknown`, and `g({
-    ///   name: "x", n: 2, }, r)` with `r: Rec` binds `Rec`, in either order.
-    ///   A pairing no rule decides proves nothing either way.
-    /// - With no common supertype, C is the left fold of the candidates by
-    ///   the subtype relation (G847), `tsc`'s `getCommonSupertype`: it moves
-    ///   from the candidate it holds to a later one the relation accepts it
-    ///   into, so `g(am, r, xs)` with `am: Array<Mode>` binds `Array<string>`.
+    /// - C is then `tsc`'s `getSingleCommonSupertype` (G867, record 352).
+    ///   The strict fold moves from the candidate it holds to each later one
+    ///   it is a strict subtype of, counting two candidates of one structure
+    ///   as strict subtypes both ways; where every candidate is accepted into
+    ///   the one it ends on, that is the common supertype (G725) and C. So
+    ///   `g("c", u, m)` with `u: unknown` binds `unknown`, `g({ name: "x", n:
+    ///   2, }, r)` with `r: Rec` binds `{ name: string, n: number }` in either
+    ///   order (the literal is read last), and `g(fn() { { name: "x", n: 2,
+    ///   } }, r)` binds `Rec`. A pairing no rule decides proves nothing
+    ///   either way, and two candidates each accepted into the other that are
+    ///   not one structure leave the parameter undecided.
+    /// - With no common supertype, C is the plain left fold by the subtype
+    ///   relation (G847): it moves from the candidate it holds to a later one
+    ///   the relation accepts it into, so `g(am, r, xs)` with `am:
+    ///   Array<Mode>` binds `Array<string>`.
     ///
     /// The contravariant candidates are the parameters of function-typed
     /// slots. With none, C binds, and the others are judged against it. With
@@ -20801,9 +20825,21 @@ impl Candidates {
         // Glyph cannot spell, so it is never the choice: only a candidate
         // written before it can be, and only one that takes every shape.
         let eligible = if shapes > 1 { reduced.len() - shapes } else { reduced.len() };
-        let supertype = reduced[..eligible]
-            .iter()
-            .position(|(c, _)| reduced.iter().all(|(o, _)| std::ptr::eq(o, c) || accepts(o, c)));
+        // G867 (record 352): the choice is `tsc`'s `getSingleCommonSupertype`
+        // in every case. The strict fold ends on `c`; where every candidate
+        // is `c` or accepted into it, `c` is the common supertype and binds.
+        // Otherwise the plain left fold binds (G847). Where a step of the
+        // strict fold meets two candidates each accepted into the other that
+        // are not one structure, `tsc`'s strict relation may go either way,
+        // so the parameter is undecided.
+        let (supertype, folded) = match strict_fold(&reduced[..eligible], accepts, &*reads.structure) {
+            StrictFold::Empty => (None, None),
+            StrictFold::Unsettled => return Choice::Undecided,
+            StrictFold::Ends(c) => match reduced.iter().enumerate().all(|(i, (o, _))| i == c || accepts(o, &reduced[c].0)) {
+                true => (Some(c), Some(c)),
+                false => (None, Some(fold_left_supertype(&reduced[..eligible], accepts))),
+            },
+        };
         // G840: whether `tsc`'s union is assignable to the candidates written
         // before it, or they to it, is a question about a type Glyph does
         // not form, so with no candidate before it that takes it the
@@ -20811,17 +20847,11 @@ impl Candidates {
         if shapes > 1 && supertype.is_none() {
             return Choice::Undecided;
         }
-        // G847: with no common supertype and no contravariant candidate the
-        // choice is `tsc`'s left fold, the candidate the fold of `s ⊑ t ? t :
-        // s` ends on. Where one holds a type the relation cannot read, the
+        // Where one candidate holds a type the relation cannot read, the
         // test below leaves the parameter undecided before the fold's answer
         // is used. With contravariant candidates G726 reads the common
         // supertype, as before.
-        let chosen_co: Option<usize> = match supertype {
-            Some(i) => Some(i),
-            None if reduced.is_empty() => None,
-            None => Some(fold_left_supertype(&reduced, accepts)),
-        };
+        let chosen_co: Option<usize> = folded;
         let mut contra: Vec<(Ty, usize)> = self.contra.get(key).cloned().unwrap_or_default();
         contra.sort_by_key(|c| c.1);
         let contra: Vec<Ty> = join_int_candidates(contra.into_iter().map(|(t, _)| (t, false)).collect())
@@ -20915,6 +20945,56 @@ fn fold_left_supertype(reduced: &[(Ty, bool)], accepts: &dyn Fn(&Ty, &Ty) -> boo
         }
     }
     s
+}
+
+/// Where `tsc`'s strict fold over the candidates ends (G867, record 352):
+/// it starts at the first and moves to each later `t` the candidate it
+/// holds is a strict subtype of. `s` is a strict subtype of `t` when the
+/// relation accepts `s` into `t` and not `t` into `s`, or when the two are
+/// one structure (`structure` reads it), which `tsc` relates both ways. Two
+/// candidates each accepted into the other that are not one structure leave
+/// it unsettled, except where they differ only in `int` against `number`,
+/// which `tsc` reads as one `number` and D31 joins to the `number`.
+fn strict_fold(
+    cands: &[(Ty, bool)],
+    accepts: &dyn Fn(&Ty, &Ty) -> bool,
+    structure: &dyn Fn(&Ty) -> Ty,
+) -> StrictFold {
+    if cands.is_empty() {
+        return StrictFold::Empty;
+    }
+    let mut s = 0;
+    for (i, (t, _)) in cands.iter().enumerate().skip(1) {
+        let held = &cands[s].0;
+        let (hs, ts) = (structure(held), structure(t));
+        if held == t || hs == ts {
+            s = i;
+            continue;
+        }
+        // An `int` and a `number` in the same place are one type to `tsc`,
+        // and D31 joins them to the `number` (record 254): the fold holds
+        // whichever has the `number`, so only `int` candidates bind `int`.
+        // `Acc` with `n: int` beside `{ id: "d", n: 0, }`, whose candidate
+        // is `{ id: string, n: number }`, binds the latter, as `tsc` does.
+        if widen_int(&hs) == widen_int(&ts) {
+            if widen_int(&ts) == ts {
+                s = i;
+            }
+            continue;
+        }
+        match (accepts(held, t), accepts(t, held)) {
+            (true, true) => return StrictFold::Unsettled,
+            (true, false) => s = i,
+            _ => {}
+        }
+    }
+    StrictFold::Ends(s)
+}
+
+enum StrictFold {
+    Empty,
+    Unsettled,
+    Ends(usize),
 }
 
 enum Choice {
@@ -21072,6 +21152,9 @@ struct BinderReads<'a> {
     /// Whether an undecided candidate is `tsc`'s `any`, a declaration whose
     /// body is `extern_ts("any")` (G864).
     any: Box<TypeTest<'a>>,
+    /// A candidate's structure, second names followed and a declared record
+    /// read as its fields (G867).
+    structure: Box<dyn Fn(&Ty) -> Ty + 'a>,
     /// `T` when a type is a `Nullable<T>`, read through second names and
     /// `type` bodies, and `None` for any other type.
     nullable: Box<NullableArg<'a>>,
@@ -36357,13 +36440,24 @@ pub fn f() -> number {
          fn mode_a() -> Mode {\n  return \"a\"\n}\n";
 
     /// G725, record 248's probes 1 to 4. The covariant candidates bind their
-    /// common supertype: `unknown` beside a literal and a named set, `Rec`
-    /// beside an object literal in either order, and `string` beside a
-    /// literal through an element and a callback's return. Each is accepted,
-    /// as `tsc` accepts it, and the wider binding is then judged where the
-    /// result goes (TS2322 there under `tsc`).
+    /// common supertype: `unknown` beside a literal and a named set, and
+    /// `string` beside a literal through an element and a callback's return.
+    /// Beside an object literal of `Rec`'s structure the binding is the
+    /// literal's structure in either written order (G867, record 352): the
+    /// literal is read last (G840), and `tsc`'s strict fold relates two
+    /// identical structures both ways, so it moves from `Rec` to the later
+    /// one. Each is accepted, as `tsc` accepts it, and the wider binding is
+    /// then judged where the result goes (TS2322 there under `tsc`).
     #[test]
     fn the_candidates_bind_their_common_supertype() {
+        let src = format!(
+            "module m\n{PROBE_PRELUDE}\
+             fn two<T>(a: T, b: T) -> T {{\n  return a\n}}\n\
+             pub fn rec(r: Rec) -> void {{\n  let a = two({{ name: \"x\", n: 2, }}, r)\n  let b = two(r, {{ name: \"y\", n: 2, }})\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("two({ name: \"x\", n: 2, }, r)"), "{ name: string, n: number }");
+        assert_eq!(shown("two(r, { name: \"y\", n: 2, })"), "{ name: string, n: number }");
         let got = mismatches_of(&format!(
             "module m\n{PROBE_PRELUDE}\
              fn g<T>(a: T, b: T, c: T) -> T {{\n  return a\n}}\n\
@@ -38676,6 +38770,46 @@ pub fn f(v: Loose) -> Array<"a"> {
 "#;
         let errs = lib_errors_of(src);
         assert!(errs.iter().all(|e| e.severity() != crate::Severity::Error), "errs: {errs:?}");
+    }
+
+    const G867_DECLS: &str = "module x\n\
+         type Rec = { name: string, n: number }\n\
+         type Again = Rec\n\
+         fn g<T>(p0: fn() -> T, p1: Nullable<T>) -> T {\n  return p0()\n}\n\
+         fn p2<T>(a: T, b: T) -> T {\n  return a\n}\n";
+
+    /// G867 (record 352). The binder's choice is `tsc`'s two-step
+    /// `getSingleCommonSupertype`. Seed 236 program 1837: the lambda's
+    /// structure comes first and `Rec` second, the strict fold moves to `Rec`
+    /// (identical structures are strict subtypes both ways), and `Rec` takes
+    /// every candidate, so the call binds `Rec`, as `tsc` does; it bound the
+    /// lambda's structure. A second name for `Rec` is the same structure.
+    #[test]
+    fn the_strict_fold_moves_between_identical_structures() {
+        let src = format!(
+            "{G867_DECLS}\
+             pub fn a1(r: Rec) -> void {{\n  let k = g(fn() {{ {{ name: \"x\", n: 2, }} }}, r)\n}}\n\
+             pub fn a2(r: Rec, s: Again) -> void {{\n  let k = p2(r, s)\n}}\n\
+             pub fn a3(r: Rec, s: Again) -> void {{\n  let k = p2(s, r)\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("g(fn() { { name: \"x\", n: 2, } }, r)"), "Rec");
+        assert_eq!(shown("p2(r, s)"), "Again");
+        assert_eq!(shown("p2(s, r)"), "Rec");
+        assert!(r251_diags(&src).is_empty(), "{:?}", r251_diags(&src));
+    }
+
+    /// G867. Two candidates each accepted into the other that are not one
+    /// structure, a record and the same record with an optional field, may
+    /// go either way under `tsc`'s strict relation, so the parameter is
+    /// undecided rather than guessed.
+    #[test]
+    fn a_mutually_accepted_pair_of_two_structures_is_undecided() {
+        let src = format!(
+            "{G867_DECLS}\
+             pub fn b1(r: {{ name: string, n: number, }}, o: {{ name: string, n: number, extra?: string, }}) -> void {{\n  let k = p2(r, o)\n}}\n"
+        );
+        assert_eq!(object_ty(&src, "p2(r, o)"), Ty::Unknown);
     }
 
     const G846_DECLS: &str = "module x\n\

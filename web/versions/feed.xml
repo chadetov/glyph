@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.275 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.275/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.275</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.275 fixes npm start in a project with two modules and @example tests, warns on a /// @example that never runs, and checks nested match patterns.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.274 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.274/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.274</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.246</id>
     <updated>2026-12-24T00:00:00Z</updated>
     <summary>Glyph 0.1.246 treats a type parameter a generic call leaves unbound as not yet known, which removes false errors that named the callee's own parameter.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.245 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.245/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.245</id>
-    <updated>2026-12-24T00:00:00Z</updated>
-    <summary>Glyph 0.1.245 checks a match for missing cases through any chain of type aliases, including aliases of Option and Result and aliases across modules.</summary>
   </entry>
 </feed>

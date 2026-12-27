@@ -1,0 +1,63 @@
+---
+version: 0.1.275
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: npm start runs a project whose modules have examples, a /// @example is a warning, and nested match patterns are checked
+title: npm start fixed for multi-module projects with examples
+description: Glyph 0.1.275 fixes npm start in a project with two modules and @example tests, warns on a /// @example that never runs, and checks nested match patterns.
+related: /start/, /releases/0.1.272/, /releases/0.1.274/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. A function can carry its own tests as <code>@example</code> lines, and <code>glyph run</code> runs them before it runs the program. This release fixes that step for a project with more than one module, and adds two checks that catch a test or a <code>match</code> arm that can never do what it says.</p>
+            <p><code>npm start</code> is fixed for multi-module projects with examples. In a project made by <code>glyph init</code>, adding a module with an <code>@example</code> and importing it from <code>main</code> broke <code>npm start</code> and a bare <code>glyph run</code>:</p>
+<pre><code>$ npm start          # 0.1.274
+&gt; glyph run --
+[E0104] Error: import: unresolved import `a`: no module `a` under the project root ...
+glyph run: examples did not compile
+
+$ npm start          # 0.1.275
+&gt; glyph run --
+glyph run: 1 example(s) passed.
+one is 1</code></pre>
+            <p>An <code>@example</code> written after <code>///</code>, the way Rust and C# put tests in doc comments, is a comment in Glyph and never ran. It is now a warning, and <code>glyph fix</code> rewrites it:</p>
+<pre><code>/// @example one() == 2
+pub fn one() -&gt; number {
+  return 1
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0405] Warning: lint: `@example` inside a `///` comment is not run; write it as an `@example` line above the declaration
+glyph check: 1 module(s) checked, 1 warning(s).</code></pre>
+            <p>Since 0.1.272, an arm that can never match the value it tests is refused as E0274. The same check now runs inside an arm, on the pattern a variant's payload or a record field is matched against:</p>
+<pre data-check="expect-error E0274"><code>module main
+
+pub type Shape = Circle(number) | Empty
+
+pub fn size(s: Shape) -&gt; number {
+  return match s {
+    Circle("a") =&gt; 0,
+    else =&gt; 1,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.274
+glyph check: 1 module(s) checked, no diagnostics.
+$ glyph check --no-tsc .     # 0.1.275
+[E0274] Error: typecheck: the pattern `"a"` can never match a value of type `number`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>The scaffold and the guide put <code>npm start</code> in front of every new user, so the first module they added with a test broke the first command they knew. The test step copied the project to a temporary folder to run the examples, and with no path given it copied the whole project folder where the source folder belonged. Every module then sat one folder too deep. <code>glyph run src</code>, <code>glyph check</code> and <code>glyph build</code> all passed on the same project, which is why it went unnoticed from 0.1.108.</p>
+            <p>A test that never runs is worse than no test, because the build stays green and reads like a pass. The <code>///</code> habit comes from other languages, and nothing in Glyph said the line was ignored.</p>
+            <p><code>tsc</code> refused all three nested arms in a full build, as TS2678 or TS2367. Glyph's own check runs in the editor and in the agent tools without <code>tsc</code>, so a refusal only <code>tsc</code> makes is one an agent sees late.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G884: the test step builds from the folder the program itself is compiled from. A bare <code>glyph run</code> first finds the <code>main.glyph</code> it will run and places that file in its project, and the program and its examples use the same answer. A new release check, <code>scripts/check_run_smoke.py</code>, scaffolds a project with two modules and examples and runs bare <code>glyph run</code> and <code>npm start</code> at every release. Run against 0.1.274 it fails with the E0104 above.</p>
+            <p>G885: a <code>///</code> comment that starts with <code>@example</code>, or starts with <code>@doc</code> and holds a <code>@run</code> block, is the warning E0405. It is a warning because D14 reserves <code>///</code> for doc comments, so the text inside one is not an error. <code>glyph fix</code> drops the <code>///</code> before an <code>@example</code>, since the compiler knows the whole repair. A <code>/// @doc</code> block is left for the author, because its lines have to become a <code>@doc</code> string. A <code>////</code> comment is an ordinary comment and is not read.</p>
+            <p>G729: the arm rule from D9 applies at every pattern inside an arm, at any depth, against the type of the value that pattern is matched against. <code>Some("a")</code> over <code>Option&lt;number&gt;</code> and <code>{ name: 1, n }</code> over a record whose <code>name</code> is a string are refused too, and so is a variant pattern over a payload that is not a tagged union. A string outside a string-literal union inside an arm is E0220, the code the same arm gets at the top, so one mistake has one code. For the same reason <code>Ok(Point)</code> over <code>Result&lt;Point, string&gt;</code>, where <code>Point</code> is a record, moves from E0220 to E0274. We checked twelve nested arms <code>tsc</code> 6.0.3 refuses and twelve it accepts, and Glyph now agrees on all 24. Array elements are not checked yet. G884, G885 and G729 are closed.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>npm start</code> failed with E0104 in a project with several modules, upgrade and it runs; <code>glyph run src</code> was the way around it before. If you wrote tests after <code>///</code>, <code>glyph check</code> now points at each one, and <code>glyph fix</code> turns them into <code>@example</code> lines that run. Some of them may fail once they run, which means they were never checking anything. If an arm inside a <code>match</code> compares a payload or a field with a value of the wrong kind, <code>glyph check --no-tsc</code> and the editor now say so, as a full <code>glyph check</code> already did through <code>tsc</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking under <code>glyph check --no-tsc</code> only. We ran 0.1.274 and 0.1.275 on the same programs. <code>Circle("a")</code>, <code>Some("a")</code>, <code>{ name: 1, n }</code>, <code>Some("c")</code> over <code>Option&lt;Mode&gt;</code> and <code>Some(Circle(k))</code> over <code>Option&lt;Rec&gt;</code> exit 0 under <code>--no-tsc</code> on 0.1.274 and 1 on 0.1.275. A full <code>glyph check</code> exits 1 on both versions, so a project that builds today still builds. <code>Ok(Point)</code> exits 1 on both, with E0274 in place of E0220. A <code>/// @example</code> exits 0 on both and now prints the warning.</p>
+            <p>Nothing else moved, also established by running both builds. The 32 sample apps and a 78-module application give the same <code>glyph check</code> output with their examples on, 1,304 of them in the application. The corpus gives the same exit codes and byte-identical TypeScript apart from E0405's new negative case. The type inference fuzzer gives the same verdicts over 5,000 generated programs at each of two seeds.</p>

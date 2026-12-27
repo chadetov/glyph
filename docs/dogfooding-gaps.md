@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-744 entries, 542 are fixed, 21 are partly fixed, 21 are decided or resolved, and
-160 are open. G144, the D28 boundary cast that never reached the returns a
+744 entries, 543 are fixed, 21 are partly fixed, 21 are decided or resolved, and
+159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22062,6 +22062,15 @@ and is the owner's to confirm.
   program passes full `check`. Fixing this entry closes the `--no-tsc`
   face too (record 274b).
 
+  G883's spread face is this entry's too: with `type C<T> = { key: fn(T) ->
+  string, schema: Schema<T> }`, `const D: C<B>` and `fn put<T>(c: C<T>,
+  items: T)`, `put(D, { ...a, status: "b", })` passes `check --no-tsc`, and
+  full `check` reports TS2345 "Argument of type 'C<B>' is not assignable to
+  parameter of type 'C<{ status: string; }>'". The literal with a spread has
+  no type, so `T` is not bound from it. Without the spread, `put(D, {
+  status: "b", })` is E0211 since 0.1.273 (G883). The stored probe holds
+  both cases.
+
   G393's spread face is this entry's too (record 274): spreading a record
   whose field is `Nullable` or optional into a record that declares the
   field required is clean under `--no-tsc` and TS2322 under `tsc`, because
@@ -24022,6 +24031,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.267 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
 
+  *Reproduced against 0.1.273 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
+
 - **G856. A refused lambda's message names two types for its return.** With
   `type Op = "eq" | "ne"`, `return fn() { Some("zz") }` under `-> fn() ->
   Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() ->
@@ -24042,6 +24053,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.261 (the release build): the program above is E0204 with that message under `check --no-tsc`; `tsc` 6.0.3 on the same shape written as TypeScript gives TS2322 naming `Option<"zz">`.*
 
   *Reproduced against 0.1.267 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
+
+  *Reproduced against 0.1.273 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
 - **G857. [FIXED] `glyph_impact` drops a function's calls inside its own
   body.** `impact` read every occurrence of the entity inside its own
@@ -24425,6 +24438,13 @@ and is the owner's to confirm.
   instructions say "The project root is <dir>: the directory this server
   started in, which holds a `package.json` with a `"glyph"` key."*
 
+  *Reproduced against 0.1.273 (the dev build): the same project answers
+  `"project_root": "src"` from `verify` and `diagnostics`, `check --no-tsc
+  --json` prints `"project_root": "./src"`, and the `initialize`
+  instructions now say "The project root is <dir>: the root this server was
+  started with. A relative path in a tool argument resolves against it", so
+  one term still names two directories.*
+
 - **G870. [FIXED] D55 types a fixed parameter wider than `tsc` under a primitive
   bound or a result context.** Since 0.1.267 the call's binding keeps the
   literal in both cases, as `tsc` does, but the lambda's omitted parameter
@@ -24744,7 +24764,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.270 (the dev build): a run of `cargo test -p
   glyph-lsp --lib` leaves `glyph_mcp_*` directories under the temp dir.*
 
-- **G883. Two instances of a generic record are compared by their type
+- **G883. [FIXED] Two instances of a generic record are compared by their type
   arguments alone, whatever position the parameter holds.** With `type K<T>
   = { key: fn(T) -> string }` and `const KB: K<B>`, where `type B = {
   status: Status }` and `type Status = "a" | "b"`, `let k: K<{ status:
@@ -24767,6 +24787,30 @@ and is the owner's to confirm.
   *Reproduced against 0.1.271 (the dev-0.1.271 build): both programs above
   pass `check --no-tsc` with no diagnostics, and full `check` gives TS2322
   on the `let` and TS2345 on the call.*
+
+  Fixed in 0.1.273. Two applications of one generic record or tagged union
+  the program declares are compared by the declaration's body with each
+  one's arguments put in, through the relation: fields by name, union
+  payloads variant by variant, function parameters the other way round.
+  This is how `tsc` 6.0.3 relates two instances of one alias. A recursive
+  declaration is compared with the pairing under comparison assumed to
+  hold. Prelude containers, stdlib types and interfaces are not read this
+  way, and two different declarations are still refused by identity (D49).
+  `let k: K<{ status: string }> = KB` is E0204 and `put(D, { status: "b",
+  })` is E0211. `K<{ status: string }>` where `K<B>` is declared, and
+  `P<string>` where `P<number>` is declared (`type P<T> = { n: number }`),
+  are now accepted, as `tsc` accepts them. `glyph_impact` and
+  `glyph_assignable` give the same verdict on two such applications.
+
+  The spread form, `put(D, { ...a, status: "b", })`, still passes `check
+  --no-tsc`: a literal with a spread has no type, so `T` is never bound from
+  it and `D` is compared against an undecided application. That is G783's
+  mechanism, and the case is recorded there with its probe.
+
+  `K<{ status: string }>` into `K<B>` answers UNDETERMINED in both query
+  tools while the checker accepts it. Neither tool has a rule that accepts
+  a declared record where a structural one is declared, so the answer is
+  absent in both. It is not a disagreement between them.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

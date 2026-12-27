@@ -7,3 +7,18 @@ pub fn f() -> Record<Currency, int> {
   let t: Record<Currency, int> = { ...base }
   return t
 }
+
+type Status = "a" | "b"
+
+type B = { status: Status }
+
+type C<T> = { key: fn(T) -> string, schema: Schema<T> }
+
+const D: C<B> = { key: fn(x: B) -> string { x.status }, schema: B.schema, }
+
+fn put<T>(c: C<T>, items: T) -> void {}
+
+pub fn spread() -> void {
+  let a: B = { status: "a", }
+  put(D, { ...a, status: "b", })
+}

@@ -1,0 +1,20 @@
+module main
+
+interface HasTag {
+  tag: string
+}
+
+type Shape = Circle(number) | Empty
+
+fn read_tag(h: HasTag) -> string {
+  return h.tag
+}
+
+fn read_inline(h: { tag: string }) -> string {
+  return h.tag
+}
+
+pub fn main() -> string {
+  let s: Shape = Circle(1)
+  return read_tag(s) + read_inline(Some(1))
+}

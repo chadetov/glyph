@@ -15,7 +15,8 @@ work, the language on one page, and the common errors.
    being right.
 3. **Edit.** For a rename, new variant, new member, or added or removed
    parameter, `glyph_refactor` writes the plan's edits as a patch; fill each
-   `todo` it leaves. `glyph_symbol` gives a type's fields, variants and
+   `todo` it leaves. Both answers end with `next`, the `glyph_verify` call
+   for their files. `glyph_symbol` gives a type's fields, variants and
    parameters before you write a call or a `match`.
 4. **After each edit, call `glyph_verify` with the files you changed:**
    `{"paths": ["src/orders.glyph"]}`, or `glyph query verify --path

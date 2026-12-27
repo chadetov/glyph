@@ -813,7 +813,10 @@ fn render(ask: &Ask, sources: &[Source], candidates: Vec<Candidate>) -> Value {
         change[key] = json!(v);
     }
     let lines = summary_lines(total, declarations, &consequences, files.len());
-    json!({
+    let mut listed_paths: Vec<String> = rendered.iter().map(|e| str_of(e, "path")).collect();
+    listed_paths.sort();
+    listed_paths.dedup();
+    let mut answer = json!({
         "entity": ask.entity,
         "change": change,
         "sources": sources.iter().map(Source::label).collect::<Vec<_>>(),
@@ -834,7 +837,12 @@ fn render(ask: &Ask, sources: &[Source], candidates: Vec<Candidate>) -> Value {
             "cut": total - listed,
         },
         "guarantee": PLAN_GUARANTEE,
-    })
+    });
+    match verify_next(&listed_paths) {
+        Some(next) => answer["next"] = next,
+        None => answer["next_absent"] = json!("the plan lists no site, so there is no file to check"),
+    }
+    answer
 }
 
 /// The default answer: each entry's place, edit, consequence and source
@@ -868,7 +876,7 @@ fn compact(full: &Value) -> Value {
         .filter(|(_, n)| n.as_u64().unwrap_or(0) > 0)
         .map(|(k, n)| (k.clone(), n.clone()))
         .collect();
-    json!({
+    let mut out = json!({
         "entity": full["entity"],
         "change": full["change"],
         "sources": full["sources"],
@@ -884,7 +892,12 @@ fn compact(full: &Value) -> Value {
         "unindexed": full["unindexed"],
         "verbose": VERBOSE_ADDS,
         "guarantee": guarantee_pointer("glyph_plan"),
-    })
+        "next": full["next"],
+    });
+    if let Some(why) = full.get("next_absent") {
+        out["next_absent"] = why.clone();
+    }
+    out
 }
 
 fn summary_lines(total: usize, declarations: usize, consequences: &BTreeMap<&str, usize>, files: usize) -> Vec<String> {
@@ -1290,8 +1303,26 @@ mod tests {
             assert_eq!(full["guarantee"], PLAN_GUARANTEE);
             assert!(small["guarantee"].as_str().unwrap().contains("glyph llms --json"), "{small}");
             assert!(small["verbose"].as_str().unwrap().contains("verbose: true"), "{small}");
+            assert_eq!(small["next"], full["next"]);
         }
         assert!(refused(&mut server, json!({ "entity": "fmt::wrap", "change": "remove", "verbose": "yes" })).contains("`verbose` must be a boolean"));
+    }
+
+    /// A plan ends with the `glyph_verify` call for every file it lists, and
+    /// that call runs as written.
+    #[test]
+    fn a_plan_ends_with_the_verify_call_for_its_files() {
+        let mut server = Server::new(plan_sites());
+        let plan = ask(&mut server, "glyph_plan", json!({ "entity": "status::Status", "change": "add_variant", "variant": "Refunded", "verbose": true }));
+        let mut files: Vec<String> = plan["plan"].as_array().unwrap().iter().map(|e| e["path"].as_str().unwrap().to_string()).collect();
+        files.sort();
+        files.dedup();
+        let next = &plan["next"];
+        assert_eq!(next["tool"], "glyph_verify", "{plan}");
+        assert_eq!(next["arguments"], json!({ "paths": files }), "{plan}");
+        assert_eq!(next["command"], format!("glyph query verify {}", files.iter().map(|f| format!("--path {f}")).collect::<Vec<_>>().join(" ")));
+        let verify = ask(&mut server, "glyph_verify", next["arguments"].clone());
+        assert_eq!(verify["summary"]["clean"], true, "{verify}");
     }
 
     #[test]

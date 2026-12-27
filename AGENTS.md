@@ -221,7 +221,8 @@ default server refuses a direct call to one of the twelve and names the
   can run that query to see more. `not_counted` counts what the sources could
   not count, and `summary.cut` says when `limit` cut the plan. `verbose: true`
   adds each entry's range, reasons and other sources, and the text of
-  `not_counted`. Run it before editing.
+  `not_counted`. The answer ends with `next`, the `glyph_verify` call for
+  every file it lists. Run it before editing.
 - `glyph_refactor` — the plan's edits written as a patch, for `rename` (with
   `new_name`: a function, a type, a variant, a `const` or
   `module::Record.field`), `add_variant` (with `variant`, and `payload` for a
@@ -241,8 +242,9 @@ default server refuses a direct call to one of the twelve and names the
   parameter the body reads, an argument with effects, a function a field or
   a function type fixes the signature of), and `verify` is `glyph_verify` on
   the patched tree held in memory. Changing a parameter's type, the return
-  type or the order is refused: use `glyph_plan`. `glyph refactor <kind>`
-  writes every file or none.
+  type or the order is refused: use `glyph_plan`. An answer that applies ends
+  with `next`, the `glyph_verify` call for the files it writes. `glyph
+  refactor <kind>` writes every file or none.
 
 Positions are 0-based `line`/`character` (UTF-16). This is the interactive
 complement to `glyph build --json`, which remains the batch path for coded

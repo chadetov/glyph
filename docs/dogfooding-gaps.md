@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-728 entries, 529 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+729 entries, 530 are fixed, 17 are partly fixed, 21 are decided or resolved, and
 161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -24026,6 +24026,28 @@ and is the owner's to confirm.
   `{ name: string, n: number }` on the call, and the binding probe reads
   `tsc`'s type as `Rec`; `tsc` 6.0.3 on the hand program finds the binding
   identical to `Rec` with an exact-identity type.*
+
+- **G868. [FIXED] A lambda's return refusal names a structural record as
+  `record` in its cause line.** With `xs: Array<string>`, `let f: fn() -> {
+  name: string, n: number, } = fn() { xs }` is E0204 "expected `fn() -> {
+  name: string, n: number }`, found `fn() -> Array<string>`: the return: the
+  function returns an `Array<string>`, where the slot declares `record`".
+  The head writes the type by its fields and the cause line calls it
+  `record`; a returned structural record read "the function returns a
+  `record`" the same way. G866 reached the declared side: on 0.1.265 the
+  lambda form was not refused at all. Found reviewing 0.1.266.
+
+  *Reproduced against 0.1.266 before this fix (the dev build): the `let`
+  above ends "where the slot declares `record`", and `let g: fn() ->
+  Array<string> = fn() { { name: "x", n: 2, } }` ends "the function returns
+  a `record`, where the slot declares `Array<string>`".*
+
+  Fixed in 0.1.266. The return line writes both sides as the head does, a
+  structural record by its fields (G832): "where the slot declares `{ name:
+  string, n: number }`" and "the function returns a `{ name: string, n: int
+  }`". A named record keeps its name (`Rec`). Only messages change: the fuzz
+  verdicts at seed 236 do not move and seven programs' messages change, the
+  corpus and the 32 apps give the same output.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

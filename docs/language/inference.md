@@ -603,6 +603,30 @@ pub fn join(u: Array<unknown>, la: LooseArr) -> Array<string> {
 Glyph: exit 0. `tsc`: accepts. The call's result is `Array<?>`, and hover
 shows nothing for an undecided value yet (G677).
 
+One body is read: `extern_ts("any")`, written exactly, is TypeScript's `any`
+(D29, G864). `tsc` takes an `any` as a candidate only where the slot is `T`
+itself or `T | null`. Below the top, in `Array<T>`, a record, `Option<T>`,
+a map or a callback, it gives none, so the other arguments bind `T`:
+
+```glyph expect-error E0204
+module main
+
+type Loose = extern_ts("any")
+
+fn k<T>(p0: Array<T>, p1: T) -> Array<T> {
+  return p0
+}
+
+pub fn site(l: Loose) -> Array<"a"> {
+  let xs = k(l, "a")
+  return xs
+}
+```
+
+Glyph: E0204, "expected `Array<"a">`, found `Array<string>`". `tsc`:
+TS2322, since it binds `string[]`. Every other body stays opaque, `any[]`
+and `Array<any>` included, and keeps `T` undecided as above.
+
 An array's own method is different. In `u.concat(..)` the `T` is the
 receiver's, not one the call infers, so an undecided argument has nothing to
 leave open (D92, G521):

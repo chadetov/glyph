@@ -24591,7 +24591,7 @@ and is the owner's to confirm.
   Breaking under `--no-tsc` only: full `check` already refused it through
   `tsc`.
 
-- **G879. D57's excess-key check reads a record a sync lambda returns, and
+- **G879. [FIXED] D57's excess-key check reads a record a sync lambda returns, and
   not one an async lambda returns.** With `type Rec = { a: number }`, `let
   f: fn() -> Rec = fn() { { a: 1, extra: 2, } }` is E0210 "type `Rec` has
   no field `extra`", and `let g: async fn() -> Rec = async fn() { { a: 1,
@@ -24606,6 +24606,14 @@ and is the owner's to confirm.
   lambda's `extra`; `tsc` 6.0.3 accepts `() => { return { a: 1, extra: 2 };
   }` into `() => Rec` and `async () => { return { a: 1, extra: 2 }; }` into
   `() => Promise<Rec>`.*
+
+  Fixed in 0.1.271. The D57 walk reads an async lambda with no written
+  return type against an async function type the way it reads a sync one
+  against a sync type, each returned value as what the lambda settles with.
+  Both `let`s above are E0210 at `extra`, and so is an async lambda passed
+  to a parameter typed `async fn() -> Rec` that returns `{ a: 1, more: 3,
+  }`. Glyph-only (class (b)): `tsc` accepts all three. Breaking: a program
+  0.1.270 accepted under full `check` is refused.
 
 - **G880. A sync lambda refused in an async slot still binds the type
   parameter.** With `fn g<T>(p0: async fn() -> T, p1: T) -> T`, `g(fn() {

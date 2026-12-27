@@ -24519,6 +24519,16 @@ and is the owner's to confirm.
   counter, empties and creates it, and removes it when the test ends, whether
   the test passes or fails.
 
+  Finished in 0.1.270. The unit tests inside `crates/glyph-cli/src` and
+  `crates/glyph-lsp/src`, and two test files without that helper, named 45
+  directories the same way. Each now takes its path from a crate helper
+  (`glyph_cli::test_support::scratch_path`, and `scratch_path` in
+  `glyph-lsp/src/scratch.rs`) that adds the time in nanoseconds and removes
+  anything already at the path. `scripts/check_temp_dirs.py`, run in CI and
+  by `check_release.py`, refuses a path built from the process id without the
+  time anywhere in the crates. Eight per-call directories of the shipped
+  compiler, each cleared before use, are listed in it by name.
+
 - **G878. An async lambda returning a value passes where `async fn() -> void`
   is declared.** `let v: async fn() -> void = async fn() { 5 }` passes
   `check --no-tsc`; full `check` gives TS2322 "Type '() => Promise<number>'

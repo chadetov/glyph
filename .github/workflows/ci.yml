@@ -41,6 +41,12 @@ jobs:
       - name: Check the apps are written in Glyph alone
         run: python3 scripts/check_apps_are_glyph.py
 
+      # A test directory named by the process id alone is inherited by a later
+      # run that gets the same id back, and the test then reads an old tree
+      # (G877). Every one goes through a crate's scratch helper instead.
+      - name: Check no temp directory is named by the process id alone
+        run: python3 scripts/check_temp_dirs.py
+
       # The playground's wasm-bindgen version is pinned in one manifest and
       # repeated in the README and the deploy workflow. The two disagreed once,
       # and following the README produced exactly the mismatch the manifest's

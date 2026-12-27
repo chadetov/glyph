@@ -1387,12 +1387,7 @@ fn double(n: number) -> number { return n * 2 }
     /// Run the gate over a one-project tree written from `(path, text)` pairs
     /// and return what it reported.
     fn gate(name: &str, files: &[(&str, &str)]) -> ExampleReport {
-        static N: AtomicU64 = AtomicU64::new(0);
-        let n = N.fetch_add(1, Ordering::Relaxed);
-        let root = std::env::temp_dir().join(format!(
-            "glyph-g808-{name}-{}-{n}",
-            std::process::id()
-        ));
+        let root = crate::test_support::scratch_path(&format!("glyph-g808-{name}"));
         let _ = std::fs::remove_dir_all(&root);
         let src = root.join("src");
         for (path, text) in files {

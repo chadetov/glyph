@@ -13933,7 +13933,6 @@ fn text_content(text: &str) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU64, Ordering};
 
     // -----------------------------------------------------------------------
     // When to use each tool, and the guide as resources
@@ -14189,12 +14188,7 @@ mod tests {
     }
 
     fn tmp_root() -> PathBuf {
-        static N: AtomicU64 = AtomicU64::new(0);
-        let dir = std::env::temp_dir().join(format!(
-            "glyph_mcp_{}_{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
-        ));
+        let dir = crate::scratch::scratch_path("glyph_mcp");
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }

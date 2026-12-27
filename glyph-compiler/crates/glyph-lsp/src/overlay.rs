@@ -762,11 +762,7 @@ mod tests {
     const BROKEN: &str = "module m\npub fn f() -> void {\n  let x: string = 42\n  print(x)\n}\n";
 
     fn tmp_dir(name: &str) -> PathBuf {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir()
-            .join(format!("glyph_overlay_{name}_{}_{n}", std::process::id()));
+        let dir = crate::scratch::scratch_path(&format!("glyph_overlay_{name}"));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create temp dir");
         // macOS resolves the system temp directory through a symlink, and a

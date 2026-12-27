@@ -1000,7 +1000,6 @@ fn tagged(query: &str, item: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU64, Ordering};
 
     /// The fixture `check_exact_or_absent.py` reads as `plan-sites`.
     const STATUS: &str = include_str!("../../../../../tests/exact-or-absent/plan-sites/src/status.glyph");
@@ -1012,12 +1011,7 @@ mod tests {
     const SHOP: &str = include_str!("../../../../../tests/exact-or-absent/implementation-sites/src/shop.glyph");
 
     fn project(files: &[(&str, &str)]) -> PathBuf {
-        static N: AtomicU64 = AtomicU64::new(0);
-        let dir = std::env::temp_dir().join(format!(
-            "glyph_plan_{}_{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
-        ));
+        let dir = crate::scratch::scratch_path("glyph_plan");
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("package.json"), "{ \"name\": \"fx\", \"private\": true, \"glyph\": { \"src\": \"src\" } }\n").unwrap();
         for (name, text) in files {

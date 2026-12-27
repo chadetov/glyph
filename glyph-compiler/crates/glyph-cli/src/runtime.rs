@@ -895,16 +895,10 @@ mod tests {
     use glyph_resolver::StdlibStubs;
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::{Path, PathBuf};
-    use std::sync::atomic::{AtomicU64, Ordering};
 
     /// A uniquely named temp directory for the `node_modules`-climb tests.
     fn climb_tmp(prefix: &str) -> PathBuf {
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!(
-            "glyph_climb_{prefix}_{}_{n}",
-            std::process::id()
-        ));
+        let dir = crate::test_support::scratch_path(&format!("glyph_climb_{prefix}"));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create temp dir");
         dir
@@ -1005,10 +999,7 @@ mod tests {
     }
 
     fn tmp_tree(prefix: &str) -> std::path::PathBuf {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("glyph_nm_{prefix}_{}_{n}", std::process::id()));
+        let dir = crate::test_support::scratch_path(&format!("glyph_nm_{prefix}"));
         std::fs::create_dir_all(&dir).expect("mkdir tmp tree");
         dir
     }

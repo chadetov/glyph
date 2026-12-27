@@ -1747,11 +1747,7 @@ mod tests {
     /// `glyph_diagnostics`, and from `glyph_variants`.
     #[test]
     fn the_entity_module_half_is_counted_from_the_project_root() {
-        let root = std::env::temp_dir().join(format!(
-            "glyph_entity_root_{}_{}",
-            std::process::id(),
-            ENTITY_ROOT_N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        ));
+        let root = crate::test_support::scratch_path("glyph_entity_root");
         let src = root.join("src");
         std::fs::create_dir_all(&src).unwrap();
         std::fs::write(
@@ -1772,9 +1768,6 @@ mod tests {
         assert_eq!(entities, vec![Some("a::handle".to_string())], "{entities:?}");
         let _ = std::fs::remove_dir_all(&root);
     }
-
-    /// Names the temporary trees the test above builds, one per run.
-    static ENTITY_ROOT_N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
     #[test]
     fn locate_matches_a_whole_segment_suffix_not_a_bare_basename() {
@@ -1836,7 +1829,7 @@ mod tests {
     fn fingerprint_changes_when_types_dts_changes() {
         // A change to `<src>/.types/*.d.ts` (a real build input) must bust the
         // `glyph run` cache fingerprint, not just a change to a `.glyph` file.
-        let root = std::env::temp_dir().join(format!("glyph-fp-test-{}", std::process::id()));
+        let root = crate::test_support::scratch_path("glyph-fp-test");
         let types = root.join(".types");
         std::fs::create_dir_all(&types).unwrap();
         std::fs::write(root.join("main.glyph"), "module main\n").unwrap();
@@ -1865,7 +1858,7 @@ mod tests {
     /// the roots do not collide when the tests run in parallel.
     fn extern_fixture(tag: &str) -> PathBuf {
         let root =
-            std::env::temp_dir().join(format!("glyph-fp-extern-{}-{tag}", std::process::id()));
+            crate::test_support::scratch_path(&format!("glyph-fp-extern-{tag}"));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("extern")).unwrap();
         std::fs::write(root.join("main.glyph"), "module main\n").unwrap();
@@ -1940,18 +1933,11 @@ mod tests {
     }
 
 
-    /// Names the temporary trees the manifest tests below build, one per run.
-    static MANIFEST_ROOT_N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
     /// A throwaway project: `<root>/package.json` with `manifest` as its body
     /// (or no manifest at all when `manifest` is `None`), and `<root>/src`
     /// holding one module that imports `nowhere`.
     fn manifest_fixture(tag: &str, manifest: Option<&str>) -> PathBuf {
-        let root = std::env::temp_dir().join(format!(
-            "glyph_manifest_{tag}_{}_{}",
-            std::process::id(),
-            MANIFEST_ROOT_N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        ));
+        let root = crate::test_support::scratch_path(&format!("glyph_manifest_{tag}"));
         let _ = std::fs::remove_dir_all(&root);
         let src = root.join("src");
         std::fs::create_dir_all(&src).unwrap();
@@ -2038,11 +2024,7 @@ mod tests {
             ("subpath", "\"date-fns\":\"^3.0.0\"", "date-fns/format"),
             ("scope", "\"@scope/pkg\":\"^1.0.0\"", "@scope/pkg/sub"),
         ] {
-            let root = std::env::temp_dir().join(format!(
-                "glyph_manifest_{tag}_{}_{}",
-                std::process::id(),
-                MANIFEST_ROOT_N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-            ));
+            let root = crate::test_support::scratch_path(&format!("glyph_manifest_{tag}"));
             let _ = std::fs::remove_dir_all(&root);
             let src = root.join("src");
             std::fs::create_dir_all(&src).unwrap();

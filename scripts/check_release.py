@@ -49,6 +49,7 @@ GATES = [
     ("check_releases", "every released version has notes"),
     ("check_i18n", "translations are well-formed and at most two releases behind"),
     ("check_apps_are_glyph", "no TypeScript under examples/apps"),
+    ("check_temp_dirs", "no temp directory is named by the process id alone"),
     ("check_catches", "the paired demos still catch what they claim"),
     ("check_exact_or_absent", "no impact edge is manufactured under degeneracy"),
     ("check_scaffold_docs", "what `glyph init` writes still builds"),

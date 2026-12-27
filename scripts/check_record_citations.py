@@ -4,16 +4,23 @@
 The ledger, `docs/roadmap/releases.md` and code comments may say where a
 decision came from ("record 254"). Text a user reads may not: it cites the
 decision by its D-number or gap number, or says it in plain words. This gate
-refuses the pattern `record <number>` in:
+refuses the pattern `record <number>`, also when a line break falls between
+the two words, in:
 
   - the site sources (`site/`, diary posts included) and the generated `web/`;
   - the guide `glyph llms` prints: `AGENTS.md`, `docs/reference/agent-guide.md`,
     `llms.txt`, and the D-decision titles of `docs/language/spec.md`, which
     `glyph llms` lists as its decision index;
   - the `--explain` catalogue, `docs/error-codes.md`;
+  - the public docs: `docs/README.md`, `docs/guide/`, `docs/reference/` and
+    `docs/language/` (for `spec.md`, its D-decision titles only, as above);
   - the string literals of the compiler crates' sources, outside their test
     modules: error messages, help lines, `--explain` text and MCP tool
     descriptions are all written there. Comments are left alone.
+
+Exempt: the ledger (`docs/dogfooding-gaps.md`), `docs/roadmap/`,
+`docs/implementation-plan.md`, `docs/open-questions.md` and `archive/`, which
+are records of how decisions were reached.
 
 Exits 1 with one line per hit.
 
@@ -28,10 +35,12 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PATTERN = re.compile(r"\brecords? \d+", re.IGNORECASE)
+# One space or one line break between the words, and a number that is not
+# the start of a version (`a record` ending a line before `0.1.38`).
+PATTERN = re.compile(r"\brecords?(?:[ \t]+|[ \t]*\n[ \t]*)\d+(?!\.\d)", re.IGNORECASE)
 
-TEXT_FILES = ["AGENTS.md", "llms.txt", "docs/reference/agent-guide.md", "docs/error-codes.md"]
-TEXT_TREES = ["site", "web"]
+TEXT_FILES = ["AGENTS.md", "llms.txt", "docs/error-codes.md", "docs/README.md"]
+TEXT_TREES = ["site", "web", "docs/guide", "docs/reference", "docs/language"]
 TEXT_SUFFIXES = {".html", ".md", ".json", ".txt", ".xml", ".js"}
 SPEC = "docs/language/spec.md"
 CRATES = "glyph-compiler/crates"
@@ -39,9 +48,9 @@ CRATES = "glyph-compiler/crates"
 
 def text_hits(rel: str, text: str) -> list[str]:
     out = []
-    for n, line in enumerate(text.split("\n"), 1):
-        for m in PATTERN.finditer(line):
-            out.append(f"{rel}:{n}: `{m.group(0)}`")
+    for m in PATTERN.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        out.append(f"{rel}:{line}: `{' '.join(m.group(0).split())}`")
     return out
 
 
@@ -102,7 +111,7 @@ def rust_strings(src: str) -> list[tuple[int, str]]:
 def rust_hits(rel: str, src: str) -> list[str]:
     out = []
     for line, s in rust_strings(src):
-        for m in PATTERN.finditer(s.replace("\\\n", " ")):
+        for m in PATTERN.finditer(s):
             out.append(f"{rel}:{line}: `{m.group(0)}` in a string literal")
     return out
 
@@ -118,7 +127,7 @@ def scan(root: pathlib.Path = ROOT) -> list[str]:
         if not base.is_dir():
             continue
         for p in sorted(base.rglob("*")):
-            if p.is_file() and p.suffix in TEXT_SUFFIXES:
+            if p.is_file() and p.suffix in TEXT_SUFFIXES and str(p.relative_to(root)) != SPEC:
                 hits += text_hits(str(p.relative_to(root)), p.read_text(errors="replace"))
     spec = root / SPEC
     if spec.is_file():
@@ -137,7 +146,7 @@ def main() -> int:
         for h in hits:
             print("  - " + h)
         return 1
-    print("record citations OK: none in the site, the guide, the explain catalogue or the compiler's strings.")
+    print("record citations OK: none in the site, the guide, the public docs, the explain catalogue or the compiler's strings.")
     return 0
 
 

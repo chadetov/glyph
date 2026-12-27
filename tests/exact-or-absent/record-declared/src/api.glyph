@@ -32,3 +32,8 @@ pub fn cu(v: { label: string, }) -> number { return tu(v) }
 pub fn ch(v: { o: Order, }) -> number { return th(v) }
 pub fn cx(v: { label: string, extra: number, }) -> number { return tp(v) }
 pub fn cv(v: { tag: string, }) -> number { return tu(v) }
+
+pub fn ts(x: { name: string, n: number, }) -> number { return 1 }
+pub fn tl(x: { length: number, }) -> number { return 1 }
+pub fn ca(v: Array<string>) -> number { return ts(v) }
+pub fn cl(v: Array<string>) -> number { return tl(v) }

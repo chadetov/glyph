@@ -9095,6 +9095,23 @@ fn signature_type_cell(
             arg_ty,
             param_ty,
         ),
+        // G866. An array against a structural record: the relation refuses
+        // it when the record requires a field no array has, and the cell asks
+        // it and names the field, as `glyph_assignable` does.
+        (A::PreludeContainer("Array"), P::Structural) => decided_cell(
+            decide(),
+            &misfit().map(|m| m.because(arg_ty, param_ty)).unwrap_or_else(|| {
+                format!(
+                    "`{arg_ty}` is an array and `{param_ty}` is a structural record, and the \
+                     checker refuses an array where a record requires a field that is not a \
+                     member of every array (G866)"
+                )
+            }),
+            "Every field the record requires is a member every array has, so the comparison \
+             neither accepts nor refuses it",
+            arg_ty,
+            param_ty,
+        ),
         (A::Structural, P::Structural) => decided_cell(
             decide(),
             &format!(
@@ -20408,7 +20425,10 @@ pub fn f() -> number {
              pub fn cs(v: U) -> number {{ return ts(v) }}\n\
              pub fn co(v: Option<string>) -> number {{ return ts(v) }}\n\
              pub fn tt(x: {{ tag: string, }}) -> number {{ return 1 }}\n\
-             pub fn ct(v: U) -> number {{ return tt(v) }}\n"
+             pub fn ct(v: U) -> number {{ return tt(v) }}\n\
+             pub fn tl(x: {{ length: number, }}) -> number {{ return 1 }}\n\
+             pub fn cz(v: Array<string>) -> number {{ return ts(v) }}\n\
+             pub fn cl(v: Array<string>) -> number {{ return tl(v) }}\n"
                 )),
         );
         let mut server = Server::new(root.clone());
@@ -20434,6 +20454,11 @@ pub fn f() -> number {
             ("api::ts", "api::cs", "U", "{ name: string, n: number }", "WILL_FAIL"),
             ("api::ts", "api::co", "Option<string>", "{ name: string, n: number }", "WILL_FAIL"),
             ("api::tt", "api::ct", "U", "{ tag: string }", "UNDETERMINED"),
+            // G866: an array against a structural record is refused when the
+            // record requires a field no array has, and the field is named;
+            // one whose required fields are all array members is undecided.
+            ("api::ts", "api::cz", "Array<string>", "{ name: string, n: number }", "WILL_FAIL"),
+            ("api::tl", "api::cl", "Array<string>", "{ length: number }", "UNDETERMINED"),
         ];
         let mut answers = Vec::new();
         for (entity, caller, from, to, want) in cells {
@@ -20453,6 +20478,8 @@ pub fn f() -> number {
             let because = entry["arguments"][0]["because"].as_str().unwrap_or_default();
             // The rule that decided is the one named (record 323).
             let rule = match (to, cell.as_str()) {
+                _ if from == "Array<string>" && cell == "WILL_FAIL" => "missing field `name`",
+                _ if from == "Array<string>" => "member every array has",
                 ("U", "WILL_FAIL") => "has no required `tag`",
                 ("Array<string>", "WILL_FAIL") => "lacks `length`",
                 ("Array<string>", _) => "every array has",

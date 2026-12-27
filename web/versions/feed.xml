@@ -8,6 +8,13 @@
   <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.270 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.270/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.270</id>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>Glyph 0.1.270 lists six MCP tools by default and reaches twelve more through one dispatcher, cutting what a session reads at connect from 40 KB to 17 KB.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.269 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.269/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.269</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.241</id>
     <updated>2026-12-23T00:00:00Z</updated>
     <summary>Glyph 0.1.241 types what map and map_err return on a Result, so the value after ? is checked and found by references and hover.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.240 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.240/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.240</id>
-    <updated>2026-12-23T00:00:00Z</updated>
-    <summary>Glyph 0.1.240 reports @example errors at the annotation, ends == on self-referencing records, and types generic functions passed as callbacks.</summary>
   </entry>
 </feed>

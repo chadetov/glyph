@@ -38,22 +38,27 @@ CRATES = ROOT / "glyph-compiler" / "crates"
 # (file relative to CRATES, a fragment of the statement, why it may stay)
 ALLOWED = [
     ("glyph-cli/src/check.rs", "glyph-check-scratch-",
-     "the compiler's own check output, a per-call directory cleared before use and removed after"),
+     "the compiler's check output; unique per call by the process id and SCRATCH_COUNTER, cleared before use and removed after"),
     ("glyph-cli/src/run.rs", "glyph-run-{stem}-",
-     "the compiler's `glyph run` output when no fingerprint exists, cleared before each build"),
+     "the compiler's `glyph run` output when no fingerprint exists; unique per call by the process id and STAGING_COUNTER, cleared before each build"),
     ("glyph-cli/src/run.rs", ".glyph-staging-",
-     "the compiler's per-call staging directory, cleared before use and renamed into place"),
+     "the compiler's staging directory; unique per call by the process id and STAGING_COUNTER, cleared before use and renamed into place"),
     ("glyph-cli/src/run.rs", ".{name}.{}-{n}.tmp",
-     "the compiler's per-call temporary file, written and renamed into place"),
+     "the compiler's temporary file; unique per call by the process id and STAGING_COUNTER, written and renamed into place"),
     ("glyph-cli/src/explain.rs", "glyph_explain_",
-     "the compiler's per-call `--explain` build directory, cleared before use"),
+     "the compiler's `--explain` build directory; unique per call by the process id, the code and a counter, cleared before use"),
     ("glyph-cli/src/bench.rs", "glyph-bench-",
-     "the compiler's `glyph bench` output directory, cleared before use"),
+     "the compiler's `glyph bench` output directory; unique per call by the process id and BENCH_COUNTER, cleared before use"),
     ("glyph-cli/src/examples.rs", "glyph-examples-",
-     "the compiler's per-call `@example` build directory, cleared before use"),
+     "the compiler's `@example` build directory; unique per call by the process id and a counter, cleared before use"),
     ("glyph-cli/src/gen.rs", "{name}-{}-{seq}.mjs",
-     "the compiler's per-call helper script, written and removed by `glyph gen`"),
+     "the compiler's helper script for `glyph gen`; unique per call by the process id and SEQ, written and removed"),
 ]
+
+# A name the shipped compiler uses must also be unique per call, since a
+# long-running server can run two calls at once in one process: each listed
+# statement has to carry a counter as well as the process id.
+COUNTER_MARKERS = ("fetch_add", "{n}", "{seq}", "_N", "COUNTER")
 
 PATH_MARKERS = ("temp_dir()", "TMPDIR", ".join(")
 
@@ -86,6 +91,9 @@ def main() -> int:
             allowed = [a for a in ALLOWED if a[0] == rel and a[1] in stmt]
             if allowed:
                 allowed_hit.add((allowed[0][0], allowed[0][1]))
+                if not any(c in stmt for c in COUNTER_MARKERS) and "fetch_add" not in text[max(0, m.start() - 400):m.start()]:
+                    line = text.count("\n", 0, m.start()) + 1
+                    bad.append(f"{rel}:{line}: a listed compiler path named by the process id with no per-call counter")
                 continue
             line = text.count("\n", 0, m.start()) + 1
             bad.append(f"{rel}:{line}: a path named by the process id alone: {' '.join(stmt.split())[:140]}")

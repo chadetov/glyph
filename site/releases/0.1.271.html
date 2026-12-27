@@ -1,0 +1,60 @@
+---
+version: 0.1.271
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: A literal field inside Err(...) passed to a generic Result parameter is accepted again, and async lambdas are checked the way tsc checks them
+title: Literal fields in Err() under a generic Result parameter
+description: Glyph 0.1.271 accepts a literal record field inside Err(...) in a generic Result slot again, and checks async lambda returns the way tsc does.
+related: /diary/inferring-type-arguments-in-tsc-order/, /releases/0.1.270/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its checker infers type arguments the way <code>tsc</code> does, so a program it accepts is one <code>tsc</code> accepts. This release fixes one false refusal that had been there since 0.1.255, and six smaller places where Glyph's inference or its async rules differed from <code>tsc</code>'s.</p>
+            <p>The false refusal: a record with a literal field, written inside <code>Err(...)</code> and passed to a parameter typed <code>Result&lt;T, Body&gt;</code>, was refused, because the field's literal was widened to <code>string</code>. <code>tsc</code> accepts it.</p>
+<pre><code>module main
+
+pub type Code = "NOT_FOUND" | "INTERNAL"
+
+pub type Body = { code: Code }
+
+pub fn answer&lt;T&gt;(r: Result&lt;T, Body&gt;) -&gt; bool {
+  return match r {
+    Ok(_) =&gt; true,
+    Err(_) =&gt; false,
+  }
+}
+
+pub fn go() -&gt; bool {
+  return answer(Err({ code: "NOT_FOUND" }))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.270
+[E0211] Error: typecheck: argument type mismatch: expected `Result&lt;never, Body&gt;`, found `Result&lt;never, { code: string }&gt;`: the payload: field `code`: expected `Code`, found `string`
+$ glyph check --no-tsc .     # 0.1.271
+glyph check: 1 module(s) checked, no diagnostics.</code></pre>
+            <p>The other changes. A call that is refused now names the type <code>tsc</code> names in its error. A lambda's parameter is typed with the literal <code>tsc</code> keeps under a bound like <code>T: string</code>. A lambda written inside a record argument now settles <code>T</code> the way a lambda passed directly does. And three async rules: an async lambda that returns a value where <code>async fn() -&gt; void</code> is declared is refused, as <code>tsc</code> refuses it.</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub async fn run() -&gt; void {
+  let v: async fn() -&gt; void = async fn() { 5 }
+  await v()
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.271
+[E0204] Error: typecheck: type mismatch: expected `async fn() -&gt; void`, found `async fn() -&gt; int`: the return: the function returns an `int`, where the slot declares `void`</code></pre>
+            <p>A record an async lambda returns is held to the same excess-key rule as one a sync lambda returns. A sync lambda given where an async function is declared no longer decides <code>T</code> through what it returns, so the call reports one error where it reported two.</p>
+
+<h2 id="why">Why</h2>
+            <p>A false refusal is the worst error a checker can make, because the fix it pushes you toward is to change correct code. This one hid in <code>@example</code> tests: a 78-module application had one such example, so none of its 1,304 examples ran, and the way we measured applications skipped Glyph's own check of example code. Applications are now measured with their examples on. That application checks clean on 0.1.271 and all 1,304 examples pass.</p>
+            <p>The other six are the same kind of work: each is a place where a type Glyph inferred, or a refusal it made or missed, differed from <code>tsc</code>'s, checked against <code>tsc</code> 6.0.3 with an exact-identity type on each binding.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G881. <code>tsc</code> gives a nested call the type of the slot it is passed in, with any type parameter of the outer call that is still unbound read as <code>unknown</code>. So <code>Err</code>'s payload is typed <code>Body</code> and the literal field keeps its literal type. Glyph gave the nested call nothing at all when any parameter in the slot was unbound. It now passes the slot with the unbound part left undecided. The first release that refused the program above was 0.1.255, found by running the published packages on it.</p>
+            <p>G851. For a call it refuses, <code>tsc</code> reports the binding from its first pass, which skips lambdas whose parameters have no type. <code>h("a", r, fn(x) { })</code> with <code>fn h&lt;T&gt;(p0: T, p1: T, p2: fn(T) -&gt; void) -&gt; T</code> now says "expected <code>"a"</code>, found <code>Rec</code>", the type TS2345 names, where it said <code>string</code>. Only the type in the message moves; the error stays where it was.</p>
+            <p>G870 and G871. A lambda's untyped parameter settles <code>T</code> in <code>tsc</code>. Under a bound that admits a primitive, or where the call's result has a declared type, the literal stays, and the parameter is now typed with it. A lambda written as a field of a record argument now settles <code>T</code> too, as <code>tsc</code> does for any lambda with an untyped parameter.</p>
+            <p>G878, G879 and G880. TypeScript lets any function stand where one returning <code>void</code> is expected, but only a sync one: <code>Promise&lt;number&gt;</code> is not <code>Promise&lt;void&gt;</code>, and Glyph now agrees (D40). The excess-key rule (D57) is Glyph's own and stricter than <code>tsc</code>, and it now reads an async lambda's returned record the same way as a sync one's, rather than being weakened for sync ones. A sync lambda in an async slot gives <code>T</code> nothing through its return unless it returns a pending value, which is <code>tsc</code>'s rule, and D40's refusal of the lambda stays as it was.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you pass <code>Err({ .. })</code> or <code>Ok({ .. })</code> with literal fields to a generic function, it now checks as written. If you have an async callback typed <code>async fn() -&gt; void</code> that returns a value, Glyph now refuses it before <code>tsc</code> does: drop the value or change the declared return. If an async lambda returns a record with a key its declared type does not have, remove the key. The TypeScript Glyph writes does not change for any program both versions accept.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. 0.1.270 is not on npm, so we ran the 0.1.270 release build and the 0.1.271 build on the same programs and compared exit codes. The program above with <code>Err</code>, and the two G870 programs, go from refused to accepted. G878's async lambda goes from accepted to refused under <code>check --no-tsc</code>; full <code>check</code> already refused it through <code>tsc</code>. G879's async lambda returning <code>{ a: 1, extra: 2, }</code> into <code>async fn() -&gt; Rec</code> goes from accepted to refused under both, a rule <code>tsc</code> does not have. The G851 and G880 calls are refused by both versions, with different messages.</p>
+            <p>Nothing else moved. Over 5,000 generated programs at each of two seeds the verdicts are unchanged, and three bindings now match <code>tsc</code> where they did not. The 32 sample apps give the same output and exit codes with and without <code>tsc</code>, and their 434 examples pass. Under full <code>check</code> on our machine one app, <code>feeds</code>, stopped before its 5 examples because its npm package was not installed; with <code>npm ci</code> in a copy of it, it checks clean and its 5 examples pass on both versions.</p>

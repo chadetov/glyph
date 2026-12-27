@@ -819,7 +819,7 @@ const DEPENDENCIES_MANUAL: &str = "What one declaration depends on: every declar
 
 const EXPORTS_MANUAL: &str = "What one module makes visible to an importer. The set of names is the compiler's own export query, the one the import verifier reads, so a name is here exactly when another module may `import` it: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not in the list. Each entry is the `glyph_symbols` entry shape: `name`, the `module::name` identity every other tool is keyed by, `module`, `kind` in `glyph_symbol`'s vocabulary, `pub`, `location`, and a one-line `signature` (null with `signature_absent` where the compiler lowered no type, which an unannotated `const` whose initializer the checker cannot type is). `glyph_symbol` on the identity is the rest of the description. A module this project does not hold is refused rather than answered with an empty list, since an empty list says the module exports nothing. A module the compiler could not parse or resolve answers `exports` null with `exports_absent` saying which, and names the file under `unindexed`.";
 
-const VERIFY_MANUAL: &str = "The check to run after every edit. Send `paths`, the files you changed (relative to the project root or absolute, all in one project). The answer checks those files and every module that imports one of them, directly or through another module, with Glyph's own checker: parse, resolution, types, the lints and the emitter, against the same database the other tools answer from. It does not run `tsc --strict` or the `@example` tests, and the answer says so under `checker` and `not_run`: the full `glyph check` stays the final word. The answer is `{ summary, files, checker, project_root, unindexed, not_run }`. `summary` is `{ clean, errors, warnings, touched, dependents, checked }`: `clean` is true when no file checked has an error, `errors` counts the errors across every file checked, `warnings` counts the touched files' warnings and the dependents' warnings reported, `touched` and `dependents` list the file paths checked in each role, and `checked` counts them. `files` holds one entry per touched file, and one per dependent that has an error or such a warning, as `{ path, module, role, diagnostics }` with `role` `touched` or `dependent`. A touched file's `diagnostics` is every diagnostic `glyph_diagnostics` reports for it; a dependent's is its errors, and its warnings that cite the touched files (one on an `import` of a touched module, such as an import the edit left unused, or one whose range names a declaration of a touched module); its other warnings are not about the edit. Each diagnostic is the structured diagnostic `glyph check --json` prints, `next` included: when the repair reaches past the site, it holds the query that lists the other sites. `unindexed` names the project files that do not parse or resolve and are not touched, since nothing they declare is visible to the check. A path outside the project walk (a dot directory, `target/`, `node_modules/`) is refused; `glyph_diagnostics` checks such a file from its own contents. `glyph query verify --path <file>` (repeatable) is the same call from the command line, and exits 1 when the answer is not clean.";
+const VERIFY_MANUAL: &str = "The check to run after every edit. Send `paths`, the files you changed (relative to the project root or absolute, all in one project). The answer checks those files and every module that imports one of them, directly or through another module, with Glyph's own checker: parse, resolution, types, the lints and the emitter, against the same database the other tools answer from. It does not run `tsc --strict` or the `@example` tests, and the answer says so under `checker` and `not_run`: the full `glyph check` stays the final word. When no file checked has a diagnostic and every project file was read, the answer is one line, `{ clean: true, checked, not_run }`, with `checked` the number of files checked and `not_run` the short names of the checks it leaves to `glyph check`: `tsc`, `E0104` (a local import naming no module) and `examples` (the `@example` and `@doc @run` tests). Otherwise the answer is `{ summary, files, checker, project_root, unindexed, not_run }`. `summary` is `{ clean, errors, warnings, touched, dependents, checked }`: `clean` is true when no file checked has an error, `errors` counts the errors across every file checked, `warnings` counts the touched files' warnings and the dependents' warnings reported, `touched` and `dependents` list the file paths checked in each role, and `checked` counts them. `files` holds one entry per touched file, and one per dependent that has an error or such a warning, as `{ path, module, role, diagnostics }` with `role` `touched` or `dependent`. A touched file's `diagnostics` is every diagnostic `glyph_diagnostics` reports for it; a dependent's is its errors, and its warnings that cite the touched files (one on an `import` of a touched module, such as an import the edit left unused, or one whose range names a declaration of a touched module); its other warnings are not about the edit. Each diagnostic is the structured diagnostic `glyph check --json` prints, `next` included: when the repair reaches past the site, it holds the query that lists the other sites. `unindexed` names the project files that do not parse or resolve and are not touched, since nothing they declare is visible to the check. A path outside the project walk (a dot directory, `target/`, `node_modules/`) is refused; `glyph_diagnostics` checks such a file from its own contents. `glyph query verify --path <file>` (repeatable) is the same call from the command line, and exits 1 when the answer is not clean.";
 
 const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` needs `under`: a request for every signature in the project is refused in one line that names `under` and `glyph_symbol`, the requests that answer it. With `under`, it answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. A module's export lines are held to `budget.module_width` characters (400) in all; the lines past it are counted in the module's `more` and in `budget.more`, and `next` says to call `glyph_symbol` with the `module::name` for one declaration whole, or `glyph_exports` for the module. `under` narrows the default form, and is required by the `signatures` form, to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
 
@@ -1466,7 +1466,23 @@ fn not_run() -> Value {
     ])
 }
 
-/// What `glyph_verify` says about itself, on every answer, clean or not.
+/// The short names of the checks [`not_run`] lists, as a clean answer
+/// carries them.
+const NOT_RUN_SHORT: [&str; 3] = ["tsc", "E0104", "examples"];
+
+/// `glyph_verify`'s answer when no file checked has a diagnostic and every
+/// project file was read.
+pub(crate) fn verify_clean(checked: usize) -> Value {
+    json!({ "clean": true, "checked": checked, "not_run": NOT_RUN_SHORT })
+}
+
+/// Whether a `glyph_verify` answer, in either shape, is clean.
+pub fn verify_is_clean(answer: &Value) -> bool {
+    answer["clean"].as_bool().or_else(|| answer["summary"]["clean"].as_bool()) == Some(true)
+}
+
+/// What `glyph_verify` says about itself, on every answer that reports
+/// something.
 const VERIFY_CHECKER: &str = "Glyph's own checker alone: parse, resolution, types, \
     the lints and the emitter, read from the server's database. `tsc --strict` on \
     the emitted TypeScript and the `@example` tests did not run. Run `glyph check` \
@@ -1688,6 +1704,12 @@ fn tool_verify(args: &Value, server: &mut Server) -> Result<String, String> {
     }
 
     let checked = touched_shown.len() + dependents_shown.len();
+    // Nothing to report is one line: the count checked and the checks that
+    // did not run. The full shape comes back only when there is something
+    // to read in it.
+    if errors == 0 && warnings == 0 && unindexed.is_empty() {
+        return Ok(to_json(&verify_clean(checked)));
+    }
     let answer = json!({
         "summary": {
             "clean": errors == 0,
@@ -22792,7 +22814,7 @@ pub fn f() -> number {
         let mut server = Server::new(root.clone());
         let (clean, is_error) = call_on(&mut server, "glyph_verify", json!({ "paths": ["prices.glyph"] }));
         assert!(!is_error, "{clean}");
-        assert_eq!(clean["summary"]["clean"], json!(true), "{clean}");
+        assert_eq!(clean, verify_clean(3), "{clean}");
 
         write(
             &root,
@@ -22838,8 +22860,7 @@ pub fn f() -> number {
         let (fixed, is_error) =
             call_on(&mut server, "glyph_verify", json!({ "paths": ["prices.glyph", "cart.glyph"] }));
         assert!(!is_error, "{fixed}");
-        assert_eq!(fixed["summary"]["clean"], json!(true), "{fixed}");
-        assert_eq!(fixed["summary"]["errors"], json!(0), "{fixed}");
+        assert_eq!(fixed, verify_clean(3), "{fixed}");
     }
 
     /// The summary names every file it looked at, in its role: the touched
@@ -22849,18 +22870,31 @@ pub fn f() -> number {
     fn verify_summary_names_the_files_it_checked() {
         let root = tmp_root();
         verify_project(&root);
+        // Nothing to report is one line: the count checked and what did not run.
+        let (text, is_error) = call_raw(&mut Server::new(root.clone()), "glyph_verify", json!({ "paths": ["prices.glyph", "prices.glyph"] }));
+        assert!(!is_error, "{text}");
+        assert_eq!(text, r#"{"checked":3,"clean":true,"not_run":["tsc","E0104","examples"]}"#);
+        assert!(verify_is_clean(&serde_json::from_str(&text).unwrap()), "{text}");
+
+        // With something to report, the summary names every file checked.
+        write(
+            &root,
+            "prices.glyph",
+            "module prices\n\npub fn total(a: number, b: number) -> string {\n  return \"${a + b}\"\n}\n",
+        );
         let (value, is_error) = call(&root, "glyph_verify", json!({ "paths": ["prices.glyph", "prices.glyph"] }));
         assert!(!is_error, "{value}");
+        assert!(!verify_is_clean(&value), "{value}");
         let summary = &value["summary"];
-        assert_eq!(summary["clean"], json!(true), "{value}");
-        assert_eq!(summary["errors"], json!(0), "{value}");
+        assert_eq!(summary["clean"], json!(false), "{value}");
         assert_eq!(summary["warnings"], json!(0), "{value}");
         assert_eq!(summary["touched"], json!(["prices.glyph"]), "{value}");
         assert_eq!(summary["dependents"], json!(["cart.glyph", "report.glyph"]), "{value}");
         assert_eq!(summary["checked"], json!(3), "{value}");
         // A clean dependent is in the summary and not in `files`.
         let files = value["files"].as_array().unwrap();
-        assert_eq!(files.len(), 1, "{value}");
+        let listed: Vec<&str> = files.iter().filter_map(|f| f["path"].as_str()).collect();
+        assert_eq!(listed, ["prices.glyph", "cart.glyph"], "{value}");
         let checker = value["checker"].as_str().unwrap();
         assert!(checker.contains("tsc --strict") && checker.contains("glyph check"), "{checker}");
         let not_run: Vec<&str> = value["not_run"].as_array().unwrap().iter().map(|n| n["what"].as_str().unwrap()).collect();

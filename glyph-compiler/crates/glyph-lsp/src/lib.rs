@@ -55,7 +55,7 @@ pub use mcp::generated;
 pub use mcp::content_hash;
 pub use mcp::{
     instructions, listed_tools, query_tool_spec, query_tools, resource_list, resource_read,
-    tool_manual, tool_specs, tool_when, Listing, ALL_TOOLS_FLAG, CORE_TOOLS, GUIDE_URI, QUERY_TOOL,
+    tool_manual, tool_specs, tool_when, verify_is_clean, Listing, ALL_TOOLS_FLAG, CORE_TOOLS, GUIDE_URI, QUERY_TOOL,
     QUERY_WHEN, TOOL_WHEN,
 };
 

@@ -619,10 +619,9 @@ pub fn run(root: Option<PathBuf>, command: &QueryCommand) -> i32 {
         Ok(json) => {
             println!("{json}");
             let rejected = matches!(command, QueryCommand::Verify { .. })
-                && serde_json::from_str::<Value>(&json)
+                && !serde_json::from_str::<Value>(&json)
                     .ok()
-                    .and_then(|v| v["summary"]["clean"].as_bool())
-                    != Some(true);
+                    .is_some_and(|v| glyph_lsp::verify_is_clean(&v));
             if rejected {
                 REJECTED
             } else {

@@ -2126,7 +2126,7 @@ mod tests {
         let mut server = Server::new(root.clone());
         let a = agrees(&mut server, json!({ "kind": "rename", "entity": "pay::total_due", "new_name": "amount_owed" }));
         assert_eq!(a["summary"]["applies"], true, "{a}");
-        assert_eq!(a["verify"]["summary"]["clean"], true, "{a}");
+        assert!(crate::mcp::verify_is_clean(&a["verify"]), "{a}");
         let pay = patched(&root, &a, "src/pay.glyph");
         let view = patched(&root, &a, "src/view.glyph");
         let report = patched(&root, &a, "src/report.glyph");
@@ -2220,8 +2220,7 @@ mod tests {
         fill("src/report.glyph", &["4"]);
         fill("src/view.glyph", &["\"<\""]);
         let clean = ask(&mut server, "glyph_verify", json!({ "paths": paths }));
-        assert_eq!(clean["summary"]["clean"], true, "{clean}");
-        assert_eq!(clean["summary"]["errors"], 0, "{clean}");
+        assert!(crate::mcp::verify_is_clean(&clean), "{clean}");
     }
 
     #[test]
@@ -2409,7 +2408,7 @@ mod tests {
         fill(&root, "src/pay.glyph", "todo(\"supply refund\")", &[lambda, lambda, lambda, lambda]);
         fill(&root, "src/shop.glyph", "todo(\"supply refund\")", &[lambda]);
         let clean = ask(&mut server, "glyph_verify", json!({ "paths": paths }));
-        assert_eq!(clean["summary"]["clean"], true, "{clean}");
+        assert!(crate::mcp::verify_is_clean(&clean), "{clean}");
     }
 
     #[test]
@@ -2507,7 +2506,7 @@ mod tests {
         fill(&root, "src/calc.glyph", "todo(\"pass factor\")", &["0", "0", "0", "0", "0", "0"]);
         fill(&root, "src/app.glyph", "todo(\"pass factor\")", &["0", "0"]);
         let clean = ask(&mut server, "glyph_verify", json!({ "paths": paths }));
-        assert_eq!(clean["summary"]["clean"], true, "{clean}");
+        assert!(crate::mcp::verify_is_clean(&clean), "{clean}");
     }
 
     /// No change_signature edit ends past the closing paren of the call's

@@ -23937,7 +23937,7 @@ and is the owner's to confirm.
   `src/main.glyph`: nothing at that path under ws/sib, the project root
   relative paths resolve against", naming why and `--root <project>`.*
 
-- **G864. An `any` argument in an array or record slot gives `T` no
+- **G864. [FIXED] An `any` argument in an array or record slot gives `T` no
   candidate in `tsc`, and Glyph leaves `T` undecided.** With `fn k<T>(p0:
   Array<T>, p1: T) -> Array<T>` and `loose() -> Loose`, `Loose =
   extern_ts("any")`, `let xs = k(loose(), "a")` hovers `Array<?>`. `tsc`
@@ -23960,6 +23960,26 @@ and is the owner's to confirm.
   with an exact-identity type, `(<U>() => U extends X ? 1 : 2) extends (<U>()
   => U extends Y ? 1 : 2)`, finds both bindings identical to `string[]` and
   not to `any[]`.*
+
+  Fixed in 0.1.268, in the call binder. An `extern_ts("any")` argument
+  gives a candidate only where its slot is `T` itself or a `Nullable` of it,
+  read through second names, as `tsc`'s `inferFromTypes` takes an `any` only
+  in its type-variable branch and through the union branch of `T | null`.
+  In an `Array<T>`, record, `Option<T>`, map or function-typed slot it gives
+  none, and a parameter nothing else reaches stays undecided. `k(loose(),
+  "a")` and `r(loose(), "a")` bind `Array<string>`, and both returns under
+  `-> Array<"a">` are E0204. Telling `any` from `any[]` needs the body, so
+  D29 gains one exception: a body that is exactly `any`, after trimming
+  whitespace, is TypeScript's `any`, read in one function; `any[]`,
+  `Array<any>`, `typeof x`, an imported declaration and `/*x*/any` stay
+  opaque and keep their undecided marks. Measured alone against 0.1.267:
+  in the binding sweep 28 programs move from undecided to equal and none
+  into a differing class; the fuzz verdicts at seed 236 move 18 programs
+  from miss-undecided to agree-refuse at the same site, and two, 1202 and
+  1468, now bind `tsc`'s type and miss its TS2678 on a `match` arm, which
+  carry G729 rows; seed 254 does not move; the corpus changes only in this
+  gap's probe; the 32 apps and a frozen outside application give the
+  same output.
 
 - **G865. [FIXED] The LSP test
   `eof_after_initialized_ends_a_server_whose_registration_is_unanswered`
@@ -25273,6 +25293,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.259 (the stored probe): seed 1 program 538 and seed 236 program 941 (hover `{ name: string, n: number }`, a variant arm over the record, TS2339 on `.tag` and `.value`) and seed 236 program 53 (hover `string`, a `1` arm, TS2678 "Type 'number' is not comparable to type 'string'") pass `check --no-tsc` and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`.*
 
   *Reproduced against 0.1.263 (the stored probe): seed 1 program 538 and seed 236 program 941 (hover `{ name: string, n: number }`, a variant arm over the record, TS2339 on `.tag` and `.value`) and seed 236 program 53 (hover `string`, a `1` arm, TS2678 "Type 'number' is not comparable to type 'string'") pass `check --no-tsc` and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed N --only M`.*
+
+  On 0.1.268, with an `extern_ts("any")` in a container slot giving no
+  candidate (G864), two more seed 236 programs bind `tsc`'s type and miss
+  its TS2678 on string arms over a record scrutinee. They carry known rows
+  under record 317a's amendment; each reproduces with `python3
+  scripts/fuzz_inference.py --seed 236 --only N`:
+  - 1202: `g(loose(), R)` with `p0: Box<T>`, hover `Rec`, `tsc` `Rec`,
+    TS2678 "Type 'string' is not comparable to type 'Rec'";
+  - 1468: `g(fn() { { name: "x", n: 2, } }, loose())` with `p1:
+    Option<T>`, hover `{ name: string, n: number }`, `tsc` the same, TS2678
+    "Type 'string' is not comparable to type '{ name: string; n: number;
+    }'".
 
 - **G731. A field read on a tagged union passes.** With `type Shape =
   Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes

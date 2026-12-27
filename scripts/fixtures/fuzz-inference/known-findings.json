@@ -19,6 +19,8 @@
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2056, "digest": "76cc3bad61ba4e62"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 4650, "digest": "c826d5ae61b3809d"},
     {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 2410, "digest": "04210b8fa611bfd9"},
+    {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 1202, "digest": "5765383ef75a52db"},
+    {"gap": "G729", "outcome": "disagreement", "seed": 236, "index": 1468, "digest": "1c7af2ac2eed7da9"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1442, "digest": "35739bbabb9f6fbd"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1603, "digest": "e55feb17b1da3486"},
     {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2721, "digest": "baf7c0e2f49c8cdf"},

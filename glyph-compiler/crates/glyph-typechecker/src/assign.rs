@@ -10925,6 +10925,7 @@ impl Assigner<'_> {
         BinderReads {
             lits: Box::new(move |t| self.string_literal_union_values(t)),
             undecided: Box::new(move |t| t.is_unknown() || self.has_opaque_body(t)),
+            any: Box::new(move |t| self.is_extern_any(t)),
             opaque: Box::new(move |t| self.mentions_opaque(t, 0)),
             nullable: Box::new(move |t| self.nullable_inner(t)),
             make_nullable: Box::new(move |t| crate::stdlib::nullable_ty(self.lowerer.prelude, t)),
@@ -15801,6 +15802,21 @@ impl Assigner<'_> {
     /// an `extern_ts` or a `typeof` body, at the end of its chain of second
     /// names, local or imported. An imported one crosses the file edge as
     /// `Ty::Unknown`, which is what it is read as there.
+    /// Whether `ty` is a declaration whose body is `extern_ts("any")`,
+    /// reached through second names: the one opaque body whose TypeScript
+    /// the binder needs to know (G864). `tsc` adds a candidate from an `any`
+    /// only where the slot is the type parameter itself, so the binder reads
+    /// this body and no other. Every other `extern_ts` or `typeof` body stays
+    /// unread (D29, D32): an `extern_ts("any[]")` gives `T` the candidate
+    /// `any` in an `Array<T>` slot.
+    fn is_extern_any(&self, ty: &Ty) -> bool {
+        let end = self.resolve_alias_chain(split_type_app(ty).0);
+        matches!(&end, Ty::Named { .. })
+            && self
+                .direct_type_decl(&end)
+                .is_some_and(|td| matches!(&td.body, TypeExpr::Extern { raw, .. } if raw.trim() == "any"))
+    }
+
     fn has_opaque_body(&self, ty: &Ty) -> bool {
         let end = self.resolve_alias_chain(split_type_app(ty).0);
         match &end {
@@ -20442,6 +20458,23 @@ fn bind_candidates(
                 bind_candidates(p, a, out, keys, reads, flipped, literal, None);
             }
         }
+        // G864. An `any` (an `extern_ts("any")` declaration) gives a
+        // candidate only where the slot is the parameter itself, read through
+        // a `Nullable` and second names: `tsc`'s `inferFromTypes` adds one from
+        // an `any` only when the target is the type variable, and infers
+        // nothing from it into `Array<T>`, `{ v: T }`, `Option<T>` or a map.
+        // So `k(loose(), "a")` with `fn k<T>(p0: Array<T>, p1: T)` binds `T`
+        // from `"a"` alone, and `Array<string>` by G721's widening, as `tsc`
+        // binds `string[]`. A parameter nothing else reaches is still left
+        // undecided rather than read as the callee's own `T`, as for a
+        // function-typed slot below. Any other undecided value keeps the
+        // marks below: an `extern_ts("any[]")` does give `T` a candidate.
+        (slot, any) if (reads.any)(any) && !any_reaches_param(slot, reads) => {
+            let mut weak = Candidates::default();
+            mark_undecided(slot, &mut weak, keys, flipped);
+            out.weak_undecided.extend(weak.co_undecided);
+            out.weak_undecided.extend(weak.contra_undecided);
+        }
         // An undecided value given for a whole function-typed slot gives no
         // candidate: `tsc` infers nothing from `any` into a function type, so
         // `cb(loose(), r, xs)` with `fn cb<T>(f: fn(T) -> void, a: T, b: T)`
@@ -20529,6 +20562,28 @@ fn read_through_second_names(param: &Ty, arg: &Ty, reads: &BinderReads<'_>) -> O
             Some(Some((side(p, param), side(a, arg))))
         }
     }
+}
+
+/// Whether an `any` given for `slot` reaches a type parameter as the whole
+/// target, where `tsc` takes it as a candidate (G864): the slot is a
+/// parameter, or a `Nullable` of one (`tsc` matches `null` first and infers
+/// the rest to the naked `T`), read through second names. The read stops at
+/// a fixed depth, so a recursive declaration ends it.
+fn any_reaches_param(slot: &Ty, reads: &BinderReads<'_>) -> bool {
+    let mut at = slot.clone();
+    for _ in 0..8 {
+        if matches!(at, Ty::Param { .. }) {
+            return true;
+        }
+        at = match (reads.nullable)(&at) {
+            Some(inner) => inner,
+            None => match (reads.expand)(&at) {
+                BinderStep::Body(body) => body,
+                BinderStep::Blocked | BinderStep::Leaf => return false,
+            },
+        };
+    }
+    false
 }
 
 /// [`mark_undecided`] for the undecided argument `arg`. Where `arg` is a
@@ -21014,6 +21069,9 @@ pub(crate) fn widen_int(ty: &Ty) -> Ty {
 struct BinderReads<'a> {
     lits: Box<LiteralSets<'a>>,
     undecided: Box<dyn Fn(&Ty) -> bool + 'a>,
+    /// Whether an undecided candidate is `tsc`'s `any`, a declaration whose
+    /// body is `extern_ts("any")` (G864).
+    any: Box<TypeTest<'a>>,
     /// `T` when a type is a `Nullable<T>`, read through second names and
     /// `type` bodies, and `None` for any other type.
     nullable: Box<NullableArg<'a>>,
@@ -27492,6 +27550,9 @@ fn main(r: PaymentResult) -> string {
                     },
                 )),
                 ("other", "Status") => Some(decl("Status", vec![], union(&["Up", "Down"]))),
+                // `pub type Loose = extern_ts("any")` in the sibling: the body
+                // crosses the file edge unread (G864).
+                ("lib", "Loose") => Some(decl("Loose", vec![], Ty::Unknown)),
                 _ => None,
             }
         }
@@ -37158,7 +37219,9 @@ pub fn f() -> number {
     const G676_DECLS: &str = "module x\n\
          import std/array\n\
          type Loose = extern_ts(\"any\")\n\
+         type LooseArr = extern_ts(\"any[]\")\n\
          fn loose() -> Loose {\n  return extern_ts(\"[]\")\n}\n\
+         fn la() -> LooseArr {\n  return extern_ts(\"[]\")\n}\n\
          fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> {\n  return b\n}\n\
          fn opt<T>(a: T, b: Option<T>) -> T {\n  return a\n}\n\
          fn ap2<T>(a: T, f: fn() -> T) -> T {\n  return a\n}\n\
@@ -37166,22 +37229,40 @@ pub fn f() -> number {
          fn ap3<T>(f: fn(T) -> void, b: Array<T>) -> T {\n  return extern_ts(\"1\")\n}\n";
 
     /// G676, record 233. An undecided argument in a slot that mentions a
-    /// type parameter below its top (`Array<T>`, `Option<T>`, a lambda's
-    /// return) leaves that parameter undecided, as G675 does for a
-    /// whole-slot `T`. `array.concat(u, loose())` into an `Array<string>`
-    /// was E0204 "found `Array<unknown>`" since 0.1.217 (`j6b`), and `tsc`
-    /// accepts it when the `?` is an `any[]`. Each of these was the same
-    /// false E0204, one level down from G675's `f6d65`.
+    /// type parameter below its top leaves that parameter undecided, as
+    /// G675 does for a whole-slot `T`, where `tsc` takes a candidate from
+    /// it: `array.concat(u, la())` with `la()` an `extern_ts("any[]")` into
+    /// an `Array<string>`, and a lambda returning the `?` (`m`). `tsc`
+    /// accepts both. Since G864 an `extern_ts("any")` in such a slot gives
+    /// no candidate, so `cat(u, loose())` binds `unknown` from `u` and is
+    /// E0204, where `tsc` gives TS2322 "Type 'unknown[]' is not assignable
+    /// to type 'string[]'"; so are `array.concat` and `opt` with it.
     #[test]
     fn an_undecided_argument_in_a_nested_slot_leaves_the_binding_undecided() {
         let src = format!(
             "{G676_DECLS}\
-             pub fn f(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = array.concat(u, loose())\n  return all\n}}\n\
-             pub fn g(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = cat(u, loose())\n  return all\n}}\n\
-             pub fn h(u: unknown) -> string {{\n  let s: string = opt(u, loose())\n  return s\n}}\n\
+             pub fn f(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = array.concat(u, la())\n  return all\n}}\n\
+             pub fn g(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = cat(u, la())\n  return all\n}}\n\
              pub fn m(u: unknown) -> string {{\n  let s: string = ap2(u, fn() -> Loose {{\n    return loose()\n  }})\n  return s\n}}\n"
         );
         assert_eq!(join_diags(&src), vec![], "{:?}", join_diags(&src));
+        let src = format!(
+            "{G676_DECLS}\
+             pub fn f(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = array.concat(u, loose())\n  return all\n}}\n\
+             pub fn g(u: Array<unknown>) -> Array<string> {{\n  let all: Array<string> = cat(u, loose())\n  return all\n}}\n\
+             pub fn h(u: unknown) -> string {{\n  let s: string = opt(u, loose())\n  return s\n}}\n"
+        );
+        let codes: Vec<(usize, &str)> = join_diags(&src).iter().map(|(l, c, _)| (*l, *c)).collect();
+        assert_eq!(
+            codes,
+            vec![
+                (line_of(&src, "array.concat(u, loose())"), "E0204"),
+                (line_of(&src, "= cat(u, loose())"), "E0204"),
+                (line_of(&src, "opt(u, loose())"), "E0204"),
+            ],
+            "{:?}",
+            join_diags(&src)
+        );
     }
 
     /// Record 249. An undecided value given for a whole callback slot gives
@@ -37200,30 +37281,35 @@ pub fn f() -> number {
     }
 
     /// G676. The parameter an undecided argument reached is `?` in the
-    /// call's result, not the callee's own `T`: hover on `cat(u, loose())`
+    /// call's result, not the callee's own `T`: hover on `cat(u, la())`
     /// answers `Array<?>`, and a whole-slot `pick(u, loose())` (G675) is `?`.
+    /// An `extern_ts("any")` below the top gives no candidate (G864), so
+    /// `cat(u, loose())` is `Array<unknown>` and `opt(u, loose())` is
+    /// `unknown`, as `tsc` binds them.
     #[test]
     fn a_parameter_an_undecided_argument_reached_is_undecided_in_the_result() {
         let src = format!(
             "{G676_DECLS}\
              fn pick<T>(a: T, b: T) -> T {{\n  return b\n}}\n\
-             pub fn f(u: Array<unknown>) -> void {{\n  let all = cat(u, loose())\n  return void\n}}\n\
+             pub fn f(u: Array<unknown>) -> void {{\n  let all = cat(u, la())\n  return void\n}}\n\
              pub fn g(u: unknown) -> void {{\n  let p = opt(u, loose())\n  return void\n}}\n\
-             pub fn h(u: unknown) -> void {{\n  let p = pick(u, loose())\n  return void\n}}\n"
+             pub fn h(u: unknown) -> void {{\n  let p = pick(u, loose())\n  return void\n}}\n\
+             pub fn k(u: Array<unknown>) -> void {{\n  let all = cat(u, loose())\n  return void\n}}\n"
         );
-        assert_eq!(crate::display_ty(&object_ty(&src, "cat(u, loose())")), "Array<?>");
-        assert_eq!(object_ty(&src, "opt(u, loose())"), Ty::Unknown);
+        assert_eq!(crate::display_ty(&object_ty(&src, "cat(u, la())")), "Array<?>");
+        assert_eq!(crate::display_ty(&object_ty(&src, "cat(u, loose())")), "Array<unknown>");
+        assert_eq!(crate::display_ty(&object_ty(&src, "opt(u, loose())")), "unknown");
         assert_eq!(object_ty(&src, "pick(u, loose())"), Ty::Unknown);
     }
 
-    /// G676 keeps record 219's order one level down. A `?` in a
-    /// contravariant nested position (`fn(Array<T>) -> void`'s parameter)
-    /// leaves `apa(u, fn(xs: Loose) {..})` undecided since G839, since the
-    /// covariant `unknown` stands only where `tsc` finds it assignable to
-    /// what `Loose` holds. A `?` in a covariant nested position does
-    /// outrank a decided contravariant one: `ap3(fn(x: string) {..},
-    /// loose())` is undecided. Every candidate decided, `cat(u, ls)` with
-    /// `ls: Array<string>` still binds `unknown` and is E0204.
+    /// G676 kept record 219's order one level down, and G864 takes an
+    /// `extern_ts("any")` out of it where it stands below the top: it gives
+    /// no candidate in either polarity, as `tsc` infers nothing from an
+    /// `any` into `Array<T>`. So `apa(u, fn(xs: Loose) {..})` binds
+    /// `unknown` from `u` and `ap3(fn(x: string) {..}, loose())` binds
+    /// `string`, each E0204 at the `let`, where `tsc` gives TS2322. Every
+    /// candidate decided, `cat(u, ls)` with `ls: Array<string>` still binds
+    /// `unknown` and is E0204.
     #[test]
     fn a_nested_undecided_candidate_keeps_the_variance_order() {
         let src = format!(
@@ -37233,7 +37319,7 @@ pub fn f() -> number {
              pub fn h() -> number {{\n  let n: number = ap3(fn(x: string) {{\n    return void\n  }}, loose())\n  return n\n}}\n"
         );
         let codes: Vec<(usize, &str)> = join_diags(&src).iter().map(|(l, c, _)| (*l, *c)).collect();
-        assert_eq!(codes, vec![(29, "E0204")], "{:?}", join_diags(&src));
+        assert_eq!(codes, vec![(27, "E0204"), (33, "E0204"), (37, "E0204")], "{:?}", join_diags(&src));
     }
 
     /// Record 219, ruling 2. A binding its bound refuses leaves the part of
@@ -38458,6 +38544,138 @@ pub fn f() -> number {
             r251_diags(&src)
         );
         assert!(!codes.iter().any(|(l, _)| *l == line_of(&src, "p2(xs, am)")), "{:?}", r251_diags(&src));
+    }
+
+    const G864_DECLS: &str = "module x\n\
+         type Loose = extern_ts(\"any\")\n\
+         type LooseArr = extern_ts(\"any[]\")\n\
+         type Again = Loose\n\
+         fn loose() -> Loose {\n  return extern_ts(\"1\")\n}\n\
+         fn la() -> LooseArr {\n  return extern_ts(\"[]\")\n}\n\
+         fn again() -> Again {\n  return extern_ts(\"1\")\n}\n\
+         fn k<T>(p0: Array<T>, p1: T) -> Array<T> {\n  return p0\n}\n\
+         fn k1<T>(p0: Array<T>) -> Array<T> {\n  return p0\n}\n\
+         fn r<T>(p0: { v: T }, p1: T) -> Array<T> {\n  return [p1]\n}\n\
+         fn o<T>(p0: Option<T>, p1: T) -> Array<T> {\n  return [p1]\n}\n\
+         fn n<T>(p0: Nullable<T>, p1: T) -> Array<T> {\n  return [p1]\n}\n\
+         fn rf<T>(p0: { v: Array<T> }, p1: T) -> Array<T> {\n  return [p1]\n}\n";
+
+    /// G864 (record 344). An `any` gives a candidate only where the slot is
+    /// the parameter itself, as `tsc`'s `inferFromTypes` adds one from an
+    /// `any` only when the target is the type variable. In an array, record
+    /// or `Option` slot, or a record field holding an array, it gives none,
+    /// so `k(loose(), "a")` binds `Array<string>` from `"a"` by G721's
+    /// widening, as `tsc` binds `string[]`; it was undecided. A second name
+    /// for the `any` reads the same.
+    #[test]
+    fn an_any_in_a_container_slot_gives_no_candidate() {
+        let src = format!(
+            "{G864_DECLS}\
+             pub fn a1() -> void {{\n  let xs = k(loose(), \"a\")\n}}\n\
+             pub fn a2() -> void {{\n  let xs = r(loose(), \"a\")\n}}\n\
+             pub fn a3() -> void {{\n  let xs = o(loose(), \"a\")\n}}\n\
+             pub fn a4() -> void {{\n  let xs = k(again(), \"a\")\n}}\n\
+             pub fn a5() -> void {{\n  let xs = rf({{ v: loose(), }}, \"a\")\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("k(loose(), \"a\")"), "Array<string>");
+        assert_eq!(shown("r(loose(), \"a\")"), "Array<string>");
+        assert_eq!(shown("o(loose(), \"a\")"), "Array<string>");
+        assert_eq!(shown("k(again(), \"a\")"), "Array<string>");
+        assert_eq!(shown("rf({ v: loose(), }, \"a\")"), "Array<string>");
+        assert!(r251_diags(&src).is_empty(), "{:?}", r251_diags(&src));
+    }
+
+    /// G864. The bound `Array<string>` is judged where it is used: returned
+    /// under `-> Array<"a">` it is E0204, where full `check` gives TS2322
+    /// "Type 'string[]' is not assignable to type '"a"[]'". Both passed
+    /// `check --no-tsc` while `T` was undecided.
+    #[test]
+    fn an_any_in_a_container_slot_leaves_the_widened_binding_judged() {
+        let src = format!(
+            "{G864_DECLS}\
+             pub fn site_k() -> Array<\"a\"> {{\n  let xs = k(loose(), \"a\")\n  return xs\n}}\n\
+             pub fn site_r() -> Array<\"a\"> {{\n  let ys = r(loose(), \"a\")\n  return ys\n}}\n"
+        );
+        let codes = r251_codes(&src);
+        assert!(codes.contains(&(line_of(&src, "return xs"), "E0204")), "{:?}", r251_diags(&src));
+        assert!(codes.contains(&(line_of(&src, "return ys"), "E0204")), "{:?}", r251_diags(&src));
+        assert_eq!(codes.len(), 2, "{:?}", r251_diags(&src));
+    }
+
+    /// G864's edges. An `any` where the slot is `T`, or a `Nullable<T>`, is
+    /// `tsc`'s candidate `any` and leaves `T` undecided; so does an
+    /// `extern_ts("any[]")` in an `Array<T>` slot, whose element `tsc`
+    /// reads as the candidate `any`. An `any` that is the only argument
+    /// still leaves `T` undecided, not the callee's own `T`.
+    #[test]
+    fn an_any_where_the_slot_is_t_still_leaves_t_undecided() {
+        let src = format!(
+            "{G864_DECLS}\
+             pub fn b1() -> void {{\n  let xs = n(loose(), \"a\")\n}}\n\
+             pub fn b2() -> void {{\n  let xs = k(la(), \"a\")\n}}\n\
+             pub fn b3() -> void {{\n  let xs = k1(loose())\n}}\n\
+             pub fn b4() -> void {{\n  let xs = r({{ v: loose(), }}, \"a\")\n}}\n"
+        );
+        let shown = |call: &str| crate::display_ty(&object_ty(&src, call));
+        assert_eq!(shown("n(loose(), \"a\")"), "Array<?>");
+        assert_eq!(shown("k(la(), \"a\")"), "Array<?>");
+        assert_eq!(shown("k1(loose())"), "Array<?>");
+        assert_eq!(shown("r({ v: loose(), }, \"a\")"), "Array<?>");
+    }
+
+    /// G864, record 352. `is_extern_any` is the one place that reads an
+    /// `extern_ts` body, and it recognises `any` written exactly, with
+    /// surrounding whitespace trimmed (D29). That body gives no candidate in
+    /// an `Array<T>` slot, so `k(v, "a")` binds `Array<string>` and the
+    /// return under `-> Array<"a">` is E0204, as `tsc` gives TS2322. Every
+    /// other spelling stays opaque and leaves `T` undecided: `any[]`,
+    /// `Array<any>`, a `typeof` body and `/*x*/any`.
+    #[test]
+    fn only_the_exact_body_any_is_read_as_any() {
+        let src = "module x\n\
+                   type Exact = extern_ts(\"any\")\n\
+                   type Spaced = extern_ts(\"  any \")\n\
+                   type Arr = extern_ts(\"any[]\")\n\
+                   type ArrG = extern_ts(\"Array<any>\")\n\
+                   type Commented = extern_ts(\"/*x*/any\")\n\
+                   const SEED: string = \"q\"\n\
+                   type Seed = typeof SEED\n\
+                   fn k<T>(p0: Array<T>, p1: T) -> Array<T> {\n  return p0\n}\n\
+                   pub fn a1(v: Exact) -> Array<\"a\"> {\n  let xs = k(v, \"a\")\n  return xs\n}\n\
+                   pub fn a2(v: Spaced) -> Array<\"a\"> {\n  let xs = k(v, \"a\")\n  return xs\n}\n\
+                   pub fn b1(v: Arr) -> Array<\"a\"> {\n  let xs = k(v, \"a\")\n  return xs\n}\n\
+                   pub fn b2(v: ArrG) -> Array<\"a\"> {\n  let xs = k(v, \"a\")\n  return xs\n}\n\
+                   pub fn b3(v: Commented) -> Array<\"a\"> {\n  let xs = k(v, \"a\")\n  return xs\n}\n\
+                   pub fn b4(v: Seed) -> Array<\"a\"> {\n  let xs = k(v, \"a\")\n  return xs\n}\n";
+        let ret_line = |f: &str| line_of(src, &format!("pub fn {f}(")) + 2;
+        assert_eq!(
+            r251_codes(src),
+            vec![(ret_line("a1"), "E0204"), (ret_line("a2"), "E0204")],
+            "{:?}",
+            r251_diags(src)
+        );
+    }
+
+    /// G864, record 352. An imported `extern_ts("any")` declaration reaches
+    /// this module with its body unread, so it stays opaque: `k(v, "a")`
+    /// leaves `T` undecided and the return is not judged.
+    #[test]
+    fn an_imported_any_declaration_stays_opaque() {
+        let src = r#"module x
+import lib { Loose }
+
+fn k<T>(p0: Array<T>, p1: T) -> Array<T> {
+  return p0
+}
+
+pub fn f(v: Loose) -> Array<"a"> {
+  let xs = k(v, "a")
+  return xs
+}
+"#;
+        let errs = lib_errors_of(src);
+        assert!(errs.iter().all(|e| e.severity() != crate::Severity::Error), "errs: {errs:?}");
     }
 
     const G846_DECLS: &str = "module x\n\

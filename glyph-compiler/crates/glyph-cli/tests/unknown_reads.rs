@@ -220,19 +220,27 @@ fn a_value_the_checker_has_no_type_for_is_not_judged() {
          }\n",
         // A `?` in a nested slot leaves the parameters it mentions undecided
         // (G676, record 233): `Array<T>` and `Option<T>`, in a user
-        // function and in `array.concat`.
-        "fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> { return b }\n\
+        // function and in `array.concat`. The `?` is an `extern_ts("any[]")`,
+        // which `tsc` reads as a candidate there; an `extern_ts("any")`
+        // gives none since G864 (`an_any_in_a_nested_slot_is_refused_as_tsc_refuses_it`).
+        "type LooseArr = extern_ts(\"any[]\")\n\
+         fn la() -> LooseArr { return extern_ts(\"[]\") }\n\
+         fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> { return b }\n\
          pub fn go(u: Array<unknown>) -> unknown {\n\
-         \x20 let all = cat(u, loose())\n\
+         \x20 let all = cat(u, la())\n\
          \x20 return all[0].length\n\
          }\n",
-        "pub fn go(u: Array<unknown>) -> unknown {\n\
-         \x20 let all = array.concat(u, loose())\n\
+        "type LooseArr = extern_ts(\"any[]\")\n\
+         fn la() -> LooseArr { return extern_ts(\"[]\") }\n\
+         pub fn go(u: Array<unknown>) -> unknown {\n\
+         \x20 let all = array.concat(u, la())\n\
          \x20 return all[0].length\n\
          }\n",
-        "fn opt<T>(a: T, b: Option<T>) -> T { return a }\n\
+        "type LooseArr = extern_ts(\"any[]\")\n\
+         fn la() -> LooseArr { return extern_ts(\"[]\") }\n\
+         fn opt<T>(a: T, b: Option<T>) -> T { return a }\n\
          pub fn go(u: unknown) -> unknown {\n\
-         \x20 let p = opt(u, loose())\n\
+         \x20 let p = opt(u, la())\n\
          \x20 return p.length\n\
          }\n",
         // Joins with an undecided member: an array literal, `match` arms,
@@ -322,11 +330,13 @@ fn an_unknown_operand_is_d99s_and_a_read_off_one_is_e0265s() {
 }
 
 /// G839's side effects (record 319, section 2). G675's `ap(u, fn(x: Loose)
-/// { .. })`, G676's `apa(u, fn(xs: Loose) { .. })` and G745's C9c, `g(fn(x:
-/// Loose) { }, m, m)` under `T: Mode`, were refused under `--no-tsc` only
-/// because the binder read `Loose` as `tsc`'s `any`. Since G839 a choice that
-/// rests on a body the checker does not read is undecided, so `--no-tsc`
-/// accepts each, and full `check` still refuses each through `tsc`.
+/// { .. })` and G745's C9c, `g(fn(x: Loose) { }, m, m)` under `T: Mode`,
+/// were refused under `--no-tsc` only because the binder read `Loose` as
+/// `tsc`'s `any`. Since G839 a choice that rests on a body the checker does
+/// not read is undecided, so `--no-tsc` accepts each, and full `check` still
+/// refuses each through `tsc`. G676's `apa(u, fn(xs: Loose) { .. })` left
+/// this list with G864: the `any` gives no candidate in `Array<T>`, so `T`
+/// binds `unknown` and the `let` is E0204, where `tsc` gives TS2322.
 #[test]
 fn an_opaque_callback_candidate_is_undecided_and_tsc_still_refuses() {
     let cases = [
@@ -334,11 +344,6 @@ fn an_opaque_callback_candidate_is_undecided_and_tsc_still_refuses() {
             "ap",
             "fn ap<T>(a: T, f: fn(T) -> void) -> T {\n  return a\n}\n\n\
              pub fn go(u: unknown) -> string {\n  let s: string = ap(u, fn(x: Loose) {\n    return void\n  })\n  return s\n}\n",
-        ),
-        (
-            "apa",
-            "fn apa<T>(a: T, f: fn(Array<T>) -> void) -> T {\n  return a\n}\n\n\
-             pub fn go(u: unknown) -> string {\n  let s: string = apa(u, fn(xs: Loose) {\n    return void\n  })\n  return s\n}\n",
         ),
         (
             "c9c",
@@ -362,5 +367,38 @@ fn an_opaque_callback_candidate_is_undecided_and_tsc_still_refuses() {
             !codes.is_empty() && codes.iter().all(|c| c.starts_with("TS")),
             "{label}: expected only tsc's refusal under the full check:\n{src}\n{full:#}"
         );
+    }
+}
+
+/// G864 (record 352). An `extern_ts("any")` below the top of a slot gives
+/// no candidate, as `tsc`'s `inferFromTypes` infers nothing from an `any`
+/// into `Array<T>`, `Option<T>` or the parameter of a callback's
+/// `Array<T>`. The other arguments bind `T` to `unknown`, and each read or
+/// `let` below is refused under `--no-tsc` where `tsc` refuses it (TS18046,
+/// TS2322).
+#[test]
+fn an_any_in_a_nested_slot_is_refused_as_tsc_refuses_it() {
+    let cases = [
+        ("cat", "fn cat<T>(a: Array<T>, b: Array<T>) -> Array<T> { return b }\n\
+                 pub fn go(u: Array<unknown>) -> unknown {\n\
+                 \x20 let all = cat(u, loose())\n\
+                 \x20 return all[0].length\n\
+                 }\n", "E0265"),
+        ("concat", "pub fn go(u: Array<unknown>) -> unknown {\n\
+                    \x20 let all = array.concat(u, loose())\n\
+                    \x20 return all[0].length\n\
+                    }\n", "E0265"),
+        ("opt", "fn opt<T>(a: T, b: Option<T>) -> T { return a }\n\
+                 pub fn go(u: unknown) -> unknown {\n\
+                 \x20 let p = opt(u, loose())\n\
+                 \x20 return p.length\n\
+                 }\n", "E0265"),
+        ("apa", "fn apa<T>(a: T, f: fn(Array<T>) -> void) -> T {\n  return a\n}\n\n\
+                 pub fn go(u: unknown) -> string {\n  let s: string = apa(u, fn(xs: Loose) {\n    return void\n  })\n  return s\n}\n", "E0204"),
+    ];
+    for (label, body, code) in cases {
+        let found = refusals(&module(body));
+        let codes: Vec<&str> = found.iter().map(|f| f.0.as_str()).collect();
+        assert_eq!(codes, vec![code], "{label}:\n{body}\n{found:?}");
     }
 }

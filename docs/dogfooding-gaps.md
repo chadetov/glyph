@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-741 entries, 535 are fixed, 20 are partly fixed, 21 are decided or resolved, and
-165 are open. G144, the D28 boundary cast that never reached the returns a
+743 entries, 535 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+167 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24576,6 +24576,74 @@ and is the owner's to confirm.
   *Reproduced against 0.1.269 (the dev build): the call above draws both
   E0211s under `check --no-tsc`; `tsc` 6.0.3 gives the one TS2345 and types
   the call `"s"`, checked with an exact-identity type.*
+
+- **G881. A record literal inside `Err(...)` in a generic `Result<T, R>`
+  slot widens its literal field and is refused.** In the frozen ledger
+  application at `app-v1.1`, the `@example` at `src/api/encode.glyph:48`,
+  `encode(answer("c2", Err({ code: "NOT_FOUND", field:
+  nullable.of("args.user_id") }))) == "..."`, with `fn answer<T>(id:
+  string, r: Result<T, ErrorBody>) -> Response`, `type ErrorBody = { code:
+  ErrorCode, field: Nullable<string> }` and `ErrorCode` a string-literal
+  union, is E0211 "expected `Result<never, ErrorBody>`, found
+  `Result<never, { code: string, field: Nullable<string> }>`: the payload:
+  field `code`: expected `ErrorCode`, found `string`". With the examples
+  failing to compile, none of the application's examples run. Reduced by
+  hand:
+
+  ```glyph expect-error E0211
+  module main
+
+  pub type Code = "NOT_FOUND" | "INTERNAL"
+
+  pub type Body = { code: Code }
+
+  pub fn answer<T>(r: Result<T, Body>) -> bool {
+    return match r {
+      Ok(_) => true,
+      Err(_) => false,
+    }
+  }
+
+  pub fn go() -> bool {
+    return answer(Err({ code: "NOT_FOUND" }))
+  }
+  ```
+
+  is the same E0211 at the call, in an ordinary function body, under
+  `check --no-tsc` and full `check`. With the slot written `Result<number,
+  Body>`, not generic, it is accepted. `tsc` 6.0.3 accepts the generic form
+  (the slot gives the nested `Err(...)` call its context, `E` maps to
+  `Body`, and the literal is kept): `answer(Err({ code: "NOT_FOUND" }))`
+  against `declare function answer<T>(r: Result<T, Body>): boolean` checks
+  clean under `--strict`. A false refusal. Either G852's outer context for a
+  nested call does not reach a constructor's record argument, or G744's
+  widening wins over it; the fix decides which. Bisected with the published
+  packages on the reduced program: 0.1.254 accepts it and 0.1.255, which
+  typed the constructors (G344), is the first release that refuses it;
+  0.1.255, 0.1.257, 0.1.260, 0.1.267 and 0.1.268 refuse it. It went unseen
+  because application measurements ran with `--no-test` from 0.1.255 on,
+  and `--no-test` skips Glyph's own check of `@example` code. The 32 apps
+  with their examples on 0.1.270 show no other example failure (434
+  examples pass in the 20 apps that have them). Scheduled as the first
+  commit of 0.1.271. Found reviewing 0.1.270.
+
+  *Reproduced against 0.1.270 (the dev build): the reduced program is
+  E0211 under `check --no-tsc` and full `check`, and the frozen
+  application's `glyph check --no-tsc` stops at line 48 with "examples did
+  not compile".*
+
+- **G882. The scratch helpers inside the crates leave their directories
+  behind.** `glyph_cli::test_support::scratch_path` and glyph-lsp's
+  `scratch::scratch_path` give each unit test a fresh path (G877) and
+  return a `PathBuf`, so nothing removes the directory when the test ends.
+  The names never collide, since each carries the time, but every run adds
+  directories under the system temp dir. A guard that removes its
+  directory on drop, as the integration tests' `support::Scratch` does, or
+  a sweep at the end of a run, would keep the temp dir clean. Test hygiene
+  only; no test reads another's directory. Found reviewing 0.1.270.
+
+  *Reproduced against 0.1.270 (the dev build): a run of `cargo test -p
+  glyph-lsp --lib` leaves `glyph_mcp_*` directories under the temp dir.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

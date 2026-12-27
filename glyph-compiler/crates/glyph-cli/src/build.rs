@@ -730,6 +730,19 @@ fn build_project_inner_with(
                 ast,
             ));
         }
+        // A test annotation inside a `///` comment (E0405, G885): a warning,
+        // so the author learns the test does not run, and nothing is blocked.
+        for t in &glyph_lsp::diagnostic::commented_tests(&source) {
+            report
+                .diagnostics
+                .push(crate::render::render_commented_test(module_path, &source, t, with_color));
+            report.structured.push(glyph_lsp::diagnostic::from_commented_test(
+                module_path,
+                &source,
+                t,
+                ast,
+            ));
+        }
 
         let syms = module_symbols(&db, *sf);
         for e in syms.errors() {

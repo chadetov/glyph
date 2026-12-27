@@ -1,0 +1,6 @@
+module neg
+
+/// @example one() == 2
+pub fn one() -> number {
+  return 1
+}

@@ -244,6 +244,7 @@ it. The prefix is a whole first segment, so a module called `standard`, or
 | `E0402` | The text after `@example` does not parse as a Glyph expression |
 | `E0403` | The copy of the project carrying the `@example` and `@doc @run` tests did not compile, so no test ran |
 | `E0404` | The tests could not all run: `tsx` is not on `PATH`, the harness could not start, or it exited without a result for every test (`N example(s) not run`) |
+| `E0405` | An `@example`, or a `@doc` with a `glyph @run` block, written inside a `///` comment, so it is a comment and never runs (warning; D14, G885) |
 
 ### Formatter — `E05xx`
 
@@ -321,7 +322,7 @@ to its root, the editor as an absolute path.
 
 ## What `glyph fix` repairs
 
-Three of these codes have a repair the compiler settles on its own, and
+Each code below has a repair the compiler settles on its own, and
 `glyph fix [path]` writes it:
 
 | Code | What it writes | When it declines |
@@ -329,6 +330,7 @@ Three of these codes have a repair the compiler settles on its own, and
 | `E0106` | Drops the unused import, or the dead names out of a named import list | never; an unused name is unused |
 | `E0210` | The one field or member within edit distance one of the wrong name, at a read, a JSX attribute or a key an object literal writes | nothing the type declares is that close, or more than one is; for a literal key, the literal already writes that field |
 | `E0220` | The suggestion in `alternatives`, when there is exactly one, written over a variant head | the suggestion is not one of the cases the match is missing |
+| `E0405` | Drops the `///` before an `@example`, so the line is the annotation and the example runs | the comment is a `/// @doc` block, which becomes a `@doc` string by hand, or the line is not above a declaration |
 
 `E0200` is not on the list. The compiler knows which cases a match is missing
 and the pattern each one takes, but not what the program should do in any of

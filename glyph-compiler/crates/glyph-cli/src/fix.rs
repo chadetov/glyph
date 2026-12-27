@@ -48,6 +48,10 @@
 //!   `k`. The value is unchanged, and the expression gets the left side's
 //!   type, so it goes through the same write-then-check as E0236.
 //!
+//! * **E0405**, an `@example` written inside a `///` comment (G885), takes
+//!   the removal of the `///`, so the line is the annotation. A `/// @doc`
+//!   block is declined: its lines become a `@doc` string by hand.
+//!
 //! Neither guesses. Where the compiler does not hold the answer the rule
 //! declines and says why, and the reason reaches the command's output beside
 //! what it did apply.
@@ -302,7 +306,7 @@ fn collect_glyph_files(path: &Path, out: &mut Vec<PathBuf>) {
 /// `E0200` is read and never repaired: each one is reported as declined, and
 /// its `missing_variants` is what the `E0220` rule asks to learn whether the
 /// variant it would rename a head to is still free.
-const RULE_CODES: [&str; 8] = ["E0200", "E0210", "E0220", "E0235", "E0236", "E0240", "E0242", "E0268"];
+const RULE_CODES: [&str; 9] = ["E0200", "E0210", "E0220", "E0235", "E0236", "E0240", "E0242", "E0268", "E0405"];
 
 /// Check the tree, then apply every rule that the resulting diagnostics fully
 /// determine. Answers whether the check attached a rewrite that has to be
@@ -756,6 +760,21 @@ fn fix_one_file(
                 file: path.to_path_buf(),
                 why: e0200_decline(d),
             }),
+            "E0405" => match plan_e0405(&source, d) {
+                Ok(edit) => {
+                    applied.push(Applied {
+                        code: d.code.clone(),
+                        file: path.to_path_buf(),
+                        what: "dropped the `///` before an `@example`, so it runs".to_string(),
+                    });
+                    edits.push(edit);
+                }
+                Err(why) => report.declined.push(Declined {
+                    code: d.code.clone(),
+                    file: path.to_path_buf(),
+                    why,
+                }),
+            },
             _ => {}
         }
     }
@@ -785,6 +804,38 @@ fn fix_one_file(
     }
     report.applied.extend(applied);
     Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// E0405: an `@example` written inside a `///` comment
+// ---------------------------------------------------------------------------
+
+/// Drop the `///` (and the spaces after it) before an `@example`, so the line
+/// is the annotation the author meant (G885). The line stays where it is.
+///
+/// Declined for a `/// @doc` block, whose lines become a `@doc` string by
+/// hand, and where the line without its `///` does not parse, which is a
+/// `/// @example` that is not above a declaration.
+fn plan_e0405(source: &str, d: &Diagnostic) -> Result<(u32, u32, String), String> {
+    let start = d.range.start.offset;
+    let text = source.get(start as usize..).unwrap_or("");
+    let Some(rest) = text.strip_prefix("///") else {
+        return Err("the diagnostic no longer sits on a `///` comment".to_string());
+    };
+    let body = rest.trim_start_matches([' ', '\t']);
+    if !body.starts_with("@example") {
+        return Err(
+            "a `/// @doc` block becomes a `@doc \"\"\"...\"\"\"` string by hand; the help shows the form"
+                .to_string(),
+        );
+    }
+    let end = start + (text.len() - body.len()) as u32;
+    let edit = (start, end, String::new());
+    let rewritten = apply_edits(source, vec![edit.clone()]);
+    if glyph_parser::parse(&rewritten).is_err() {
+        return Err("the line is not above a declaration, so an `@example` there would not parse".to_string());
+    }
+    Ok(edit)
 }
 
 // ---------------------------------------------------------------------------

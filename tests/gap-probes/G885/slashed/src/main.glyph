@@ -1,0 +1,13 @@
+module main
+
+import std/io
+
+/// @example one() == 2
+fn one() -> number {
+  return 1
+}
+
+fn main(argv: Array<string>) -> number {
+  io.println("one is ${one()}")
+  return 0
+}

@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-746 entries, 545 are fixed, 21 are partly fixed, 21 are decided or resolved, and
+746 entries, 546 are fixed, 20 are partly fixed, 21 are decided or resolved, and
 159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -26001,7 +26001,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.269 (the stored probe): seed 236 programs 1442 (hover `Rec`, TS2345 on the callback), 2958 (hover `Shape`, TS2345 `LooseArr` against `Shape`), 4716 (hover `Nullable<bool>`, TS2345 `LooseArr` against `boolean`) and 2721 (hover `Mode`, TS2345 `LooseArr` against `Mode`) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
-- **G729. [HALF FIXED] A union or `unknown` value used as something it is not is not
+- **G729. [FIXED] A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
   the scrutinee (this entry), a variant arm over an `unknown` scrutinee
   (G732), and a field read on a tagged union (G731), which ship together.
@@ -26105,6 +26105,24 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.272 (the dev build): the three nested arms pass
   `check --no-tsc` and full `check` gives TS2678 twice and TS2367.*
+
+  Fixed in 0.1.275, the nested positions. The arm rule applies inside an
+  arm: a pattern in a constructor's payload position, at any depth, and a
+  record field's pattern are judged against the type of the value they are
+  matched against. `Circle("a")` over `Shape`, `Some("a")` over
+  `Option<number>` and `{ name: 1, n }` over a record whose `name` is a
+  `string` are E0274, "the pattern `"a"` can never match a value of type
+  `number`", where `tsc` 6.0.3 gives TS2678 or TS2367; so are `Ok(true)`
+  over `Result<number, string>`, `Deep(Circle("a"))`, `{ shape:
+  Circle(true), n }` and `Some(Circle(k))` over `Option<Rec>` (TS2339 on
+  the emitted `.tag`). A string literal outside a string-literal union
+  there is E0220, as at the top (`Some("c")` over `Option<Mode>`, TS2678).
+  Twelve nested rows `tsc` refuses are refused, and twelve it accepts
+  (`Some("a")` over `Option<string>`, `Option<unknown>` or `Option<Mode>`,
+  `Circle(1)`, a field that only binds) are not. `Ok(Point)` over
+  `Result<Point, string>`, E0220 since G146, is E0274 now, the code the
+  same head gets at the top. Array elements are not judged. The stored
+  probe is deleted with the gap.
 - **G731. A field read on a tagged union passes.** With `type Shape =
   Circle(number) | Empty`, `SH.n` on a declared `const SH: Shape` passes
   `check --no-tsc`, and so does `g(loose(), SH).n` where a generic call

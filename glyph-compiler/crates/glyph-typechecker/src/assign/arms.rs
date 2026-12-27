@@ -37,7 +37,7 @@
 //! with a refused arm gets no coverage error, so the one mistake is reported
 //! once (record 148).
 
-use glyph_ast::{LiteralPattern, MatchArm, Pattern};
+use glyph_ast::{LiteralPattern, MatchArm, ObjectPatternField, Pattern};
 
 use super::{nearest_name, number_literal_primitive, split_type_app, Assigner, ImportedTypeVisibility};
 use crate::ty::{ty_display, Primitive, Ty};
@@ -64,10 +64,19 @@ impl Assigner<'_> {
                         arm: head,
                         scrutinee: shown.clone(),
                         variant: true,
+                        nested: false,
                         cause: self.scrutinee_decl(&scrutinee),
                         span: arm.pattern.span(),
                     });
+                } else {
+                    // The head can match: the same rule, one level down, at
+                    // the pattern its payload is matched against.
+                    refused |= self.judge_payload(decided, &arm.pattern);
                 }
+                continue;
+            }
+            if let Pattern::Object { fields, .. } = &arm.pattern {
+                refused |= self.judge_fields(decided, fields);
                 continue;
             }
             let Pattern::Literal { value, span } = &arm.pattern else {
@@ -89,10 +98,112 @@ impl Assigner<'_> {
                     arm: literal_text(value),
                     scrutinee: shown.clone(),
                     variant: false,
+                    nested: false,
                     cause: self.scrutinee_decl(&scrutinee),
                     span: *span,
                 });
             }
+        }
+        refused
+    }
+
+    /// G729's nested positions: the arm rule at a pattern inside an arm,
+    /// against the type of the value it is matched against. `ty` is that
+    /// value's type as the checker decided it. True when a pattern was
+    /// refused.
+    ///
+    /// A literal is refused when `never_equal` says so, a variant head when
+    /// the value is decided and not a tagged union, as at the top. A string
+    /// literal over a string-literal union, read through a `Nullable`, is
+    /// G305's: a value the set does not hold is E0220, as at the top, so one
+    /// mistake has one code wherever it is written. A head that can match,
+    /// and an object pattern, are walked one more level. Array elements are
+    /// not walked.
+    fn judge_nested(&mut self, ty: &Ty, pattern: &Pattern) -> bool {
+        let scrutinee = self.coverage_end(ty);
+        if let Some(head) = variant_head(pattern) {
+            let resolved = self.resolved.resolutions.get(pattern.span()).is_some();
+            if resolved && self.not_a_union(&scrutinee) {
+                self.errors.push(TypeError::ImpossibleArm {
+                    arm: head,
+                    scrutinee: self.judged_display(ty, crate::display_ty(ty)),
+                    variant: true,
+                    nested: true,
+                    cause: self.scrutinee_decl(&scrutinee),
+                    span: pattern.span(),
+                });
+                return true;
+            }
+            return self.judge_payload(ty, pattern);
+        }
+        match pattern {
+            Pattern::Object { fields, .. } => self.judge_fields(ty, fields),
+            Pattern::Literal { value, span } => {
+                let Some(literal) = literal_ty(value) else { return false };
+                if let LiteralPattern::String(text) = value {
+                    let inner = self.nullable_inner(&scrutinee).unwrap_or_else(|| scrutinee.clone());
+                    if let Some(values) = self.string_literal_union_values(&self.expand_transparent(&inner)) {
+                        // G305's rule, one level down: a value the set does
+                        // not hold is E0220 with its did-you-mean, the code
+                        // the same arm gets at the top (record 361).
+                        if values.iter().any(|v| v == text) {
+                            return false;
+                        }
+                        self.errors.push(TypeError::UnknownLiteralPattern {
+                            union: ty_display(&scrutinee),
+                            value: text.clone(),
+                            suggestion: nearest_name(text, values.iter().map(String::as_str)),
+                            span: *span,
+                        });
+                        return true;
+                    }
+                }
+                if !self.never_equal(&literal, &scrutinee) {
+                    return false;
+                }
+                self.errors.push(TypeError::ImpossibleArm {
+                    arm: literal_text(value),
+                    scrutinee: self.judged_display(ty, crate::display_ty(ty)),
+                    variant: false,
+                    nested: true,
+                    cause: self.scrutinee_decl(&scrutinee),
+                    span: *span,
+                });
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// The pattern a variant's payload is matched against (`Circle("a")`,
+    /// `Some("a")`), judged against the payload's type over `ty`. A payload
+    /// whose type is not known is not judged.
+    fn judge_payload(&mut self, ty: &Ty, pattern: &Pattern) -> bool {
+        let Pattern::Constructor { path, args, .. } = pattern else { return false };
+        let [sub] = args.as_slice() else { return false };
+        let Some(variant) = path.last() else { return false };
+        let Some(payload) = self.variant_payload(ty, variant) else { return false };
+        self.judge_nested(&payload, sub)
+    }
+
+    /// Each field pattern of an object pattern (`{ name: 1, n }`), judged
+    /// against the field's type in `ty`, read as the field check reads it.
+    /// A field that only binds a name is not a test and is not judged, and a
+    /// type with no field table is not judged.
+    fn judge_fields(&mut self, ty: &Ty, fields: &[ObjectPatternField]) -> bool {
+        let shape = self
+            .record_shape_of(ty)
+            .or_else(|| self.record_shape_of(&self.canonicalize_aliases(ty)));
+        let Some(shape) = shape else { return false };
+        let mut refused = false;
+        for pf in fields {
+            if pf.bound_name().is_some() {
+                continue;
+            }
+            let Some(sub) = &pf.pattern else { continue };
+            let Some(rf) = shape.fields.iter().find(|rf| rf.name == pf.key) else { continue };
+            let field_ty = rf.ty.clone();
+            refused |= self.judge_nested(&field_ty, sub);
         }
         refused
     }
@@ -208,7 +319,9 @@ mod tests {
         type Opt = { a?: number, }\n\
         type Empty0 = {}\n\
         type Shape = Circle(number) | Empty\n\
-        type Loose = extern_ts(\"any\")\n";
+        type Loose = extern_ts(\"any\")\n\
+        type Named = Moded(Mode) | Boxed(Rec) | Deep(Shape) | Bare\n\
+        type Holder = { name: string, n: number, shape: Shape, mode: Mode, opt: Option<number>, }\n";
 
     fn errors_of(body: &str) -> Vec<TypeError> {
         let src = format!("{HEAD}{body}\n");
@@ -405,5 +518,79 @@ mod tests {
         assert_eq!(errs[0].cause(), Some(&crate::DiagnosticDecl::Local { name: "Rec".to_string() }));
         let errs = errors_of("pub fn f(x: Array<string>) -> number { return match x { \"a\" => 0, else => 1, } }");
         assert_eq!(errs[0].cause(), None);
+    }
+
+    /// G729's nested positions: the arm rule applied at a pattern inside the
+    /// arm, against the type of the value it is matched against. Each row is
+    /// one `tsc` refuses (TS2678 on the `case`, TS2367 on the field compare).
+    #[test]
+    fn nested_patterns_the_value_never_equals_are_refused() {
+        let cases = [
+            ("Shape", "Circle(\"a\") => 0, else => 1,", "the pattern `\"a\"` can never match a value of type `number`"),
+            ("Option<number>", "Some(\"a\") => 0, else => 1,", "the pattern `\"a\"` can never match a value of type `number`"),
+            ("Result<number, string>", "Ok(true) => 0, else => 1,", "the pattern `true` can never match a value of type `number`"),
+            ("Result<number, string>", "Err(1) => 0, else => 1,", "the pattern `1` can never match a value of type `string`"),
+            ("Rec", "{ name: 1, n } => n, else => 1,", "the pattern `1` can never match a value of type `string`"),
+            ("Named", "Boxed({ n: \"a\", name }) => 0, else => 1,", "the pattern `\"a\"` can never match a value of type `number`"),
+            ("Named", "Deep(Circle(\"a\")) => 0, else => 1,", "the pattern `\"a\"` can never match a value of type `number`"),
+            ("Named", "Moded(1) => 0, else => 1,", "the pattern `1` can never match a value of type `Mode`"),
+            ("Holder", "{ shape: Circle(true), n } => n, else => 1,", "the pattern `true` can never match a value of type `number`"),
+            ("Holder", "{ opt: Some(\"x\"), n } => n, else => 1,", "the pattern `\"x\"` can never match a value of type `number`"),
+            ("Option<Rec>", "Some(Circle(k)) => k, else => 1,", "the pattern `Circle` can never match a value of type `Rec`, which is not a tagged union"),
+            ("Option<number>", "Some(\"a\") => 0, Some(n) => n, None => 1,", "the pattern `\"a\"` can never match a value of type `number`"),
+        ];
+        for (ty, arms, message) in cases {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            let errs = errors_of(&body);
+            let got: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+            assert_eq!(got, ["E0274"], "{ty} with {arms}: {errs:?}");
+            assert_eq!(errs[0].to_string(), message, "{ty} with {arms}");
+        }
+    }
+
+    /// Nested patterns the value may match draw nothing, and neither does a
+    /// string literal over a string-literal union, an undecided payload, a
+    /// field that only binds, or a field the record does not declare (that
+    /// is E0210's).
+    #[test]
+    fn nested_patterns_the_value_may_match_are_accepted() {
+        let cases = [
+            ("Shape", "Circle(1) => 0, else => 1,"),
+            ("Option<number>", "Some(1) => 0, else => 1,"),
+            ("Option<string>", "Some(\"a\") => 0, else => 1,"),
+            ("Option<unknown>", "Some(\"a\") => 0, else => 1,"),
+            ("Option<Loose>", "Some(\"a\") => 0, else => 1,"),
+            ("Option<Nullable<string>>", "Some(\"a\") => 0, else => 1,"),
+            ("Option<Mode>", "Some(\"a\") => 0, else => 1,"),
+            ("Rec", "{ name: \"x\", n } => n, else => 1,"),
+            ("Rec", "{ name: who, n } => n,"),
+            ("Named", "Moded(\"a\") => 0, else => 1,"),
+            ("Named", "Deep(Circle(k)) => k, else => 1,"),
+            ("Holder", "{ mode: \"b\", n } => n, else => 1,"),
+        ];
+        for (ty, arms) in cases {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            assert_eq!(codes(&body), Vec::<&str>::new(), "{ty} with {arms}");
+        }
+        let generic = codes("pub fn f<T>(x: Option<T>) -> number { return match x { Some(\"a\") => 0, else => 1, } }");
+        assert_eq!(generic, Vec::<&str>::new());
+    }
+
+    /// A string literal outside a string-literal union, one level down, is
+    /// E0220 with its did-you-mean, as the same arm is at the top (G305,
+    /// record 361); `tsc` refuses it as TS2678.
+    #[test]
+    fn a_nested_literal_outside_a_set_is_e0220() {
+        for (ty, arms) in [
+            ("Option<Mode>", "Some(\"c\") => 0, else => 1,"),
+            ("Option<Nullable<Mode>>", "Some(\"c\") => 0, else => 1,"),
+            ("Named", "Moded(\"c\") => 0, else => 1,"),
+            ("Holder", "{ mode: \"c\", n } => n, else => 1,"),
+        ] {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            let errs = errors_of(&body);
+            let got: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+            assert_eq!(got, ["E0220"], "{ty} with {arms}: {errs:?}");
+        }
     }
 }

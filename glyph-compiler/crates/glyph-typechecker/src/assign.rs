@@ -24241,21 +24241,16 @@ fn run(r: Result<Option<number>, string>) -> number {
     }
 
     #[test]
-    fn nested_bare_ident_naming_a_record_type_is_e0220() {
+    fn nested_bare_ident_naming_a_record_type_is_e0274() {
         // `Point` is a record, not a union: a bare `Point` as `Ok`'s payload
         // sub-pattern reads (by shape, D9) as a variant reference, but the
-        // payload it is tested against has no variants at all. Before this
-        // fix `check_patterns_exhaustive`'s recursive call resolved
-        // `payload_ty` to `Point` fine, then `required_variants(payload_ty)`
-        // came back `None` for it the same way it does for an imported or
-        // unresolvable type, and the whole check silently returned. The arm
-        // then reached the tsc backend clean and failed there instead, on a
-        // `.tag` property the emitter's PascalCase shape fallback
-        // (`is_variant_shaped`) invented for a value nobody asked to be
-        // tag-tested (G146). This must be caught here, at Glyph typecheck
-        // time, distinctly from a genuinely unresolvable/imported payload
-        // (which must stay silent) and from a wrong variant of a real union
-        // (already covered by `typo_constructor_form_with_payload_is_e0220`).
+        // payload it is tested against has no variants at all. It used to
+        // pass Glyph's check and fail in `tsc` on a `.tag` the emitter's
+        // PascalCase shape fallback invented (G146), and was then refused as
+        // E0220 against `Result`. It is the arm rule one level down (G729's
+        // nested positions): a variant head over a value that is not a
+        // tagged union, E0274, as the same head is at the top of the arm.
+        // A genuinely unresolvable or imported payload stays silent.
         let src = r#"module x
 type Point = { x: int, y: int }
 fn f(r: Result<Point, string>) -> int {
@@ -24266,27 +24261,11 @@ fn f(r: Result<Point, string>) -> int {
 }
 "#;
         let errs = ty_errors_of(src);
-        let e0220 = errs
-            .iter()
-            .find(|e| e.code() == "E0220")
-            .unwrap_or_else(|| {
-                panic!("expected E0220 for the record-shaped nested payload; got {errs:?}")
-            });
-        let TypeError::UnknownVariantPattern {
-            name,
-            union,
-            suggestion,
-            ..
-        } = e0220
-        else {
-            panic!("expected UnknownVariantPattern, got {e0220:?}");
-        };
-        assert_eq!(name, "Point");
-        assert_eq!(union, "Result");
-        assert_eq!(suggestion.as_deref(), None);
-        assert!(
-            !errs.iter().any(|e| e.code() == "E0200"),
-            "`Ok` has a real arm; it must not also be reported as a missing variant: {errs:?}"
+        let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+        assert_eq!(codes, ["E0274"], "{errs:?}");
+        assert_eq!(
+            errs[0].to_string(),
+            "the pattern `Point` can never match a value of type `Point`, which is not a tagged union"
         );
     }
 

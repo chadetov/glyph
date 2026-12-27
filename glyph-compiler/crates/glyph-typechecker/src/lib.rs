@@ -1849,11 +1849,18 @@ pub enum TypeError {
     /// and the second as TS2339 on the emitted `.tag` read. `arm` is the arm
     /// as written, `scrutinee` the scrutinee's type as hover shows it, and
     /// `cause` the declaration that type names, when it names one.
-    #[error("{}", impossible_arm_message(.arm, .scrutinee, *.variant))]
+    ///
+    /// `nested` marks a pattern inside the arm (G729's nested positions): a
+    /// payload literal (`Circle("a")` over `Shape`), a pattern inside
+    /// `Some(..)` or `Ok(..)`, or a record field's pattern (`{ name: 1, n }`).
+    /// `scrutinee` is then the type of the value that pattern is matched
+    /// against: the payload's or the field's.
+    #[error("{}", impossible_arm_message(.arm, .scrutinee, *.variant, *.nested))]
     ImpossibleArm {
         arm: String,
         scrutinee: String,
         variant: bool,
+        nested: bool,
         cause: Option<DiagnosticDecl>,
         span: Span,
     },
@@ -2577,10 +2584,11 @@ pub const UNKNOWN_TOP_USE_HELP: &str = "Check the value first, then read the mem
 /// The help on a value refused for holding `unknown` where another type is
 /// declared (G325, record 89).
 /// E0274's message (G729).
-fn impossible_arm_message(arm: &str, scrutinee: &str, variant: bool) -> String {
+fn impossible_arm_message(arm: &str, scrutinee: &str, variant: bool, nested: bool) -> String {
+    let what = if nested { "pattern" } else { "arm" };
     match variant {
-        false => format!("the arm `{arm}` can never match a value of type `{scrutinee}`"),
-        true => format!("the arm `{arm}` can never match a value of type `{scrutinee}`, which is not a tagged union"),
+        false => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`"),
+        true => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`, which is not a tagged union"),
     }
 }
 

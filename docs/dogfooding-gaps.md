@@ -24564,7 +24564,7 @@ and is the owner's to confirm.
   compiler, each named by the process id and a counter so it is unique per
   call, and cleared before use, are listed in it by name.
 
-- **G878. An async lambda returning a value passes where `async fn() -> void`
+- **G878. [FIXED] An async lambda returning a value passes where `async fn() -> void`
   is declared.** `let v: async fn() -> void = async fn() { 5 }` passes
   `check --no-tsc`; full `check` gives TS2322 "Type '() => Promise<number>'
   is not assignable to type '() => Promise<void>'". The relation skips a
@@ -24579,6 +24579,17 @@ and is the owner's to confirm.
   under `check --no-tsc` and 1 under full `check` with that TS2322; `tsc`
   6.0.3 gives the same TS2322 on `const v: () => Promise<void> = async () =>
   { return 5; }`, "Type 'number' is not assignable to type 'void'".*
+
+  Fixed in 0.1.271. The relation keeps the `void` skip for two sync
+  functions and drops it for two async ones: where the expected async
+  function returns `void` and the value's settled return is another
+  decided type, the pairing is refused. `never` and a return the checker
+  cannot read are not. The `let` above is E0204 "the function returns an
+  `int`, where the slot declares `void`", and the same lambda passed to a
+  parameter typed `async fn() -> void` is E0211. A sync `fn() { 5 }` in a
+  `fn() -> void` slot and an async lambda returning nothing stay accepted.
+  Breaking under `--no-tsc` only: full `check` already refused it through
+  `tsc`.
 
 - **G879. D57's excess-key check reads a record a sync lambda returns, and
   not one an async lambda returns.** With `type Rec = { a: number }`, `let

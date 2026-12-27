@@ -217,3 +217,21 @@ fn the_value_the_kind_rule_reads_does_not_reach_the_result() {
     let got = ty_at(&src, "h(async fn() { \"s\" }, 1)");
     assert_eq!(got, "?");
 }
+
+#[test]
+fn a_value_settling_into_an_async_void_slot_is_refused() {
+    // G878. `tsc` skips a `void` return only for a sync function: `const v:
+    // () => Promise<void> = async () => { return 5; }` is TS2322, "Type
+    // 'number' is not assignable to type 'void'". A sync lambda keeps the
+    // skip, and an async one that returns nothing passes.
+    let src = program("pub async fn site() -> void {\n  let v: async fn() -> void = async fn() { 5 }\n  await v()\n}\n");
+    assert_eq!(codes(&src), vec![("E0204", 34)]);
+    let m = messages(&src);
+    assert!(m[0].contains("the slot declares `void`"), "{m:?}");
+    let src = program(
+        "fn run(f: async fn() -> void) -> void {\n  return\n}\n\npub fn site() -> void {\n  run(async fn() { three() })\n  run(async fn() { })\n}\n",
+    );
+    assert_eq!(codes(&src).iter().map(|c| c.0).collect::<Vec<_>>(), ["E0211"]);
+    let src = program("pub fn site() -> void {\n  let s: fn() -> void = fn() { 5 }\n  s()\n}\n");
+    assert_eq!(codes(&src), vec![]);
+}

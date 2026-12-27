@@ -1,0 +1,6 @@
+module main
+
+pub async fn run() -> void {
+  let v: async fn() -> void = async fn() { 5 }
+  await v()
+}

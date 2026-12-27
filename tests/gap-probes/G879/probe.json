@@ -1,0 +1,16 @@
+{
+  "gap": "G879",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "type `Rec` has no field `extra`",
+          "glyph check: 1 error(s) across 1 module(s)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `{ a: 1, extra: 2, }` returned by `fn() { .. }` where `fn() -> Rec` is declared is E0210 \"type `Rec` has no field `extra`\", and the same record returned by `async fn() { .. }` where `async fn() -> Rec` is declared draws nothing: one error in the module."
+}

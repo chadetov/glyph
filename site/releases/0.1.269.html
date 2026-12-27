@@ -1,0 +1,70 @@
+---
+version: 0.1.269
+month: 2026-12
+date: 2026-12-27
+tags: breaking
+headline: An async lambda's type says what it returns, so awaiting it gives a value, and a declared async function type checks the return
+title: Async arrow function return types inferred as in tsc
+description: Glyph 0.1.269 infers what an async lambda returns, as tsc infers an async arrow's Promise type, so awaited values are typed and wrong returns are caught.
+related: /diary/inferring-type-arguments-in-tsc-order/, /answers/verifiability/, /releases/0.1.268/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release types the return of an async lambda, Glyph's async arrow function, from its body.</p>
+            <p>Before, an async lambda with no written return type was typed <code>async fn() -&gt; void</code> whatever it returned. TypeScript infers <code>() =&gt; Promise&lt;number&gt;</code> for <code>async () =&gt; { return 5; }</code>, and so does Glyph now. Each returned value is read the way a <code>return</code> in an <code>async fn</code> is read: a pending value counts as the value it settles with, and a body that returns nothing returns <code>void</code>.</p>
+<pre><code>module main
+
+pub async fn work() -&gt; number {
+  let h = async fn() { 5 }
+  let k = async fn() {
+    let x = await h()
+    x + 1
+  }
+  let r = await k()
+  return r
+}</code></pre>
+<pre><code>$ glyph query hover --path src/main.glyph --line 4 --character 6
+"async fn() -&gt; number"
+$ glyph query hover --path src/main.glyph --line 8 --character 6
+"number"
+$ glyph check .
+glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</code></pre>
+            <p>On 0.1.268 <code>r</code> was a <code>void</code>, and <code>return r</code> was refused with E0204 "expected `number`, found `void`", a refusal TypeScript does not make.</p>
+            <p>The return is also compared with a function type the lambda's position declares:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub async fn label() -&gt; string {
+  let h: async fn() -&gt; string = async fn() { 5 }
+  return await h()
+}</code></pre>
+<pre><code>$ glyph check --no-tsc . 2&gt;&amp;1 | grep -E '^\[|^glyph check'
+[E0204] Error: typecheck: type mismatch: expected `async fn() -&gt; string`, found `async fn() -&gt; int`: the return: the function returns an `int`, where the slot declares `string`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>Glyph checks your program before <code>tsc</code> runs, in the editor and in the agent tools. A <code>void</code> where the program holds a number made it refuse correct code, and it let a wrong return through until <code>tsc</code> ran. A generic call that takes an async callback now binds its type parameter from what the callback returns, so a bound such as <code>U: T</code> applies to it. Across 5000 generated programs the one binding that differed from <code>tsc</code>'s is now undecided, and no binding moved into a different type.</p>
+            <p>An async lambda passed where a sync function is declared stays refused, since the slot would get a promise it never waits for. It now gives the call nothing to bind from, so that one mistake draws one error:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+fn h&lt;T&gt;(p0: fn() -&gt; T, p1: T) -&gt; T {
+  return p1
+}
+
+pub async fn site() -&gt; number {
+  return h(async fn() { "s" }, 1)
+}</code></pre>
+<pre><code>$ glyph check --no-tsc . 2&gt;&amp;1 | grep -E '^\[|^glyph check'
+[E0211] Error: typecheck: argument type mismatch: expected `fn() -&gt; int`, found `async fn() -&gt; string`: the function is `async` and the slot is not, so the slot gets a pending value
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>On 0.1.268 the lambda also bound <code>T</code> as <code>void</code>, and <code>1</code> drew a second error, "expected `void`, found `int`".</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G661: an async lambda with no written return type returns the values D98 reads for a sync lambda, its last expression and every <code>return</code>, each settled as D51 settles a <code>return</code> in an <code>async fn</code>. Its literals widen and are kept by the sync rules, with one difference <code>tsc</code> 6.0.3 makes: the type a call's position declares for its result does not keep them. <code>const z: Mode = ap(async () =&gt; "a")</code> is TS2322 with <code>string</code> in TypeScript, where the sync form keeps <code>"a"</code>, and Glyph does the same. A declared function type and a bound that admits a primitive keep them, as for a sync lambda.</p>
+            <p>G733: an async lambda refused under D40 gives the call no candidate. D40 still judges it, reading a type parameter only the lambda reaches from the lambda's own signature for that check alone, so <code>array.map(xs, async fn(x: number) { await save(x) })</code> is still refused. A type parameter whose bound names one the refused lambda decides is left undecided in the call's result.</p>
+            <p>G877: the compiler's own test suite named its scratch directories by process id, and two tests failed when an id came back. Each test now takes a directory that cannot collide and is removed when the test ends. This changes nothing in the compiler you install.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you write async callbacks without a return annotation, hover now shows what they return, a value you <code>await</code> from one has its real type, and <code>glyph check --no-tsc</code>, the editor and the agent tools catch a callback that returns the wrong thing for its declared type. The TypeScript Glyph writes is unchanged: across the examples and the sample apps, every emitted file is byte for byte the same.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking, under <code>check --no-tsc</code> only. 0.1.268 is not on npm yet, so we ran the 0.1.268 release build and the 0.1.269 build on the same programs and compared exit codes. The <code>label</code> example above exits 0 under <code>check --no-tsc</code> on 0.1.268 and 1 on 0.1.269; full <code>check</code> exits 1 on both, on 0.1.268 through <code>tsc</code>'s TS2322, "Type '() =&gt; Promise&lt;number&gt;' is not assignable to type '() =&gt; Promise&lt;string&gt;'". <code>return await k()</code> in a function declared <code>-&gt; void</code> moved the same way, and is now E0204 "expected `void`, found `number`". Two programs that were refused now pass both checks: the <code>work</code> example above, and <code>g(async fn() { 5 }, 1)</code> with <code>fn g&lt;T&gt;(p0: async fn() -&gt; T, p1: T)</code>. A <code>${}</code> or a comparison over a value awaited from an async lambda is refused on both, with the message now naming its type in place of <code>void</code>. If you hit a new refusal, <code>tsc</code> already rejected the program; fix the return, or the declared type.</p>

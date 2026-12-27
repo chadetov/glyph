@@ -9432,8 +9432,9 @@ fn pairing_cell(found: Option<&Ty>, expected: &Ty, scope: &CellScope<'_>) -> (Ve
         })
     };
     // G854: a tagged union against a structural record. The relation
+    // refuses it where the record requires a field (G888), and otherwise
     // compares the object each variant emits against the record, so the cell
-    // asks it and names the variant that decided, as `glyph_assignable` does.
+    // asks it and names the rule that decided, as `glyph_assignable` does.
     if let Some(ty) = found {
         if matches!(expected, Ty::Record { .. })
             && glyph_typechecker::reads_variant_objects(scope.module, scope.resolved, scope.prelude, scope.decls, ty)
@@ -9442,16 +9443,17 @@ fn pairing_cell(found: Option<&Ty>, expected: &Ty, scope: &CellScope<'_>) -> (Ve
             let rule = misfit().map(|m| m.because(&found_ty, &param_ty)).unwrap_or_else(|| {
                 format!(
                     "`{found_ty}` is a tagged union and `{param_ty}` is a structural record, and \
-                     the checker compares the object each variant emits (D8) against the record \
+                     the checker refuses it where the record requires a field (G888), and \
+                     otherwise compares the object each variant emits (D8) against the record \
                      field by field, refusing the union when one variant does not fit (G854)"
                 )
             });
             return decided_cell(
                 decide(),
                 &rule,
-                "Every variant's object fits the record, or holds a field the comparison does \
-                 not read, and the relation never accepts a union where a structural record is \
-                 declared",
+                "Every field of the record is optional and every variant's object fits it, or \
+                 holds a field the comparison does not read, and the relation never accepts a \
+                 union where a structural record is declared",
                 &found_ty,
                 &param_ty,
             );
@@ -20860,6 +20862,8 @@ pub fn f() -> number {
              pub fn co(v: Option<string>) -> number {{ return ts(v) }}\n\
              pub fn tt(x: {{ tag: string, }}) -> number {{ return 1 }}\n\
              pub fn ct(v: U) -> number {{ return tt(v) }}\n\
+             pub fn tv(x: {{ value?: number, }}) -> number {{ return 1 }}\n\
+             pub fn cy(v: U) -> number {{ return tv(v) }}\n\
              pub fn tl(x: {{ length: number, }}) -> number {{ return 1 }}\n\
              pub fn cz(v: Array<string>) -> number {{ return ts(v) }}\n\
              pub fn cl(v: Array<string>) -> number {{ return tl(v) }}\n"
@@ -20882,12 +20886,15 @@ pub fn f() -> number {
             ("api::tu", "api::cv", "{ tag: string }", "U", "UNDETERMINED"),
             ("api::ta", "api::ca", "{ label: string }", "Array<string>", "WILL_FAIL"),
             ("api::ta", "api::cf", full_ty.as_str(), "Array<string>", "UNDETERMINED"),
-            // G854: a tagged union against a structural record is refused
-            // when one variant's object does not fit, and the variant is
-            // named; one every variant fits is the pairing nothing decides.
+            // G888: a tagged union against a structural record that
+            // requires a field is refused, even one every variant's object
+            // carries, and the required field is named. G854: against a
+            // record whose fields are all optional it is refused when one
+            // variant's object does not fit, and the variant is named.
             ("api::ts", "api::cs", "U", "{ name: string, n: number }", "WILL_FAIL"),
             ("api::ts", "api::co", "Option<string>", "{ name: string, n: number }", "WILL_FAIL"),
-            ("api::tt", "api::ct", "U", "{ tag: string }", "UNDETERMINED"),
+            ("api::tt", "api::ct", "U", "{ tag: string }", "WILL_FAIL"),
+            ("api::tv", "api::cy", "U", "{ value?: number }", "WILL_FAIL"),
             // G866: an array against a structural record is refused when the
             // record requires a field no array has, and the field is named;
             // one whose required fields are all array members is undecided.
@@ -20917,8 +20924,9 @@ pub fn f() -> number {
                 ("U", "WILL_FAIL") => "has no required `tag`",
                 ("Array<string>", "WILL_FAIL") => "lacks `length`",
                 ("Array<string>", _) => "every array has",
-                ("{ name: string, n: number }", _) => "variant `",
-                ("{ tag: string }", _) => "each variant emits",
+                ("{ name: string, n: number }", _) => "requires `name`",
+                ("{ tag: string }", _) => "requires `tag`",
+                ("{ value?: number }", _) => "variant `Yes`",
                 _ => "field by field",
             };
             assert!(because.contains(rule), "the rule is unnamed ({rule}): {entry}");
@@ -20940,7 +20948,12 @@ pub fn f() -> number {
                  `{from}` into `{to}`"
             );
             let said = assignable["because"].as_str().unwrap_or_default().to_string();
-            if pairing == "WILL_FAIL" && matches!(to, "U" | "Array<string>" | "{ name: string, n: number }") {
+            if pairing == "WILL_FAIL"
+                && matches!(
+                    to,
+                    "U" | "Array<string>" | "{ name: string, n: number }" | "{ tag: string }" | "{ value?: number }"
+                )
+            {
                 assert!(said.contains(rule), "`glyph_assignable` names no rule ({rule}): {said}");
             }
             answers.push((to, pairing, said));

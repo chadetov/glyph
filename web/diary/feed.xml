@@ -5,8 +5,16 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/diary/feed.xml" />
   <id>https://glyphlang.io/diary/</id>
-  <updated>2026-12-26T00:00:00Z</updated>
+  <updated>2026-12-27T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Why Glyph infers type arguments in the order tsc does</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/inferring-type-arguments-in-tsc-order/" />
+    <id>https://glyphlang.io/diary/inferring-type-arguments-in-tsc-order/</id>
+    <published>2026-12-27T00:00:00Z</published>
+    <updated>2026-12-27T00:00:00Z</updated>
+    <summary>TypeScript reads a generic call's candidates in a set order: literals last, a left fold, nothing from any. How Glyph's checker came to take each step. Covers 0.1.251, 0.1.254, 0.1.257, 0.1.265 and 0.1.266.</summary>
+  </entry>
   <entry>
     <title>A compiler that tells an agent what to ask next</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/a-compiler-that-says-what-to-ask-next/" />

@@ -1,0 +1,545 @@
+---
+title: Why Glyph infers type arguments in the order tsc does · Glyph
+description: TypeScript reads a generic call's candidates in a set order: literals last, a left fold, nothing from any. How Glyph's checker came to take each step.
+layout: article
+nav: diary
+date: 2026-12-27
+covers: 0.1.251, 0.1.254, 0.1.257, 0.1.265, 0.1.266
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.265/ | file | The 0.1.265 release notes | The `any` step, what it changed and the breaking-change measurement.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why Glyph infers type arguments in the order <code>tsc</code> does</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does.
+        When a generic call gives a type parameter several candidates, the order they are read
+        in decides the binding. Glyph used to read them left to right and keep the first one
+        that fit. Between 0.1.251 and 0.1.266 we replaced that with the order
+        <code>tsc</code> uses, one step per release. This post covers that order, the simpler
+        rule we turned down, what each step changed, a hole in the type relation one step
+        exposed, and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          A call like <code>g(a, b)</code> to <code>function g&lt;T&gt;(p0: T, p1: T): T</code>
+          gives <code>T</code> two candidates. <code>tsc</code> 6.0.3 does not take them in the
+          order you wrote them:
+        </p>
+        <ul>
+          <li>It reads the arguments that do not depend on context first. A lambda whose
+            parameter takes its type from <code>T</code> waits for a second pass, and once it is
+            typed it fixes <code>T</code>.</li>
+          <li>It moves candidates written as object or array literals after the others.</li>
+          <li>It folds the candidates from the left. It starts at the first and moves to each
+            later candidate the current one is a subtype of.</li>
+          <li>It widens a fresh literal such as <code>"a"</code> to <code>string</code> only
+            under stated conditions. One of them is that every candidate for <code>T</code> was
+            found at the top of its slot, not inside an array or a function type.</li>
+          <li>It takes no candidate from an <code>any</code>, except where the slot is
+            <code>T</code> itself.</li>
+        </ul>
+        <p>
+          The second rule is the easiest to see. The object literal comes first, but
+          <code>tsc</code> reads <code>XS</code> first and refuses the literal against it:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">lit.ts</span>
+<pre>function g&lt;T&gt;(p0: T, p1: T): T {
+  return p1;
+}
+
+const XS: string[] = ["a", "b"];
+
+export function size(): number {
+  const k = g({ name: "x", n: 2 }, XS);
+  return k.length;
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">$ tsc --strict --noEmit lit.ts (exit 2)</span>
+<pre>lit.ts(8,17): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'string[]'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Up to 0.1.250, Glyph read the literal first. It bound <code>T</code> to
+          <code>{ name: string, n: number }</code>, and <code>glyph check --no-tsc</code>
+          passed a version of this program that <code>tsc</code> refuses.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <p>
+          Every difference in order is a difference in the binding, and the binding is what the
+          rest of the call is checked against. We had two ways to go.
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>A simpler rule of our own</td><td>The leftmost candidate that accepts the others wins. Easy to state and to predict</td><td>Each place it parts from <code>tsc</code> is a false refusal or a missed one at your call</td></tr>
+              <tr><td>Match <code>tsc</code> step by step</td><td>Each rule above is built and checked against <code>tsc</code> on the same program</td><td>One release per step, and each step so far has broken some program in one direction</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          We turned the simpler rule down. Glyph emits TypeScript, and <code>tsc</code> checks
+          that output. When the two binders disagree, you get one of two failures. Glyph refuses
+          a call that <code>tsc</code> would accept, so a correct program does not build. Or
+          Glyph accepts a call that <code>tsc</code> refuses, and the error arrives from
+          <code>tsc</code> with a caret over the whole statement. Both kept showing up at
+          ordinary calls, so we took the second row.
+        </p>
+
+        <h2 class="block-label">Literals last, in 0.1.251</h2>
+        <p>
+          Here is <code>lit.ts</code> in Glyph. Since 0.1.251 the candidates written as object
+          or array literals move after the rest, as <code>tsc</code> orders them, so
+          <code>T</code> is <code>Array&lt;string&gt;</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">lit.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+fn g&lt;T&gt;(p0: T, p1: T) -&gt; T {
+  return p1
+}
+
+const XS: Array&lt;string&gt; = ["a", "b"]
+
+pub fn size() -&gt; number {
+  let k = g({ name: "x", n: 2, }, XS)
+  return k.length
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.266, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;string&gt;`, found `{ name: string, n: int }`
+    ╭─[ main:10:13 ]
+    │
+ 10 │   let k = g({ name: "x", n: 2, }, XS)
+    │             ──────────┬─────────
+    │                       ╰─────────── argument type mismatch: expected `Array&lt;string&gt;`, found `{ name: string, n: int }`
+    │
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │
+    │ Note: next: `glyph query impact --entity main::g --change change_signature_type --path src/main.glyph` lists every site that depends on the declared type of `main::g` and which of them break if it changes
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The refusal lands on the literal, where <code>tsc</code> puts TS2353. Refusing a
+          record where an <code>Array</code> is declared came a release later, in 0.1.252.
+          0.1.264 prints the same output.
+        </p>
+
+        <h2 class="block-label">The left fold, in 0.1.254</h2>
+        <p>
+          When no candidate accepts all the others, <code>tsc</code> folds. Glyph kept the first
+          candidate instead:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fold.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+type Mode = "a" | "b"
+type Rec = { r: number }
+
+fn p3&lt;T&gt;(p0: T, p1: T, p2: T) -&gt; T {
+  return p0
+}
+
+pub fn pick(am: Array&lt;Mode&gt;, r: Rec, xs: Array&lt;string&gt;) -&gt; void {
+  let _k = p3(am, r, xs)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.266, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;string&gt;`, found `Rec`
+    ╭─[ main:11:19 ]
+    │
+ 11 │   let _k = p3(am, r, xs)
+    │                   ┬
+    │                   ╰── argument type mismatch: expected `Array&lt;string&gt;`, found `Rec`
+    │
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │
+    │ Note: next: `glyph query impact --entity main::p3 --change change_signature_type --path src/main.glyph` lists every site that depends on the declared type of `main::p3` and which of them break if it changes
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The fold starts at <code>Array&lt;Mode&gt;</code>. It is not a subtype of
+          <code>Rec</code>, so it stays. It is a subtype of <code>Array&lt;string&gt;</code>, so
+          the fold moves there. The same program in TypeScript gives <code>error TS2345:
+          Argument of type 'Rec' is not assignable to parameter of type 'string[]'</code> at
+          <code>r</code>. 0.1.253 bound <code>Array&lt;Mode&gt;</code> and refused both
+          <code>r</code> and <code>xs</code>. Both tools refused the call, but Glyph named the
+          wrong type and one argument too many.
+        </p>
+
+        <h2 class="block-label">Nothing from an <code>any</code>, in 0.1.265</h2>
+        <p>
+          <code>tsc</code> finds no call signature in an <code>any</code> given for a function
+          type, so it adds no candidate there. The only candidate is <code>"a"</code>, found at
+          the top of its slot, and it widens. Glyph counted the <code>any</code> as a slot that
+          gave a candidate from below the top, and kept the literal:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">any.glyph</span>
+<pre>module main
+
+type Loose = extern_ts("any")
+
+fn loose() -&gt; Loose {
+  return extern_ts("1")
+}
+
+fn g&lt;T&gt;(p0: fn() -&gt; T, p1: T) -&gt; Array&lt;T&gt; {
+  return [p1]
+}
+
+pub fn grow() -&gt; Array&lt;string&gt; {
+  let xs = g(loose(), "a")
+  mut xs = ["b"]
+  return xs
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.264, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `"a"`, found `"b"`
+    ╭─[ main:15:13 ]
+    │
+ 15 │   mut xs = ["b"]
+    │             ─┬─
+    │              ╰─── type mismatch: expected `"a"`, found `"b"`
+    │
+    │ Help: Change the value, or the declared type, so the two agree.
+    │
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.266, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Full <code>check</code> on 0.1.264 gave the same E0204, so the program could not be
+          built. The same code in TypeScript passes <code>tsc --strict</code>. Hover on
+          <code>xs</code> answers <code>Array&lt;"a"&gt;</code> on 0.1.264 and
+          <code>Array&lt;string&gt;</code> on 0.1.266. That was gap G850.
+        </p>
+
+        <h2 class="block-label">A lambda in argument order, in 0.1.266</h2>
+        <p>
+          A lambda with no parameters, or with every parameter annotated, does not depend on
+          context. <code>tsc</code> checks it on the first pass, in the order it is written.
+          Its return type is widened on the way out, which drops the flag that marks an array
+          literal, so the literal-last rule does not move it. Glyph walked such a lambda after
+          the other arguments when it had no written return type, and read the array it
+          returns as a literal:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">lam.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+fn g&lt;T&gt;(p0: fn() -&gt; T, p1: T) -&gt; Array&lt;T&gt; {
+  return [p1]
+}
+
+pub fn pair() -&gt; void {
+  let _xs = g(fn() { ["a", "c"] }, "c")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.264, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `fn() -&gt; "c"`, found `fn() -&gt; Array&lt;string&gt;`: the return: the function returns an `Array&lt;string&gt;`, where the slot declares `string`
+   ╭─[ main:8:15 ]
+   │
+ 8 │   let _xs = g(fn() { ["a", "c"] }, "c")
+   │               ─────────┬─────────
+   │                        ╰─────────── argument type mismatch: expected `fn() -&gt; "c"`, found `fn() -&gt; Array&lt;string&gt;`: the return: the function returns an `Array&lt;string&gt;`, where the slot declares `string`
+   │
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │
+   │ Note: next: `glyph query impact --entity main::g --change change_signature_type --path src/main.glyph` lists every site that depends on the declared type of `main::g` and which of them break if it changes
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.266, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;string&gt;`, found `string`
+   ╭─[ main:8:36 ]
+   │
+ 8 │   let _xs = g(fn() { ["a", "c"] }, "c")
+   │                                    ─┬─
+   │                                     ╰─── argument type mismatch: expected `Array&lt;string&gt;`, found `string`
+   │
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │
+   │ Note: next: `glyph query impact --entity main::g --change change_signature_type --path src/main.glyph` lists every site that depends on the declared type of `main::g` and which of them break if it changes
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Both versions refuse the call. 0.1.264 bound <code>T</code> to <code>"c"</code> and
+          blamed the lambda. 0.1.266 binds <code>Array&lt;string&gt;</code> from the lambda and
+          refuses <code>"c"</code>. The TypeScript version gives <code>error TS2345: Argument
+          of type 'string' is not assignable to parameter of type 'string[]'</code> at the same
+          <code>"c"</code>. When a call is wrong, the caret should be where <code>tsc</code>
+          would put it, because that is the argument you will edit. That was gap G853.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We measure the binder against 5000 generated programs. For each call, the sweep asks
+          Glyph for the binding and asks <code>tsc</code> for its own, then counts the calls
+          where they differ. It has covered all 5000 programs since 0.1.257:
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Build</th><th>Equal</th><th>Undecided in Glyph</th><th>Differing</th></tr></thead>
+            <tbody>
+              <tr><td>0.1.256</td><td>2738</td><td>2239</td><td>23</td></tr>
+              <tr><td>0.1.257 (G852, a call inside an array)</td><td>2740</td><td>2239</td><td>21</td></tr>
+              <tr><td>0.1.265 (G850)</td><td>2743</td><td>2239</td><td>18</td></tr>
+              <tr><td>0.1.266 (G853)</td><td>2751</td><td>2239</td><td>10</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          No program moved from equal into a differing class at any of these steps. G840 and
+          G847 came earlier, when the sweep only read the programs one of the two tools
+          refused. 0.1.254 carried the fold with two other binder rules, and over those
+          programs it brought the differing bindings from 64 to 49.
+        </p>
+        <p>
+          Every step was measured by running the published previous release and the new build on
+          the same programs and comparing exit codes. Most steps removed false refusals, like
+          <code>any.glyph</code>. Most also added refusals under <code>check --no-tsc</code>
+          that full <code>check</code> already made through <code>tsc</code>. In 0.1.265,
+          <code>let xs = g(loose(), "a")</code> returned under <code>-&gt; Array&lt;"a"&gt;</code>
+          went from exit 0 to exit 1 under <code>--no-tsc</code>, because the widened
+          <code>Array&lt;string&gt;</code> no longer fits. <code>tsc</code> refused it already,
+          with TS2322.
+        </p>
+
+        <h2 class="block-label">The hole the lambda step exposed</h2>
+        <p>
+          One generated program shows a cost of a different kind. Once 0.1.266 read its lambda
+          in argument order, its binding became <code>tsc</code>'s, and its last argument,
+          <code>fn() { XS }</code>, had to be checked against a record type. That check passed.
+          Glyph's type relation accepted an <code>Array</code> where a structural record was
+          declared:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">arr.glyph</span>
+<pre data-check="expect-error E0204">module main
+
+pub fn f(xs: Array&lt;string&gt;) -&gt; number {
+  let r: { name: string, n: number, } = xs
+  return r.n
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.264, glyph check (exit 1)</span>
+<pre>[TS2739] Error: tsc: Type 'string[]' is missing the following properties from type '{ name: string; n: number; }': name, n
+   ╭─[ main:4:3 ]
+   │
+ 4 │   let r: { name: string, n: number, } = xs
+   │   ────────────────────┬───────────────────
+   │                       ╰───────────────────── Type 'string[]' is missing the following properties from type '{ name: string; n: number; }': name, n
+   │
+   │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.266, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `{ name: string, n: number }`, found `Array&lt;string&gt;`: missing field `name`
+   ╭─[ main:4:41 ]
+   │
+ 4 │   let r: { name: string, n: number, } = xs
+   │                                         ─┬
+   │                                          ╰── type mismatch: expected `{ name: string, n: number }`, found `Array&lt;string&gt;`: missing field `name`
+   │
+   │ Help: Change the value, or the declared type, so the two agree.
+   │
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0204 (or run `glyph --explain E0204`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          On 0.1.264, <code>glyph check --no-tsc</code> passes this program with exit 0, and only
+          <code>tsc</code> catches it. 0.1.266 refuses it in Glyph's own checker and names the
+          first field an array lacks. A record whose required fields are all array members, such
+          as <code>{ length: number }</code>, is left undecided, because <code>tsc</code>
+          accepts an array there. That was gap G866. It went in first, in its own commit, so the
+          lambda step could not turn a refusal into a pass. 0.1.266 is breaking under
+          <code>--no-tsc</code> for this reason, and each new refusal is one full
+          <code>check</code> already made.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          Ten bindings still differ. Five of them are gap G851. A lambda with an omitted
+          parameter typed <code>T</code> fixes <code>T</code> in <code>tsc</code>, and a fixed
+          parameter widens its literal candidates:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fixes.glyph</span>
+<pre data-check="expect-error TS2322">module main
+
+type Other = "x" | "y"
+type Oa = "x" | "y" | "a"
+
+fn g&lt;T&gt;(p0: T, p1: fn(T) -&gt; void, p2: T) -&gt; T {
+  return p0
+}
+
+const O: Other = "x"
+const J = g(O, fn(x) { }, "a")
+
+pub fn f() -&gt; Oa {
+  return J
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.266, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.266, glyph check (exit 1)</span>
+<pre>[TS2322] Error: tsc: Type 'string' is not assignable to type 'Oa'.
+    ╭─[ main:14:3 ]
+    │
+ 14 │   return J
+    │   ────┬───
+    │       ╰───── Type 'string' is not assignable to type 'Oa'.
+    │
+    │ Help: TypeScript's checker rejected code the compiler generated for this statement, so the caret covers the whole statement. The position inside it is in the generated `.ts` in the build output.
+────╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Hover on <code>J</code> answers <code>Other | "a"</code>. <code>tsc</code> binds
+          <code>string</code>, so Glyph's checker misses the refusal. The gap runs the other way
+          too. For a call <code>tsc</code> refuses, it reports the binding of a second inference
+          that skips the lambda, so the literal stays, and there Glyph widens where it should
+          not. The piece for calls <code>tsc</code> accepts is next. The piece for calls it
+          refuses follows.
+        </p>
+        <p>
+          Gap G864 is the <code>any</code> rule in an array slot. With
+          <code>fn k&lt;T&gt;(p0: Array&lt;T&gt;, p1: T) -&gt; Array&lt;T&gt;</code>,
+          <code>k(loose(), "a")</code> binds <code>string[]</code> in <code>tsc</code>, the same
+          way <code>any.glyph</code> does. Glyph leaves <code>T</code> undecided, and hover
+          answers <code>Array&lt;?&gt;</code>. Returned under <code>-&gt; Array&lt;"a"&gt;</code>,
+          it passes <code>check --no-tsc</code>, and full <code>check</code> gives TS2322.
+        </p>
+        <p>
+          Gap G867 is the last place Glyph keeps its own rule. When several candidates each
+          accept all the others, Glyph keeps the leftmost. <code>tsc</code> still folds:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">name.glyph</span>
+<pre>module main
+
+type Rec = { name: string, n: number }
+
+fn g&lt;T&gt;(p0: fn() -&gt; T, p1: Nullable&lt;T&gt;) -&gt; T {
+  return p0()
+}
+
+pub fn f(r: Rec) -&gt; void {
+  let _k = g(fn() { { name: "x", n: 2, } }, r)
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Both tools accept it. Hover on the call answers <code>{ name: string, n: number }</code>
+          on 0.1.266 and <code>Rec</code> on 0.1.264. <code>tsc</code> names it
+          <code>Rec</code>: the lambda's type is a subtype of <code>Rec</code>, so the fold moves
+          to it. The two types are assignable both ways, but the name matters in Glyph, which
+          refuses a declared record by name where another declared record is expected. 0.1.264
+          printed <code>Rec</code> only because it read the lambda's literal last, so the lambda
+          step moved this program from the right name to the wrong one. The fix makes the fold
+          the choice in every case.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rule is D92 (how a call binds its type parameters) in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>,
+          and the <a href="https://github.com/chadetov/glyph/blob/main/docs/language/inference.md">inference
+          guide</a> lists each step with an example. An earlier post,
+          <a href="/diary/generic-inference-that-matches-tsc/">how Glyph's generic inference came
+          to match <code>tsc</code></a>, covers the move from the first candidate to a common
+          supertype. The 0.1.264 outputs above came from the published package,
+          <code>@glyphlang/glyph@0.1.264</code>, installed from npm. The 0.1.266 outputs came
+          from the release build of that version. The TypeScript examples ran on
+          <code>tsc</code> 6.0.3, and each <code>tsc</code> binding named here was checked with
+          an exact-identity type or read from its error message.
+        </p>
+      </div>

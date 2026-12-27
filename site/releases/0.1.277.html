@@ -1,0 +1,55 @@
+---
+version: 0.1.277
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: A tagged union no longer fits a structural type that requires a field
+title: Passing a tagged union where a record type is expected
+description: Glyph 0.1.277 refuses a tagged union, Option and Result included, where a structural record or interface with a required field is declared.
+related: /releases/0.1.276/, /diary/a-tagged-union-has-no-members/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This is a small release with one rule in it.</p>
+            <p>A tagged union no longer stands where a structural type requires a field. <code>Option</code> and <code>Result</code> are tagged unions too. Both calls here passed every check on 0.1.276:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+interface HasTag {
+  tag: string
+}
+
+type Shape = Circle(number) | Empty
+
+fn read_tag(h: HasTag) -&gt; string {
+  return h.tag
+}
+
+fn read_inline(h: { tag: string }) -&gt; string {
+  return h.tag
+}
+
+pub fn main() -&gt; string {
+  let s: Shape = Circle(1)
+  return read_tag(s) + read_inline(Some(1))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .     # 0.1.276
+glyph check: 1 module(s) checked, no diagnostics.
+$ glyph check --no-tsc .     # 0.1.277
+[E0211] Error: typecheck: argument type mismatch: expected `HasTag`, found `Shape`
+[E0211] Error: typecheck: argument type mismatch: expected `{ tag: string }`, found `Option&lt;int&gt;`
+glyph check: 2 error(s) across 1 module(s)</code></pre>
+            <p>The same pairing is E0204 at a <code>let</code>, a <code>const</code> or a <code>return</code>, and it is refused inside an <code>Array</code> or a <code>Nullable</code> as well. A record whose fields are all optional, and the empty record, still take a union.</p>
+
+<h2 id="why">Why</h2>
+            <p>0.1.276 made every member read on a tagged union an error. <code>s.tag</code> is E0210, and a <code>match</code> reads the variant. The type relation still let the union through wherever a structural type asked for <code>tag</code>, because every object Glyph emits for a variant carries one. So the read that E0210 refuses could be written one function away, through a parameter of type <code>{ tag: string }</code>. This release closes that path.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G888: a tagged union has no members (D18, D49), so it fits no structural record or interface that requires a field. That holds for unions you declare, for imported and generic ones, for second names, for <code>Option</code>, <code>Result</code> and the standard library's <code>fs.ErrorKind</code>. The refusal uses the codes the relation already uses at each site, E0204 and E0211. D49 states the rule.</p>
+            <p>The refusal is Glyph's own. <code>tsc</code> accepts both calls above, because it compares the emitted objects by shape. We follow the rule from 0.1.276 instead: what you may do with a union does not depend on how Glyph encodes it. A record with only optional fields is left to the existing comparison, which reads each variant's object, since a union does not need to supply anything there.</p>
+            <p>The agent tools give the same verdict. <code>glyph_assignable</code> and the impact cells now name the required field when they refuse the pairing.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you passed a union, an <code>Option</code> or a <code>Result</code> to a function that takes a record type with a required field, the call is now an error. Pass the payload instead, after a <code>match</code>, or change the parameter to the union's own type. The decision behind this rule is written up in the diary post <a href="/diary/a-tagged-union-has-no-members/">a tagged union has no members</a>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.276 and this build on the same programs and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. The program above goes from 0/0 to 1/1, and so does a single <code>Shape</code> passed where <code>{ tag: string }</code> is declared. A <code>Shape</code> passed where <code>{ tag?: string }</code> is declared stays 0/0.</p>
+            <p>Nothing else moved, also established by running both builds. The 32 sample apps give the same output with their examples on. The 78-module application gives the same output and all 1,304 of its examples pass. The corpus gives the same exit codes and byte-identical TypeScript. The inference fuzzer gives the same verdicts over 5,000 programs at each of two seeds.</p>

@@ -1,7 +1,7 @@
 ---
 title: Conecta tu agente a Glyph por MCP · Glyph
 description: glyph mcp ejecuta un servidor MCP con dieciocho herramientas, seis listadas por defecto: el mapa del proyecto, la lista de ediciones de un cambio y su parche, una comprobación después de cada edición.
-source_hash: cbd98a5b18ffc801
+source_hash: 3205008a14e5f7aa
 ---
       <p class="q-eyebrow">Para agentes &middot; Model Context Protocol</p>
       <h1 class="q-title">Conecta tu agente al compilador de Glyph</h1>
@@ -39,7 +39,7 @@ source_hash: cbd98a5b18ffc801
           Al conectarse por primera vez, el cliente llama a <code>initialize</code> y <code>tools/list</code>. Por defecto el servidor lista seis herramientas: <code>glyph_map</code>, <code>glyph_plan</code>, <code>glyph_refactor</code>, <code>glyph_verify</code>, <code>glyph_symbol</code> y <code>glyph_query</code>. <code>glyph_query</code> recibe <code>{ tool, arguments }</code> y ejecuta cualquiera de las otras doce, respondiendo exactamente como esa herramienta; un test llama a cada herramienta de las dos formas y exige los mismos bytes. <code>glyph mcp --all-tools</code> lista las dieciocho por nombre, para un editor o un cliente que las quiera. Desde la 0.1.270 el servidor por defecto rechaza una llamada directa a una de las doce y nombra la llamada a <code>glyph_query</code> que llega a ella. Las posiciones que envías siguen la convención de LSP: una <code>line</code> empezando en 0 y un <code>character</code> empezando en 0, en unidades de código UTF-16. Los rangos de los diagnósticos vuelven como los imprime <code>glyph check --json</code>, con <code>line</code> y <code>col</code> empezando en 1 más el <code>offset</code> en bytes.
         </p>
         <p>
-          La descripción de cada herramienta son dos frases: cuándo llamarla ("Before changing a type or function: ...", "After every edit: ...") y luego qué responde. El manual completo está en <code>glyph llms --json</code> bajo <code>tools</code>, indexado por nombre de herramienta, con el verbo de <code>glyph query</code> de cada una al lado. Esa respuesta antes llevaba todos los manuales: once herramientas, 31,446 bytes de descripción en una respuesta de 45,509 bytes. Con dieciséis herramientas en la 0.1.261 eran 13,815 en una respuesta de 29,369 bytes. En la 0.1.262 cada descripción pasó a dos frases, y las mismas dieciséis herramientas quedaron en 4,125 en una respuesta de 19,679 bytes. En la 0.1.270 la lista por defecto pasó a ser las seis herramientas de arriba, y su respuesta bajó de 25,838 bytes a 7,509. Un test la mantiene por debajo de 8 KB, y la lista completa en 30,000 bytes. No se borró nada. Cada sesión paga <code>tools/list</code> al conectarse y paga el manual solo cuando lo pide. La misma versión hizo compactas las respuestas: <code>glyph_plan</code> da de cada entrada su lugar, su edición, su consecuencia y la consulta de origen, y <code>verbose: true</code> añade los rangos y los motivos. Un plan de 15 entradas en una aplicación de 78 módulos bajó de 10,093 bytes a 3,033. La garantía fija de cada respuesta se dice una vez, en el manual, y <code>glyph_plan</code> y <code>glyph_refactor</code> terminan con <code>next</code>, la llamada a <code>glyph_verify</code> para sus archivos. <a href="/answers/generated-docs/">Ese documento</a> se genera a partir de las propias tablas del compilador, y un test hace fallar el build si nombra una herramienta que este servidor no sirve.
+          La descripción de cada herramienta dice cuándo llamarla ("Before changing a type or function: ...", "After every edit: ..."), y una herramienta de la lista por defecto dice solo eso, con una línea corta por argumento. El manual completo está en <code>glyph llms --json</code> bajo <code>tools</code>, indexado por nombre de herramienta, con el verbo de <code>glyph query</code> de cada una al lado. Esa respuesta antes llevaba todos los manuales: once herramientas, 31,446 bytes de descripción en una respuesta de 45,509 bytes. Con dieciséis herramientas en la 0.1.261 eran 13,815 en una respuesta de 29,369 bytes. En la 0.1.262 cada descripción pasó a dos frases, y las mismas dieciséis herramientas quedaron en 4,125 en una respuesta de 19,679 bytes. En la 0.1.270 la lista por defecto pasó a ser las seis herramientas de arriba, y su respuesta bajó de 25,838 bytes a 7,509. En la 0.1.274 los schemas básicos se recortaron a una línea por argumento y la respuesta bajó a 3,956 bytes. Un test la mantiene en 4 KB, y la lista completa en 30,000 bytes. No se borró nada. Cada sesión paga <code>tools/list</code> al conectarse y paga el manual solo cuando lo pide. La misma versión hizo compactas las respuestas: <code>glyph_plan</code> da de cada entrada su lugar, su edición, su consecuencia y la consulta de origen, y <code>verbose: true</code> añade los rangos y los motivos. Un plan de 15 entradas en una aplicación de 78 módulos bajó de 10,093 bytes a 3,033. La garantía fija de cada respuesta se dice una vez, en el manual, y <code>glyph_plan</code> y <code>glyph_refactor</code> terminan con <code>next</code>, la llamada a <code>glyph_verify</code> para sus archivos. <a href="/answers/generated-docs/">Ese documento</a> se genera a partir de las propias tablas del compilador, y un test hace fallar el build si nombra una herramienta que este servidor no sirve.
         </p>
 
         <h2 class="block-label">Las dieciocho herramientas</h2>
@@ -106,13 +106,14 @@ glyph_exports(module)
 
 <span class="cm">// every module of the project in one call, one line each: its</span>
 <span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
-<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
-<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+<span class="cm">// then glyph_exports for the module you will touch. `under`</span>
+<span class="cm">// narrows it to a path prefix; `signatures` adds them per export,</span>
+<span class="cm">// and needs `under`</span>
 glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
 
 <span class="cm">// after every edit: the files you changed and every module that</span>
 <span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
-<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// database. One line when clean; otherwise a summary, then each</span>
 <span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
 <span class="cm">// tests: glyph check stays the final word</span>
 glyph_verify(paths)
@@ -154,7 +155,7 @@ glyph_refactor(kind, entity)               <span class="cm">// and the change's 
 
       <div class="detail">
         <p>
-          Cada diagnóstico es el que imprime <code>glyph check --json</code>, con su consulta <code>next</code>. Un módulo dependiente lista sus errores, y un warning solo cuando cita los archivos editados, como un import de ellos. En <code>examples/apps/csvql</code> (11 módulos, 2,793 líneas), verify sobre <code>fail.glyph</code> lo comprueba a él y a sus 8 importadores en 53 ms con el servidor recién arrancado y en 40 ms tras una edición con el servidor caliente. No ejecuta <code>tsc --strict</code> ni los tests <code>@example</code>, y cada respuesta lo dice: termina con <code>glyph check</code>. En la línea de comandos sale con 1 cuando la respuesta no está limpia.
+          Cada diagnóstico es el que imprime <code>glyph check --json</code>, con su consulta <code>next</code>. Un módulo dependiente lista sus errores, y un warning solo cuando cita los archivos editados, como un import de ellos. En <code>examples/apps/csvql</code> (11 módulos, 2,793 líneas), verify sobre <code>fail.glyph</code> lo comprueba a él y a sus 8 importadores en 53 ms con el servidor recién arrancado y en 40 ms tras una edición con el servidor caliente. No ejecuta <code>tsc --strict</code> ni los tests <code>@example</code>, y cada respuesta lo dice: termina con <code>glyph check</code>. Cuando no hay nada mal, la respuesta es una línea, <code>{"checked":2,"clean":true,"not_run":["tsc","E0104","examples"]}</code>. En la línea de comandos sale con 1 cuando la respuesta no está limpia.
         </p>
       </div>
 
@@ -375,7 +376,7 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
         </div>
         <div class="status-card next">
           <h3 class="h">En camino</h3>
-          <p>Las herramientas solo leen. <code>glyph_refactor</code> escribe un parche para un renombrado, una variante nueva, un member nuevo o un parámetro añadido o quitado sin escribir ningún archivo, y <code>glyph refactor</code> en la línea de comandos lo aplica. Cualquier otra edición es tuya, o de <code>glyph fix</code>. El plan todavía no lista un <code>match</code> dentro de un <code>@example</code>, así que el brazo de una variante nueva ahí se nombra y queda para ti. El servidor vuelve a recorrer el proyecto en cada llamada, y se salta cualquier archivo que no se pueda parsear. La respuesta por defecto de <code>tools/list</code> ocupa 7,509 bytes y la guía básica 7,996, y sigue siendo contexto que cada sesión paga al conectarse.</p>
+          <p>Las herramientas solo leen. <code>glyph_refactor</code> escribe un parche para un renombrado, una variante nueva, un member nuevo o un parámetro añadido o quitado sin escribir ningún archivo, y <code>glyph refactor</code> en la línea de comandos lo aplica. Cualquier otra edición es tuya, o de <code>glyph fix</code>. El plan todavía no lista un <code>match</code> dentro de un <code>@example</code>, así que el brazo de una variante nueva ahí se nombra y queda para ti. El servidor vuelve a recorrer el proyecto en cada llamada, y se salta cualquier archivo que no se pueda parsear. La respuesta por defecto de <code>tools/list</code> ocupa 3,956 bytes y la guía básica 4,389, y sigue siendo contexto que cada sesión paga al conectarse.</p>
         </div>
       </div>
 

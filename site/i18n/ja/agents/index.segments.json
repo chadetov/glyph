@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "ja",
-  "source_hash": "b9aa1da3c87e2066",
+  "source_hash": "641db11d45755a43",
   "segments": [
     {
       "id": "title",
@@ -197,10 +197,10 @@
       "tr": "最初に：プロジェクトの地図"
     },
     {
-      "id": "h-b2e21e74",
+      "id": "h-2cf824b9",
       "kind": "html",
-      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> puts them in the map. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
-      "tr": "<code>glyph_map</code> は、エージェントが本来ならすべてのファイルを読んで得る情報を 1 回の呼び出しで答えます。モジュールごとに 1 行で、そのモジュールがインポートしているプロジェクト内のモジュールと、エクスポートしている名前を種類別にまとめて示します。地図はセッションの残りのあいだずっとエージェントのコンテキストに残るので、名前だけを載せます。これから触るモジュールのシグネチャは <code>glyph_exports</code> が返し、<code>signatures: true</code> を指定すると地図に含まれます。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）での答えは 1,731 バイトです。"
+      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> with <code>under</code> puts one directory's in the map. A whole-project request for signatures is refused with the two calls that answer it. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
+      "tr": "<code>glyph_map</code> は、エージェントが本来ならすべてのファイルを読んで得る情報を 1 回の呼び出しで答えます。モジュールごとに 1 行で、そのモジュールがインポートしているプロジェクト内のモジュールと、エクスポートしている名前を種類別にまとめて示します。地図はセッションの残りのあいだずっとエージェントのコンテキストに残るので、名前だけを載せます。これから触るモジュールのシグネチャは <code>glyph_exports</code> が返し、<code>signatures: true</code> を <code>under</code> と一緒に指定すると、1 つのディレクトリのシグネチャが地図に含まれます。プロジェクト全体のシグネチャを求めると、それに答える 2 つの呼び出しを添えて拒否されます。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）での答えは 1,731 バイトです。"
     },
     {
       "id": "h-9eadc1b2",
@@ -317,10 +317,10 @@
       "tr": "編集のたびに：verify"
     },
     {
-      "id": "h-5d8f9691",
+      "id": "h-ceb2a039",
       "kind": "html",
-      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
-      "tr": "<code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）は、編集のたびに呼ぶ呼び出しです。変更したファイルと、それをインポートしているすべてのモジュールを検査するので、編集が別のファイルで壊した呼び出し元も同じ答えに <code>next</code> クエリ付きで入ります。答えの冒頭はサマリーで、問題がないかどうか、件数、調べたファイルが書かれます。<code>examples/apps/csvql</code> で <code>fail.glyph</code> に対して呼ぶと、温まったサーバーで 9 個のファイルを 40 ms で検査します。実行するのは Glyph 自身のチェッカーだけで、答えにもそう書かれます。<code>glyph check</code> は <code>tsc --strict</code> と <code>@example</code> のテストを加えたもので、作業を終える前の最後の呼び出しです。"
+      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. When nothing is wrong the answer is one line: clean, how many files it checked, and the checks it left to <code>glyph check</code>. Otherwise it opens with a summary: the counts and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
+      "tr": "<code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）は、編集のたびに呼ぶ呼び出しです。変更したファイルと、それをインポートしているすべてのモジュールを検査するので、編集が別のファイルで壊した呼び出し元も同じ答えに <code>next</code> クエリ付きで入ります。問題がなければ答えは 1 行で、問題なしであること、検査したファイルの数、<code>glyph check</code> に任せた検査が書かれます。そうでなければ冒頭はサマリーで、件数と調べたファイルが書かれます。<code>examples/apps/csvql</code> で <code>fail.glyph</code> に対して呼ぶと、温まったサーバーで 9 個のファイルを 40 ms で検査します。実行するのは Glyph 自身のチェッカーだけで、答えにもそう書かれます。<code>glyph check</code> は <code>tsc --strict</code> と <code>@example</code> のテストを加えたもので、作業を終える前の最後の呼び出しです。"
     },
     {
       "id": "h-e02ae173",
@@ -341,10 +341,10 @@
       "tr": "オフラインで言語を読む"
     },
     {
-      "id": "h-145521e1",
+      "id": "h-09ccbc18",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the core guide: how to work, the language on one page, and the common errors. It is under 8 KB because harnesses put it in the agent's context on every turn, and it leaves the tools to their own schemas. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 105 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> はコアガイドを出力します。作業の進め方、1 ページにまとめた言語、よくあるエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので 8 KB 未満に収めてあり、ツールの説明はそれぞれのスキーマに任せています。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 105 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。"
+      "en": "<code>glyph llms</code> prints the core guide: how to work, the rules that cause most errors, and the ten common errors. It is under 6 KB because harnesses put it in the agent's context on every turn, and it leaves the tools to their own schemas. <code>glyph llms --topic language</code> is the language on one page, to read before writing new code. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 105 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> はコアガイドを出力します。作業の進め方、エラーの大半を引き起こすルール、よくある 10 個のエラーです。ハーネスが毎ターンエージェントのコンテキストに入れるので 6 KB 未満に収めてあり、ツールの説明はそれぞれのスキーマに任せています。<code>glyph llms --topic language</code> は 1 ページにまとめた言語で、新しいコードを書く前に読むものです。完全なリファレンスは <code>glyph llms --full</code> で、このサイトの <code>/llms.txt</code> は同じ文書です。リファレンスは自身の見出しでトピックに分かれています。<code>glyph llms --list-topics</code> がそれを一覧し、<code>glyph llms --topic std/array</code> が 1 つを出力し、MCP サーバーは各トピックを <code>glyph://guide/&lt;topic&gt;</code> のリソースとして提供します。<code>glyph llms --json</code> はその知識をデータとして出力するもので、コンパイラ自身のテーブルから読み出されます：診断コード 105 個、prelude の名前 25 個、エクスポート 371 個を持つ標準ライブラリのモジュール 42 個、言語の設計判断 85 個、そして 18 個のツールです。<code>glyph llms --negative</code> は 0.1.229 で 172 個の誤ったプログラムを、それぞれが引き起こすコードと一緒に返し、要求した時点でコンパイルします。<code>scripts/check_llms_sync.py</code> は、リファレンスの診断と予約語のテーブルがコンパイラ自身のものとずれると失敗します。"
     },
     {
       "id": "h-d7b19eb8",

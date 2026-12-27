@@ -1,7 +1,7 @@
 ---
 title: 通过 MCP 把智能体接入 Glyph · Glyph
 description: glyph mcp 运行一个提供十八个工具的 MCP 服务器，默认列出其中六个：项目地图、一次改动的编辑清单及其补丁、每次编辑后的检查。
-source_hash: cbd98a5b18ffc801
+source_hash: 3205008a14e5f7aa
 ---
       <p class="q-eyebrow">面向智能体 &middot; Model Context Protocol</p>
       <h1 class="q-title">把智能体接入 Glyph 的编译器</h1>
@@ -39,7 +39,7 @@ source_hash: cbd98a5b18ffc801
           首次连接时，客户端会调用 <code>initialize</code> 和 <code>tools/list</code>。服务器默认列出六个工具：<code>glyph_map</code>、<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code> 和 <code>glyph_query</code>。<code>glyph_query</code> 接收 <code>{ tool, arguments }</code>，可以运行其余十二个工具中的任何一个，回答与该工具完全相同；有一个测试用两种方式调用每个工具，并要求得到相同的字节。<code>glyph mcp --all-tools</code> 按名称列出全部十八个工具，供编辑器或需要它们的客户端使用。从 0.1.270 起，默认服务器会拒绝对这十二个工具的直接调用，并给出能调用到它的 <code>glyph_query</code> 写法。你发送的位置遵循 LSP 约定：从 0 开始的 <code>line</code>，以及从 0 开始、以 UTF-16 码元计的 <code>character</code>。诊断范围的返回格式和 <code>glyph check --json</code> 打印的一样：从 1 开始的 <code>line</code> 和 <code>col</code>，外加字节 <code>offset</code>。
         </p>
         <p>
-          每个工具的描述是两句话：先说什么时候调用（"Before changing a type or function: ..."、"After every edit: ..."），再说它回答什么。完整手册在 <code>glyph llms --json</code> 的 <code>tools</code> 下，按工具名索引，每个工具旁边附有对应的 <code>glyph query</code> 子命令。这个回复以前会带上所有手册：十一个工具，45,509 字节的回复中有 31,446 字节是描述。0.1.261 有十六个工具，是 29,369 字节的回复中占 13,815 字节。0.1.262 把每个描述改成两句话，同样十六个工具降到 19,679 字节的回复中占 4,125 字节。0.1.270 把默认列表改为上面的六个工具，回复从 25,838 字节降到 7,509 字节。有一个测试把它保持在 8 KB 以下，并把完整列表限制在 30,000 字节以内。什么都没删。每个会话在连接时都要为 <code>tools/list</code> 付出代价，而手册只有在主动请求时才需要付出。同一个版本也让回答更紧凑：<code>glyph_plan</code> 给出每个条目的位置、编辑、后果和来源查询，加上 <code>verbose: true</code> 会补充范围和原因。在一个 78 个模块的应用上，一份 15 个条目的计划从 10,093 字节降到 3,033 字节。每个回答固定的保证只在手册里写一次，<code>glyph_plan</code> 和 <code>glyph_refactor</code> 的回答以 <code>next</code> 结尾，也就是针对它们所涉文件的 <code>glyph_verify</code> 调用。<a href="/answers/generated-docs/">那份文档</a>由编译器自己的表生成，如果它提到了这个服务器不提供的工具，会有测试让构建失败。
+          每个工具的描述会说明什么时候调用（"Before changing a type or function: ..."、"After every edit: ..."），默认列出的工具只说这一点，每个参数配一行简短说明。完整手册在 <code>glyph llms --json</code> 的 <code>tools</code> 下，按工具名索引，每个工具旁边附有对应的 <code>glyph query</code> 子命令。这个回复以前会带上所有手册：十一个工具，45,509 字节的回复中有 31,446 字节是描述。0.1.261 有十六个工具，是 29,369 字节的回复中占 13,815 字节。0.1.262 把每个描述改成两句话，同样十六个工具降到 19,679 字节的回复中占 4,125 字节。0.1.270 把默认列表改为上面的六个工具，回复从 25,838 字节降到 7,509 字节。0.1.274 把核心 schema 缩减为每个参数一行，回复降到 3,956 字节。有一个测试把它保持在 4 KB 以内，并把完整列表限制在 30,000 字节以内。什么都没删。每个会话在连接时都要为 <code>tools/list</code> 付出代价，而手册只有在主动请求时才需要付出。同一个版本也让回答更紧凑：<code>glyph_plan</code> 给出每个条目的位置、编辑、后果和来源查询，加上 <code>verbose: true</code> 会补充范围和原因。在一个 78 个模块的应用上，一份 15 个条目的计划从 10,093 字节降到 3,033 字节。每个回答固定的保证只在手册里写一次，<code>glyph_plan</code> 和 <code>glyph_refactor</code> 的回答以 <code>next</code> 结尾，也就是针对它们所涉文件的 <code>glyph_verify</code> 调用。<a href="/answers/generated-docs/">那份文档</a>由编译器自己的表生成，如果它提到了这个服务器不提供的工具，会有测试让构建失败。
         </p>
 
         <h2 class="block-label">十八个工具</h2>
@@ -106,13 +106,14 @@ glyph_exports(module)
 
 <span class="cm">// every module of the project in one call, one line each: its</span>
 <span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
-<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
-<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+<span class="cm">// then glyph_exports for the module you will touch. `under`</span>
+<span class="cm">// narrows it to a path prefix; `signatures` adds them per export,</span>
+<span class="cm">// and needs `under`</span>
 glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
 
 <span class="cm">// after every edit: the files you changed and every module that</span>
 <span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
-<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// database. One line when clean; otherwise a summary, then each</span>
 <span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
 <span class="cm">// tests: glyph check stays the final word</span>
 glyph_verify(paths)
@@ -154,7 +155,7 @@ glyph_refactor(kind, entity)               <span class="cm">// and the change's 
 
       <div class="detail">
         <p>
-          每条诊断都和 <code>glyph check --json</code> 打印的一样，并附带它的 <code>next</code> 查询。依赖方会列出它的错误；警告只有在提到被编辑的文件时才列出，比如对这些文件的导入。在 <code>examples/apps/csvql</code>（11 个模块，2,793 行）上，对 <code>fail.glyph</code> 运行 verify 会检查它和它的 8 个导入方，全新的服务器上用时 53 ms，服务器热起来之后，一次编辑后用时 40 ms。它不运行 <code>tsc --strict</code>，也不运行 <code>@example</code> 测试，每个答案都会写明这一点：最后用 <code>glyph check</code> 收尾。在命令行上，答案不干净时退出码为 1。
+          每条诊断都和 <code>glyph check --json</code> 打印的一样，并附带它的 <code>next</code> 查询。依赖方会列出它的错误；警告只有在提到被编辑的文件时才列出，比如对这些文件的导入。在 <code>examples/apps/csvql</code>（11 个模块，2,793 行）上，对 <code>fail.glyph</code> 运行 verify 会检查它和它的 8 个导入方，全新的服务器上用时 53 ms，服务器热起来之后，一次编辑后用时 40 ms。它不运行 <code>tsc --strict</code>，也不运行 <code>@example</code> 测试，每个答案都会写明这一点：最后用 <code>glyph check</code> 收尾。没有问题时，答案只有一行：<code>{"checked":2,"clean":true,"not_run":["tsc","E0104","examples"]}</code>。在命令行上，答案不干净时退出码为 1。
         </p>
       </div>
 
@@ -375,7 +376,7 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
         </div>
         <div class="status-card next">
           <h3 class="h">正在进行</h3>
-          <p>这些工具只读。对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code> 会写出补丁但不写入文件，在命令行上用 <code>glyph refactor</code> 应用它。其他编辑由你来做，或者交给 <code>glyph fix</code>。计划目前还不会列出 <code>@example</code> 里的 <code>match</code>，所以那里新变体的分支会被点名，留给你来写。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。默认的 <code>tools/list</code> 回复是 7,509 字节，核心指南是 7,996 字节，但这仍然是每个会话在连接时都要付出的上下文。</p>
+          <p>这些工具只读。对于重命名、新增变体、新增成员，或者新增、删除参数，<code>glyph_refactor</code> 会写出补丁但不写入文件，在命令行上用 <code>glyph refactor</code> 应用它。其他编辑由你来做，或者交给 <code>glyph fix</code>。计划目前还不会列出 <code>@example</code> 里的 <code>match</code>，所以那里新变体的分支会被点名，留给你来写。服务器每次调用都会重新扫描项目，并且会跳过任何无法解析的文件。默认的 <code>tools/list</code> 回复是 3,956 字节，核心指南是 4,389 字节，但这仍然是每个会话在连接时都要付出的上下文。</p>
         </div>
       </div>
 

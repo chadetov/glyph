@@ -1,7 +1,7 @@
 ---
 title: MCP でエージェントを Glyph につなぐ · Glyph
 description: glyph mcp は 18 個のツールを持つ MCP サーバーを起動し、デフォルトでは 6 個を一覧します。プロジェクトの地図、ある変更の編集一覧とそのパッチ、編集のたびに行う検査です。
-source_hash: cbd98a5b18ffc801
+source_hash: 3205008a14e5f7aa
 ---
       <p class="q-eyebrow">エージェント向け &middot; Model Context Protocol</p>
       <h1 class="q-title">エージェントを Glyph のコンパイラにつなぐ</h1>
@@ -39,7 +39,7 @@ source_hash: cbd98a5b18ffc801
           最初の接続でクライアントは <code>initialize</code> と <code>tools/list</code> を呼び出します。デフォルトでサーバーが一覧するのは 6 個のツールです：<code>glyph_map</code>、<code>glyph_plan</code>、<code>glyph_refactor</code>、<code>glyph_verify</code>、<code>glyph_symbol</code>、<code>glyph_query</code>。<code>glyph_query</code> は <code>{ tool, arguments }</code> を受け取って残りの 12 個のどれでも実行し、そのツールとまったく同じ答えを返します。テストがすべてのツールを両方の方法で呼び出し、同じバイト列であることを確かめています。<code>glyph mcp --all-tools</code> は、エディタやそれらを必要とするクライアントのために 18 個すべてを名前で一覧します。0.1.270 から、デフォルトのサーバーは 12 個のいずれかへの直接の呼び出しを拒否し、そこへ届く <code>glyph_query</code> の呼び出しを示します。送る位置は LSP の慣例に従います。0 始まりの <code>line</code> と、UTF-16 のコード単位で数えた 0 始まりの <code>character</code> です。診断の範囲は <code>glyph check --json</code> が出力するのと同じ形で返ってきます。1 始まりの <code>line</code> と <code>col</code>、それにバイト単位の <code>offset</code> です。
         </p>
         <p>
-          各ツールの説明は 2 文です。いつ呼び出すか（"Before changing a type or function: ..."、"After every edit: ..."）と、何に答えるかです。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。0.1.261 で 16 個のツールになったときは、29,369 バイトの応答のうち 13,815 バイトでした。0.1.262 で各説明を 2 文にし、同じ 16 個のツールで 19,679 バイトの応答のうち 4,125 バイトになりました。0.1.270 でデフォルトの一覧は上の 6 個のツールになり、その応答は 25,838 バイトから 7,509 バイトに減りました。テストがこれを 8 KB 未満に、完全な一覧を 30,000 バイト以内に保っています。削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。同じリリースで答えもコンパクトになりました。<code>glyph_plan</code> は各エントリの場所、編集、影響、元のクエリを返し、<code>verbose: true</code> を付けると範囲と理由が加わります。78 モジュールのアプリケーションでの 15 エントリのプランは 10,093 バイトから 3,033 バイトになりました。各答えが常に満たす保証はマニュアルに一度だけ書かれ、<code>glyph_plan</code> と <code>glyph_refactor</code> の答えの最後には、対象ファイルに対する <code>glyph_verify</code> の呼び出しである <code>next</code> が付きます。<a href="/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
+          各ツールの説明は、いつ呼び出すか（"Before changing a type or function: ..."、"After every edit: ..."）を述べます。デフォルトで一覧されるツールはそれだけを述べ、引数ごとに短い 1 行が付きます。完全なマニュアルは <code>glyph llms --json</code> の <code>tools</code> の下にツール名をキーとして置かれ、各ツールに対応する <code>glyph query</code> の動詞も並んでいます。以前はこの応答がすべてのマニュアルを運んでいました。11 個のツールで、45,509 バイトの応答のうち説明が 31,446 バイトでした。0.1.261 で 16 個のツールになったときは、29,369 バイトの応答のうち 13,815 バイトでした。0.1.262 で各説明を 2 文にし、同じ 16 個のツールで 19,679 バイトの応答のうち 4,125 バイトになりました。0.1.270 でデフォルトの一覧は上の 6 個のツールになり、その応答は 25,838 バイトから 7,509 バイトに減りました。0.1.274 でコアのスキーマを引数ごとに 1 行に縮め、応答は 3,956 バイトになりました。テストがこれを 4 KB 以内に、完全な一覧を 30,000 バイト以内に保っています。削除したものは何もありません。どのセッションも接続時に <code>tools/list</code> の分を支払い、マニュアルの分は要求したときにだけ支払います。同じリリースで答えもコンパクトになりました。<code>glyph_plan</code> は各エントリの場所、編集、影響、元のクエリを返し、<code>verbose: true</code> を付けると範囲と理由が加わります。78 モジュールのアプリケーションでの 15 エントリのプランは 10,093 バイトから 3,033 バイトになりました。各答えが常に満たす保証はマニュアルに一度だけ書かれ、<code>glyph_plan</code> と <code>glyph_refactor</code> の答えの最後には、対象ファイルに対する <code>glyph_verify</code> の呼び出しである <code>next</code> が付きます。<a href="/answers/generated-docs/">そのドキュメント</a>はコンパイラ自身のテーブルから生成されており、このサーバーが提供していないツール名が書かれているとテストがビルドを失敗させます。
         </p>
 
         <h2 class="block-label">18 個のツール</h2>
@@ -106,13 +106,14 @@ glyph_exports(module)
 
 <span class="cm">// every module of the project in one call, one line each: its</span>
 <span class="cm">// imports and its exports' names grouped by kind. Call it first,</span>
-<span class="cm">// then glyph_exports for the module you will touch. `signatures`</span>
-<span class="cm">// adds them per export; `under` narrows it to a path prefix</span>
+<span class="cm">// then glyph_exports for the module you will touch. `under`</span>
+<span class="cm">// narrows it to a path prefix; `signatures` adds them per export,</span>
+<span class="cm">// and needs `under`</span>
 glyph_map()                                <span class="cm">// or (path, signatures, under)</span>
 
 <span class="cm">// after every edit: the files you changed and every module that</span>
 <span class="cm">// imports them, checked with Glyph's own checker on the warm</span>
-<span class="cm">// database. A summary (clean, counts, files checked), then each</span>
+<span class="cm">// database. One line when clean; otherwise a summary, then each</span>
 <span class="cm">// file's diagnostics with their `next` query. No tsc, no @example</span>
 <span class="cm">// tests: glyph check stays the final word</span>
 glyph_verify(paths)
@@ -154,7 +155,7 @@ glyph_refactor(kind, entity)               <span class="cm">// and the change's 
 
       <div class="detail">
         <p>
-          各診断は <code>glyph check --json</code> が出力するものと同じで、<code>next</code> クエリが付きます。依存側はエラーを列挙し、警告は編集したファイルに言及するもの（そのファイルのインポートなど）だけを列挙します。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）で <code>fail.glyph</code> に verify を実行すると、そのファイルと 8 個のインポート側を、起動したばかりのサーバーで 53 ms、温まったサーバーで編集後に 40 ms で検査します。<code>tsc --strict</code> や <code>@example</code> のテストは実行せず、どの答えにもそう書かれています。最後は <code>glyph check</code> で締めくくってください。コマンドラインでは、答えが問題なしでないとき終了コード 1 で終わります。
+          各診断は <code>glyph check --json</code> が出力するものと同じで、<code>next</code> クエリが付きます。依存側はエラーを列挙し、警告は編集したファイルに言及するもの（そのファイルのインポートなど）だけを列挙します。<code>examples/apps/csvql</code>（11 モジュール、2,793 行）で <code>fail.glyph</code> に verify を実行すると、そのファイルと 8 個のインポート側を、起動したばかりのサーバーで 53 ms、温まったサーバーで編集後に 40 ms で検査します。<code>tsc --strict</code> や <code>@example</code> のテストは実行せず、どの答えにもそう書かれています。最後は <code>glyph check</code> で締めくくってください。問題がなければ答えは 1 行で、<code>{"checked":2,"clean":true,"not_run":["tsc","E0104","examples"]}</code> です。コマンドラインでは、答えが問題なしでないとき終了コード 1 で終わります。
         </p>
       </div>
 
@@ -375,7 +376,7 @@ glyph query exports      --path src/main.glyph --module std/result</pre>
         </div>
         <div class="status-card next">
           <h3 class="h">予定</h3>
-          <p>ツールは読み取りだけです。<code>glyph_refactor</code> はリネーム、新しいバリアント、新しいメンバー、パラメーターの追加や削除をファイルに書かずにパッチとして書き、コマンドラインの <code>glyph refactor</code> がそれを適用します。それ以外の編集はあなたか <code>glyph fix</code> が行います。プランはまだ <code>@example</code> の中の <code>match</code> を列挙しないので、そこでの新しいバリアントのアームは名前が挙がり、あなたに任されます。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。デフォルトの <code>tools/list</code> の応答は 7,509 バイト、コアガイドは 7,996 バイトです。それでも、どのセッションも接続時にそのコンテキストを支払います。</p>
+          <p>ツールは読み取りだけです。<code>glyph_refactor</code> はリネーム、新しいバリアント、新しいメンバー、パラメーターの追加や削除をファイルに書かずにパッチとして書き、コマンドラインの <code>glyph refactor</code> がそれを適用します。それ以外の編集はあなたか <code>glyph fix</code> が行います。プランはまだ <code>@example</code> の中の <code>match</code> を列挙しないので、そこでの新しいバリアントのアームは名前が挙がり、あなたに任されます。サーバーは呼び出しのたびにプロジェクトを走査し直し、パースできないファイルは飛ばします。デフォルトの <code>tools/list</code> の応答は 3,956 バイト、コアガイドは 4,389 バイトです。それでも、どのセッションも接続時にそのコンテキストを支払います。</p>
         </div>
       </div>
 

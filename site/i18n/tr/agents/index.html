@@ -1,7 +1,7 @@
 ---
 title: Ajanlar ve araç geliştiriciler için · Glyph
 description: Bir ajan Glyph ile nasıl çalışır: on sekiz araçlı bir MCP sunucusu, her düzenlemeden sonra çalıştırılacak bir kontrol ve kırmızı bir build'i onarmak için glyph check --agent.
-source_hash: b9aa1da3c87e2066
+source_hash: 641db11d45755a43
 next_steps: |
   Her parça ayrıntılı olarak
   Buradan başlayın | /mcp/ | agents | MCP sunucusu | Kurulum, argümanlarıyla birlikte on sekiz araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları. | Sunucuyu kurun
@@ -110,7 +110,7 @@ next_steps: |
       <div class="detail">
         <h2 class="block-label">Önce: projenin haritası</h2>
         <p>
-          <code>glyph_map</code>, bir ajanın aksi hâlde her dosyayı okuyarak öğreneceği şeyi tek çağrıda yanıtlar: her modül için bir satır, import ettiği proje modülleri ve export ettiği isimler, türe göre gruplanmış. Önce isimler gelir, çünkü harita oturumun geri kalanında ajanın bağlamında kalır; <code>glyph_exports</code> dokunmak üzere olduğunuz modülün imzalarını verir, <code>signatures: true</code> ise imzaları haritaya koyar. <code>examples/apps/csvql</code> üzerinde (11 modül, 2.793 satır) yanıt 1.731 bayttır.
+          <code>glyph_map</code>, bir ajanın aksi hâlde her dosyayı okuyarak öğreneceği şeyi tek çağrıda yanıtlar: her modül için bir satır, import ettiği proje modülleri ve export ettiği isimler, türe göre gruplanmış. Önce isimler gelir, çünkü harita oturumun geri kalanında ajanın bağlamında kalır; <code>glyph_exports</code> dokunmak üzere olduğunuz modülün imzalarını verir, <code>signatures: true</code> ise <code>under</code> ile birlikte bir dizinin imzalarını haritaya koyar. Tüm proje için imza isteği, onu yanıtlayan iki çağrıyla birlikte reddedilir. <code>examples/apps/csvql</code> üzerinde (11 modül, 2.793 satır) yanıt 1.731 bayttır.
         </p>
       </div>
 
@@ -231,7 +231,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Her düzenlemeden sonra: verify</h2>
         <p>
-          <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>), her düzenlemeden sonraki çağrıdır. Değiştirdiğiniz dosyaları ve onları import eden her modülü kontrol eder; böylece düzenlemenin başka bir dosyada bozduğu bir çağıran, <code>next</code> sorgusuyla birlikte aynı yanıtta yer alır. Yanıt bir özetle açılır: temiz olup olmadığı, sayılar ve baktığı dosyalar. <code>examples/apps/csvql</code> üzerinde <code>fail.glyph</code> için bir çağrı, sunucu ısındıktan sonra 9 dosyayı 40 ms'de kontrol eder. Yalnızca Glyph'in kendi checker'ını çalıştırır ve bunu söyler; <code>glyph check</code> buna <code>tsc --strict</code>'i ve <code>@example</code> testlerini ekler ve işi bitirmeden önceki son çağrıdır.
+          <code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>), her düzenlemeden sonraki çağrıdır. Değiştirdiğiniz dosyaları ve onları import eden her modülü kontrol eder; böylece düzenlemenin başka bir dosyada bozduğu bir çağıran, <code>next</code> sorgusuyla birlikte aynı yanıtta yer alır. Bir sorun yoksa yanıt tek satırdır: temiz olduğu, kaç dosyayı kontrol ettiği ve <code>glyph check</code>'e bıraktığı kontroller. Aksi hâlde bir özetle açılır: sayılar ve baktığı dosyalar. <code>examples/apps/csvql</code> üzerinde <code>fail.glyph</code> için bir çağrı, sunucu ısındıktan sonra 9 dosyayı 40 ms'de kontrol eder. Yalnızca Glyph'in kendi checker'ını çalıştırır ve bunu söyler; <code>glyph check</code> buna <code>tsc --strict</code>'i ve <code>@example</code> testlerini ekler ve işi bitirmeden önceki son çağrıdır.
         </p>
 
         <h2 class="block-label">Kırmızı bir build'den sonra: düzeltme neyi korumalı?</h2>
@@ -241,13 +241,14 @@ unindexed: []</pre>
 
         <h2 class="block-label">Dili çevrimdışı okumak</h2>
         <p>
-          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, tek sayfada dil ve sık görülen hatalar. 8 KB'nin altındadır, çünkü harness'lar onu her turda ajanın bağlamına koyar; araçları da kendi şemalarına bırakır. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 105 diagnostic kodu, 25 prelude ismi, 371 export içeren 42 stdlib modülü, 85 dil kararı ve on sekiz araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
+          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, hataların çoğuna yol açan kurallar ve sık görülen on hata. 6 KB'nin altındadır, çünkü harness'lar onu her turda ajanın bağlamına koyar; araçları da kendi şemalarına bırakır. <code>glyph llms --topic language</code> tek sayfada dildir; yeni kod yazmadan önce okunur. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 105 diagnostic kodu, 25 prelude ismi, 371 export içeren 42 stdlib modülü, 85 dil kararı ve on sekiz araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
       </div>
 
       <div class="code">
         <span class="cap">çevrimdışı giriş noktaları</span>
 <pre>glyph llms                  <span class="cm"># the core guide</span>
+glyph llms --topic language <span class="cm"># the language on one page</span>
 glyph llms --topic std/fs   <span class="cm"># one topic of the full reference</span>
 glyph llms --list-topics    <span class="cm"># every topic, with its size</span>
 glyph llms --full           <span class="cm"># the whole reference, as prose</span>

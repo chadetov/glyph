@@ -532,7 +532,7 @@
       <div class="detail">
         <h2 class="block-label" id="first-the-map-of-the-project">第一步：项目地图<a class="h-anchor" href="#first-the-map-of-the-project" aria-label="链接到本节">#</a></h2>
         <p>
-          <code>glyph_map</code> 一次调用就能回答智能体原本要读遍所有文件才能知道的事：每个模块一行，列出它导入的项目模块和它导出的名字，按种类分组。只给名字，是因为这份地图会在整个会话中留在智能体的上下文里；<code>glyph_exports</code> 给出你准备修改的模块的签名，<code>signatures: true</code> 会把签名放进地图。在 <code>examples/apps/csvql</code>（11 个模块，2,793 行）上，答案是 1,731 字节。
+          <code>glyph_map</code> 一次调用就能回答智能体原本要读遍所有文件才能知道的事：每个模块一行，列出它导入的项目模块和它导出的名字，按种类分组。只给名字，是因为这份地图会在整个会话中留在智能体的上下文里；<code>glyph_exports</code> 给出你准备修改的模块的签名，<code>signatures: true</code> 配合 <code>under</code> 会把一个目录的签名放进地图。请求整个项目的签名会被拒绝，并给出能回答它的两个调用。在 <code>examples/apps/csvql</code>（11 个模块，2,793 行）上，答案是 1,731 字节。
         </p>
       </div>
 
@@ -653,7 +653,7 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="after-every-edit-verify">每次编辑之后：verify<a class="h-anchor" href="#after-every-edit-verify" aria-label="链接到本节">#</a></h2>
         <p>
-          <code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）是每次编辑后要做的调用。它检查你改动过的文件，以及导入它们的每个模块，所以这次编辑在另一个文件中弄坏的调用方也在同一个答案里，并附带它的 <code>next</code> 查询。答案开头是一段摘要：是否干净、各项计数，以及检查了哪些文件。在 <code>examples/apps/csvql</code> 上，服务器热起来之后，对 <code>fail.glyph</code> 的一次调用在 40 ms 内检查 9 个文件。它只运行 Glyph 自己的检查器，并会写明这一点；<code>glyph check</code> 还会加上 <code>tsc --strict</code> 和 <code>@example</code> 测试，是你收尾前的最后一次调用。
+          <code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）是每次编辑后要做的调用。它检查你改动过的文件，以及导入它们的每个模块，所以这次编辑在另一个文件中弄坏的调用方也在同一个答案里，并附带它的 <code>next</code> 查询。没有问题时，答案只有一行：干净、检查了多少个文件，以及留给 <code>glyph check</code> 的检查。否则答案开头是一段摘要：各项计数，以及检查了哪些文件。在 <code>examples/apps/csvql</code> 上，服务器热起来之后，对 <code>fail.glyph</code> 的一次调用在 40 ms 内检查 9 个文件。它只运行 Glyph 自己的检查器，并会写明这一点；<code>glyph check</code> 还会加上 <code>tsc --strict</code> 和 <code>@example</code> 测试，是你收尾前的最后一次调用。
         </p>
 
         <h2 class="block-label" id="after-a-red-build-what-does-the-fix-have-to-keep">构建失败之后：修复必须保持什么？<a class="h-anchor" href="#after-a-red-build-what-does-the-fix-have-to-keep" aria-label="链接到本节">#</a></h2>
@@ -663,13 +663,14 @@ unindexed: []</pre>
 
         <h2 class="block-label" id="reading-the-language-offline">离线阅读语言<a class="h-anchor" href="#reading-the-language-offline" aria-label="链接到本节">#</a></h2>
         <p>
-          <code>glyph llms</code> 打印核心指南：怎么工作、一页纸讲完的语言，以及常见错误。它不到 8 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：105 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
+          <code>glyph llms</code> 打印核心指南：怎么工作、导致大多数错误的规则，以及十种常见错误。它不到 6 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。<code>glyph llms --topic language</code> 是一页纸讲完的语言，在写新代码之前阅读。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：105 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。
         </p>
       </div>
 
       <div class="code">
         <span class="cap">离线入口</span>
 <pre><span class="f">glyph</span> llms                  <span class="cm"># the core guide</span>
+<span class="f">glyph</span> llms <span class="fl">--topic</span> language <span class="cm"># the language on one page</span>
 <span class="f">glyph</span> llms <span class="fl">--topic</span> std/fs   <span class="cm"># one topic of the full reference</span>
 <span class="f">glyph</span> llms <span class="fl">--list-topics</span>    <span class="cm"># every topic, with its size</span>
 <span class="f">glyph</span> llms <span class="fl">--full</span>           <span class="cm"># the whole reference, as prose</span>

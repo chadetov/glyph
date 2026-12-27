@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "agents/index.html",
   "locale": "zh-cn",
-  "source_hash": "b9aa1da3c87e2066",
+  "source_hash": "641db11d45755a43",
   "segments": [
     {
       "id": "title",
@@ -197,10 +197,10 @@
       "tr": "第一步：项目地图"
     },
     {
-      "id": "h-b2e21e74",
+      "id": "h-2cf824b9",
       "kind": "html",
-      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> puts them in the map. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
-      "tr": "<code>glyph_map</code> 一次调用就能回答智能体原本要读遍所有文件才能知道的事：每个模块一行，列出它导入的项目模块和它导出的名字，按种类分组。只给名字，是因为这份地图会在整个会话中留在智能体的上下文里；<code>glyph_exports</code> 给出你准备修改的模块的签名，<code>signatures: true</code> 会把签名放进地图。在 <code>examples/apps/csvql</code>（11 个模块，2,793 行）上，答案是 1,731 字节。"
+      "en": "<code>glyph_map</code> answers in one call what an agent would otherwise read every file for: one line per module with the project modules it imports and the names it exports, grouped by kind. Names come first because the map stays in the agent's context for the rest of the session; <code>glyph_exports</code> gives the signatures of the module you are about to touch, and <code>signatures: true</code> with <code>under</code> puts one directory's in the map. A whole-project request for signatures is refused with the two calls that answer it. On <code>examples/apps/csvql</code> (11 modules, 2,793 lines) the answer is 1,731 bytes.",
+      "tr": "<code>glyph_map</code> 一次调用就能回答智能体原本要读遍所有文件才能知道的事：每个模块一行，列出它导入的项目模块和它导出的名字，按种类分组。只给名字，是因为这份地图会在整个会话中留在智能体的上下文里；<code>glyph_exports</code> 给出你准备修改的模块的签名，<code>signatures: true</code> 配合 <code>under</code> 会把一个目录的签名放进地图。请求整个项目的签名会被拒绝，并给出能回答它的两个调用。在 <code>examples/apps/csvql</code>（11 个模块，2,793 行）上，答案是 1,731 字节。"
     },
     {
       "id": "h-9eadc1b2",
@@ -317,10 +317,10 @@
       "tr": "每次编辑之后：verify"
     },
     {
-      "id": "h-5d8f9691",
+      "id": "h-ceb2a039",
       "kind": "html",
-      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. The answer opens with a summary: whether it is clean, the counts, and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
-      "tr": "<code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）是每次编辑后要做的调用。它检查你改动过的文件，以及导入它们的每个模块，所以这次编辑在另一个文件中弄坏的调用方也在同一个答案里，并附带它的 <code>next</code> 查询。答案开头是一段摘要：是否干净、各项计数，以及检查了哪些文件。在 <code>examples/apps/csvql</code> 上，服务器热起来之后，对 <code>fail.glyph</code> 的一次调用在 40 ms 内检查 9 个文件。它只运行 Glyph 自己的检查器，并会写明这一点；<code>glyph check</code> 还会加上 <code>tsc --strict</code> 和 <code>@example</code> 测试，是你收尾前的最后一次调用。"
+      "en": "<code>glyph_verify</code> (<code>glyph query verify --path &lt;file&gt;</code>) is the call after each edit. It checks the files you changed and every module that imports them, so a caller the edit broke in another file is in the same answer, with its <code>next</code> query. When nothing is wrong the answer is one line: clean, how many files it checked, and the checks it left to <code>glyph check</code>. Otherwise it opens with a summary: the counts and the files it looked at. On <code>examples/apps/csvql</code> a call on <code>fail.glyph</code> checks 9 files in 40 ms once the server is warm. It runs Glyph's own checker only and says so; <code>glyph check</code> adds <code>tsc --strict</code> and the <code>@example</code> tests, and is the last call before you finish.",
+      "tr": "<code>glyph_verify</code>（<code>glyph query verify --path &lt;file&gt;</code>）是每次编辑后要做的调用。它检查你改动过的文件，以及导入它们的每个模块，所以这次编辑在另一个文件中弄坏的调用方也在同一个答案里，并附带它的 <code>next</code> 查询。没有问题时，答案只有一行：干净、检查了多少个文件，以及留给 <code>glyph check</code> 的检查。否则答案开头是一段摘要：各项计数，以及检查了哪些文件。在 <code>examples/apps/csvql</code> 上，服务器热起来之后，对 <code>fail.glyph</code> 的一次调用在 40 ms 内检查 9 个文件。它只运行 Glyph 自己的检查器，并会写明这一点；<code>glyph check</code> 还会加上 <code>tsc --strict</code> 和 <code>@example</code> 测试，是你收尾前的最后一次调用。"
     },
     {
       "id": "h-e02ae173",
@@ -341,10 +341,10 @@
       "tr": "离线阅读语言"
     },
     {
-      "id": "h-145521e1",
+      "id": "h-09ccbc18",
       "kind": "html",
-      "en": "<code>glyph llms</code> prints the core guide: how to work, the language on one page, and the common errors. It is under 8 KB because harnesses put it in the agent's context on every turn, and it leaves the tools to their own schemas. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 105 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
-      "tr": "<code>glyph llms</code> 打印核心指南：怎么工作、一页纸讲完的语言，以及常见错误。它不到 8 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：105 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
+      "en": "<code>glyph llms</code> prints the core guide: how to work, the rules that cause most errors, and the ten common errors. It is under 6 KB because harnesses put it in the agent's context on every turn, and it leaves the tools to their own schemas. <code>glyph llms --topic language</code> is the language on one page, to read before writing new code. The full reference is <code>glyph llms --full</code>, and <code>/llms.txt</code> on this site is the same document. It is cut into topics by its own headings: <code>glyph llms --list-topics</code> lists them, <code>glyph llms --topic std/array</code> prints one, and the MCP server serves each as a resource at <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> is that knowledge as data, read from the compiler's own tables: 105 diagnostic codes, 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions, and the eighteen tools. <code>glyph llms --negative</code> returns 172 wrong programs in 0.1.229 with the code each one draws, compiled when you ask. <code>scripts/check_llms_sync.py</code> fails when the diagnostic and reserved-word tables in the reference drift from the compiler's own.",
+      "tr": "<code>glyph llms</code> 打印核心指南：怎么工作、导致大多数错误的规则，以及十种常见错误。它不到 6 KB，因为工具链会在每一轮都把它放进智能体的上下文；工具的说明则交给各自的 schema。<code>glyph llms --topic language</code> 是一页纸讲完的语言，在写新代码之前阅读。完整参考是 <code>glyph llms --full</code>，本站的 <code>/llms.txt</code> 是同一份文档。它按自己的标题分成多个主题：<code>glyph llms --list-topics</code> 列出这些主题，<code>glyph llms --topic std/array</code> 打印其中一个，MCP 服务器则把每个主题作为资源，放在 <code>glyph://guide/&lt;topic&gt;</code> 提供。<code>glyph llms --json</code> 把这些知识以数据形式给出，读自编译器自己的表：105 个诊断码、25 个 prelude 名称、42 个标准库模块共 371 个导出、85 项语言决策，以及十八个工具。<code>glyph llms --negative</code> 在 0.1.229 中返回 172 个错误程序，附上每个程序触发的错误码，在你请求时编译。<code>scripts/check_llms_sync.py</code> 会在参考文档中的诊断表和保留字表与编译器自己的表不一致时失败。"
     },
     {
       "id": "h-d7b19eb8",

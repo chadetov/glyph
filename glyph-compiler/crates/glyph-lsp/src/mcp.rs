@@ -821,7 +821,7 @@ const EXPORTS_MANUAL: &str = "What one module makes visible to an importer. The 
 
 const VERIFY_MANUAL: &str = "The check to run after every edit. Send `paths`, the files you changed (relative to the project root or absolute, all in one project). The answer checks those files and every module that imports one of them, directly or through another module, with Glyph's own checker: parse, resolution, types, the lints and the emitter, against the same database the other tools answer from. It does not run `tsc --strict` or the `@example` tests, and the answer says so under `checker` and `not_run`: the full `glyph check` stays the final word. The answer is `{ summary, files, checker, project_root, unindexed, not_run }`. `summary` is `{ clean, errors, warnings, touched, dependents, checked }`: `clean` is true when no file checked has an error, `errors` counts the errors across every file checked, `warnings` counts the touched files' warnings and the dependents' warnings reported, `touched` and `dependents` list the file paths checked in each role, and `checked` counts them. `files` holds one entry per touched file, and one per dependent that has an error or such a warning, as `{ path, module, role, diagnostics }` with `role` `touched` or `dependent`. A touched file's `diagnostics` is every diagnostic `glyph_diagnostics` reports for it; a dependent's is its errors, and its warnings that cite the touched files (one on an `import` of a touched module, such as an import the edit left unused, or one whose range names a declaration of a touched module); its other warnings are not about the edit. Each diagnostic is the structured diagnostic `glyph check --json` prints, `next` included: when the repair reaches past the site, it holds the query that lists the other sites. `unindexed` names the project files that do not parse or resolve and are not touched, since nothing they declare is visible to the check. A path outside the project walk (a dot directory, `target/`, `node_modules/`) is refused; `glyph_diagnostics` checks such a file from its own contents. `glyph query verify --path <file>` (repeatable) is the same call from the command line, and exits 1 when the answer is not clean.";
 
-const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. A module's export lines are held to `budget.module_width` characters (400) in all; the lines past it are counted in the module's `more` and in `budget.more`, and `next` says to call `glyph_symbol` with the `module::name` for one declaration whole, or `glyph_exports` for the module. `under` narrows either form to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
+const MAP_MANUAL: &str = "Every module of the project in one call, names first. The default answers `{ project_root, signatures, under, modules, budget, guarantee }` with one line per module in `modules`: its module path (its file is `project_root`, the module path and `.glyph`), then `imports:` (the project modules its `import` lines name, with a shared directory written once, `core/{ids, money}`), `packages:` (npm packages and builtins; `std/` modules are left out), and its exports' names grouped as `types:`, `fns:`, `components:` and `consts:`, as `ledger/chart  imports: core/{ids, money}  types: Account  fns: kind_text, parse_kind`. A module line is at most `budget.line_width` characters (320); a longer one is cut at a name and ends in `...`, `budget.cut` counts the cut lines, and `glyph_exports` on that module lists every name with its signature. A union's variants are not listed; `glyph_symbol` on the union gives them. A module the compiler could not parse or resolve says so after `absent:`. `signatures: true` needs `under`: a request for every signature in the project is refused in one line that names `under` and `glyph_symbol`, the requests that answer it. With `under`, it answers each module as `{ module, path, imports, exports, absent }` instead, with every import and one line per export of kind, name and signature (`function create: fn(string) -> Order`), each cut at 120 characters. A module's export lines are held to `budget.module_width` characters (400) in all; the lines past it are counted in the module's `more` and in `budget.more`, and `next` says to call `glyph_symbol` with the `module::name` for one declaration whole, or `glyph_exports` for the module. `under` narrows the default form, and is required by the `signatures` form, to the modules whose module path or file path starts with a path prefix (`ledger`, `api/handlers`), whole segments only; a prefix no module is under is refused rather than answered with an empty map.";
 
 const IMPLEMENTATIONS_MANUAL: &str = "What implements a type. Glyph has no interfaces or classes; a record of functions and a named function type fill that role, and this answers both. Address the type by its `module::name`; a second name (D46) is answered as the declaration it names, and `declaration` says which. On a record, an implementation is a record literal the checker held to the type at a slot: an annotated `let` or `const`, a `return` (with `factory` naming the function when the literal is what a function declaration returns), an argument, a field or element of a written literal, an attribute or a `mut`. Each entry is `{ path, range, slot, written_as, enclosing, factory, value, function, spread }`: `written_as` is the name the slot wrote, the type or a second name for it, and `spread` is true for a literal that spreads another value in. With `member` (or a `module::Record.field` entity), each entry also carries `member`: `supplied` is `function` (with `function`, its `module::name`), `lambda` or `expression`, each with the value's path and range, or `spread` when the literal writes no key for it and spreads another value in, or `omitted` for an optional field it leaves out. On a function type, an implementation is a lambda or a function declaration's name compared where the type is declared, with `value` `lambda` or `function`. The list is exact: a site is in it exactly when the checker held the value there to this type, read off the comparison the checker records as it runs. `not_counted` names each class left out: `structural` (a literal whose keys are the record's fields that nothing held to the type, each listed under `sites`), `forwarded` (a binding, parameter, constant name or call result passing along an implementation built elsewhere, each listed), `spread`, `boundary` (npm and `extern_ts` values) and `tests` (values inside `@example` and `@doc` `glyph @run` fences). `unindexed` names the files that do not parse or resolve.";
 
@@ -840,7 +840,7 @@ const RELATIONS_MANUAL: &str = "The vocabulary is closed and holds five names, e
 /// and the text is here, beside the tool's manual.
 const DEPENDENCIES_GUARANTEE: &str = "Each relation states what it holds. `CALLS`: every name inside this declaration, or inside its own `@example`s and `@doc` `glyph @run` fences, that it applies to an argument list; an edge in a test carries `context` (`example` or `doc_run`). Exact: a name is here because the resolver bound it, and the callee has to be the name itself, written bare or as a namespace member (`ui.f()` is a call of `ui::f`), so a call through a local alias applies something else and is under REFERENCES. `REFERENCES`: every name inside this declaration, or inside its own `@example`s and `@doc` `glyph @run` fences, that it reads without applying: an annotation, a value read, a variant in a pattern, a name passed as an argument. Exact: a name is here because the resolver bound it to a module-level symbol. A local binding and a prelude built-in have no `module::name`, so neither is an edge. `FIELD_ACCESS`: every member access inside this declaration that the checker joined to the record declaring the field. Exact for member accesses: a site is here because a field set resolved, not because a spelling matched.";
 const EXPORTS_GUARANTEE: &str = "For a project module, every name `glyph_db::module_exports` reports for this file, which is the set the import verifier reads: a `pub` declaration, or a variant a `pub` tagged union hoists. An `import` is not re-exported (D15), so a name this module imports is not here. For a stdlib module, every name the resolver registers for this stdlib module, which is the set an `import` of it is verified against and the set E0105 lists when a name is not on it. The compiler carries the implementation as TypeScript, so `kind` and `signature` are reported for the unions the checker declares and the functions its stdlib signature tables type a call against, and an export in neither says so in `kind_absent` and `signature_absent`. A `?` inside a signature is a parameter the table leaves `unknown`.";
-const MAP_GUARANTEE: &str = "By default, one line per member of the project the directory walk reaches: its module path (the file is `project_root`, the module path and `.glyph`), the project modules and packages its `import` lines name (`std/` modules are left out), and the names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers, grouped as types, fns, components and consts. A union's variants are not listed. A line that ends in `...` was cut at a name; `glyph_exports` on that module lists it whole, with signatures. With `signatures`, every member of the project the directory walk reaches, each with the names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers and the import verifier reads, and every module its `import` lines name.";
+const MAP_GUARANTEE: &str = "By default, one line per member of the project the directory walk reaches: its module path (the file is `project_root`, the module path and `.glyph`), the project modules and packages its `import` lines name (`std/` modules are left out), and the names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers, grouped as types, fns, components and consts. A union's variants are not listed. A line that ends in `...` was cut at a name; `glyph_exports` on that module lists it whole, with signatures. With `signatures` and `under`, every member under the prefix the directory walk reaches, each with the names `glyph_db::module_exports` reports for it, the set `glyph_exports` answers and the import verifier reads, and every module its `import` lines name.";
 
 /// The `glyph_verify` call an editing answer ends with, for the files it
 /// lists or wrote: the cheap check after the edit, before the project's own
@@ -11448,14 +11448,19 @@ fn group_by_directory(paths: &[String]) -> String {
 ///
 /// The default answers one line per module: its path, the project modules
 /// and packages it imports, and its exports' names grouped by kind. With
-/// `signatures` each module is an object with one line per export carrying
-/// its signature. `under` narrows either form to the modules whose path
-/// starts with a prefix.
+/// `signatures` and `under` each module under the prefix is an object with
+/// one line per export carrying its signature; `signatures` alone is refused.
+/// `under` narrows either form to the modules whose path starts with a prefix.
 ///
 /// Built from the machinery `glyph_exports` answers from, applied to every
 /// member: the compiler's export query decides which names are listed, and a
 /// signature is the one `glyph_symbols` prints. The imports are read off the
 /// module's own `import` declarations, its dependency edges at module grain.
+/// The refusal of a whole-project map with `signatures`, naming the two
+/// requests that answer it.
+pub(crate) const MAP_SIGNATURES_NEED_UNDER: &str =
+    "for signatures, name a directory with `under`, or ask `glyph_symbol` for one declaration";
+
 fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
     let root = server.root.clone();
     let signatures = match args.get("signatures") {
@@ -11472,6 +11477,12 @@ fn tool_map(args: &Value, server: &mut Server) -> Result<String, String> {
             ))
         }
     };
+    // Every signature of a whole project is one long answer an agent then
+    // carries for the rest of a session. One directory's, or one declaration
+    // through `glyph_symbol`, is what an edit needs.
+    if signatures && under.is_none() {
+        return Err(MAP_SIGNATURES_NEED_UNDER.to_string());
+    }
     let (project_root, target) = match args.get("path") {
         None | Some(Value::Null) => {
             let found = impact_root(&root)?;
@@ -22536,26 +22547,29 @@ pub fn f() -> number {
     #[test]
     fn the_map_lists_every_module_within_its_budget() {
         let root = tmp_root();
+        // A marked root, so `shop/` holds modules of one project (D41).
+        write(&root, "package.json", "{ \"name\": \"m\", \"glyph\": {} }\n");
+        std::fs::create_dir_all(root.join("shop")).unwrap();
         let wide: String = (0..30).map(|i| format!("  field_{i}: string,\n")).collect();
         write(
             &root,
-            "orders.glyph",
+            "shop/orders.glyph",
             &format!(
-                "module orders\n\nimport std/array\n\npub type Status =\n  | Pending\n  | Paid\n\n\
+                "module shop/orders\n\nimport std/array\n\npub type Status =\n  | Pending\n  | Paid\n\n\
                  pub type Wide = {{\n{wide}}}\n\npub fn create(id: string) -> number {{\n  return 1\n}}\n\n\
                  fn hidden() -> number {{\n  return 2\n}}\n"
             ),
         );
-        write(&root, "main.glyph", "module main\n\nimport orders\n\npub fn main() -> number {\n  return orders.create(\"a\")\n}\n");
-        write(&root, "broken.glyph", "module broken\n\npub fn f( -> number {\n");
-        let (map, is_error) = call(&root, "glyph_map", json!({ "signatures": true }));
+        write(&root, "shop/main.glyph", "module shop/main\n\nimport shop/orders\n\npub fn main() -> number {\n  return orders.create(\"a\")\n}\n");
+        write(&root, "shop/broken.glyph", "module shop/broken\n\npub fn f( -> number {\n");
+        let (map, is_error) = call(&root, "glyph_map", json!({ "signatures": true, "under": "shop" }));
         assert!(!is_error, "{map}");
         let modules = map["modules"].as_array().expect("modules");
         let names: Vec<&str> = modules.iter().filter_map(|m| m["module"].as_str()).collect();
-        assert_eq!(names, ["broken", "main", "orders"], "{map}");
+        assert_eq!(names, ["shop/broken", "shop/main", "shop/orders"], "{map}");
 
         let orders = &modules[2];
-        assert_eq!(orders["path"], "orders.glyph");
+        assert_eq!(orders["path"], "shop/orders.glyph");
         assert_eq!(orders["imports"], json!(["std/array"]));
         assert_eq!(orders["absent"], Value::Null);
         let exports: Vec<&str> = orders["exports"].as_array().unwrap().iter().filter_map(|e| e.as_str()).collect();
@@ -22569,10 +22583,33 @@ pub fn f() -> number {
         assert_eq!(map["budget"]["cut"], 1, "{map}");
         assert_eq!(map["budget"]["line_width"], MAP_LINE_WIDTH, "{map}");
 
-        assert_eq!(modules[1]["imports"], json!(["orders"]));
+        assert_eq!(modules[1]["imports"], json!(["shop/orders"]));
         let broken = &modules[0];
         assert_eq!(broken["exports"], Value::Null);
         assert!(broken["absent"].as_str().is_some_and(|w| w.contains("does not parse")), "{broken}");
+    }
+
+    /// A map with `signatures` for the whole project is refused with one line
+    /// naming the two requests that answer it; with `under` it is answered,
+    /// and the default map is unchanged.
+    #[test]
+    fn whole_project_signatures_are_refused_with_the_replacement_named() {
+        let root = tmp_root();
+        write(&root, "package.json", "{ \"name\": \"m\", \"glyph\": {} }\n");
+        std::fs::create_dir_all(root.join("shop")).unwrap();
+        write(&root, "shop/orders.glyph", "module shop/orders\n\npub fn create(id: string) -> number {\n  return 1\n}\n");
+        for args in [json!({ "signatures": true }), json!({ "signatures": true, "under": null })] {
+            let (text, is_error) = call_raw(&mut Server::new(root.clone()), "glyph_map", args.clone());
+            assert!(is_error, "{args}: {text}");
+            assert_eq!(text, MAP_SIGNATURES_NEED_UNDER, "{args}");
+            assert!(!text.contains('\n'), "one line: {text}");
+        }
+        let (map, is_error) = call(&root, "glyph_map", json!({ "signatures": true, "under": "shop" }));
+        assert!(!is_error, "{map}");
+        assert_eq!(map["signatures"], true, "{map}");
+        let (map, is_error) = call(&root, "glyph_map", json!({ "signatures": false }));
+        assert!(!is_error, "{map}");
+        assert_eq!(map["modules"], json!(["shop/orders  fns: create"]), "{map}");
     }
 
     /// The default map is one line of names per module, grouped by kind, with

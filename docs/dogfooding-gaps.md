@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-746 entries, 543 are fixed, 21 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+746 entries, 544 are fixed, 21 are partly fixed, 21 are decided or resolved, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24828,7 +24828,7 @@ and is the owner's to confirm.
   a declared record where a structural one is declared, so the answer is
   absent in both. It is not a disagreement between them.
 
-- **G884. Bare `glyph run` refuses a project whose module carries an
+- **G884. [FIXED] Bare `glyph run` refuses a project whose module carries an
   `@example`.** In a project made by `glyph init`, with `src/a.glyph`
   holding `module a`, `@example one() == 1` and `pub fn one() -> number {
   return 1 }`, and `main` doing `import a` and calling `a.one()`, `glyph
@@ -24862,6 +24862,14 @@ and is the owner's to confirm.
   the first failing published version; `project_for_file` is the same in
   0.1.107, so the copy in the wrong place resolved there and stopped
   resolving in 0.1.108.*
+
+  Fixed in 0.1.275. The `@example` gate in `glyph run` takes its root from
+  the program `glyph run` compiles: a folder is first turned into the
+  `main.glyph` it runs, and that file is placed in its project. Bare `glyph
+  run`, `glyph run --` and `npm start` now pass the example and print `one
+  is 1`, as `glyph run src` does, with the example in the imported module
+  or in `main`. A failing example still stops the run. The stored probe is
+  deleted with the gap.
 
 - **G885. A `/// @example` is a comment, and nothing says so.** `///
   @example one() == 2` above `fn one() -> number { return 1 }` gives no

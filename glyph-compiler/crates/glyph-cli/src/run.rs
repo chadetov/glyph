@@ -211,26 +211,9 @@ pub struct RunResult {
     pub error_count: usize,
 }
 
-/// Build `file`'s directory and run the program's `main` with `args`.
-///
-/// The build covers the whole directory containing `file` (so sibling modules
-/// and a `.types/` directory resolve); the program runs only if `file`'s own
-/// module emitted cleanly. Sibling modules that failed to compile are not a
-/// hard error here — they simply are not available to import at run time. Their
-/// diagnostics are still reported: every diagnostic from the whole tree comes
-/// back on `RunResult`, on the successful path as well as the failing ones, so
-/// declining to block the run never means declining to tell the user.
-///
-/// When `check` is set (the default), the emitted output is type-checked with
-/// `tsc` before running: type errors are reported and nothing runs, so they
-/// surface as diagnostics rather than runtime crashes. If `tsc` is not on
-/// `PATH` a warning is printed and the program runs anyway.
-pub fn run_file(
-    file: &Path,
-    args: &[String],
-    with_color: bool,
-    check: bool,
-) -> Result<RunResult, RunError> {
+/// The `.glyph` file `glyph run <path>` runs: the path itself, or the
+/// `main.glyph` a directory names.
+pub fn run_target(file: &Path) -> Result<PathBuf, RunError> {
     if !file.exists() {
         return Err(RunError::FileMissing(file.to_path_buf()));
     }
@@ -257,10 +240,47 @@ pub fn run_file(
     } else {
         file.to_path_buf()
     };
-    let file: &Path = target.as_path();
-    if file.extension().and_then(|e| e.to_str()) != Some("glyph") {
-        return Err(RunError::NotGlyph(file.to_path_buf()));
+    if target.extension().and_then(|e| e.to_str()) != Some("glyph") {
+        return Err(RunError::NotGlyph(target));
     }
+    Ok(target)
+}
+
+/// The project resolution root of the program `glyph run <path>` runs (D41).
+///
+/// The `@example` gate builds its copy from this root, so it has to be the root
+/// `run_file` compiles from. Placing the path itself goes wrong for a bare
+/// `glyph run`: `.` is the project folder, not a file under its `src`, so the
+/// gate copied the whole folder one level too deep and no import resolved.
+/// `None` when there is no program to run; `run_file` reports why.
+pub fn run_project_src(file: &Path) -> Option<PathBuf> {
+    run_target(file)
+        .ok()
+        .map(|target| crate::config::project_for_file(&target).src)
+}
+
+/// Build `file`'s directory and run the program's `main` with `args`.
+///
+/// The build covers the whole directory containing `file` (so sibling modules
+/// and a `.types/` directory resolve); the program runs only if `file`'s own
+/// module emitted cleanly. Sibling modules that failed to compile are not a
+/// hard error here — they simply are not available to import at run time. Their
+/// diagnostics are still reported: every diagnostic from the whole tree comes
+/// back on `RunResult`, on the successful path as well as the failing ones, so
+/// declining to block the run never means declining to tell the user.
+///
+/// When `check` is set (the default), the emitted output is type-checked with
+/// `tsc` before running: type errors are reported and nothing runs, so they
+/// surface as diagnostics rather than runtime crashes. If `tsc` is not on
+/// `PATH` a warning is printed and the program runs anyway.
+pub fn run_file(
+    file: &Path,
+    args: &[String],
+    with_color: bool,
+    check: bool,
+) -> Result<RunResult, RunError> {
+    let target = run_target(file)?;
+    let file: &Path = target.as_path();
 
     // `src` is the program's *project* resolution root: the nearest enclosing
     // directory carrying a `package.json` with a `"glyph"` key, else the file's

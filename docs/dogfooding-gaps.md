@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-726 entries, 526 are fixed, 17 are partly fixed, 21 are decided or resolved, and
-162 are open. G144, the D28 boundary cast that never reached the returns a
+728 entries, 529 are fixed, 17 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14378,6 +14378,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.260 (the release build): by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Three` counted as introduced), and `add-both` answers `ok: true`.*
 
+  *Reproduced against 0.1.266 (the dev build) by a fresh LSP client on a three-variant union with one arm written: unchanged, `add-one-arm` answers `ok: false` with `verification_failed` on E0200 (missing `Three` counted as introduced), and `add-both` answers `ok: true`.*
+
 - **G358. `glyph fmt` does not sort imports, though the manifesto said it
   did.** Two `import` lines in the wrong order are left as they are, and
   `glyph fmt --check` passes the file. The manifesto listed "Sorted imports"
@@ -21947,6 +21949,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.260 (the release build), by reading its `resolve.js`: the musl check is the only libc check.*
 
+  *Reproduced against 0.1.266 (the dev build), by reading its `resolve.js`: the musl check is the only libc check.*
+
 - **G790. Two records that share a bare name print the same in one
   diagnostic.** With `RuleHit` declared in two modules, a mismatch reads
   `expected Array<RuleHit>, found Array<RuleHit>`, and `--agent`'s
@@ -23580,7 +23584,7 @@ and is the owner's to confirm.
   agree with `tsc` on the same shapes, and a call whose candidates all
   stand at the top is unchanged.
 
-- **G853. A lambda that returns an object or array literal gives a
+- **G853. [FIXED] A lambda that returns an object or array literal gives a
   candidate read after the others.** `tsc` takes candidates in argument
   order, and with no common supertype it keeps the first. Glyph reads a
   lambda's returned object or array literal after the other candidates, so
@@ -23623,6 +23627,36 @@ and is the owner's to confirm.
   *Reproduced against 0.1.260 (the release build): `let _xs = g(fn() { ["a", "c"] }, "c")` hovers `Array<"c">` and is E0211 "expected `fn() -> "c"`" at the lambda under `check --no-tsc`, where `tsc` refuses `"c"` against `string[]`; the binding probe reads seed 236 programs 686, 1824, 2779, 3557, 3605, 2799 and 4139 as different from `tsc` and 3345 as glyph-wider (`string` against `Other`).*
 
   *Reproduced against 0.1.264 (the stored probe): with `fn g<T>(p0: fn() -> T, p1: T) -> Array<T>`, `let _xs = g(fn() { ["a", "c"] }, "c")` hovers `Array<"c">` and is E0211 "expected `fn() -> "c"`" at the lambda under `check --no-tsc`; seed 236 programs 1824, 2779 and 3605 refuse the lambda (E0211) where `tsc`'s TS2345 refuses the later argument against the lambda's type (`string[]`, `string[]`, `() => { name: string; n: number; }`).*
+
+  Fixed in 0.1.266, as `tsc` 6.0.3 was traced doing before the change. A
+  lambda with every parameter annotated, none of whose returned values is
+  context-sensitive, is not context-sensitive to `tsc` (`isContextSensitive`
+  reads only its parameters and its `return` statements), so the first pass
+  of `inferTypeArguments` checks it in argument order. Its inferred return
+  comes from `getReturnTypeFromBody`, which widens it with `getWidenedType`
+  and so drops the object or array literal flag, and
+  `unionObjectAndArrayLiteralCandidates` leaves it where it is written. Two
+  rules follow. A literal a lambda returns is not a literal candidate for
+  G840, and such a lambda is walked in argument order, against the
+  candidates of the arguments before it, so a call in a later argument reads
+  its candidate through the outer inference (G852). A lambda with an omitted
+  parameter, or one that returns a context-sensitive value, still waits for
+  the other arguments (D55). So the program above binds `Array<Array<string>>`
+  and is E0211 at `"c"`, "expected `Array<string>`, found `string`", the
+  argument and the type of `tsc`'s TS2345, and `g3(fn() { l }, Some(jn(m,
+  "c")), r)` with `l: Lit` binds `Lit` and refuses the `Option` argument as
+  `Option<Mode | "c">`, as `tsc` refuses `Opt<"c" | Mode>`. All eight
+  programs on the list bind `tsc`'s type. In the binding sweep over seed
+  236's 5000 programs nine programs change: those eight move to equal, and
+  1837 stays equal but now binds `{ name: string, n: number }` where `tsc`
+  binds `Rec` (G867). Program 686, refused now at `fn() { XS }` as `tsc`
+  refuses it, needed G866 to keep its refusal.
+
+  *Before and after: the stored probe is STILL under 0.1.264 (the published
+  package) and every command in it moved under 0.1.266 (the dev build): the
+  program hovers `Array<Array<string>>` and its E0211 falls on `"c"`, and seed
+  236 programs 1824, 2779 and 3605 refuse the argument `tsc` refuses. The
+  probe is retired with the fix.*
 
 - **G854. [FIXED] A tagged-union or `Option` value is not refused where a
   structural record is declared.** With `type Cell = | Text(string) |
@@ -23899,7 +23933,7 @@ and is the owner's to confirm.
   => U extends Y ? 1 : 2)`, finds both bindings identical to `string[]` and
   not to `any[]`.*
 
-- **G865. The LSP test
+- **G865. [FIXED] The LSP test
   `eof_after_initialized_ends_a_server_whose_registration_is_unanswered`
   fails intermittently.** It failed once in a crate run during 0.1.265 and
   passed on re-run. The failure is a race between the server and the test.
@@ -23921,6 +23955,77 @@ and is the owner's to confirm.
   test running at once. Each failure panics with "a client that offers
   dynamic registration is asked for file watching: []". The output of the
   original failing crate run was not kept.*
+
+  Fixed in 0.1.266, in the server. The `initialized` handler builds the
+  `client/registerCapability` request and polls the reply future once, which
+  puts the request on the outgoing channel, and only then logs "glyph-lsp
+  ready" on the same channel, which is written in order. The wait for the
+  reply stays in a spawned task, so a client that never answers still does
+  not hold the server open (G797). A new test checks that the request
+  reaches a client before the ready log.
+
+  *Before and after, running the built `lsp_protocol` binary 2000 times, 18
+  at a time, beside 18 CPU-bound processes: with the 0.1.266 server before
+  this fix, the test above fails 2 of 2000 runs and the new test fails 2000
+  of 2000; with the fix both pass 2000 of 2000.*
+
+- **G866. [FIXED] An array is not refused where a structural record that
+  requires a field is declared.** With `xs: Array<string>`, `let r: { name:
+  string, n: number, } = xs` passes `check --no-tsc`, and so do the same
+  value as an argument and `fn() { xs }` where `fn() -> { name: string, n:
+  number }` is declared. `tsc` refuses each (TS2741, TS2739, TS2345). A
+  declared record there is E0204 already, by name (D49). It is the reverse of
+  G843. Seed 236 program 686 reaches it once G853 binds `tsc`'s type: `g(fn(x)
+  { }, fn() { { name: "x", n: 2, } }, fn() { XS })` binds `{ name: string, n:
+  number }` and the last lambda went unrefused, where `tsc` gives TS2345.
+  Found measuring 0.1.266's G853.
+
+  *Reproduced against 0.1.265 (the dev build): the `let`, the argument and
+  the lambda each exit 0 under `check --no-tsc`, while `let r: Rec = xs` is
+  E0204.*
+
+  Fixed in 0.1.266, in the assignability relation beside G843 and G854, so
+  E0204, E0211, the binder, bound checks and the query tools all read it. An
+  `Array` where a structural record is declared is refused when the record
+  requires a field that is not a member of every array, read from the table
+  G843 reads (TypeScript's `Array` interface under `esnext` and
+  `Object.prototype`'s members). The message names the first such field:
+  "expected `{ name: string, n: number }`, found `Array<string>`: missing
+  field `name`", and a payload says "the payload: missing field `name`". A
+  record whose required fields are all array members, such as `{ length:
+  number }`, is left undecided, with or without an optional field beside
+  them. A primitive against a structural record stays as it was: `tsc` reads
+  a primitive through its apparent type (`"abc"` fits `{ length: number }`).
+  `glyph_impact` names the field and agrees with `glyph_assignable` on both
+  pairings. Measured alone against 0.1.265: no program in the binding sweep
+  moves; the fuzz verdicts at seed 236 and seed 254 do not move, and two
+  programs both tools refuse gain an E0211, in 1062 at the argument `tsc`'s
+  TS2345 names; the
+  corpus changes only in the `record-declared` case's new row; the 32 apps
+  and the frozen benchmark app give the same output. Breaking under `--no-tsc`
+  only, class (a): each new refusal is one full `check` already made.
+
+- **G867. With more than one candidate that accepts all the others, the
+  binder keeps the leftmost; `tsc` folds left to right in every case.**
+  `tsc`'s `getCommonSupertype` is the left fold `isTypeSubtypeOf(s, t) ? t :
+  s` over every candidate. Glyph picks the leftmost candidate that accepts
+  every other (G725) and folds only when there is none (G847). Two
+  candidates each assignable to the other then bind differently: with `fn
+  g<T>(p0: fn() -> T, p1: Nullable<T>) -> T` and `R: Rec`, `g(fn() { { name:
+  "x", n: 2, } }, R)` binds `{ name: string, n: number }` in Glyph and `Rec`
+  in `tsc`, which moves from the lambda's type to `Rec` because the first is
+  a subtype of the second. The class does not change, since the two types
+  are mutually assignable, but the name does: a declared `Rec` is refused by
+  name where another declared record is expected (D49) and a structural type
+  is not, so a later check can differ. The fix is to make the fold the
+  choice in every case, after G840's ordering and D92's join. Seed 236
+  program 1837 is this. Before 0.1.266 it bound `Rec` only because G840 read
+  the lambda's literal last. Found measuring 0.1.266's G853.
+
+  *Reproduced against 0.1.266 (the dev build): seed 236 program 1837 hovers
+  `{ name: string, n: number }` on the call, and the binding probe reads
+  `tsc`'s type as `Rec`; `tsc` 6.0.3 on the hand program finds the binding
+  identical to `Rec` with an exact-identity type.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
@@ -25926,6 +26031,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.254 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
   *Reproduced against 0.1.260 (the release build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
+
+  *Reproduced against 0.1.266 (the dev build): unchanged, each app built with `glyph build --out dist .` and compiled with its generated tsconfig exits 0; with `--noUncheckedIndexedAccess` added the counts are csvql 41, sheet 24, depsolve 33, minilang 40, leaderboard 8, jobq 8, expenses 11, tasks 0, and csvql's list includes `.glyph-runtime/std/array.ts(46,22)` TS2345.*
 
 - **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and

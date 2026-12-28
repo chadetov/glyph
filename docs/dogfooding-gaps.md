@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-757 entries, 555 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+758 entries, 556 are fixed, 19 are partly fixed, 21 are decided or resolved, and
 162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -25464,6 +25464,36 @@ and is the owner's to confirm.
   passes both modes. Coverage reads the same union, so `Some(Circle(k))`
   beside `None` with no `else` is E0200 naming the other variants, as the
   same arms over a top-level `any` are.
+
+- **G897. [FIXED] An array pattern under a variant payload is E0300.** Over `o:
+  Option<Array<number>>`, `match o { Some([]) => 0, Some([x, ...rest]) =>
+  x, None => -1, }` fails in both modes:
+
+  ```
+  [E0300] Error: emit: TS emission for a payload sub-pattern of this shape in a match arm is not implemented yet
+  ```
+
+  The checker accepts the match, and `tsc` accepts the source-order chain
+  it lowers to (`o.tag === "Some" && o.value.length === 0`), so the refusal
+  is a false one, raised by the emitter: its `switch` lowering has no
+  `case` for an array under a payload, and both arms share the tag
+  `Some`. An array pattern as an element of an array pattern (`[[], ...rest]`)
+  is E0300 the same way, from the array lowering. The rule: an array
+  pattern below the top lowers through the chain from G890. Found while
+  fixing G891.
+
+  *Reproduced against 0.1.279 (the published package) with the stored
+  probe: E0300 under `check --no-tsc` and full `check`.*
+
+  Fixed in 0.1.280. An array pattern under a variant payload, or as an
+  element of an array pattern, routes the whole match to the source-order
+  chain, which tests the tag and then the length. The program above passes
+  both modes and returns `0` for `Some([])` and the head for `Some([4,
+  5])`. G890's property test gained two families, `Option<Array<Mode>>`
+  and `Array<Array<Mode>>`, and every accepted arm list with an array
+  pattern below the top must emit and land on its source-order arm. The
+  corpus unit `examples/corpus/match_nested_array.glyph` holds one example
+  per shape. The probe is deleted.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

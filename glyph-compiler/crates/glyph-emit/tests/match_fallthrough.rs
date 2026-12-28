@@ -14,8 +14,13 @@
 //!
 //! The paths it covers: a literal under a variant payload, a variant head
 //! under a payload, record field patterns at the top and under a payload,
-//! array patterns with literals or variant heads inside, and each of these
+//! array patterns with literals or variant heads inside, array patterns
+//! under a variant payload and inside an array pattern, and each of these
 //! with `else`, `_` or a binding as the last arm, or with no catch-all.
+//!
+//! An arm list with an array pattern below the top must emit whenever the
+//! checker accepts it: `Some([]) => .., Some([x, ...rest]) => ..` was E0300
+//! until both shapes took the chain.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -272,7 +277,57 @@ fn families() -> Vec<Family> {
                 P::Arr(vec![ptag("Circle", P::N(1)), P::Bind("b")], None),
             ],
         },
+        Family {
+            ty: "Option<Array<Mode>>",
+            values: vec![
+                unit("None"),
+                tag("Some", V::Arr(vec![])),
+                tag("Some", V::Arr(vec![mode("r")])),
+                tag("Some", V::Arr(vec![mode("w")])),
+                tag("Some", V::Arr(vec![mode("r"), mode("w")])),
+            ],
+            patterns: vec![
+                punit("None"),
+                ptag("Some", P::Arr(vec![], None)),
+                ptag("Some", P::Arr(vec![P::Bind("a")], Some("rest"))),
+                ptag("Some", P::Arr(vec![P::S("r")], None)),
+                ptag("Some", P::Arr(vec![P::S("r")], Some("rest"))),
+                ptag("Some", P::Arr(vec![P::Bind("a"), P::Bind("b")], None)),
+                ptag("Some", P::Wild),
+                ptag("Some", P::Bind("m")),
+            ],
+        },
+        Family {
+            ty: "Array<Array<Mode>>",
+            values: vec![
+                V::Arr(vec![]),
+                V::Arr(vec![V::Arr(vec![])]),
+                V::Arr(vec![V::Arr(vec![mode("r")])]),
+                V::Arr(vec![V::Arr(vec![]), V::Arr(vec![mode("w")])]),
+                V::Arr(vec![V::Arr(vec![mode("r"), mode("w")])]),
+            ],
+            patterns: vec![
+                P::Arr(vec![], None),
+                P::Arr(vec![P::Arr(vec![], None)], Some("rest")),
+                P::Arr(vec![P::Arr(vec![P::Bind("a")], Some("tail"))], Some("rest")),
+                P::Arr(vec![P::Arr(vec![P::S("r")], None)], None),
+                P::Arr(vec![P::Bind("x")], None),
+                P::Arr(vec![P::Wild, P::Arr(vec![P::S("w")], None)], None),
+                P::Arr(vec![P::Bind("x")], Some("rest")),
+            ],
+        },
     ]
+}
+
+/// Whether `p` holds an array pattern under a variant payload or inside
+/// another array pattern. Every checker-accepted arm list with one must emit.
+fn array_below_top(p: &P, below: bool) -> bool {
+    match p {
+        P::Arr(els, _) => below || els.iter().any(|e| array_below_top(e, true)),
+        P::Tag(_, Some(sub)) => array_below_top(sub, true),
+        P::Rec(fs) => fs.iter().any(|(_, f)| array_below_top(f, true)),
+        _ => false,
+    }
 }
 
 const PRELUDE: &str = "module main\n\ntype Mode = \"r\" | \"w\" | \"x\"\ntype Shape = Circle(number) | Square(number) | Empty\ntype Box = { k: Shape, s: string }\n\n";
@@ -392,6 +447,7 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
     let mut stats: Vec<(usize, usize, usize, usize)> = vec![(0, 0, 0, 0); fams.len()];
     let catch_alls = [P::Else, P::Wild, P::Bind("z")];
     let mut missed: Vec<String> = Vec::new();
+    let mut refusals: Vec<String> = Vec::new();
     for (fi, fam) in fams.iter().enumerate() {
         for _ in 0..220 {
             let len = 1 + rng.next(4.min(fam.patterns.len()));
@@ -414,10 +470,16 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
                 continue;
             }
             stats[fi].1 += 1;
-            if emit(&src).is_err() {
+            if let Err(e) = emit(&src) {
                 // A compile-time refusal (E0300) is not a wrong answer at run
                 // time; it is counted and left out.
                 stats[fi].2 += 1;
+                if arms.iter().any(|a| array_below_top(a, false)) {
+                    refusals.push(format!(
+                        "match v {{ {} }}: {e}",
+                        arms.iter().map(render_p).collect::<Vec<_>>().join(", ")
+                    ));
+                }
                 continue;
             }
             let mut expected = Vec::new();
@@ -441,7 +503,14 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
             fams[fi].ty
         );
         assert!(*run >= 10, "too few runnable cases for {}: {run}", fams[fi].ty);
+        let _ = refused;
     }
+    assert!(
+        refusals.is_empty(),
+        "the emitter refused {} arm lists with an array pattern below the top:\n{}",
+        refusals.len(),
+        refusals.join("\n")
+    );
     // G891: the checker accepts no match that leaves a value without an arm.
     assert!(
         missed.is_empty(),

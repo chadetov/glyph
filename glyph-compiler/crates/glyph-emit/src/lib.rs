@@ -5422,6 +5422,12 @@ impl<'a> Emitter<'a> {
     /// cannot express any of them (the tests live below the discriminant and
     /// can fail after the case is entered), so one such arm routes the whole
     /// match through `emit_pattern_chain`.
+    ///
+    /// An array pattern below the top counts too: under a variant payload
+    /// (`Some([])`, `Some([x, ...rest])`) or as an element of an array
+    /// pattern (`[[], ...rest]`). Its length test lives below the tag, and
+    /// both arms of `Some([]) => .., Some([x, ...rest]) => ..` share the tag,
+    /// which only the chain can tell apart. Both shapes were E0300.
     fn has_structured_field(&self, p: &Pattern) -> Result<bool, EmitError> {
         match p {
             Pattern::Object { fields, .. } => {
@@ -5444,7 +5450,7 @@ impl<'a> Emitter<'a> {
             }
             Pattern::Constructor { args, .. } => {
                 for arg in args {
-                    if self.has_structured_field(arg)? {
+                    if matches!(arg, Pattern::Array { .. }) || self.has_structured_field(arg)? {
                         return Ok(true);
                     }
                 }
@@ -5463,7 +5469,7 @@ impl<'a> Emitter<'a> {
                     // the array chain's literal-only conditions cannot say.
                     let structured = match el {
                         Pattern::Ident { name, span } => self.ident_pattern_is_variant(name, *span)?,
-                        Pattern::Constructor { .. } => true,
+                        Pattern::Constructor { .. } | Pattern::Array { .. } => true,
                         other => self.has_structured_field(other)?,
                     };
                     if structured {
@@ -5611,11 +5617,11 @@ impl<'a> Emitter<'a> {
                     | [Pattern::Ident { .. }]
                     | [Pattern::Wildcard { .. }]
                     | [Pattern::Object { .. }] => {}
-                    // What is left here is one payload sub-pattern this path
-                    // cannot lower: an array destructure under a constructor,
-                    // or a nested pattern the rewrite above did not claim
-                    // because the scrutinee's union was not resolvable. Those
-                    // are real deferrals and E0300 is the honest answer.
+                    // What is left here is a nested pattern the rewrite above
+                    // did not claim because the scrutinee's union was not
+                    // resolvable. That is a real deferral and E0300 is the
+                    // honest answer. An array pattern under a constructor
+                    // takes the chain above.
                     //
                     // The multi-argument spelling used to arrive here too and
                     // be told the tuple form was not implemented yet, one line

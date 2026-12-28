@@ -12,7 +12,7 @@ functions the checker types by a rule of its own instead of a row,
 `stdlib_loose.WITHHELD`, is held the same way: it may name only the one
 function it was written with. So is the list of positions that take a
 function of either kind, `stdlib_loose.EITHER_KIND`: only `http.listen`'s
-handler.
+handler and the thunks of the five `std/task` joins.
 
     python3 scripts/test_stdlib_loose.py
 """
@@ -208,8 +208,16 @@ def problems(loose: dict) -> list[str]:
 WITHHELD_LANDED = {("std/option", "from_optional")}
 
 # The positions `stdlib_loose.EITHER_KIND` may name: `http.listen`'s handler
-# and nothing else. Never add to this table.
-EITHER_KIND_LANDED = {("std/http", "listen"): (3,)}
+# (record 389) and the thunks of the five `std/task` joins (record 390), and
+# nothing else. Never add to this table without a ruling.
+EITHER_KIND_LANDED = {
+    ("std/http", "listen"): (3,),
+    ("std/task", "all"): (1,),
+    ("std/task", "all_settled"): (1,),
+    ("std/task", "pool"): (2,),
+    ("std/task", "pool_settled"): (2,),
+    ("std/task", "race"): (1,),
+}
 
 
 def either_kind_problems(either: dict) -> list[str]:
@@ -219,7 +227,7 @@ def either_kind_problems(either: dict) -> list[str]:
         extra = sorted(set(positions) - set(allowed))
         if extra:
             out.append(f"{key[0]}::{key[1]} takes a function of either kind at {extra}; "
-                       "the form is limited to http.listen's handler")
+                       "the form is limited to http.listen's handler and the std/task joins' thunks")
     return out
 
 
@@ -232,9 +240,11 @@ def main() -> int:
         found.append(f"{key[0]}::{key[1]} is withheld without a row; a new std function needs a row that matches")
     found += either_kind_problems(stdlib_loose.EITHER_KIND)
     for label, either, want in [
-        ("another function", {("std/task", "all"): (1,)}, 1),
+        ("another function", {("std/time", "debounce"): (2,)}, 1),
         ("another position", {("std/http", "listen"): (2, 3)}, 1),
+        ("another task position", {("std/task", "pool"): (1, 2)}, 1),
         ("the handler", {("std/http", "listen"): (3,)}, 0),
+        ("the thunks", {("std/task", "all"): (1,), ("std/task", "pool_settled"): (2,)}, 0),
     ]:
         got = len(either_kind_problems(either))
         if got != want:

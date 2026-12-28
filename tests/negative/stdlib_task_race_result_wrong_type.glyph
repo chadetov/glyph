@@ -1,0 +1,18 @@
+module neg
+
+// `task.race` answers the settled value of its thunks: an `int` here, from
+// a sync and an async thunk. Holding it as a `string` reached only `tsc`.
+import std/task
+
+fn cached() -> int {
+  return 1
+}
+
+async fn fresh() -> int {
+  return 2
+}
+
+pub async fn main() -> void {
+  let first: string = await task.race([cached, fresh])
+  print(first)
+}

@@ -25835,6 +25835,21 @@ and is the owner's to confirm.
   is variadic over the arguments of the function it wraps. Each needs a
   ruling before it gets a row.
 
+  In 0.1.284 the five `std/task` joins take their thunks as functions of
+  either kind, the form `http.listen`'s handler uses, on the elements of an
+  array. Each row writes `Array<fn() -> T>`, and `T` binds from each thunk's
+  settled return: `T` for a sync thunk, the awaited value for an `async`
+  one. A written array is held element by element, so sync and `async`
+  thunks can share one array; any other array is held by its element type.
+  An element that is not a function and a thunk that takes a parameter are
+  E0211, and a result held as the wrong type is E0204, as `tsc` refuses
+  them on a full build. `all_settled` and `pool_settled` answer
+  `Array<task.Settled<T>>`, and `task.Settled` joins the named stdlib object
+  types. The five positions are added to `EITHER_KIND_PARAMS` and
+  `stdlib_loose.EITHER_KIND`, and the gate compares each element with the
+  runtime's thunk as returning `T | Promise<T>`, so the five are off the
+  allowlist (2 remain).
+
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
   Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:

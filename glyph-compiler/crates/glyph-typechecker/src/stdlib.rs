@@ -424,7 +424,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
     if let Some(sig) = socket_event_fn_ty(module_key, field) {
         return Some(sig);
     }
-    if let Some(sig) = task_fn_ty(module_key, field) {
+    if let Some(sig) = task_fn_ty(prelude, module_key, field) {
         return Some(sig);
     }
     if let Some(sig) = sqlite_fn_ty(module_key, field) {
@@ -902,22 +902,62 @@ pub(crate) fn process_fn_ty(prelude: &Prelude, module_key: &str, field: &str) ->
 /// before `detach` could watch it for a failure, and a pending value there
 /// (`task.detach(save(1))`) has already been started, which is E0238.
 ///
-/// The joins (`all`, `race`, `pool` and the settled pair) are generic over a
-/// thunk returning `T | Promise<T>`, which Glyph cannot write yet, so they stay
-/// unmodeled and `tsc` checks them.
-pub(crate) fn task_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
-    if (module_key, field) != ("std/task", "detach") {
+/// The joins (`all`, `race`, `pool` and the settled pair) take an array of
+/// thunks the runtime declares as returning `T | Promise<T>`, so each element
+/// is a thunk of either kind (`EITHER_KIND_PARAMS`, G895). The row writes the
+/// sync form, `Array<fn() -> T>`, and `T` is each thunk's settled return: `T`
+/// for a sync thunk, the awaited value for an async one. Each join is async
+/// and its row carries the resolved type, the way the `std/http` rows do.
+/// `all_settled` and `pool_settled` answer one `task.Settled<T>` per thunk.
+pub(crate) fn task_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    if module_key != "std/task" {
         return None;
     }
-    Some(Ty::Fn {
-        params: vec![required(Ty::Fn {
-            params: Vec::new(),
+    if field == "detach" {
+        return Some(Ty::Fn {
+            params: vec![required(Ty::Fn {
+                params: Vec::new(),
+                return_ty: Arc::new(Ty::Prim(Primitive::Void)),
+                is_async: true,
+                type_params: Some(Vec::new()),
+            })],
             return_ty: Arc::new(Ty::Prim(Primitive::Void)),
-            is_async: true,
-            type_params: Some(Vec::new()),
-        })],
-        return_ty: Arc::new(Ty::Prim(Primitive::Void)),
-        is_async: false,
+            is_async: false,
+            type_params: None,
+        });
+    }
+    let t = || Ty::Param {
+        name: Ident::from("T"),
+        owner: ParamOwner::std_callable(module_key, field),
+    };
+    let thunks = || {
+        array_ty(
+            prelude,
+            Ty::Fn {
+                params: Vec::new(),
+                return_ty: Arc::new(t()),
+                is_async: false,
+                type_params: None,
+            },
+        )
+    };
+    let settled = || Ty::App {
+        base: Arc::new(stdlib_named("task", "Settled")),
+        args: vec![t()],
+    };
+    let limit = || Ty::Prim(Primitive::Number);
+    let (params, ret) = match field {
+        "all" => (vec![thunks()?], array_ty(prelude, t())?),
+        "race" => (vec![thunks()?], t()),
+        "pool" => (vec![limit(), thunks()?], array_ty(prelude, t())?),
+        "all_settled" => (vec![thunks()?], array_ty(prelude, settled())?),
+        "pool_settled" => (vec![limit(), thunks()?], array_ty(prelude, settled())?),
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params: params.into_iter().map(required).collect(),
+        return_ty: Arc::new(ret),
+        is_async: true,
         type_params: None,
     })
 }
@@ -1131,10 +1171,22 @@ pub(crate) fn taint_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
 /// Anything else is held to the sync form, so a non-function, a wrong
 /// parameter and a wrong return are E0211 naming it.
 ///
-/// The list is held by test to `http.listen`'s handler (G895), and
-/// `scripts/check_stdlib_signatures.py` reads it to compare that position
-/// with the runtime's `Handler`.
-pub(crate) const EITHER_KIND_PARAMS: &[(&str, &str, usize)] = &[("std/http", "listen", 2)];
+/// Where the row writes an `Array` of that function type, the form is on
+/// the elements: each element of a written array is held to the form of its
+/// own kind, and any other array by its element type. The `std/task` joins
+/// take their thunks this way (record 390).
+///
+/// The list is held by test to `http.listen`'s handler and the thunks of the
+/// five `std/task` joins (G895), and `scripts/check_stdlib_signatures.py`
+/// reads it to compare each position with the runtime's declaration.
+pub(crate) const EITHER_KIND_PARAMS: &[(&str, &str, usize)] = &[
+    ("std/http", "listen", 2),
+    ("std/task", "all", 0),
+    ("std/task", "all_settled", 0),
+    ("std/task", "pool", 1),
+    ("std/task", "pool_settled", 1),
+    ("std/task", "race", 0),
+];
 
 /// Whether parameter `index` of `module_key::field` takes a function of
 /// either kind (`EITHER_KIND_PARAMS`).
@@ -2633,17 +2685,35 @@ mod tests {
     use super::*;
     use crate::ty::ty_display;
 
-    /// "A function of either kind" is a form for `http.listen`'s handler and
-    /// nothing else (G895, record 389). A new position needs its own ruling;
-    /// this test is what keeps the list from growing without one.
+    /// "A function of either kind" is a form for `http.listen`'s handler
+    /// (G895, record 389) and the thunks of the five `std/task` joins (record
+    /// 390), and nothing else. A new position needs its own ruling; this test
+    /// is what keeps the list from growing without one.
     #[test]
-    fn either_kind_params_are_only_http_listens_handler() {
-        assert_eq!(EITHER_KIND_PARAMS, &[("std/http", "listen", 2)]);
+    fn either_kind_params_are_only_the_ruled_positions() {
+        assert_eq!(
+            EITHER_KIND_PARAMS,
+            &[
+                ("std/http", "listen", 2),
+                ("std/task", "all", 0),
+                ("std/task", "all_settled", 0),
+                ("std/task", "pool", 1),
+                ("std/task", "pool_settled", 1),
+                ("std/task", "race", 0),
+            ]
+        );
         let prelude = glyph_resolver::build_prelude();
         let Some(Ty::Fn { params, .. }) = fn_ty(&prelude, "std/http", "listen") else {
             panic!("no row for http.listen");
         };
         assert_eq!(ty_display(&params[2].ty), "fn(http.Request) -> Result<fetch.Response, string>");
+        for (field, index) in [("all", 0), ("all_settled", 0), ("pool", 1), ("pool_settled", 1), ("race", 0)] {
+            let Some(Ty::Fn { params, is_async, .. }) = fn_ty(&prelude, "std/task", field) else {
+                panic!("no row for task.{field}");
+            };
+            assert!(is_async, "task.{field}");
+            assert_eq!(crate::display_ty(&params[index].ty), "Array<fn() -> T>", "task.{field}");
+        }
     }
 
     /// The prelude rows against the file `tsc` checks the same calls with.

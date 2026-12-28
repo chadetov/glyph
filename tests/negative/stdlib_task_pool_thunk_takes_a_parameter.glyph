@@ -1,0 +1,14 @@
+module neg
+
+// `task.pool` calls each thunk with no argument. A function that takes one
+// reached only `tsc`.
+import std/task
+
+async fn fetch_one(id: int) -> string {
+  return "item ${id}"
+}
+
+pub async fn main() -> void {
+  let results = await task.pool(2, [fetch_one])
+  print("${results.length}")
+}

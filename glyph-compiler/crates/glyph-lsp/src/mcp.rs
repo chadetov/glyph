@@ -21813,7 +21813,7 @@ pub fn f() -> number {
     #[test]
     fn an_unmodeled_stdlib_export_says_what_is_missing_and_no_more() {
         let root = shop_root();
-        let value = symbol(&root, "std/task::race");
+        let value = symbol(&root, "std/time::debounce");
         assert_paired(&value);
         assert!(value["kind"].is_null(), "{value}");
         assert!(value["type"].is_null(), "{value}");
@@ -21853,11 +21853,11 @@ pub fn f() -> number {
     #[test]
     fn a_stdlib_export_with_no_modelled_declaration_says_so() {
         let root = shop_root();
-        let value = symbol(&root, "std/task::all");
+        let value = symbol(&root, "std/time::debounce");
         assert_paired(&value);
         assert!(value["kind"].is_null(), "{value}");
         assert!(
-            value["kind_absent"].as_str().is_some_and(|s| s.contains("std/task")),
+            value["kind_absent"].as_str().is_some_and(|s| s.contains("std/time")),
             "the absent kind names the module it asked: {value}"
         );
     }

@@ -633,6 +633,56 @@ pub fn main() -> void {
     );
 }
 
+/// The rows of the five `std/task` joins, each called the way the runtime
+/// declares it, in one module that must build clean: thunks written as
+/// lambdas and by name, sync, `async` and both in one array, an array value
+/// of `async` thunks, and the settled pair read through `task.Settled`.
+#[test]
+fn the_task_joins_accept_the_calls_they_describe() {
+    let source = r#"module ok
+
+import std/array
+import std/task
+
+fn cached() -> int {
+  return 1
+}
+
+async fn fresh() -> int {
+  return 2
+}
+
+fn label(s: task.Settled<int>) -> string {
+  return match s.ok {
+    true => "ok",
+    false => "failed",
+  }
+}
+
+pub async fn main() -> void {
+  let both: Array<int> = await task.all([cached, fresh])
+  let lambdas: Array<int> = await task.all([fn() { return 1 }, async fn() { return await fresh() }])
+  let first: int = await task.race([fresh, cached])
+  let thunks = array.map([1, 2, 3], fn(n: number) -> async fn() -> number {
+    return async fn() -> number { return n * 2 }
+  })
+  let pooled: Array<number> = await task.pool(2, thunks)
+  let settled: Array<task.Settled<int>> = await task.all_settled([cached, fresh])
+  let bounded = await task.pool_settled(1, [fresh])
+  print("${array.len(both)}${array.len(lambdas)}${first}${array.len(pooled)}${label(settled[0])}${array.len(bounded)}")
+}
+"#;
+    let root = unique_tmp();
+    fs::write(root.join("src").join("main.glyph"), source).expect("write module");
+    let report = build_project_inner(&root.join("src"), &root.join("out"), false)
+        .expect("build did not run");
+    assert!(
+        !report.has_errors(),
+        "a std/task row rejects a call the runtime accepts:\n{}",
+        report.diagnostics.join("\n")
+    );
+}
+
 /// How much of the stdlib surface carries a type, pinned.
 ///
 /// `modeled` is a signature with a type in every position, `partially_modeled`
@@ -670,7 +720,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // exports their rows in `std/bytes`, `std/crypto`, `std/encoding`,
         // `std/intl` and `std/log`, and ten more in `std/random`,
         // `std/stream`, `std/taint` and `std/test`.
-        (300, 12, 59),
+        // The five `std/task` joins get their rows, each taking an array of
+        // thunks of either kind (record 390).
+        (305, 12, 54),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -690,7 +742,7 @@ fn the_stdlib_coverage_counts_are_pinned() {
 /// one grows, a signature was loosened and this is where it shows.
 #[test]
 fn the_modeled_modules_have_exactly_the_holes_they_document() {
-    let expected: [(&str, &[&str], &[&str]); 27] = [
+    let expected: [(&str, &[&str], &[&str]); 28] = [
         // Modeled all the way down since G895's first batch.
         ("std/array", &[], &[]),
         // G895's last batch. What is left is a type or, in `std/bytes`, the
@@ -723,6 +775,9 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
         ("std/time", &[], &["debounce"]),
         // `Timer` is the opaque handle type.
         ("std/timers", &[], &["Timer"]),
+        // The joins take thunks of either kind (record 390). `Settled` is
+        // the outcome type.
+        ("std/task", &[], &["Settled"]),
         // The three host modules (G254), modeled all the way down. What is
         // left in each is a type, which has no call signature.
         ("std/console", &[], &[]),

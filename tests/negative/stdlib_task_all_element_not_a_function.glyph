@@ -1,0 +1,10 @@
+module neg
+
+// `task.all` takes an array of thunks. An element that is not a function
+// reached only `tsc`.
+import std/task
+
+pub async fn main() -> void {
+  let results = await task.all([5])
+  print("${results.length}")
+}

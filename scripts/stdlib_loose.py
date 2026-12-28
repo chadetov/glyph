@@ -42,11 +42,6 @@ class Loose(NamedTuple):
 
 LOOSE: dict[tuple[str, str], Loose] = {
     ("std/schema", "schema"): Loose(None, "c", 'no row; the runtime declares `name: string, is_at: (value: unknown, depth: number) => value is T, parse_at: ((value: unknown, depth: number) => Result<T, Issue[]>) | undefined`'),
-    ("std/task", "all"): Loose(None, "c", 'no row; the runtime declares `tasks: readonly (() => T | Promise<T>)[]`'),
-    ("std/task", "all_settled"): Loose(None, "c", 'no row; the runtime declares `tasks: readonly (() => T | Promise<T>)[]`'),
-    ("std/task", "pool"): Loose(None, "c", 'no row; the runtime declares `limit: number, tasks: readonly (() => T | Promise<T>)[]`'),
-    ("std/task", "pool_settled"): Loose(None, "c", 'no row; the runtime declares `limit: number, tasks: readonly (() => T | Promise<T>)[]`'),
-    ("std/task", "race"): Loose(None, "c", 'no row; the runtime declares `tasks: readonly (() => T | Promise<T>)[]`'),
     ("std/time", "debounce"): Loose(None, "c", 'no row; the runtime declares `delay: Duration, f: (...args: A) => void`'),
 }
 
@@ -66,9 +61,16 @@ WITHHELD: dict[tuple[str, str], str] = {
 # and return (`EITHER_KIND_PARAMS` in `glyph-typechecker/src/stdlib.rs`). The
 # runtime declares each as a function returning `R | Promise<R>`. The row
 # writes the sync form, and the gate compares the position with the runtime
-# as returning `R | Promise<R>`, so it counts as matching. The gate holds this
-# list to the checker's, and `test_stdlib_loose.py` to `http.listen`'s
-# handler. Positions are 1-based, as in LOOSE.
+# as returning `R | Promise<R>`, so it counts as matching. Where the row
+# writes an `Array` of the function type, the form is on the elements, and
+# the gate compares the element the same way. The gate holds this list to
+# the checker's, and `test_stdlib_loose.py` to `http.listen`'s handler and
+# the thunks of the five `std/task` joins. Positions are 1-based, as in LOOSE.
 EITHER_KIND: dict[tuple[str, str], tuple[int, ...]] = {
     ("std/http", "listen"): (3,),
+    ("std/task", "all"): (1,),
+    ("std/task", "all_settled"): (1,),
+    ("std/task", "pool"): (2,),
+    ("std/task", "pool_settled"): (2,),
+    ("std/task", "race"): (1,),
 }

@@ -815,10 +815,11 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
     }
 }
 
-/// `time.debounce`'s row (record 391), called the way the runtime declares
-/// it, in one module that must build clean: a function by name taking no
-/// arguments, one taking two, an annotated lambda and an `async fn`, each
-/// result called with the wrapped function's own arguments.
+/// `time.debounce`'s row (records 391 and 392), called the way the runtime
+/// declares it, in one module that must build clean: a function by name
+/// taking no arguments, one taking two, an annotated lambda and an `async
+/// fn`, each result called with the wrapped function's own arguments and
+/// held as a sync function returning `void`.
 #[test]
 fn time_debounce_accepts_the_calls_it_describes() {
     let source = r#"module ok
@@ -846,10 +847,15 @@ pub fn main() -> void {
   t()
   s("a", 1)
   l(2)
-  task_free(f)
+  keep(f)
+  keep_save(s)
 }
 
-fn task_free(f: async fn() -> void) -> void {
+fn keep(f: fn() -> void) -> void {
+  print("kept")
+}
+
+fn keep_save(f: fn(string, int) -> void) -> void {
   print("kept")
 }
 "#;

@@ -900,7 +900,7 @@ them on consecutive lines.
 type Duration                                   // Duration.ms(n) or time.Duration.ms(n)
 time.now() -> number                            // epoch milliseconds
 time.sleep(duration: Duration) -> void          // async; await it
-time.debounce<F>(wait: Duration, f: F) -> F
+time.debounce<F>(wait: Duration, f: F) -> F with return void
 time.format_iso(epoch_ms: number) -> string     // ISO-8601 UTC string
 time.parse_iso(iso: string) -> Option<number>   // epoch ms; strict ISO-8601 only
 time.add_days(epoch_ms: number, days: number) -> number
@@ -910,9 +910,10 @@ time.month(epoch_ms: number) -> number          // 1-12 (not JS's 0-11)
 time.day(epoch_ms: number) -> number
 ```
 
-`f` must be a function; the result calls it at most once per `wait`, with the
-latest arguments. `f` may take any arguments and be `async`, and the result has
-exactly its type. Any other value is E0211.
+The result takes `f`'s arguments and returns nothing; `f` runs at most once per
+`wait`, with the latest arguments. `f` may take any arguments, return anything
+and be `async`; the result has `f`'s parameters, returns `void` and is never
+`async`. Any other value is E0211.
 
 All calendar work is in UTC, so results don't shift with the host timezone.
 

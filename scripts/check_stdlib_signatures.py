@@ -88,11 +88,16 @@ function type is compared the same way on its element (`ReadonlyArray<() => T
 A parameter whose type parameter takes only a function (`FUNCTION_VALUE_PARAMS`
 in `stdlib.rs`, `stdlib_loose.FUNCTION_VALUE` here: `time.debounce`'s
 function) is written in the row as a bare type parameter, `fn(Duration, F) ->
-F`, and the checker refuses any argument that is not a function. It stands for
-the runtime's variadic generic, `f: (...args: A) => void` with `A extends
+F`, and the checker refuses any argument that is not a function. The result
+has the argument's parameters with its return replaced by `void`, which no
+Glyph type spells, so `glyph llms` publishes the row as `fn(Duration, F) -> F
+with return void`. It stands for the runtime's variadic generic, `f: (...args:
+A) => void` answering `(...args: A) => void` with `A extends
 ReadonlyArray<unknown>`, which Glyph cannot write, so the emitted alias is read
-as that generic: the type parameter is replaced by `(...args: A) => void`
-wherever it appears. The two lists must agree.
+as that generic: the parameter becomes `(...args: A) => R` for a fresh `R`,
+and the return `(...args: A) => void` when the row says `with return void`,
+`(...args: A) => R` when it does not. Runtime to declared then fails on a row
+that claims the result returns what `f` returns. The two lists must agree.
 
 `--llms-json FILE` reads the signatures from a saved `glyph llms --json`
 instead of asking the binary. It exists to break the gate on purpose: edit one
@@ -178,6 +183,12 @@ def pinned_version() -> str:
     return json.loads((CI_TOOLS / "package.json").read_text())["dependencies"]["typescript"]
 
 
+# The suffix `glyph llms` writes after a row whose result is the function
+# argument with its return replaced by `void` (`FUNCTION_VALUE_PARAMS`).
+VOID_RETURN = " with return void"
+void_return_rows: set[tuple[str, str]] = set()
+
+
 def complete_rows(doc: dict) -> list[tuple[str, str, str, int | None]]:
     """(module, export, signature, omittable) for every value export with a complete signature.
 
@@ -200,6 +211,9 @@ def complete_rows(doc: dict) -> list[tuple[str, str, str, int | None]]:
                 omittable = len(top_params(forms[0]))
             if e["kind"] != "value" or sig is None or e.get("signature_partial"):
                 continue
+            if sig.endswith(VOID_RETURN):
+                sig = sig[: -len(VOID_RETURN)]
+                void_return_rows.add((module["path"], e["name"]))
             if has_hole(sig):
                 # `signature_partial` is what says a row has holes; a `?` it
                 # did not mention means the two disagree, and a row with a hole
@@ -390,11 +404,12 @@ def function_value_params() -> dict[tuple[str, str], tuple[int, ...]] | None:
     return out
 
 
-def function_value_generic(emitted: str, alias: str, positions: tuple[int, ...]) -> str | None:
+def function_value_generic(emitted: str, alias: str, positions: tuple[int, ...], void_return: bool) -> str | None:
     """The alias with the type parameter at each of `positions` read as the
     runtime's variadic generic: `<F>(a0: Duration, a1: F) => F` becomes
-    `<A extends ReadonlyArray<unknown>>(a0: Duration, a1: (...args: A) => void)
-    => (...args: A) => void`.
+    `<A0 extends ReadonlyArray<unknown>, R0>(a0: Duration, a1: (...args: A0)
+    => R0) => (...args: A0) => void` when `void_return`, and the return
+    `(...args: A0) => R0` when not.
 
     `positions` are 1-based. Returns None when the alias is not one line with
     its own type parameters, or a position does not hold a bare type
@@ -420,11 +435,13 @@ def function_value_generic(emitted: str, alias: str, positions: tuple[int, ...])
             return None
         replaced.append(pm.group(1))
     out_params = [t for t in tparams if t not in replaced]
+    head, tail = body[: close_at + 1], body[close_at + 1:]
     for i, t in enumerate(replaced):
-        rest = f"A{i}"
-        out_params.append(f"{rest} extends ReadonlyArray<unknown>")
-        body = re.sub(rf"\b{t}\b", f"(...args: {rest}) => void", body)
-    line = f"export type {alias} = <{', '.join(out_params)}>{body}"
+        rest, ret = f"A{i}", f"R{i}"
+        out_params += [f"{rest} extends ReadonlyArray<unknown>", ret]
+        head = re.sub(rf"\b{t}\b", f"(...args: {rest}) => {ret}", head)
+        tail = re.sub(rf"\b{t}\b", f"(...args: {rest}) => {'void' if void_return else ret}", tail)
+    line = f"export type {alias} = <{', '.join(out_params)}>{head}{tail}"
     return emitted[:m.start()] + line + emitted[m.end():]
 
 
@@ -822,7 +839,9 @@ def main() -> int:
                 emitted = widened
             positions = function_value.get((rows[i][0], rows[i][1]))
             if positions:
-                generic = function_value_generic(emitted, f"S{i}", positions)
+                generic = function_value_generic(
+                    emitted, f"S{i}", positions, (rows[i][0], rows[i][1]) in void_return_rows
+                )
                 if generic is None:
                     print(f"could not find the type parameter {positions} of the emitted alias `S{i}` "
                           f"({rows[i][0]}::{rows[i][1]}) in sigs.ts.")

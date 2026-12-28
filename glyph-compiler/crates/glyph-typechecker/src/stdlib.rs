@@ -751,8 +751,9 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
 /// ReadonlyArray<unknown>` in `runtime/std/time.ts`), and Glyph has no
 /// variadic type parameter to write that with. The row is `fn<F>(Duration,
 /// F) -> F`, and `F` takes only a function (`FUNCTION_VALUE_PARAMS`): any
-/// function, of any arity and any return, and the result has exactly its
-/// type. Anything else is E0211 naming "a function" (G895, record 391).
+/// function, of any arity and any return. The result has its parameters and
+/// returns `void` (`function_value_result`, record 392). Anything else is
+/// E0211 naming "a function" (G895, record 391).
 pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
     if module_key != "std/time" {
         return None;
@@ -1208,11 +1209,15 @@ pub(crate) const EITHER_KIND_PARAMS: &[(&str, &str, usize)] = &[
 
 /// The stdlib parameters whose type parameter takes only a function: any
 /// function, of any arity, either kind and any return, and nothing else
-/// (record 391). The row writes a bare type parameter there (`fn<F>(Duration,
-/// F) -> F`), so the call binds it to the function's own type and the result
-/// is exactly that type, and the checker refuses an argument that is not a
-/// function with E0211 naming "a function". It stands for the runtime's
-/// variadic generic (`f: (...args: A) => void`), which Glyph cannot write.
+/// (records 391 and 392). The row writes a bare type parameter there
+/// (`fn<F>(Duration, F) -> F`), and the checker refuses an argument that is
+/// not a function with E0211 naming "a function". The result is not `F`
+/// itself: it has the argument's parameters with its return replaced by a
+/// sync `void`, which the checker computes at each call
+/// (`function_value_result`), and the row is published as `fn(Duration, F)
+/// -> F with return void` (`stdlib_signature_text`). It stands for the
+/// runtime's variadic generic (`f: (...args: A) => void` answering
+/// `(...args: A) => void`), which Glyph cannot write.
 ///
 /// The list is held by test to `time.debounce`'s function, and
 /// `scripts/check_stdlib_signatures.py` reads it to compare the position
@@ -1224,6 +1229,36 @@ pub(crate) const FUNCTION_VALUE_PARAMS: &[(&str, &str, usize)] = &[("std/time", 
 pub(crate) fn function_value_param(module_key: &str, field: &str, index: usize) -> bool {
     let module_key = crate::ty::stdlib_function_module(module_key, field);
     FUNCTION_VALUE_PARAMS.iter().any(|(m, f, i)| *m == module_key && *f == field && *i == index)
+}
+
+/// The result a call to a function in `FUNCTION_VALUE_PARAMS` answers for the
+/// function value `f`: `f`'s parameters, with its return replaced by `void`,
+/// and sync whatever `f`'s kind (record 392). The runtime's debounced
+/// function runs `f` later and itself returns nothing.
+pub(crate) fn function_value_result(f: &Ty) -> Option<Ty> {
+    let Ty::Fn { params, type_params, .. } = f else {
+        return None;
+    };
+    Some(Ty::Fn {
+        params: params.clone(),
+        return_ty: Arc::new(Ty::Prim(Primitive::Void)),
+        is_async: false,
+        type_params: type_params.clone(),
+    })
+}
+
+/// A stdlib row as it is published, in `glyph llms --json`, `glyph_exports`
+/// and `glyph_symbol`: the type as the checker displays it, and for a
+/// function in `FUNCTION_VALUE_PARAMS`, whose result is the argument with its
+/// return replaced by `void` (record 392), that rule written after it, `fn(
+/// time.Duration, F) -> F with return void`. No Glyph type spells it.
+pub fn stdlib_signature_text(module_key: &str, field: &str, ty: &Ty) -> String {
+    let shown = crate::display_ty(ty);
+    let module_key = crate::ty::stdlib_function_module(module_key, field);
+    match FUNCTION_VALUE_PARAMS.iter().any(|(m, f, _)| *m == module_key && *f == field) {
+        true => format!("{shown} with return void"),
+        false => shown,
+    }
 }
 
 /// Whether parameter `index` of `module_key::field` takes a function of

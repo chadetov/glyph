@@ -432,7 +432,7 @@ fn stdlib() -> Stdlib {
                                  spell an optional parameter"
                             )),
                         ),
-                        None => (display_ty(&ty), None),
+                        None => (glyph_typechecker::stdlib::stdlib_signature_text(path, &name, &ty), None),
                     };
                     // `?` is `display_ty`'s rendering of `Ty::Unknown`, which is
                     // what the table holds for a position it does not model.

@@ -11753,7 +11753,14 @@ fn stdlib_exports(
                      checked by `tsc` alone"
                 ),
             };
-            fact(&mut entry, "signature", signature.as_ref().map(|ty| json!(display_ty(ty))), absent);
+            fact(
+                &mut entry,
+                "signature",
+                signature
+                    .as_ref()
+                    .map(|ty| json!(glyph_typechecker::stdlib::stdlib_signature_text(module, name.as_ref(), ty))),
+                absent,
+            );
             Value::Object(entry)
         })
         .collect();
@@ -13346,7 +13353,11 @@ fn describe_stdlib_symbol(
         // A modeled export's type is the signature the checker holds, rendered
         // by the same `display_ty` a diagnostic prints and `glyph llms --json`
         // publishes, so the three cannot say different things about one export.
-        .or_else(|| signature.as_ref().map(|ty| json!(display_ty(ty))));
+        .or_else(|| {
+            signature
+                .as_ref()
+                .map(|ty| json!(glyph_typechecker::stdlib::stdlib_signature_text(module, name, ty)))
+        });
     // The reason a fact is absent, in the two shapes this branch has: one for
     // a declaration the compiler models, which reads the way the project
     // branch's does, and one for a name it does not, which says so instead of

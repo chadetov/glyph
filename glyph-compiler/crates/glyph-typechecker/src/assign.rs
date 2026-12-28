@@ -8251,13 +8251,15 @@ impl Assigner<'_> {
         }
     }
 
-    /// Record 391: a stdlib parameter whose type parameter takes only a
-    /// function (`FUNCTION_VALUE_PARAMS`, `time.debounce`'s function) refuses
-    /// an argument that is not one, with E0211 naming "a function". The row
-    /// writes a bare type parameter there, so the call binds it to whatever
-    /// is passed and the result has exactly that type; this is what keeps a
-    /// `number` from binding it. An argument whose type the checker does not
-    /// hold, and `never`, are not refused.
+    /// Records 391 and 392: a stdlib parameter whose type parameter takes
+    /// only a function (`FUNCTION_VALUE_PARAMS`, `time.debounce`'s function)
+    /// refuses an argument that is not one, with E0211 naming "a function".
+    /// For a function argument the callee's type is written here as the
+    /// call's own: the parameter is the argument's type, and the result has
+    /// its parameters with its return replaced by `void`
+    /// (`function_value_result`), as the runtime's debounced function returns
+    /// nothing. An argument whose type the checker does not hold, and
+    /// `never`, are not refused.
     fn check_function_value_params(&mut self, callee: &Expr, args: &[Expr]) {
         let Some((key, field)) = self.stdlib_callee(callee) else {
             return;
@@ -8267,7 +8269,19 @@ impl Assigner<'_> {
                 continue;
             }
             let ty = self.fn_shape(&self.canonicalize_aliases(self.tm.get(a.span())));
-            if matches!(ty, Ty::Fn { .. } | Ty::Never) || !ty_is_decidable(&ty) || self.has_opaque_body(&ty) {
+            if let Some(result) = crate::stdlib::function_value_result(&ty) {
+                if let Ty::Fn { mut params, is_async, type_params, .. } = self.tm.get(callee.span()).clone() {
+                    if let Some(slot) = params.get_mut(i) {
+                        slot.ty = ty.clone();
+                        self.tm.insert(
+                            callee.span(),
+                            Ty::Fn { params, return_ty: Arc::new(result), is_async, type_params },
+                        );
+                    }
+                }
+                continue;
+            }
+            if matches!(ty, Ty::Never) || !ty_is_decidable(&ty) || self.has_opaque_body(&ty) {
                 continue;
             }
             let module = key.rsplit('/').next().unwrap_or(&key).to_string();
@@ -27859,10 +27873,11 @@ fn outer() -> string {
         }
     }
 
-    /// G895, record 391: `time.debounce` takes any function, of any arity,
-    /// kind and return, and its result has exactly the argument's type. A
-    /// value that is not a function is E0211 naming "a function", and the
-    /// result is held to the wrapped function's own parameters.
+    /// G895, records 391 and 392: `time.debounce` takes any function, of any
+    /// arity, kind and return, and its result has the argument's parameters
+    /// with its return replaced by a sync `void`. A value that is not a
+    /// function is E0211 naming "a function", the result is held to the
+    /// wrapped function's own parameters, and what it returns is `void`.
     #[test]
     fn time_debounce_takes_any_function_and_answers_its_type() {
         let head = "module app\nimport std/time\n\
@@ -27874,8 +27889,8 @@ fn outer() -> string {
         };
         for stmt in [
             "let a: fn() -> void = time.debounce(w, tick)",
-            "let b: fn(string, int) -> int = time.debounce(w, save)",
-            "let c: async fn() -> void = time.debounce(w, flush)",
+            "let b: fn(string, int) -> void = time.debounce(w, save)",
+            "let c: fn() -> void = time.debounce(w, flush)",
             "let d = time.debounce(w, fn(x: number) -> void { print(\"${x}\") })\n  d(1)",
         ] {
             let errs = errors_of(&body(stmt));
@@ -27886,6 +27901,7 @@ fn outer() -> string {
             ("let a = time.debounce(w, [tick])", "E0211", "expected `a function`, found `Array<fn() -> void>`"),
             ("let a = time.debounce(w, save)\n  a(1, 2)", "E0211", "expected `string`, found `int`"),
             ("let a: fn() -> void = time.debounce(w, save)", "E0204", "expected `fn() -> void`"),
+            ("let a = time.debounce(w, save)\n  let n: int = a(\"x\", 1)", "E0204", "expected `int`, found `void`"),
         ] {
             let errs = errors_of(&body(stmt));
             let messages: Vec<String> = errs.iter().map(|e| e.to_string()).collect();

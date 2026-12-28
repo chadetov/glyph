@@ -737,7 +737,7 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">index.glyph</span>
-<pre data-check="expect-error TS7053"><span class="k">module</span> main
+<pre data-check="expect-error E0210"><span class="k">module</span> main
 
 <span class="k">type</span> <span class="t">Shape</span> = <span class="t">Circle</span>(<span class="t">number</span>) | <span class="t">Empty</span>
 
@@ -768,8 +768,8 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="detail">
         <p>
-          The planned rule is E0210 for a literal key a record does not declare, and E0210 for
-          any literal key on a tagged union, since a union has no members.
+          0.1.286 closes it. A literal key a record does not declare is E0210, and so is any
+          literal key on a tagged union, since a union has no members.
         </p>
       </div>
 

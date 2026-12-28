@@ -549,7 +549,7 @@
       <p class="ak-lede">
         Запись диагностики содержит фразу из каталога, исправление в одну строку, развёрнутое объяснение, а также help и note из диагностики, которую выдал компилятор.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>61 из 107 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 46 сообщают, что в корпусе для них нет случая.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>62 из 107 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 45 сообщают, что в корпусе для них нет случая.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">три копии слились в одну</span></summary><div class="body">
         <p>
           107 кодов берутся из одной таблицы в компиляторе, а <code>docs/error-codes.md</code> и таблица каталога в стартовом документе для агента пишутся из неё скриптом, который падает при расхождении. Слияние трёх копий, существовавших раньше, выявило код с объяснением, но без места в списке, и строку, в которой экранированная вертикальная черта незаметно сломала всю таблицу.
@@ -574,8 +574,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">158</span>, <span class="pk">"partially_modeled"</span>: <span class="n">58</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">155</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">169</span>, <span class="pk">"partially_modeled"</span>: <span class="n">52</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">150</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" и "decisions"</span>
@@ -596,7 +596,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как делятся экспорты</span></summary><div class="body">
         <p>
-          Экспорты делятся на три группы. 158 сигнатур смоделированы во всех позициях. У 58 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 155 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
+          Экспорты делятся на три группы. 169 сигнатур смоделированы во всех позициях. У 52 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 150 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">зачем существует <code>duplicate_numbers</code></span></summary><div class="body">
@@ -680,7 +680,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> выдаёт из компилятора семь разделов</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 61 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 42 модуля стандартной библиотеки с 371 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
+                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 42 модуля стандартной библиотеки с 371 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> и таблица диагностик стартового документа пишутся из собственной таблицы кодов компилятора</span></span>
@@ -703,16 +703,16 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В этом документе есть два числа неправильных программ, и они считают разное</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>В этом документе есть два числа неправильных программ, и они считают разное: 61 из 107 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 65 кодам, потому что читает ещё и отказы в <code>catches/</code>.</p>
+                <p>В этом документе есть два числа неправильных программ, и они считают разное: 62 из 107 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 65 кодам, потому что читает ещё и отказы в <code>catches/</code>.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">155 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">150 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>155 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры: реализация написана на TypeScript, который проверяет <code>tsc</code>, а собственные таблицы компилятора для неё ничего не моделируют, поэтому <code>glyph_symbol</code> для <code>std/result::all</code> или <code>std/bytes::concat</code> сообщает <code>kind: null</code> с этой причиной.</p>
+                <p>150 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры: реализация написана на TypeScript, который проверяет <code>tsc</code>, а собственные таблицы компилятора для неё ничего не моделируют, поэтому <code>glyph_symbol</code> для <code>std/crypto::sha256</code> или <code>std/bytes::concat</code> сообщает <code>kind: null</code> с этой причиной.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 216, у которых сигнатура есть, у 58 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 221, у которых сигнатура есть, у 52 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Документ это снимок, который вы скачиваете. Над ним нет ни слоя поиска, ни эмбеддингов, ни чата.</span></span></li>
           </ul>
         </section>

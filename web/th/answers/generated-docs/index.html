@@ -553,7 +553,7 @@
       <p class="ak-lede">
         รายการ diagnostic มีประโยคจากแคตตาล็อก วิธีแก้หนึ่งบรรทัด คำอธิบายแบบยาว และ help กับ note ที่เอามาจาก diagnostic ที่คอมไพเลอร์สร้าง
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>61 จาก 107 รหัสมีโปรแกรมที่ผิดซึ่งได้รหัสนั้นด้วย คอมไพล์ตอนที่คุณถาม อีก 46 ตัวบอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>62 จาก 107 รหัสมีโปรแกรมที่ผิดซึ่งได้รหัสนั้นด้วย คอมไพล์ตอนที่คุณถาม อีก 45 ตัวบอกว่าชุดตัวอย่างไม่มีกรณีสำหรับมัน</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">สำเนาสามชุดรวมเป็นชุดเดียว</span></summary><div class="body">
         <p>
           รหัส 107 ตัวมาจากตารางเดียวในคอมไพเลอร์ และ <code>docs/error-codes.md</code> กับตารางแคตตาล็อกในเอกสารเริ่มต้นสำหรับเอเจนต์ถูกเขียนจากมันโดยสคริปต์ที่ fail เมื่อเพี้ยน การรวมสามสำเนาที่เคยมีเจอรหัสหนึ่งที่มีคำอธิบายแต่ไม่มีที่ในรายการ และแถวหนึ่งที่ pipe ที่ escape ไว้ทำให้ตารางที่มันอยู่พังไปเงียบๆ
@@ -578,8 +578,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">158</span>, <span class="pk">"partially_modeled"</span>: <span class="n">58</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">155</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">169</span>, <span class="pk">"partially_modeled"</span>: <span class="n">52</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">150</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" และ "decisions"</span>
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">export แบ่งกลุ่มอย่างไร</span></summary><div class="body">
         <p>
-          export แบ่งเป็นสามกลุ่ม: 158 signature ถูก model ครบทุกตำแหน่ง 58 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 155 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
+          export แบ่งเป็นสามกลุ่ม: 169 signature ถูก model ครบทุกตำแหน่ง 52 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 150 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">ทำไมจึงมี <code>duplicate_numbers</code></span></summary><div class="body">
@@ -684,7 +684,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 107 ตัว 61 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อที่ parse จากสเปก และเครื่องมือสิบแปดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
+                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 107 ตัว 62 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อที่ parse จากสเปก และเครื่องมือสิบแปดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> และตาราง diagnostic ของเอกสารเริ่มต้นถูกเขียนจากตารางรหัสของคอมไพเลอร์เอง</span></span>
@@ -707,16 +707,16 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง: 61 จาก 107 รหัสมีตัวอย่างค้านจาก <code>tests/negative/</code> และ <code>glyph llms --negative</code> แสดง 172 กรณีบน 65 รหัสใน 0.1.229 เพราะมันอ่านการปฏิเสธใน <code>catches/</code> ด้วย</p>
+                <p>จำนวนโปรแกรมที่ผิดปรากฏสองครั้งในเอกสารนี้และนับคนละอย่าง: 62 จาก 107 รหัสมีตัวอย่างค้านจาก <code>tests/negative/</code> และ <code>glyph llms --negative</code> แสดง 172 กรณีบน 65 รหัสใน 0.1.229 เพราะมันอ่านการปฏิเสธใน <code>catches/</code> ด้วย</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 0.1.229 มี 32 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมัน</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">155 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">150 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>155 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/result::all</code> หรือ <code>std/bytes::concat</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น</p>
+                <p>150 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/crypto::sha256</code> หรือ <code>std/bytes::concat</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 216 ตัวที่มี มี 58 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 221 ตัวที่มี มี 52 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">เอกสารเป็น snapshot ที่คุณดึงมา ไม่มีชั้น retrieval, embedding หรือช่องทางแชทครอบมัน</span></span></li>
           </ul>
         </section>

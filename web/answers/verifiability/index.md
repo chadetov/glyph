@@ -134,7 +134,7 @@ fn step(z: Zipper, line: string) -> Zipper {
 }
 ```
 
-E0305 duplicate case label E0275 an arm that can never run
+E0305 an arm one earlier arm covers E0275 an arm that can never run
 
 **History the dead arm before 0.1.93, and the E0305 guard **
 
@@ -142,7 +142,9 @@ E0305 duplicate case label E0275 an arm that can never run
 
 It stops because the switch is guarded now. Two arms that would write the same `case` label are `E0305`. A lowering that reaches for the same tag twice now fails the build.
 
-Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets `E0275`, a warning that names it and the arm that takes its values: `Some("x")` after `Some(m)`, or an `else` after an arm for every variant.
+Since 0.1.281 the checker names a dead arm itself, at any depth. An arm that one earlier arm already covers is `E0305`, an error that names both arms and the earlier one's line: `Err(other)` after `Err(e)`, or `Some("x")` after `Some(m)`.
+
+An arm that only several arms above it cover together gets `E0275`, a warning: an `else` after an arm for every variant.
 
 ## Every import spelling keeps the check
 

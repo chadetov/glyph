@@ -1467,8 +1467,8 @@ console.log((<span class="t">JSON</span>.parse(text) <span class="k">as</span> <
             <div class="c-tags"><span class="c-lang">Glyph</span><span class="c-kind">ถูกปฏิเสธตอน build</span></div>
             <div class="code c-code"><span class="cap">glyph.glyph</span><pre><span class="s">"paid"</span> <span class="op">=&gt;</span> <span class="k">true</span>,
 <span class="s">"shipped"</span> <span class="op">=&gt;</span> <span class="k">true</span>,
-<span class="s">"paid"</span> <span class="op">=&gt;</span> <span class="k">false</span>,</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0305] Error: emit: this match arm can never run: an earlier arm already matches `"paid"`</span>
-<span class="h">Help: Remove the later arm, or give the two arms different patterns (a nested variant, a literal, or an object pattern) so they test different values.</span></pre></div>
+<span class="s">"paid"</span> <span class="op">=&gt;</span> <span class="k">false</span>,</pre><span class="cap">$ glyph build</span><pre class="c-out"><span class="e">[E0305] Error: typecheck: the arm `"paid"` can never be reached: `"paid"` on line 6 already matches every value it would</span>
+<span class="h">Help: Delete the arm, or give the two arms patterns that test different values. If this arm was meant to run first, move it above the arm that takes its values.</span></pre></div>
             <p class="c-result"><b>arm ที่ไม่มีวันได้รันถือเป็น error</b></p>
           </div>
         </div>

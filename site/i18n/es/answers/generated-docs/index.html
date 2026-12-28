@@ -1,7 +1,7 @@
 ---
 title: ¿La documentación que lee mi agente se genera? · Glyph
 description: glyph llms --json emite los diagnósticos, el preludio, las firmas de la librería estándar y las decisiones del lenguaje a partir de las propias tablas del compilador, así que no pueden desfasarse.
-source_hash: 226c8d67c8214f5d
+source_hash: de6d6f24acc600c6
 prev: /answers/repair-protocol/ | &larr; Anterior | Cuando el build falla, ¿el compilador le dice a mi agente cómo arreglarlo?
 next: /answers/banned-imports/ | Siguiente &rarr; | ¿Puedo impedir que un agente importe la librería directamente cuando tenemos un wrapper para ella?
 ---
@@ -95,8 +95,8 @@ next: /answers/banned-imports/ | Siguiente &rarr; | ¿Puedo impedir que un agent
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 230, "partially_modeled": 21,
-"unmodeled": 120</pre>
+"modeled": 300, "partially_modeled": 12,
+"unmodeled": 59</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" y "decisions"</span>
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | Siguiente &rarr; | ¿Puedo impedir que un agent
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">cómo se dividen los exports</span></summary><div class="body">
         <p>
-          Los exports se dividen en tres grupos: 230 firmas están modeladas en todas las posiciones, 21 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 120 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa.
+          Los exports se dividen en tres grupos: 300 firmas están modeladas en todas las posiciones, 12 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 59 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">por qué existe <code>duplicate_numbers</code></span></summary><div class="body">
@@ -228,12 +228,12 @@ next: /answers/banned-imports/ | Siguiente &rarr; | ¿Puedo impedir que un agent
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">En la 0.1.229, 32 códigos no tienen ningún programa incorrecto en ninguno de los dos corpus, y la respuesta los nombra.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">120 de los 371 exports de la librería estándar vuelven sin firma</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 de los 371 exports de la librería estándar vuelven sin firma</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>120 de los 371 exports de la librería estándar vuelven sin firma: la implementación es TypeScript que comprueba <code>tsc</code> y las propias tablas del compilador no modelan nada para ella, así que <code>glyph_symbol</code> sobre <code>std/crypto::sha256</code> o <code>std/bytes::concat</code> informa <code>kind: null</code> con ese motivo.</p>
+                <p>59 de los 371 exports de la librería estándar vuelven sin firma: la implementación es TypeScript que comprueba <code>tsc</code> y las propias tablas del compilador no modelan nada para ella, así que <code>glyph_symbol</code> sobre <code>std/task::all</code> o <code>std/time::debounce</code> informa <code>kind: null</code> con ese motivo.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">De los 251 que sí la tienen, 21 todavía llevan un <code>?</code> donde va el tipo de un parámetro.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">De los 312 que sí la tienen, 12 todavía llevan un <code>?</code> donde va el tipo de un parámetro.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">El documento es una instantánea que descargas. No hay capa de recuperación, ni embeddings, ni una interfaz de chat por encima.</span></span></li>
           </ul>
         </section>

@@ -1,0 +1,70 @@
+---
+version: 0.1.283
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: The http.listen handler is checked, and the bytes, crypto, intl, log, random and taint calls take their runtime types
+title: Standard library calls checked against their runtime types
+description: Glyph 0.1.283 checks the http.listen handler and the bytes, crypto, encoding, intl, log, random, stream, taint and test calls without tsc.
+related: /releases/0.1.282/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release finishes holding the standard library's signatures to the TypeScript its runtime declares.</p>
+            <p>The handler you give <code>http.listen</code> is checked now. It may be a plain function or an <code>async</code> one, as long as it takes an <code>http.Request</code> and returns a <code>Result&lt;http.Response, string&gt;</code>. Anything else is refused:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/http
+
+fn handle(req: http.Request) -&gt; string {
+  return http.path(req)
+}
+
+pub async fn main() -&gt; void {
+  match await http.listen("127.0.0.1", 8080, handle) {
+    Ok(server) =&gt; print("listening"),
+    Err(e) =&gt; print(e.message),
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `fn(http.Request) -&gt; Result&lt;fetch.Response, string&gt;`, found `fn(Request) -&gt; string`: the return: the function returns a `string`, where the slot declares `Result&lt;fetch.Response, string&gt;`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>An <code>async</code> handler with the right types is accepted, and so is a lambda with no written types. Its parameter is typed <code>http.Request</code> from the slot:</p>
+<pre data-check="ok"><code>module main
+
+import std/http
+
+pub async fn main() -&gt; void {
+  match await http.listen("127.0.0.1", 8080, async fn(req) { return Ok(http.text(200, http.path(req))) }) {
+    Ok(server) =&gt; print("listening"),
+    Err(e) =&gt; print(e.message),
+  }
+}</code></pre>
+            <p>Every function in <code>std/bytes</code>, <code>std/crypto</code>, <code>std/encoding</code>, <code>std/intl</code>, <code>std/log</code>, <code>std/random</code>, <code>std/stream</code>, <code>std/taint</code> and <code>std/test</code> also takes the types its runtime declares. A hash takes a <code>string</code>, a log level is one of the four the runtime names, and a <code>Tainted</code> value has to go through <code>sanitize</code> before <code>expose</code> reads it:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/taint
+
+pub fn main() -&gt; void {
+  let raw = taint.taint("&lt;b&gt;hi&lt;/b&gt;")
+  print(taint.expose(raw))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `taint.Trusted&lt;string&gt;`, found `taint.Tainted&lt;string&gt;`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>The editor, the agent tools and <code>--no-tsc</code> answer without <code>tsc</code>, so a call they let through looks fine until a full build. Two releases ago we compared every standard-library function with its runtime declaration and found 155 the checker held to less. 0.1.281 and 0.1.282 fixed 81 of them. This release fixes 67 of the 74 that were left.</p>
+            <p>The handler was the hardest one. Before this release <code>--no-tsc</code> accepted any value there, the number <code>5</code> included. A server is where a wrong handler costs the most, so it went first.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The runtime declares the handler as a function returning a <code>Result</code> or a promise of one. A Glyph function type is sync or <code>async</code>, so no type a program can write says "either". The standard library has an internal form for it instead: one function type, accepted as either kind. A lambda's kind is how it is written, and any other function's kind is its type. Programs cannot write the form, and a test limits it to this one handler. A general type for "a function returning <code>T</code> or a promise of <code>T</code>" is a language question for later.</p>
+            <p>G895: this is the last of three batches. The CI gate's allowlist goes from 74 entries to 7, and every new signature agrees with the runtime in both directions under the pinned TypeScript, so none of them refuses a call the runtime accepts. <code>intl.format_list</code> and <code>intl.best_locale</code> now take a read-only array in the runtime, as every other standard-library function does.</p>
+            <p>The seven left each need a type Glyph cannot write yet. The five <code>std/task</code> joins take functions that return a value or a promise of one, the same shape as the handler, inside an array. <code>schema.schema</code> takes a type predicate, and <code>time.debounce</code> takes any number of arguments. Each waits for its own decision.</p>
+            <p>G770 is closed. <code>random.Rng</code> and <code>stream.Stream</code> are named standard-library types now, so each is refused where a <code>string</code> is declared and the other way round (D49).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see a new E0211 on one of these calls, full <code>glyph check</code> already refused it through <code>tsc</code>. You now see it in the editor and from the agent tools too. A call written the way the runtime declares it is accepted as before: an <code>int</code> where a <code>number</code> is declared, a record of fields for <code>log.with_fields</code>, and a sync or <code>async</code> handler for <code>http.listen</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking under <code>--no-tsc</code> only. We ran the published 0.1.282 and this build on the smallest program for each changed shape, thirteen in all, and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Each goes from 0/1 to 1/1, because <code>tsc</code> already refused every one of these programs.</p>
+            <p>The 32 sample apps give the same output with their examples on, the resilient app's <code>async</code> handler and the tasks app's sync one among them. The 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "tr",
-  "source_hash": "226c8d67c8214f5d",
+  "source_hash": "de6d6f24acc600c6",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">export'ların nasıl ayrıldığı</span>"
     },
     {
-      "id": "h-c38a51f8",
+      "id": "h-65a7d255",
       "kind": "html",
-      "en": "The exports split three ways: 230 signatures are modeled in every position, 21 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 120 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Export'lar üçe ayrılır: 230 imza her konumda modellenmiştir. 21'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 120'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
+      "en": "The exports split three ways: 300 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Export'lar üçe ayrılır: 300 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 59'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt onları adıyla söyler."
     },
     {
-      "id": "h-db8bc22c",
+      "id": "h-31842c13",
       "kind": "html",
-      "en": "120 of the 371 stdlib exports come back with no signature",
-      "tr": "371 stdlib export'unun 120'i imzasız gelir"
+      "en": "59 of the 371 stdlib exports come back with no signature",
+      "tr": "371 stdlib export'unun 59'i imzasız gelir"
     },
     {
-      "id": "h-0f184373",
+      "id": "h-2492461f",
       "kind": "html",
-      "en": "120 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/crypto::sha256</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
-      "tr": "371 stdlib export'unun 120'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/crypto::sha256</code> ya da <code>std/bytes::concat</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir."
+      "en": "59 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/task::all</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
+      "tr": "371 stdlib export'unun 59'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/task::all</code> ya da <code>std/time::debounce</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir."
     },
     {
-      "id": "h-ff6b6ae1",
+      "id": "h-1c5652a4",
       "kind": "html",
-      "en": "Of the 251 that do have one, 21 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "İmzası olan 251 export'tan 21'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır."
+      "en": "Of the 312 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "İmzası olan 312 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır."
     },
     {
       "id": "h-8ba5c2ac",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "es",
-  "source_hash": "49855ff8fc93075a",
+  "source_hash": "226c8d67c8214f5d",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "Detalles <span class=\"hint\">cómo se dividen los exports</span>"
     },
     {
-      "id": "h-b3edbdd2",
+      "id": "h-c38a51f8",
       "kind": "html",
-      "en": "The exports split three ways: 169 signatures are modeled in every position, 52 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 150 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Los exports se dividen en tres grupos: 169 firmas están modeladas en todas las posiciones, 52 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 150 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa."
+      "en": "The exports split three ways: 230 signatures are modeled in every position, 21 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 120 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Los exports se dividen en tres grupos: 230 firmas están modeladas en todas las posiciones, 21 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 120 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa."
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "En la 0.1.229, 32 códigos no tienen ningún programa incorrecto en ninguno de los dos corpus, y la respuesta los nombra."
     },
     {
-      "id": "h-57407cfc",
+      "id": "h-db8bc22c",
       "kind": "html",
-      "en": "150 of the 371 stdlib exports come back with no signature",
-      "tr": "150 de los 371 exports de la librería estándar vuelven sin firma"
+      "en": "120 of the 371 stdlib exports come back with no signature",
+      "tr": "120 de los 371 exports de la librería estándar vuelven sin firma"
     },
     {
-      "id": "h-aab84b4a",
+      "id": "h-0f184373",
       "kind": "html",
-      "en": "150 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/crypto::sha256</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
-      "tr": "150 de los 371 exports de la librería estándar vuelven sin firma: la implementación es TypeScript que comprueba <code>tsc</code> y las propias tablas del compilador no modelan nada para ella, así que <code>glyph_symbol</code> sobre <code>std/crypto::sha256</code> o <code>std/bytes::concat</code> informa <code>kind: null</code> con ese motivo."
+      "en": "120 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/crypto::sha256</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "120 de los 371 exports de la librería estándar vuelven sin firma: la implementación es TypeScript que comprueba <code>tsc</code> y las propias tablas del compilador no modelan nada para ella, así que <code>glyph_symbol</code> sobre <code>std/crypto::sha256</code> o <code>std/bytes::concat</code> informa <code>kind: null</code> con ese motivo."
     },
     {
-      "id": "h-ff44fe0f",
+      "id": "h-ff6b6ae1",
       "kind": "html",
-      "en": "Of the 221 that do have one, 52 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "De los 221 que sí la tienen, 52 todavía llevan un <code>?</code> donde va el tipo de un parámetro."
+      "en": "Of the 251 that do have one, 21 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "De los 251 que sí la tienen, 21 todavía llevan un <code>?</code> donde va el tipo de un parámetro."
     },
     {
       "id": "h-8ba5c2ac",

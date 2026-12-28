@@ -1,7 +1,7 @@
 ---
 title: 智能体读的文档是生成的吗？ · Glyph
 description: glyph llms --json 从编译器自己的表中输出诊断、prelude、标准库签名和语言决策，所以它们不会与编译器产生偏差。
-source_hash: 49855ff8fc93075a
+source_hash: 226c8d67c8214f5d
 prev: /answers/repair-protocol/ | &larr; 上一篇 | 构建失败时，编译器会告诉智能体怎么修吗？
 next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，能阻止智能体直接导入原始库吗？
 ---
@@ -95,8 +95,8 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 169, "partially_modeled": 52,
-"unmodeled": 150</pre>
+"modeled": 230, "partially_modeled": 21,
+"unmodeled": 120</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" 和 "decisions"</span>
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">导出是如何分类的</span></summary><div class="body">
         <p>
-          这些导出分为三类：169 个签名在每个位置都有建模；52 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；150 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
+          这些导出分为三类：230 个签名在每个位置都有建模；21 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；120 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint"><code>duplicate_numbers</code> 为什么存在</span></summary><div class="body">
@@ -228,12 +228,12 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">371 个标准库导出中有 150 个没有签名</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">371 个标准库导出中有 120 个没有签名</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>371 个标准库导出中有 150 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/crypto::sha256</code> 或 <code>std/bytes::concat</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。</p>
+                <p>371 个标准库导出中有 120 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/crypto::sha256</code> 或 <code>std/bytes::concat</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在有签名的 221 个中，仍有 52 个在参数类型的位置带有 <code>?</code>。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在有签名的 251 个中，仍有 21 个在参数类型的位置带有 <code>?</code>。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">这份文档是你获取的一个快照。它上面没有检索层、向量嵌入或对话界面。</span></span></li>
           </ul>
         </section>

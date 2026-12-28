@@ -42,7 +42,6 @@ class Loose(NamedTuple):
 
 LOOSE: dict[tuple[str, str], Loose] = {
     ("std/schema", "schema"): Loose(None, "c", 'no row; the runtime declares `name: string, is_at: (value: unknown, depth: number) => value is T, parse_at: ((value: unknown, depth: number) => Result<T, Issue[]>) | undefined`'),
-    ("std/time", "debounce"): Loose(None, "c", 'no row; the runtime declares `delay: Duration, f: (...args: A) => void`'),
 }
 
 
@@ -73,4 +72,18 @@ EITHER_KIND: dict[tuple[str, str], tuple[int, ...]] = {
     ("std/task", "pool"): (2,),
     ("std/task", "pool_settled"): (2,),
     ("std/task", "race"): (1,),
+}
+
+
+# The positions whose type parameter takes only a function: any function, of
+# any arity and any return, and nothing else (`FUNCTION_VALUE_PARAMS` in
+# `glyph-typechecker/src/stdlib.rs`). The row writes a bare type parameter
+# there, `fn(Duration, F) -> F`, and the checker refuses an argument that is
+# not a function with E0211. The runtime declares the position as a variadic
+# generic, `f: (...args: A) => void`, which Glyph cannot write, and the gate
+# reads the row's type parameter as that generic. The gate holds this list to
+# the checker's, and `test_stdlib_loose.py` to `time.debounce`'s function
+# (record 391). Positions are 1-based, as in LOOSE.
+FUNCTION_VALUE: dict[tuple[str, str], tuple[int, ...]] = {
+    ("std/time", "debounce"): (2,),
 }

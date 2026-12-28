@@ -1,0 +1,10 @@
+module neg
+
+// `time.debounce` takes a function. A value that is not one reached only
+// `tsc`.
+import std/time
+
+pub fn main() -> void {
+  let d = time.debounce(time.Duration.ms(10), 5)
+  print("${d}")
+}

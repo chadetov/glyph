@@ -14834,7 +14834,12 @@ pub fn f(u: U) -> number {
         );
         let (value, is_error) = call(&root, "glyph_diagnostics", json!({ "path": "a.glyph" }));
         assert!(!is_error, "{value}");
-        let d = &reported(&value)[0];
+        // The checker also warns that the second `A` can never run (E0275).
+        let all = reported(&value);
+        let d = all
+            .iter()
+            .find(|d| d["severity"] == "error")
+            .unwrap_or_else(|| panic!("no error reported: {value}"));
         assert_eq!(d["code"], "E0305", "{value}");
         assert_eq!(d["stage"], "emit", "{value}");
         assert_eq!(d["entity"], "a::f", "{value}");

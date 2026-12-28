@@ -26,8 +26,11 @@
 //! can only hide a gap, never invent one. The pass computes a value no arm
 //! takes and the position of the gap in it, which the message names.
 //!
-//! The same matrix says which arms can never run. That is left for a later
-//! warning; this pass reports coverage only.
+//! The same matrix says which arms can never run: an arm is useless when
+//! every value it takes lands on an arm above it (E0275, a warning). That
+//! question is asked only where no refutable pattern above the arm was read
+//! as a wildcard, so a column the pass cannot judge hides a dead arm and
+//! never invents one.
 
 use std::collections::HashSet;
 
@@ -184,20 +187,10 @@ impl Assigner<'_> {
         arms: &[MatchArm],
         match_span: glyph_ast::Span,
     ) -> Coverage {
-        let mut ty = self.coverage_end(scrutinee_ty);
-        // An undecided scrutinee whose arms name an imported union is counted
-        // against that union at the top; its payloads are read the same way.
-        if matches!(union_base(&ty), Ty::Unknown) {
-            if let Some((module, name, _)) = self.imported_union_variants_from_arms(arms) {
-                ty = Ty::Imported {
-                    module,
-                    name: Ident::from(name),
-                };
-            }
-        }
+        let ty = self.coverage_root(scrutinee_ty, arms);
         let rows: Vec<Vec<Cell>> = arms.iter().map(|a| vec![Cell::Pat(&a.pattern)]).collect();
         let cols = [Col {
-            ty: ty.clone(),
+            ty,
             path: Vec::new(),
         }];
         let mut walk = Walk {
@@ -279,6 +272,131 @@ impl Assigner<'_> {
         }))
     }
 
+    /// The type the arms are matched against at the top: the end of the
+    /// scrutinee's chain of second names, and for an undecided scrutinee
+    /// whose arms name an imported union, that union, as the top-level
+    /// checks count it; its payloads are read the same way.
+    fn coverage_root(&self, scrutinee_ty: &Ty, arms: &[MatchArm]) -> Ty {
+        let ty = self.coverage_end(scrutinee_ty);
+        if matches!(union_base(&ty), Ty::Unknown) {
+            if let Some((module, name, _)) = self.imported_union_variants_from_arms(arms) {
+                return Ty::Imported {
+                    module,
+                    name: Ident::from(name),
+                };
+            }
+        }
+        ty
+    }
+
+    /// The arms of `arms` that can never run: every value one takes lands on
+    /// an arm above it (D9). Each comes with the earlier arm that takes all of
+    /// its values on its own, when one does. An arm is judged only when no
+    /// refutable pattern above it was read as a wildcard and the step budget
+    /// held, so a column the pass cannot judge hides a dead arm and never
+    /// invents one.
+    pub(super) fn unreachable_arms(&self, scrutinee_ty: &Ty, arms: &[MatchArm]) -> Vec<(usize, Option<usize>)> {
+        let ty = self.coverage_root(scrutinee_ty, arms);
+        let cols = [Col {
+            ty,
+            path: Vec::new(),
+        }];
+        let mut out = Vec::new();
+        for (i, arm) in arms.iter().enumerate().skip(1) {
+            let rows: Vec<Vec<Cell>> = arms[..i].iter().map(|a| vec![Cell::Pat(&a.pattern)]).collect();
+            if self.arm_is_useful(rows, &arm.pattern, &cols) != Some(false) {
+                continue;
+            }
+            let by = (0..i).find(|&j| {
+                self.arm_is_useful(vec![vec![Cell::Pat(&arms[j].pattern)]], &arm.pattern, &cols) == Some(false)
+            });
+            out.push((i, by));
+        }
+        out
+    }
+
+    /// Whether some value `q` matches gets past `rows`. `None` when the
+    /// answer rests on a refutable pattern in `rows` read as a wildcard, or
+    /// when the budget ran out.
+    fn arm_is_useful<'p>(&self, rows: Vec<Vec<Cell<'p>>>, q: &'p Pattern, cols: &[Col]) -> Option<bool> {
+        let mut walk = Walk {
+            budget: BUDGET,
+            guessed: false,
+        };
+        let useful = self.useful(rows, vec![Cell::Pat(q)], cols, &mut walk);
+        (walk.budget > 0 && (useful || !walk.guessed)).then_some(useful)
+    }
+
+    /// The usefulness of `q` against `rows` over `cols` (Maranget's U):
+    /// whether a value matches `q` and no row. A refutable pattern of a row
+    /// read as a wildcard sets `walk.guessed`, since it can only make `q`
+    /// look less useful than it is. One read so in `q` can only make it look
+    /// more useful, which is the safe direction.
+    fn useful<'p>(&self, rows: Vec<Vec<Cell<'p>>>, q: Vec<Cell<'p>>, cols: &[Col], walk: &mut Walk) -> bool {
+        if walk.budget == 0 {
+            return true;
+        }
+        walk.budget -= 1;
+        let Some((col, rest)) = cols.split_first() else {
+            return rows.is_empty();
+        };
+        let shape = self.column_shape(&col.ty, rows.iter().map(|r| r[0]).chain(std::iter::once(q[0])));
+        let heads = heads(&shape, &rows, walk);
+        let qh = head_of(&shape, q[0]);
+        match &shape {
+            Shape::Opaque => {
+                let tail: Vec<Vec<Cell>> = rows.into_iter().map(|r| r[1..].to_vec()).collect();
+                self.useful(tail, q[1..].to_vec(), rest, walk)
+            }
+            Shape::Record { fields } => {
+                let spec = spec_record(&rows, &heads, fields.len());
+                let qs = spec_record(std::slice::from_ref(&q), std::slice::from_ref(&qh), fields.len());
+                let sub = record_cols(fields, col, rest);
+                self.useful(spec, qs.into_iter().next().unwrap_or_default(), &sub, walk)
+            }
+            Shape::Array { elem } => {
+                let Some(longest) = heads.iter().chain(std::iter::once(&qh)).filter_map(array_len).max() else {
+                    let tail = wild_rows(rows, &heads);
+                    return self.useful(tail, q[1..].to_vec(), rest, walk);
+                };
+                (0..=longest + 1).any(|n| {
+                    let Some(qs) = spec_length(std::slice::from_ref(&q), std::slice::from_ref(&qh), n).pop() else {
+                        return false;
+                    };
+                    let spec = spec_length(&rows, &heads, n);
+                    let sub = element_cols(elem, n, col, rest);
+                    self.useful(spec, qs, &sub, walk)
+                })
+            }
+            Shape::Union { .. } | Shape::Bool | Shape::Values { .. } | Shape::Unbounded { .. } => {
+                if let Head::Ctor(c, subs) = &qh {
+                    let spec = spec_ctor(&rows, &heads, c);
+                    let mut qs = subs.clone();
+                    qs.extend_from_slice(&q[1..]);
+                    let (sub, _) = self.ctor_cols(&shape, c, col, rest);
+                    return self.useful(spec, qs, &sub, walk);
+                }
+                let present = present_ctors(&heads);
+                match signature(&shape) {
+                    Some(sig) if !sig.is_empty() && sig.iter().all(|c| present.contains(c)) => sig.iter().any(|c| {
+                        let spec = spec_ctor(&rows, &heads, c);
+                        let mut qs = match c {
+                            Ctor::Variant(_) => vec![Cell::Wild],
+                            _ => Vec::new(),
+                        };
+                        qs.extend_from_slice(&q[1..]);
+                        let (sub, _) = self.ctor_cols(&shape, c, col, rest);
+                        self.useful(spec, qs, &sub, walk)
+                    }),
+                    _ => {
+                        let tail = wild_rows(rows, &heads);
+                        self.useful(tail, q[1..].to_vec(), rest, walk)
+                    }
+                }
+            }
+        }
+    }
+
     /// Whether the row of wildcards is useful against `rows` over `cols`,
     /// and if so a value no row takes (one witness per column) and where its
     /// leftmost, outermost gap is.
@@ -294,16 +412,7 @@ impl Assigner<'_> {
             });
         };
         let shape = self.column_shape(&col.ty, rows.iter().map(|r| r[0]));
-        let heads: Vec<Head<'p>> = rows
-            .iter()
-            .map(|r| {
-                let h = head_of(&shape, r[0]);
-                if matches!((&h, r[0]), (Head::Wild, Cell::Pat(p)) if p.is_refutable()) {
-                    walk.guessed = true;
-                }
-                h
-            })
-            .collect();
+        let heads = heads(&shape, &rows, walk);
         match &shape {
             Shape::Opaque => {
                 let tail: Vec<Vec<Cell>> = rows.into_iter().map(|r| r[1..].to_vec()).collect();
@@ -313,26 +422,8 @@ impl Assigner<'_> {
             }
             Shape::Record { fields } => {
                 let n = fields.len();
-                let spec: Vec<Vec<Cell>> = rows
-                    .iter()
-                    .zip(&heads)
-                    .map(|(r, h)| {
-                        let mut out = match h {
-                            Head::Ctor(_, subs) => subs.clone(),
-                            _ => vec![Cell::Wild; n],
-                        };
-                        out.extend_from_slice(&r[1..]);
-                        out
-                    })
-                    .collect();
-                let mut sub: Vec<Col> = fields
-                    .iter()
-                    .map(|(name, ty)| Col {
-                        ty: ty.clone(),
-                        path: extend(&col.path, Seg::Field(name.clone())),
-                    })
-                    .collect();
-                sub.extend_from_slice(rest);
+                let spec = spec_record(&rows, &heads, n);
+                let sub = record_cols(fields, col, rest);
                 let mut found = self.missing_value(spec, &sub, walk)?;
                 let inner: Vec<Wit> = found.wit.drain(..n).collect();
                 let rec = fields.iter().map(|(f, _)| f.to_string()).zip(inner).collect();
@@ -340,38 +431,12 @@ impl Assigner<'_> {
                 Some(found)
             }
             Shape::Array { elem } => {
-                let longest = heads
-                    .iter()
-                    .filter_map(|h| match h {
-                        Head::Array(els, _) => Some(els.len()),
-                        _ => None,
-                    })
-                    .max();
-                let Some(longest) = longest else {
+                let Some(longest) = heads.iter().filter_map(array_len).max() else {
                     return self.default_rows(rows, &heads, rest, walk, None);
                 };
                 for n in 0..=longest + 1 {
                     let open = n == longest + 1;
-                    let spec: Vec<Vec<Cell>> = rows
-                        .iter()
-                        .zip(&heads)
-                        .filter_map(|(r, h)| {
-                            let mut out: Vec<Cell> = match h {
-                                Head::Wild | Head::Ctor(..) => vec![Cell::Wild; n],
-                                Head::Array(els, has_rest) => {
-                                    let fits = if *has_rest { els.len() <= n } else { els.len() == n };
-                                    if !fits {
-                                        return None;
-                                    }
-                                    let mut v: Vec<Cell> = els.iter().map(Cell::Pat).collect();
-                                    v.resize(n, Cell::Wild);
-                                    v
-                                }
-                            };
-                            out.extend_from_slice(&r[1..]);
-                            Some(out)
-                        })
-                        .collect();
+                    let spec = spec_length(&rows, &heads, n);
                     if spec.is_empty() {
                         let mut wit = vec![Wit::Array(vec![Wit::Wild; n], open)];
                         wit.extend(std::iter::repeat_n(Wit::Wild, rest.len()));
@@ -383,13 +448,7 @@ impl Assigner<'_> {
                             }),
                         });
                     }
-                    let mut sub: Vec<Col> = (0..n)
-                        .map(|i| Col {
-                            ty: elem.clone(),
-                            path: extend(&col.path, Seg::Element(i)),
-                        })
-                        .collect();
-                    sub.extend_from_slice(rest);
+                    let sub = element_cols(elem, n, col, rest);
                     if let Some(mut found) = self.missing_value(spec, &sub, walk) {
                         let inner: Vec<Wit> = found.wit.drain(..n).collect();
                         found.wit.insert(0, Wit::Array(inner, open));
@@ -399,23 +458,8 @@ impl Assigner<'_> {
                 None
             }
             Shape::Union { .. } | Shape::Bool | Shape::Values { .. } | Shape::Unbounded { .. } => {
-                let present: Vec<Ctor> = {
-                    let mut seen: Vec<Ctor> = Vec::new();
-                    for h in &heads {
-                        if let Head::Ctor(c, _) = h {
-                            if !seen.contains(c) {
-                                seen.push(c.clone());
-                            }
-                        }
-                    }
-                    seen
-                };
-                let signature: Option<Vec<Ctor>> = match &shape {
-                    Shape::Union { variants, .. } => Some((0..variants.len()).map(Ctor::Variant).collect()),
-                    Shape::Bool => Some(vec![Ctor::Bool(true), Ctor::Bool(false)]),
-                    Shape::Values { values, .. } => Some(values.iter().cloned().map(Ctor::Value).collect()),
-                    _ => None,
-                };
+                let present = present_ctors(&heads);
+                let signature = signature(&shape);
                 let complete = signature
                     .as_ref()
                     .is_some_and(|sig| !sig.is_empty() && sig.iter().all(|c| present.contains(c)));
@@ -424,36 +468,8 @@ impl Assigner<'_> {
                     return self.default_rows(rows, &heads, rest, walk, gap_here);
                 }
                 for c in signature.unwrap_or_default() {
-                    let spec: Vec<Vec<Cell>> = rows
-                        .iter()
-                        .zip(&heads)
-                        .filter_map(|(r, h)| {
-                            let mut out: Vec<Cell> = match h {
-                                Head::Ctor(hc, subs) if *hc == c => subs.clone(),
-                                Head::Ctor(..) => return None,
-                                _ => match c {
-                                    Ctor::Variant(_) => vec![Cell::Wild],
-                                    _ => Vec::new(),
-                                },
-                            };
-                            out.extend_from_slice(&r[1..]);
-                            Some(out)
-                        })
-                        .collect();
-                    let (sub, nullary) = match (&shape, &c) {
-                        (Shape::Union { ty, variants, .. }, Ctor::Variant(i)) => {
-                            let v = &variants[*i];
-                            let payload = self.variant_payload(ty, v);
-                            let nullary = payload.is_none();
-                            let mut sub = vec![Col {
-                                ty: payload.unwrap_or(Ty::Unknown),
-                                path: extend(&col.path, Seg::Payload(v.clone())),
-                            }];
-                            sub.extend_from_slice(rest);
-                            (sub, nullary)
-                        }
-                        _ => (rest.to_vec(), true),
-                    };
+                    let spec = spec_ctor(&rows, &heads, &c);
+                    let (sub, nullary) = self.ctor_cols(&shape, &c, col, rest);
                     if let Some(mut found) = self.missing_value(spec, &sub, walk) {
                         let w = match &c {
                             Ctor::Variant(i) => {
@@ -477,6 +493,26 @@ impl Assigner<'_> {
         }
     }
 
+    /// The columns a constructor of a union-like column opens: a variant's
+    /// payload, then `rest`; no column for any other constructor. The flag
+    /// says the constructor has no payload.
+    fn ctor_cols(&self, shape: &Shape, c: &Ctor, col: &Col, rest: &[Col]) -> (Vec<Col>, bool) {
+        match (shape, c) {
+            (Shape::Union { ty, variants, .. }, Ctor::Variant(i)) => {
+                let v = &variants[*i];
+                let payload = self.variant_payload(ty, v);
+                let nullary = payload.is_none();
+                let mut sub = vec![Col {
+                    ty: payload.unwrap_or(Ty::Unknown),
+                    path: extend(&col.path, Seg::Payload(v.clone())),
+                }];
+                sub.extend_from_slice(rest);
+                (sub, nullary)
+            }
+            _ => (rest.to_vec(), true),
+        }
+    }
+
     /// The default matrix: the rows whose head is a wildcard, without that
     /// column. A value no row of it takes, with a constructor no arm names
     /// put in front, is a value no arm takes. `gap_here` is that
@@ -490,12 +526,7 @@ impl Assigner<'_> {
         walk: &mut Walk,
         gap_here: Option<(Wit, Gap)>,
     ) -> Option<Found> {
-        let tail: Vec<Vec<Cell>> = rows
-            .into_iter()
-            .zip(heads)
-            .filter(|(_, h)| matches!(h, Head::Wild))
-            .map(|(r, _)| r[1..].to_vec())
-            .collect();
+        let tail = wild_rows(rows, heads);
         let mut found = self.missing_value(tail, rest, walk)?;
         match gap_here {
             Some((w, gap)) => {
@@ -781,10 +812,184 @@ fn head_of<'p>(shape: &Shape, cell: Cell<'p>) -> Head<'p> {
     }
 }
 
+/// Each row's head in a column of `shape`. A refutable pattern read as a
+/// wildcard sets `walk.guessed`.
+fn heads<'p>(shape: &Shape, rows: &[Vec<Cell<'p>>], walk: &mut Walk) -> Vec<Head<'p>> {
+    rows.iter()
+        .map(|r| {
+            let h = head_of(shape, r[0]);
+            if matches!((&h, r[0]), (Head::Wild, Cell::Pat(p)) if p.is_refutable()) {
+                walk.guessed = true;
+            }
+            h
+        })
+        .collect()
+}
+
+/// The rows whose head is a wildcard, without that column.
+fn wild_rows<'p>(rows: Vec<Vec<Cell<'p>>>, heads: &[Head<'p>]) -> Vec<Vec<Cell<'p>>> {
+    rows.into_iter()
+        .zip(heads)
+        .filter(|(_, h)| matches!(h, Head::Wild))
+        .map(|(r, _)| r[1..].to_vec())
+        .collect()
+}
+
+/// The rows specialized by a record's one constructor: a field pattern per
+/// declared field, a wildcard where the row names none.
+fn spec_record<'p>(rows: &[Vec<Cell<'p>>], heads: &[Head<'p>], n: usize) -> Vec<Vec<Cell<'p>>> {
+    rows.iter()
+        .zip(heads)
+        .map(|(r, h)| {
+            let mut out = match h {
+                Head::Ctor(_, subs) => subs.clone(),
+                _ => vec![Cell::Wild; n],
+            };
+            out.extend_from_slice(&r[1..]);
+            out
+        })
+        .collect()
+}
+
+fn record_cols(fields: &[(Ident, Ty)], col: &Col, rest: &[Col]) -> Vec<Col> {
+    let mut sub: Vec<Col> = fields
+        .iter()
+        .map(|(name, ty)| Col {
+            ty: ty.clone(),
+            path: extend(&col.path, Seg::Field(name.clone())),
+        })
+        .collect();
+    sub.extend_from_slice(rest);
+    sub
+}
+
+fn array_len(h: &Head) -> Option<usize> {
+    match h {
+        Head::Array(els, _) => Some(els.len()),
+        _ => None,
+    }
+}
+
+/// The rows that take an array of length `n`, specialized to its elements.
+fn spec_length<'p>(rows: &[Vec<Cell<'p>>], heads: &[Head<'p>], n: usize) -> Vec<Vec<Cell<'p>>> {
+    rows.iter()
+        .zip(heads)
+        .filter_map(|(r, h)| {
+            let mut out: Vec<Cell> = match h {
+                Head::Wild | Head::Ctor(..) => vec![Cell::Wild; n],
+                Head::Array(els, has_rest) => {
+                    let fits = if *has_rest { els.len() <= n } else { els.len() == n };
+                    if !fits {
+                        return None;
+                    }
+                    let mut v: Vec<Cell> = els.iter().map(Cell::Pat).collect();
+                    v.resize(n, Cell::Wild);
+                    v
+                }
+            };
+            out.extend_from_slice(&r[1..]);
+            Some(out)
+        })
+        .collect()
+}
+
+fn element_cols(elem: &Ty, n: usize, col: &Col, rest: &[Col]) -> Vec<Col> {
+    let mut sub: Vec<Col> = (0..n)
+        .map(|i| Col {
+            ty: elem.clone(),
+            path: extend(&col.path, Seg::Element(i)),
+        })
+        .collect();
+    sub.extend_from_slice(rest);
+    sub
+}
+
+/// The rows that take constructor `c`, specialized to its payload.
+fn spec_ctor<'p>(rows: &[Vec<Cell<'p>>], heads: &[Head<'p>], c: &Ctor) -> Vec<Vec<Cell<'p>>> {
+    rows.iter()
+        .zip(heads)
+        .filter_map(|(r, h)| {
+            let mut out: Vec<Cell> = match h {
+                Head::Ctor(hc, subs) if hc == c => subs.clone(),
+                Head::Ctor(..) => return None,
+                _ => match c {
+                    Ctor::Variant(_) => vec![Cell::Wild],
+                    _ => Vec::new(),
+                },
+            };
+            out.extend_from_slice(&r[1..]);
+            Some(out)
+        })
+        .collect()
+}
+
+/// The constructors the heads name, each once, in order.
+fn present_ctors(heads: &[Head]) -> Vec<Ctor> {
+    let mut seen: Vec<Ctor> = Vec::new();
+    for h in heads {
+        if let Head::Ctor(c, _) = h {
+            if !seen.contains(c) {
+                seen.push(c.clone());
+            }
+        }
+    }
+    seen
+}
+
+/// Every constructor of a column with a finite set of them.
+fn signature(shape: &Shape) -> Option<Vec<Ctor>> {
+    match shape {
+        Shape::Union { variants, .. } => Some((0..variants.len()).map(Ctor::Variant).collect()),
+        Shape::Bool => Some(vec![Ctor::Bool(true), Ctor::Bool(false)]),
+        Shape::Values { values, .. } => Some(values.iter().cloned().map(Ctor::Value).collect()),
+        _ => None,
+    }
+}
+
 fn extend(path: &[Seg], seg: Seg) -> Vec<Seg> {
     let mut out = path.to_vec();
     out.push(seg);
     out
+}
+
+/// A pattern as source, for a message that names an arm.
+pub(super) fn pattern_text(p: &Pattern) -> String {
+    match p {
+        Pattern::Wildcard { .. } => "_".to_string(),
+        Pattern::Else { .. } => "else".to_string(),
+        Pattern::Ident { name, .. } => name.to_string(),
+        Pattern::Literal { value, .. } => match value {
+            LiteralPattern::String(s) => format!("\"{s}\""),
+            LiteralPattern::Number(raw) => raw.clone(),
+            LiteralPattern::Bool(b) => b.to_string(),
+            LiteralPattern::Void => "void".to_string(),
+        },
+        Pattern::Constructor { path, args, .. } => {
+            let head = path.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join(".");
+            match args.as_slice() {
+                [] => head,
+                _ => format!("{head}({})", args.iter().map(pattern_text).collect::<Vec<_>>().join(", ")),
+            }
+        }
+        Pattern::Object { fields, .. } => {
+            let inner: Vec<String> = fields
+                .iter()
+                .map(|f| match &f.pattern {
+                    Some(sub) => format!("{}: {}", f.key, pattern_text(sub)),
+                    None => f.key.to_string(),
+                })
+                .collect();
+            format!("{{ {} }}", inner.join(", "))
+        }
+        Pattern::Array { elements, rest, .. } => {
+            let mut inner: Vec<String> = elements.iter().map(pattern_text).collect();
+            if let Some(r) = rest {
+                inner.push(format!("...{}", pattern_text(r)));
+            }
+            format!("[{}]", inner.join(", "))
+        }
+        Pattern::IsType { ty, .. } => format!("is {}", super::type_expr_source(ty)),
+    }
 }
 
 /// A literal of `kind` that no arm names, written as source. Strings are

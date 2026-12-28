@@ -1,0 +1,13 @@
+module neg
+
+type Mode = "r" | "w" | "x"
+
+// `Some(m)` takes every `Some`, so the `Some("x")` arm below it never runs.
+pub fn pick(o: Option<Mode>) -> int {
+  return match o {
+    Some("w") => 0,
+    Some(m) => 1,
+    Some("x") => 2,
+    None => 3,
+  }
+}

@@ -1894,6 +1894,15 @@ pub enum TypeError {
     #[error("unreachable match arm: an earlier arm already matches every value")]
     UnreachableMatchArm { span: Span },
 
+    /// E0275, a warning: a `match` arm that can never run, because every value
+    /// it matches lands on an arm above it (D9). The usefulness algorithm over
+    /// the arms finds it, where no refutable pattern above the arm had to be
+    /// read as a wildcard. `arm` is the arm's pattern as written, and `by` the
+    /// one earlier arm that takes all of its values, when one does. An arm
+    /// after a catch-all is E0216 instead, an error.
+    #[error("{}", useless_arm_message(arm, by.as_deref()))]
+    UselessMatchArm { arm: String, by: Option<String>, span: Span },
+
     /// A `Result`-typed expression used as a statement and discarded. Because a
     /// `Result` carries a possible `Err`, dropping it silently swallows a
     /// failure. This is a **warning** (severity `Warning`), not an error:
@@ -2690,6 +2699,15 @@ pub const UNKNOWN_TOP_USE_HELP: &str = "Check the value first, then read the mem
 
 /// The help on a value refused for holding `unknown` where another type is
 /// declared (G325, record 89).
+/// E0275's message: the arm, and the earlier arm that takes its values when
+/// one does.
+fn useless_arm_message(arm: &str, by: Option<&str>) -> String {
+    match by {
+        Some(by) => format!("the arm `{arm}` can never run: `{by}` above it matches every value it would"),
+        None => format!("the arm `{arm}` can never run: the arms above it match every value it would"),
+    }
+}
+
 /// E0274's message (G729).
 fn impossible_arm_message(arm: &str, scrutinee: &str, variant: bool, nested: bool) -> String {
     let what = if nested { "pattern" } else { "arm" };
@@ -2706,7 +2724,9 @@ impl TypeError {
     /// (`Warning`). Everything is an `Error` except the few advisory lints.
     pub fn severity(&self) -> Severity {
         match self {
-            TypeError::UnusedResult { .. } | TypeError::DeprecatedBuiltinMember { .. } => Severity::Warning,
+            TypeError::UnusedResult { .. }
+            | TypeError::DeprecatedBuiltinMember { .. }
+            | TypeError::UselessMatchArm { .. } => Severity::Warning,
             _ => Severity::Error,
         }
     }
@@ -2777,6 +2797,7 @@ impl TypeError {
             TypeError::OwnedAliased { span, .. } => *span,
             TypeError::UnreachableMatchArm { span } => *span,
             TypeError::UnusedResult { span } => *span,
+            TypeError::UselessMatchArm { span, .. } => *span,
             TypeError::UnknownVariantPattern { span, .. } => *span,
             TypeError::UnknownLiteralPattern { span, .. } => *span,
             TypeError::ImpossibleArm { span, .. } => *span,
@@ -2855,6 +2876,7 @@ impl TypeError {
             TypeError::OwnedAliased { .. } => "E0215",
             TypeError::UnreachableMatchArm { .. } => "E0216",
             TypeError::UnusedResult { .. } => "E0217",
+            TypeError::UselessMatchArm { .. } => "E0275",
             TypeError::UnknownVariantPattern { .. } => "E0220",
             TypeError::UnknownLiteralPattern { .. } => "E0220",
             TypeError::ImpossibleArm { .. } => "E0274",
@@ -3368,6 +3390,9 @@ impl TypeError {
             TypeError::UnreachableMatchArm { .. } => {
                 "Remove this arm, or move the catch-all/binding arm below it so the specific arms come first."
             }
+            TypeError::UselessMatchArm { .. } => {
+                "Delete the arm. If it was meant to run, move it above the arm that takes its values."
+            }
             TypeError::UnusedResult { .. } => {
                 "Handle it with `match`, propagate it with `?`, or bind it (`let _ = ...`) to say the discard is intentional."
             }
@@ -3504,6 +3529,9 @@ impl TypeError {
             ),
             TypeError::UnreachableMatchArm { .. } => Some(
                 "`match` is first-match-wins (D9): a catch-all or binding arm matches every value, so any arm after it is dead code.",
+            ),
+            TypeError::UselessMatchArm { .. } => Some(
+                "`match` takes the first arm in source order that matches (D9), so nothing this arm says ever happens.",
             ),
             TypeError::UnusedResult { .. } => Some(
                 "Errors in Glyph are values, not exceptions: a dropped `Result` is a dropped error path. Making the discard explicit keeps failures visible.",

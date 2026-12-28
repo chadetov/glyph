@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "pt-br",
-  "source_hash": "34d5349e0c9238dc",
+  "source_hash": "1edcfeb9881b8bd8",
   "segments": [
     {
       "id": "title",
@@ -311,10 +311,10 @@
       "tr": "repl.glyph: o braço interno testa o payload, não o liga"
     },
     {
-      "id": "h-e29806a9",
+      "id": "h-ea54cfb4",
       "kind": "html",
-      "en": "E0305 duplicate case label",
-      "tr": "E0305 rótulo de case duplicado"
+      "en": "E0305 an arm one earlier arm covers",
+      "tr": "E0305 um braço que um braço anterior cobre"
     },
     {
       "id": "h-80709045",
@@ -341,10 +341,16 @@
       "tr": "Ele para porque agora o switch tem uma proteção. Dois braços que escreveriam o mesmo rótulo <code>case</code> são <code>E0305</code>. Uma tradução para TypeScript que usa a mesma tag duas vezes agora falha o build."
     },
     {
-      "id": "h-c7c5b9d9",
+      "id": "h-1244c527",
       "kind": "html",
-      "en": "Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets <code>E0275</code>, a warning that names it and the arm that takes its values: <code>Some(\"x\")</code> after <code>Some(m)</code>, or an <code>else</code> after an arm for every variant.",
-      "tr": "Desde a 0.1.280 o verificador aponta sozinho um braço morto. Quando os braços acima tomam todo valor que um braço aceita, em qualquer profundidade, ele recebe <code>E0275</code>, um aviso que nomeia o braço e o braço que toma os valores dele: <code>Some(\"x\")</code> depois de <code>Some(m)</code>, ou um <code>else</code> depois de um braço para cada variante."
+      "en": "Since 0.1.281 the checker names a dead arm itself, at any depth. An arm that one earlier arm already covers is <code>E0305</code>, an error that names both arms and the earlier one's line: <code>Err(other)</code> after <code>Err(e)</code>, or <code>Some(\"x\")</code> after <code>Some(m)</code>.",
+      "tr": "Desde 0.1.281 o checker aponta ele mesmo um braço morto, em qualquer profundidade. Um braço que um único braço anterior já cobre é <code>E0305</code>, um erro que nomeia os dois braços e a linha do anterior: <code>Err(other)</code> depois de <code>Err(e)</code>, ou <code>Some(\"x\")</code> depois de <code>Some(m)</code>."
+    },
+    {
+      "id": "h-66800f95",
+      "kind": "html",
+      "en": "An arm that only several arms above it cover together gets <code>E0275</code>, a warning: an <code>else</code> after an arm for every variant.",
+      "tr": "Um braço que só vários braços acima cobrem juntos recebe <code>E0275</code>, um aviso: um <code>else</code> depois de um braço para cada variante."
     },
     {
       "id": "h-fe3ffd05",

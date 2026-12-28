@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ru",
-  "source_hash": "58dcc2770eeb039a",
+  "source_hash": "49855ff8fc93075a",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Запись диагностики содержит фразу из каталога, исправление в одну строку, развёрнутое объяснение, а также help и note из диагностики, которую выдал компилятор."
     },
     {
-      "id": "h-08bc59fc",
+      "id": "h-1a783095",
       "kind": "html",
-      "en": "61 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
-      "tr": "61 из 107 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 46 сообщают, что в корпусе для них нет случая."
+      "en": "62 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "62 из 107 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 45 сообщают, что в корпусе для них нет случая."
     },
     {
       "id": "h-00da3faf",
@@ -227,10 +227,10 @@
       "tr": "Подробнее <span class=\"hint\">как делятся экспорты</span>"
     },
     {
-      "id": "h-09491b3d",
+      "id": "h-b3edbdd2",
       "kind": "html",
-      "en": "The exports split three ways: 158 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 155 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Экспорты делятся на три группы. 158 сигнатур смоделированы во всех позициях. У 58 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 155 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
+      "en": "The exports split three ways: 169 signatures are modeled in every position, 52 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 150 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Экспорты делятся на три группы. 169 сигнатур смоделированы во всех позициях. У 52 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 150 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "Подробнее"
     },
     {
-      "id": "h-595f18a4",
+      "id": "h-ac189b03",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 61 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 61 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 42 модуля стандартной библиотеки с 371 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 42 модуля стандартной библиотеки с 371 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "В этом документе есть два числа неправильных программ, и они считают разное"
     },
     {
-      "id": "h-46d681a8",
+      "id": "h-5f6a25ef",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 61 of the 107 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "В этом документе есть два числа неправильных программ, и они считают разное: 61 из 107 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 65 кодам, потому что читает ещё и отказы в <code>catches/</code>."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 62 of the 107 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "В этом документе есть два числа неправильных программ, и они считают разное: 62 из 107 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 65 кодам, потому что читает ещё и отказы в <code>catches/</code>."
     },
     {
       "id": "h-21220580",
@@ -467,22 +467,22 @@
       "tr": "В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их."
     },
     {
-      "id": "h-e415e0d8",
+      "id": "h-57407cfc",
       "kind": "html",
-      "en": "155 of the 371 stdlib exports come back with no signature",
-      "tr": "155 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры"
+      "en": "150 of the 371 stdlib exports come back with no signature",
+      "tr": "150 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры"
     },
     {
-      "id": "h-c85d62c9",
+      "id": "h-aab84b4a",
       "kind": "html",
-      "en": "155 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
-      "tr": "155 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры: реализация написана на TypeScript, который проверяет <code>tsc</code>, а собственные таблицы компилятора для неё ничего не моделируют, поэтому <code>glyph_symbol</code> для <code>std/result::all</code> или <code>std/bytes::concat</code> сообщает <code>kind: null</code> с этой причиной."
+      "en": "150 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/crypto::sha256</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "150 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры: реализация написана на TypeScript, который проверяет <code>tsc</code>, а собственные таблицы компилятора для неё ничего не моделируют, поэтому <code>glyph_symbol</code> для <code>std/crypto::sha256</code> или <code>std/bytes::concat</code> сообщает <code>kind: null</code> с этой причиной."
     },
     {
-      "id": "h-90037ad3",
+      "id": "h-ff44fe0f",
       "kind": "html",
-      "en": "Of the 216 that do have one, 58 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Из 216, у которых сигнатура есть, у 58 на месте типа параметра всё ещё стоит <code>?</code>."
+      "en": "Of the 221 that do have one, 52 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Из 221, у которых сигнатура есть, у 52 на месте типа параметра всё ещё стоит <code>?</code>."
     },
     {
       "id": "h-8ba5c2ac",

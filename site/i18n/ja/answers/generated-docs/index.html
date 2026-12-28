@@ -1,7 +1,7 @@
 ---
 title: エージェントが読むドキュメントは生成されたものか · Glyph
 description: glyph llms --json は、診断、prelude、stdlib のシグネチャ、言語の設計判断をコンパイラ自身のテーブルから出力します。そのため内容がずれることはありません。
-source_hash: 58dcc2770eeb039a
+source_hash: 49855ff8fc93075a
 prev: /answers/repair-protocol/ | &larr; 前へ | ビルドが失敗したとき、コンパイラはエージェントに直し方を教えてくれるか？
 next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、エージェントがライブラリを直接インポートするのを止められますか？
 ---
@@ -70,7 +70,7 @@ next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、�
       <p class="ak-lede">
         診断のエントリには、カタログの説明文、1 行の修正方法、詳しい説明、そしてコンパイラが実際に出した診断から取った help と note が入っています。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>107 個のコードのうち 61 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 46 個には、コーパスにケースがないと書かれています。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>107 個のコードのうち 62 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 45 個には、コーパスにケースがないと書かれています。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">3 つのコピーを 1 つにまとめた</span></summary><div class="body">
         <p>
           107 個のコードはコンパイラ内の 1 つのテーブルから出力されます。<code>docs/error-codes.md</code> とエージェント向けブートストラップのカタログ表はそこからスクリプトで書き出され、ずれがあればスクリプトが失敗します。以前あった 3 つのコピーを統合したところ、説明はあるのに一覧に載っていないコードが 1 つと、エスケープしたパイプ記号のせいで表を密かに壊していた行が 1 つ見つかりました。
@@ -95,8 +95,8 @@ next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、�
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 158, "partially_modeled": 58,
-"unmodeled": 155</pre>
+"modeled": 169, "partially_modeled": 52,
+"unmodeled": 150</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" と "decisions"</span>
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">エクスポートの分かれ方</span></summary><div class="body">
         <p>
-          エクスポートは 3 つに分かれます。158 個はすべての位置がモデル化されたシグネチャです。58 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。155 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。
+          エクスポートは 3 つに分かれます。169 個はすべての位置がモデル化されたシグネチャです。52 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。150 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint"><code>duplicate_numbers</code> がある理由</span></summary><div class="body">
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力する</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。107 個の診断コード（うち 61 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、371 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。</p>
+                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。107 個の診断コード（うち 62 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、371 個のエクスポートを持つ 42 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> とブートストラップの診断表は、コンパイラ自身のコード表から書き出される</span></span>
@@ -224,16 +224,16 @@ next: /answers/banned-imports/ | 次へ &rarr; | ラッパーがあるのに、�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">この文書には誤ったプログラムの件数が 2 つ出てくるが、数えているものが違う</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。107 個のコードのうち 61 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。</p>
+                <p>この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。107 個のコードのうち 62 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答はそのコードの名前を示します。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib の 371 個のエクスポートのうち 155 個はシグネチャなしで返る</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib の 371 個のエクスポートのうち 150 個はシグネチャなしで返る</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>stdlib の 371 個のエクスポートのうち 155 個はシグネチャなしで返ります。実装は <code>tsc</code> が検査する TypeScript で、コンパイラ自身のテーブルはそれについて何もモデル化していないため、<code>std/result::all</code> や <code>std/bytes::concat</code> に対する <code>glyph_symbol</code> は、その理由とともに <code>kind: null</code> を返します。</p>
+                <p>stdlib の 371 個のエクスポートのうち 150 個はシグネチャなしで返ります。実装は <code>tsc</code> が検査する TypeScript で、コンパイラ自身のテーブルはそれについて何もモデル化していないため、<code>std/crypto::sha256</code> や <code>std/bytes::concat</code> に対する <code>glyph_symbol</code> は、その理由とともに <code>kind: null</code> を返します。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">シグネチャを持つ 216 個のうち 58 個には、まだパラメータの型の位置に <code>?</code> が残っています。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">シグネチャを持つ 221 個のうち 52 個には、まだパラメータの型の位置に <code>?</code> が残っています。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">この文書は取得するスナップショットです。その上に検索の仕組みも、埋め込みも、チャットのインターフェースもありません。</span></span></li>
           </ul>
         </section>

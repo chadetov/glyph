@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "pt-br",
-  "source_hash": "58dcc2770eeb039a",
+  "source_hash": "49855ff8fc93075a",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Uma entrada de diagnóstico traz a frase do catálogo, a correção de uma linha, a explicação longa, e o help e a nota tirados de um diagnóstico que o compilador gerou."
     },
     {
-      "id": "h-08bc59fc",
+      "id": "h-1a783095",
       "kind": "html",
-      "en": "61 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
-      "tr": "61 dos 107 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 46 dizem que o corpus não tem caso para eles."
+      "en": "62 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "62 dos 107 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 45 dizem que o corpus não tem caso para eles."
     },
     {
       "id": "h-00da3faf",
@@ -227,10 +227,10 @@
       "tr": "Detalhes <span class=\"hint\">como os exports se dividem</span>"
     },
     {
-      "id": "h-09491b3d",
+      "id": "h-b3edbdd2",
       "kind": "html",
-      "en": "The exports split three ways: 158 signatures are modeled in every position, 58 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 155 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Os exports se dividem em três grupos: 158 assinaturas são modeladas em todas as posições, 58 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 155 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa."
+      "en": "The exports split three ways: 169 signatures are modeled in every position, 52 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 150 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Os exports se dividem em três grupos: 169 assinaturas são modeladas em todas as posições, 52 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 150 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa."
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "Detalhes"
     },
     {
-      "id": "h-595f18a4",
+      "id": "h-ac189b03",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 61 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "O <code>glyph llms --json</code> emite sete seções a partir do compilador: 107 códigos de diagnóstico, 61 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "O <code>glyph llms --json</code> emite sete seções a partir do compilador: 107 códigos de diagnóstico, 62 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes"
     },
     {
-      "id": "h-46d681a8",
+      "id": "h-5f6a25ef",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 61 of the 107 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 61 dos 107 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 172 casos em 65 códigos na 0.1.229 porque também lê as recusas em <code>catches/</code>."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 62 of the 107 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 62 dos 107 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 172 casos em 65 códigos na 0.1.229 porque também lê as recusas em <code>catches/</code>."
     },
     {
       "id": "h-21220580",
@@ -467,22 +467,22 @@
       "tr": "Na 0.1.229, 32 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia."
     },
     {
-      "id": "h-e415e0d8",
+      "id": "h-57407cfc",
       "kind": "html",
-      "en": "155 of the 371 stdlib exports come back with no signature",
-      "tr": "155 dos 371 exports da stdlib voltam sem assinatura"
+      "en": "150 of the 371 stdlib exports come back with no signature",
+      "tr": "150 dos 371 exports da stdlib voltam sem assinatura"
     },
     {
-      "id": "h-c85d62c9",
+      "id": "h-aab84b4a",
       "kind": "html",
-      "en": "155 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/result::all</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
-      "tr": "155 dos 371 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/result::all</code> ou <code>std/bytes::concat</code> responde <code>kind: null</code> com esse motivo."
+      "en": "150 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/crypto::sha256</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
+      "tr": "150 dos 371 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/crypto::sha256</code> ou <code>std/bytes::concat</code> responde <code>kind: null</code> com esse motivo."
     },
     {
-      "id": "h-90037ad3",
+      "id": "h-ff44fe0f",
       "kind": "html",
-      "en": "Of the 216 that do have one, 58 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Dos 216 que têm assinatura, 58 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro."
+      "en": "Of the 221 that do have one, 52 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Dos 221 que têm assinatura, 52 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro."
     },
     {
       "id": "h-8ba5c2ac",

@@ -1,7 +1,7 @@
 ---
 title: อะไรกันเอเจนต์ไม่ให้ทำโค้ดของฉันพังแบบเงียบๆ? · Glyph
 description: การเปลี่ยนแปลงที่คอมไพล์ผ่านแล้วพังใน TypeScript เช่น case ที่ขาด error ที่ไม่ได้จัดการ หรือ field ที่เปลี่ยนชื่อ เป็น compile error ใน Glyph ที่เอเจนต์ต้องแก้
-source_hash: 34d5349e0c9238dc
+source_hash: 1edcfeb9881b8bd8
 next: /answers/diff-stability/ | ถัดไป &rarr; | การแก้ของเอเจนต์จะสะอาด หรือจัดรูปแบบไฟล์ใหม่ทั้งไฟล์?
 ---
       <p class="q-eyebrow">01 &middot; คำสัญญาหลัก</p>
@@ -152,7 +152,7 @@ fn label(s: Status) -&gt; string {
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 label ของ case ซ้ำ</span><span class="chip code">E0275 arm ที่ไม่มีวันทำงาน</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 แขนที่แขนก่อนหน้าแขนเดียวครอบคลุมอยู่แล้ว</span><span class="chip code">E0275 arm ที่ไม่มีวันทำงาน</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">arm ที่ไม่มีวันรันก่อน 0.1.93 และการป้องกัน E0305</span></summary><div class="body">
         <p>
           <code>Err(Blank)</code> ข้าง <code>Err(e)</code> อ่านว่า "ข้ามบรรทัดว่าง พิมพ์ error จากการ parse ตัวอื่นทั้งหมด" และจนถึง 0.1.93 มันคอมไพล์เป็น label <code>case "Err":</code> สองตัวบน tag ชั้นนอก ตัวแรก bind ทั้ง payload ภายใต้ชื่อ <code>Blank</code> ทุก error ไปที่ arm แรก ตัวที่สองเป็นโค้ดที่ไม่มีวันรัน และไม่มีอะไรบอก: Glyph ไม่รายงาน diagnostic และ <code>tsc --strict</code> ยอมรับ label ของ case ที่ซ้ำ ตอนนี้ arm dispatch ตาม tag ของ payload เอง ไม่ว่า variant ชั้นนอกจะเป็นอะไร และคอมไพเลอร์อ่านชื่อแบบเดียวกับที่ typechecker อ่าน: รายการ variant ของ union ใน payload เป็นตัวตัดสิน และเฉพาะเมื่อรายการนั้นเข้าไม่ถึง รูปของชื่อจึงเป็นตัวตัดสิน สำหรับ union ที่ประกาศในไฟล์เดียวกัน ตัวใหญ่ตัวเล็กไม่สำคัญอีกต่อไป สำหรับตัวที่ import จาก module อื่น ตอนนี้รายการ variant ยังเข้าไม่ถึง variant ตัวใหญ่จึง dispatch และตัวเล็กหยุด build
@@ -161,7 +161,10 @@ fn label(s: Status) -&gt; string {
           มันหยุดเพราะตอนนี้ switch ถูกป้องกันไว้ arm สองตัวที่จะเขียน label <code>case</code> เดียวกันคือ <code>E0305</code> การแปลงที่หยิบ tag เดียวกันสองครั้งตอนนี้ทำให้ build fail
         </p>
         <p>
-          ตั้งแต่ 0.1.280 ตัวตรวจจะชี้ arm ที่ตายแล้วเอง เมื่อ arm ด้านบนรับทุกค่าที่ arm หนึ่งจับคู่ได้แล้ว ไม่ว่าลึกแค่ไหน arm นั้นจะได้ <code>E0275</code> ซึ่งเป็นคำเตือนที่บอกชื่อ arm นั้นและ arm ที่รับค่าของมันไป: <code>Some("x")</code> หลัง <code>Some(m)</code> หรือ <code>else</code> หลัง arm ของทุก variant
+          ตั้งแต่ 0.1.281 ตัวตรวจจะชี้แขนที่ไม่มีวันทำงานเองในทุกระดับความลึก แขนที่แขนก่อนหน้าเพียงแขนเดียวครอบคลุมอยู่แล้วคือ <code>E0305</code> ซึ่งเป็นข้อผิดพลาดที่ระบุทั้งสองแขนและบรรทัดของแขนก่อนหน้า เช่น <code>Err(other)</code> หลัง <code>Err(e)</code> หรือ <code>Some("x")</code> หลัง <code>Some(m)</code>
+        </p>
+        <p>
+          แขนที่ต้องอาศัยหลายแขนด้านบนรวมกันจึงจะครอบคลุมจะได้ <code>E0275</code> ซึ่งเป็นคำเตือน เช่น <code>else</code> หลังจากมีแขนสำหรับทุกตัวแปร
         </p>
       </div></details>
 

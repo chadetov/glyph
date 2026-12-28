@@ -399,3 +399,89 @@ fn an_any_in_a_nested_slot_is_refused_as_tsc_refuses_it() {
         assert_eq!(codes, vec![code], "{label}:\n{body}\n{found:?}");
     }
 }
+
+/// G732. A `match` arm whose pattern reads the value by its shape, a variant
+/// head or an array pattern, is E0265 over the declared `unknown`, at the top
+/// and nested, with one diagnostic per match at the first such arm. `tsc`
+/// refuses the emitted `.tag`, `.value` and `.length` reads (TS18046).
+#[test]
+fn an_arm_that_reads_an_unknown_by_its_shape_is_refused_once_per_match() {
+    let shape = "type Shape = Circle(number) | Empty\n\
+                 type W = { f: unknown, }\n\
+                 type Hold = H(unknown) | Z\n\
+                 const U: unknown = 1\n";
+    let cases = [
+        ("U", "", "Circle(k) => 0, Empty => 1,", "`U` is `unknown`, so the arm `Circle` and 1 more cannot test it"),
+        ("U", "", "Circle(k) => 0, else => 1,", "`U` is `unknown`, so the arm `Circle` cannot test it"),
+        ("U", "", "Shape.Circle(k) => 0, else => 1,", "`U` is `unknown`, so the arm `Shape.Circle` cannot test it"),
+        ("U", "", "Empty => 0, else => 1,", "`U` is `unknown`, so the arm `Empty` cannot test it"),
+        ("U", "", "Some(k) => 0, None => 1,", "`U` is `unknown`, so the arm `Some` and 1 more cannot test it"),
+        ("U", "", "Ok(k) => 0, Err(e) => 1,", "`U` is `unknown`, so the arm `Ok` and 1 more cannot test it"),
+        ("U", "", "[] => 0, else => 1,", "`U` is `unknown`, so the arm `[..]` cannot test it"),
+        ("U", "", "[a, ...rest] => 0, else => 1,", "`U` is `unknown`, so the arm `[..]` cannot test it"),
+        ("u", "u: unknown", "Circle(k) => 0, else => 1,", "`u` is `unknown`, so the arm `Circle` cannot test it"),
+        ("b", "b: Blob", "Circle(k) => 0, else => 1,", "`b` is `Blob`, which is `unknown`, so the arm `Circle` cannot test it"),
+        ("u", "u: Nullable<unknown>", "Circle(k) => 0, else => 1,", "`u` is `Nullable<unknown>`, which is `unknown`, so the arm `Circle` cannot test it"),
+        ("w.f", "w: W", "Circle(k) => 0, else => 1,", "`w.f` is `unknown`, so the arm `Circle` cannot test it"),
+        ("xs[0]", "xs: Array<unknown>", "Empty => 0, else => 1,", "`xs[0]` is `unknown`, so the arm `Empty` cannot test it"),
+        ("o", "o: Option<unknown>", "Some(Circle(k)) => 0, else => 1,", "the payload of `Some` is `unknown`, so the pattern `Circle` cannot test it"),
+        ("h", "h: Hold", "H(Circle(k)) => 0, else => 1,", "the payload of `H` is `unknown`, so the pattern `Circle` cannot test it"),
+        ("h", "h: Hold", "H([]) => 0, else => 1,", "the payload of `H` is `unknown`, so the pattern `[..]` cannot test it"),
+        ("w", "w: W", "{ f: Circle(k) } => 0, else => 1,", "the field `f` is `unknown`, so the pattern `Circle` cannot test it"),
+        ("r", "r: Result<unknown, string>", "Ok(Empty) => 0, else => 1,", "the payload of `Ok` is `unknown`, so the pattern `Empty` cannot test it"),
+    ];
+    for (scrutinee, params, arms, message) in cases {
+        let src = module(&format!(
+            "{shape}pub fn go({params}) -> number {{\n\
+             \x20 return match {scrutinee} {{ {arms} }}\n\
+             }}\n"
+        ));
+        let found = refusals(&src);
+        assert_eq!(found.len(), 1, "{params} / {arms}: {found:?}");
+        assert_eq!(found[0].0, "E0265", "{params} / {arms}: {found:?}");
+        assert_eq!(found[0].1, message, "{params} / {arms}");
+    }
+    // Two matches over one `unknown` are two mistakes, one diagnostic each.
+    let two = refusals(&module(&format!(
+        "{shape}pub fn go() -> number {{\n\
+         \x20 let a = match U {{ Circle(k) => 0, else => 1, }}\n\
+         \x20 let b = match U {{ Empty => 0, else => 1, }}\n\
+         \x20 return a + b\n\
+         }}\n"
+    )));
+    let codes: Vec<&str> = two.iter().map(|f| f.0.as_str()).collect();
+    assert_eq!(codes, ["E0265", "E0265"], "{two:?}");
+}
+
+/// What `tsc` accepts over an `unknown` stays accepted: a literal arm (an
+/// `unknown` may equal `"a"`), an `is` arm (the way out D65 names), a binding
+/// and `else`, at the top and nested. A variant arm over a decided union and
+/// one over a value the checker has no type for are untouched.
+#[test]
+fn an_arm_that_reads_nothing_off_an_unknown_is_accepted() {
+    let shape = "type Shape = Circle(number) | Empty\n\
+                 type W = { f: unknown, }\n\
+                 type User = { name: string, }\n\
+                 const U: unknown = 1\n";
+    let cases = [
+        ("U", "", "\"a\" => 0, else => 1,"),
+        ("U", "", "1 => 0, else => 1,"),
+        ("U", "", "true => 0, else => 1,"),
+        ("U", "", "is User => 0, else => 1,"),
+        ("U", "", "is string => 0, else => 1,"),
+        ("U", "", "x => 0,"),
+        ("o", "o: Option<unknown>", "Some(\"a\") => 0, else => 1,"),
+        ("w", "w: W", "{ f: \"a\" } => 0, else => 1,"),
+        ("s", "s: Shape", "Circle(k) => 0, Empty => 1,"),
+        ("n", "n: Nullable<Shape>", "Circle(k) => 0, Empty => 1, else => 2,"),
+        ("l", "l: Loose", "Circle(k) => 0, Empty => 1,"),
+    ];
+    for (scrutinee, params, arms) in cases {
+        let src = module(&format!(
+            "{shape}pub fn go({params}) -> number {{\n\
+             \x20 return match {scrutinee} {{ {arms} }}\n\
+             }}\n"
+        ));
+        assert_accepted(arms, &src, true);
+    }
+}

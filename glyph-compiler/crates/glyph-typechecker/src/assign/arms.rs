@@ -31,14 +31,24 @@
 //! judged as its bound, for both rules, as `tsc` judges `case "a"` over a
 //! `T extends number` (TS2678); `==` reads it the same way (record 360).
 //!
-//! Not judged: a scrutinee the checker does not type, `unknown`, a type
-//! parameter with no bound and a pending value, exactly what E0270 leaves
-//! alone, and `tsc`'s `any` (an `extern_ts("any")` type), which may hold any
-//! variant (G892). A `match`
+//! Not judged for E0274: a scrutinee the checker does not type, `unknown`, a
+//! type parameter with no bound and a pending value, exactly what E0270
+//! leaves alone, and `tsc`'s `any` (an `extern_ts("any")` type), which may
+//! hold any variant (G892).
+//!
+//! The declared `unknown` gets E0265 instead, for an arm that reads it by its
+//! shape (G732, D65): a variant head or an array pattern, at the top or where
+//! a payload or a field is declared `unknown`, read through second names and
+//! a `Nullable`. Its emitted test reads `.tag`, `.value` or `.length`, which
+//! `tsc` refuses (TS18046). Such an arm could match at run time, so E0274's
+//! "can never match" would be false. One mistake gets one diagnostic: the
+//! first such arm carries it, with the count of the others. A literal arm, an
+//! `is` arm, a binding and `else` read nothing off the value and stay
+//! accepted. A `match`
 //! with a refused arm gets no coverage error, so the one mistake is reported
 //! once (record 148).
 
-use glyph_ast::{LiteralPattern, MatchArm, ObjectPatternField, Pattern};
+use glyph_ast::{Expr, LiteralPattern, MatchArm, ObjectPatternField, Pattern, Span};
 
 use super::{nearest_name, number_literal_primitive, split_type_app, Assigner, ImportedTypeVisibility};
 use crate::ty::{ty_display, Primitive, Ty};
@@ -49,12 +59,25 @@ impl Assigner<'_> {
     /// scrutinee's own type (`decided`, before any union is recovered from
     /// the arms). True when an arm was refused with E0274, which the caller
     /// reads to leave coverage uncounted.
-    pub(super) fn judge_impossible_arms(&mut self, decided: &Ty, arms: &[MatchArm]) -> bool {
+    pub(super) fn judge_impossible_arms(&mut self, subject: &Expr, decided: &Ty, arms: &[MatchArm]) -> bool {
         let scrutinee = self.coverage_end(decided);
         let shown = self.judged_display(decided, crate::display_ty(decided));
         let mut refused = false;
         let not_a_union = self.not_a_union(&scrutinee);
+        // G732: the patterns that read a value of the decided `unknown` by its
+        // shape, at the top and nested, in source order. One E0265 per match.
+        let mut reads: Vec<ShapeRead> = Vec::new();
+        let top_unknown = self.decided_unknown(decided);
         for arm in arms {
+            if top_unknown && reads_shape(&arm.pattern) && self.head_resolved(&arm.pattern) {
+                reads.push(ShapeRead {
+                    head: shape_head(&arm.pattern),
+                    within: None,
+                    type_name: ty_display(decided),
+                    span: arm.pattern.span(),
+                });
+                continue;
+            }
             if let Some(head) = variant_head(&arm.pattern) {
                 // A head that names nothing is the resolver's E0103 already:
                 // one mistake, one diagnostic.
@@ -72,12 +95,12 @@ impl Assigner<'_> {
                 } else {
                     // The head can match: the same rule, one level down, at
                     // the pattern its payload is matched against.
-                    refused |= self.judge_payload(decided, &arm.pattern);
+                    refused |= self.judge_payload(decided, &arm.pattern, &mut reads);
                 }
                 continue;
             }
             if let Pattern::Object { fields, .. } = &arm.pattern {
-                refused |= self.judge_fields(decided, fields);
+                refused |= self.judge_fields(decided, fields, &mut reads);
                 continue;
             }
             let Pattern::Literal { value, span } = &arm.pattern else {
@@ -105,7 +128,45 @@ impl Assigner<'_> {
                 });
             }
         }
+        if let Some(first) = reads.first() {
+            let subject = match first.within {
+                Some(_) => None,
+                None => {
+                    let source = crate::pending::expr_source(subject);
+                    (!source.contains("...")).then_some(source)
+                }
+            };
+            self.errors.push(TypeError::UnknownTopUse {
+                subject,
+                type_name: first.type_name.clone(),
+                use_: crate::UnknownTopUseKind::Pattern {
+                    head: first.head.clone(),
+                    within: first.within.clone(),
+                    others: reads.len() - 1,
+                },
+                span: first.span,
+            });
+            refused = true;
+        }
         refused
+    }
+
+    /// Whether `ty` is the decided `unknown` (G381's predicate): the written
+    /// word, a second name of it (D46), or either inside a `Nullable` (D45:
+    /// `Nullable<unknown>` is `unknown | null`, which `tsc` reads as
+    /// `unknown`). A value the checker has no type for is not.
+    fn decided_unknown(&self, ty: &Ty) -> bool {
+        let inner = self.nullable_inner(ty).unwrap_or_else(|| ty.clone());
+        matches!(self.canonicalize_aliases(&inner), Ty::UnknownTop)
+    }
+
+    /// Whether a variant head names something, so an unresolved one stays the
+    /// resolver's E0103 alone. An array pattern has no head to resolve.
+    fn head_resolved(&self, pattern: &Pattern) -> bool {
+        match pattern {
+            Pattern::Array { .. } => true,
+            _ => self.resolved.resolutions.get(pattern.span()).is_some(),
+        }
     }
 
     /// G729's nested positions: the arm rule at a pattern inside an arm,
@@ -120,8 +181,17 @@ impl Assigner<'_> {
     /// mistake has one code wherever it is written. A head that can match,
     /// and an object pattern, are walked one more level. Array elements are
     /// not walked.
-    fn judge_nested(&mut self, ty: &Ty, pattern: &Pattern) -> bool {
+    fn judge_nested(&mut self, ty: &Ty, pattern: &Pattern, within: &str, reads: &mut Vec<ShapeRead>) -> bool {
         let scrutinee = self.coverage_end(ty);
+        if reads_shape(pattern) && self.head_resolved(pattern) && self.decided_unknown(ty) {
+            reads.push(ShapeRead {
+                head: shape_head(pattern),
+                within: Some(within.to_string()),
+                type_name: ty_display(ty),
+                span: pattern.span(),
+            });
+            return false;
+        }
         if let Some(head) = variant_head(pattern) {
             let resolved = self.resolved.resolutions.get(pattern.span()).is_some();
             if resolved && self.not_a_union(&scrutinee) {
@@ -135,10 +205,10 @@ impl Assigner<'_> {
                 });
                 return true;
             }
-            return self.judge_payload(ty, pattern);
+            return self.judge_payload(ty, pattern, reads);
         }
         match pattern {
-            Pattern::Object { fields, .. } => self.judge_fields(ty, fields),
+            Pattern::Object { fields, .. } => self.judge_fields(ty, fields, reads),
             Pattern::Literal { value, span } => {
                 let Some(literal) = literal_ty(value) else { return false };
                 if let LiteralPattern::String(text) = value {
@@ -179,19 +249,20 @@ impl Assigner<'_> {
     /// The pattern a variant's payload is matched against (`Circle("a")`,
     /// `Some("a")`), judged against the payload's type over `ty`. A payload
     /// whose type is not known is not judged.
-    fn judge_payload(&mut self, ty: &Ty, pattern: &Pattern) -> bool {
+    fn judge_payload(&mut self, ty: &Ty, pattern: &Pattern, reads: &mut Vec<ShapeRead>) -> bool {
         let Pattern::Constructor { path, args, .. } = pattern else { return false };
         let [sub] = args.as_slice() else { return false };
         let Some(variant) = path.last() else { return false };
         let Some(payload) = self.variant_payload(ty, variant) else { return false };
-        self.judge_nested(&payload, sub)
+        let within = format!("the payload of `{variant}`");
+        self.judge_nested(&payload, sub, &within, reads)
     }
 
     /// Each field pattern of an object pattern (`{ name: 1, n }`), judged
     /// against the field's type in `ty`, read as the field check reads it.
     /// A field that only binds a name is not a test and is not judged, and a
     /// type with no field table is not judged.
-    fn judge_fields(&mut self, ty: &Ty, fields: &[ObjectPatternField]) -> bool {
+    fn judge_fields(&mut self, ty: &Ty, fields: &[ObjectPatternField], reads: &mut Vec<ShapeRead>) -> bool {
         let shape = self
             .record_shape_of(ty)
             .or_else(|| self.record_shape_of(&self.canonicalize_aliases(ty)));
@@ -204,7 +275,8 @@ impl Assigner<'_> {
             let Some(sub) = &pf.pattern else { continue };
             let Some(rf) = shape.fields.iter().find(|rf| rf.name == pf.key) else { continue };
             let field_ty = rf.ty.clone();
-            refused |= self.judge_nested(&field_ty, sub);
+            let within = format!("the field `{}`", pf.key);
+            refused |= self.judge_nested(&field_ty, sub, &within, reads);
         }
         refused
     }
@@ -276,6 +348,29 @@ impl Assigner<'_> {
             _ => None,
         }
     }
+}
+
+/// A pattern that reads a value of the decided `unknown` by its shape, kept
+/// until the match is judged so the match gets one E0265 (G732).
+struct ShapeRead {
+    head: String,
+    /// Where the value sits, for a nested pattern: "the payload of `Some`".
+    within: Option<String>,
+    type_name: String,
+    span: Span,
+}
+
+/// Whether `pattern` reads the value it meets by its shape: a variant head
+/// (its emitted test reads `.tag`) or an array pattern (`.length`). A literal,
+/// an `is` test, a binding and `else` read nothing off the value.
+fn reads_shape(pattern: &Pattern) -> bool {
+    matches!(pattern, Pattern::Array { .. }) || variant_head(pattern).is_some()
+}
+
+/// The pattern as the message names it: the head as written, or `[..]` for
+/// an array pattern.
+fn shape_head(pattern: &Pattern) -> String {
+    variant_head(pattern).unwrap_or_else(|| "[..]".to_string())
 }
 
 /// A variant head as written (`Circle`, `Shape.Circle`), when `pattern` is
@@ -489,6 +584,29 @@ mod tests {
         // A head no union in scope declares is the resolver's E0103 alone.
         let unresolved = codes("pub fn f(x: Rec) -> number { return match x { Square(k) => k, else => 1, } }");
         assert!(!unresolved.contains(&"E0274"), "{unresolved:?}");
+    }
+
+    /// G732: a variant head or an array pattern over the declared `unknown`
+    /// is one E0265 per match, at the first such arm, and the coverage error
+    /// it would have drawn is not reported beside it. An undecided value is
+    /// not judged.
+    #[test]
+    fn a_shape_read_over_the_declared_unknown_is_one_e0265() {
+        for (ty, arms) in [
+            ("unknown", "Circle(k) => k, Empty => 1,"),
+            ("unknown", "Circle(k) => k,"),
+            ("unknown", "[] => 0, else => 1,"),
+            ("Nullable<unknown>", "Empty => 0, else => 1,"),
+            ("Option<unknown>", "Some(Circle(k)) => k, Some(Empty) => 0, None => 1,"),
+            ("{ v: unknown, }", "{ v: Circle(k) } => k, else => 1,"),
+        ] {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            assert_eq!(codes(&body), ["E0265"], "{ty} with {arms}");
+        }
+        let errs = errors_of("pub fn f(x: unknown) -> number { return match x { Circle(k) => k, Empty => 1, } }");
+        assert_eq!(errs[0].to_string(), "`x` is `unknown`, so the arm `Circle` and 1 more cannot test it");
+        let generic = codes("pub fn f<T>(x: T) -> number { return match x { Circle(k) => k, else => 1, } }");
+        assert!(!generic.contains(&"E0265"), "{generic:?}");
     }
 
     /// G892: `tsc`'s `any` may hold a `Circle`, so a variant head over it is

@@ -6049,7 +6049,7 @@ impl Assigner<'_> {
                 // G729: arms judged against the scrutinee's own type, before a
                 // union is recovered from them, so an undecided scrutinee says
                 // nothing.
-                let impossible = !absent_scrutinee && self.judge_impossible_arms(&scrutinee_ty, arms);
+                let impossible = !absent_scrutinee && self.judge_impossible_arms(scrutinee, &scrutinee_ty, arms);
                 // When the scrutinee's static type is undecidable — an
                 // ambient/external value such as a member access through a
                 // `.d.ts` generic (`state.value`, where the Glyph checker

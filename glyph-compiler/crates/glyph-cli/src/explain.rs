@@ -1882,6 +1882,15 @@ pub fn explain(code: &str) -> Option<&'static str> {
             D65). It applies to the written `unknown`, a second name of it, a \
             slot or field declared `unknown`, and `json.parse(text)` with no \
             type argument.\n\n\
+            A `match` arm that tests the value by its shape reads it the same \
+            way (G732): a variant head (`Circle(k)`, `Empty`, `Some(v)`) or \
+            an array pattern (`[]`, `[a, ...rest]`), at the top or where a \
+            payload or a field is declared `unknown`. The match gets one \
+            E0265, at the first such arm, and the message counts the rest. \
+            A literal arm, an `is` arm, a binding and `else` read nothing off \
+            the value and are accepted.\n\n\
+            Before:  match u { Circle(k) => k, Empty => 0 }\n\
+            After:   match json.parse<Shape>(text) { Ok(s) => match s { Circle(k) => k, Empty => 0 }, Err(_) => 0 }\n\n\
             Before:  match json.parse(text) { Ok(data) => data.usr.name, Err(_) => \"\" }\n\
             After:   match json.parse<Doc>(text) { Ok(d) => d.usr.name, Err(_) => \"\" }\n\n\
             Before:  fn label(v: unknown) -> string { v.name }\n\
@@ -3394,7 +3403,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0265",
         phase: "typechecker",
-        meaning: "A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. `tsc` refuses the same reads (TS18046, TS2571). A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged",
+        meaning: "A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. A `match` arm that tests such a value by its shape is the same read (G732): a variant head or an array pattern, at the top or nested, one diagnostic per match. `tsc` refuses the same reads (TS18046, TS2571). A literal arm, an `is` arm, a binding and `else` are accepted. A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged",
         fix: "Check the value first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result` whose `Ok` holds a `T`, and a `match` arm with an `is` pattern narrows the value inside the arm",
     },
     CodeEntry {

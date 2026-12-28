@@ -606,11 +606,24 @@ pub enum UnknownTopUseKind {
     Index,
     /// `v(...)`.
     Call,
+    /// A `match` arm whose pattern reads the value by its shape: a variant
+    /// head or an array pattern, at the top or nested (G732). `within` names
+    /// where a nested one sits ("the payload of `Some`"), and `others`
+    /// counts the further arms of the same match that read it so, which get
+    /// no diagnostic of their own.
+    Pattern { head: String, within: Option<String>, others: usize },
 }
 
 impl UnknownTopUseKind {
     fn describe(&self) -> String {
         match self {
+            UnknownTopUseKind::Pattern { head, within, others } => {
+                let what = if within.is_some() { "pattern" } else { "arm" };
+                match others {
+                    0 => format!("the {what} `{head}` cannot test it"),
+                    n => format!("the {what} `{head}` and {n} more cannot test it"),
+                }
+            }
             UnknownTopUseKind::Member { field, optional } => {
                 let dot = if *optional { "?." } else { "." };
                 format!("`{dot}{field}` cannot be read off it")
@@ -623,9 +636,10 @@ impl UnknownTopUseKind {
 
 /// E0265's message: the value, its type as written, and the use refused.
 fn unknown_top_use_message(subject: Option<&str>, type_name: &str, use_: &UnknownTopUseKind) -> String {
-    let subject = match subject {
-        Some(s) => format!("`{s}`"),
-        None => "this value".to_string(),
+    let subject = match (subject, use_) {
+        (_, UnknownTopUseKind::Pattern { within: Some(w), .. }) => w.clone(),
+        (Some(s), _) => format!("`{s}`"),
+        (None, _) => "this value".to_string(),
     };
     let ty = if type_name == "unknown" {
         "`unknown`".to_string()

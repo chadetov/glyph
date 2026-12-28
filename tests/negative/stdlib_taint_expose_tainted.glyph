@@ -1,0 +1,11 @@
+module neg
+
+// `taint.expose` reads a `Trusted` value. A `Tainted` one has to go through
+// `sanitize` first; the checker had no row for `expose`, so this reached
+// only `tsc`.
+import std/taint
+
+pub fn main() -> void {
+  let raw = taint.taint("<b>hi</b>")
+  print(taint.expose(raw))
+}

@@ -1,0 +1,10 @@
+module neg
+
+// `random.seeded` takes a `number` seed. The checker had no row for it, so
+// a string reached only `tsc`.
+import std/random
+
+pub fn main() -> void {
+  let r = random.seeded("seven")
+  print("${r.next()}")
+}

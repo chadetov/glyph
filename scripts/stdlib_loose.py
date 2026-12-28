@@ -41,20 +41,12 @@ class Loose(NamedTuple):
 
 
 LOOSE: dict[tuple[str, str], Loose] = {
-    ("std/random", "seeded"): Loose(None, "c", 'no row; the runtime declares `seed: number`'),
     ("std/schema", "schema"): Loose(None, "c", 'no row; the runtime declares `name: string, is_at: (value: unknown, depth: number) => value is T, parse_at: ((value: unknown, depth: number) => Result<T, Issue[]>) | undefined`'),
-    ("std/stream", "from"): Loose(None, "c", 'no row; the runtime declares `values: readonly T[]`'),
-    ("std/taint", "expose"): Loose(None, "c", 'no row; the runtime declares `t: Trusted<T>`'),
-    ("std/taint", "reveal_tainted"): Loose(None, "c", 'no row; the runtime declares `t: Tainted<T>`'),
-    ("std/taint", "sanitize"): Loose(None, "c", 'no row; the runtime declares `t: Tainted<T>, clean: (raw: T) => T`'),
-    ("std/taint", "taint"): Loose(None, "c", 'no row; the runtime declares `value: T`'),
-    ("std/taint", "trust_unchecked"): Loose(None, "c", 'no row; the runtime declares `value: T`'),
     ("std/task", "all"): Loose(None, "c", 'no row; the runtime declares `tasks: readonly (() => T | Promise<T>)[]`'),
     ("std/task", "all_settled"): Loose(None, "c", 'no row; the runtime declares `tasks: readonly (() => T | Promise<T>)[]`'),
     ("std/task", "pool"): Loose(None, "c", 'no row; the runtime declares `limit: number, tasks: readonly (() => T | Promise<T>)[]`'),
     ("std/task", "pool_settled"): Loose(None, "c", 'no row; the runtime declares `limit: number, tasks: readonly (() => T | Promise<T>)[]`'),
     ("std/task", "race"): Loose(None, "c", 'no row; the runtime declares `tasks: readonly (() => T | Promise<T>)[]`'),
-    ("std/test", "property"): Loose(None, "c", 'no row; the runtime declares `predicate: (x: T) => boolean, gen: Stream<T>, count: number | undefined`'),
     ("std/time", "debounce"): Loose(None, "c", 'no row; the runtime declares `delay: Duration, f: (...args: A) => void`'),
 }
 

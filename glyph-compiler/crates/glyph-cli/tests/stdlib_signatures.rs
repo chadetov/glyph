@@ -587,6 +587,52 @@ pub fn main() -> void {
     );
 }
 
+/// The rows of G895's last batch for `std/random`, `std/stream`,
+/// `std/taint` and `std/test`, each called the way the runtime declares it,
+/// in one module that must build clean: `test.property` with and without
+/// its count, an untyped predicate typed from the stream, and a `Tainted`
+/// value through `sanitize` to `expose`.
+#[test]
+fn the_generator_and_taint_rows_accept_the_calls_they_describe() {
+    let source = r#"module ok
+
+import std/array
+import std/random
+import std/stream
+import std/taint
+import std/test
+
+fn clean(raw: string) -> string {
+  return raw
+}
+
+pub fn main() -> void {
+  let rng: random.Rng = random.seeded(42)
+  let n: int = 10
+  let ints: stream.Stream<number> = stream.ints()
+  let checks = [
+    test.property(fn(k: number) -> bool { return k == k }, ints),
+    test.property(fn(b: bool) -> bool { return b || !b }, stream.bools(), n),
+    test.property(fn(s) { return s != "" }, stream.from(["a", "b"])),
+  ]
+  let tainted: taint.Tainted<string> = taint.taint("<b>")
+  let trusted: taint.Trusted<string> = taint.sanitize(tainted, clean)
+  let shown: string = taint.expose(trusted) + taint.reveal_tainted(tainted)
+  let count: number = taint.expose(taint.trust_unchecked(5))
+  print("${rng.next()}${array.len(checks)}${count}" + shown)
+}
+"#;
+    let root = unique_tmp();
+    fs::write(root.join("src").join("main.glyph"), source).expect("write module");
+    let report = build_project_inner(&root.join("src"), &root.join("out"), false)
+        .expect("build did not run");
+    assert!(
+        !report.has_errors(),
+        "a random, stream, taint or test row rejects a call the runtime accepts:\n{}",
+        report.diagnostics.join("\n")
+    );
+}
+
 /// How much of the stdlib surface carries a type, pinned.
 ///
 /// `modeled` is a signature with a type in every position, `partially_modeled`
@@ -622,8 +668,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // G895's last batch moves eight partial rows to modeled (six in
         // `std/bytes`, the two `std/intl` categories) and gives 51 unmodeled
         // exports their rows in `std/bytes`, `std/crypto`, `std/encoding`,
-        // `std/intl` and `std/log`.
-        (290, 12, 69),
+        // `std/intl` and `std/log`, and ten more in `std/random`,
+        // `std/stream`, `std/taint` and `std/test`.
+        (300, 12, 59),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -643,7 +690,7 @@ fn the_stdlib_coverage_counts_are_pinned() {
 /// one grows, a signature was loosened and this is where it shows.
 #[test]
 fn the_modeled_modules_have_exactly_the_holes_they_document() {
-    let expected: [(&str, &[&str], &[&str]); 23] = [
+    let expected: [(&str, &[&str], &[&str]); 27] = [
         // Modeled all the way down since G895's first batch.
         ("std/array", &[], &[]),
         // G895's last batch. What is left is a type or, in `std/bytes`, the
@@ -653,6 +700,10 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
         ("std/encoding", &[], &[]),
         ("std/intl", &[], &[]),
         ("std/log", &[], &["Level"]),
+        ("std/random", &[], &["Rng"]),
+        ("std/stream", &[], &["Stream"]),
+        ("std/taint", &[], &["Tainted", "Trusted"]),
+        ("std/test", &[], &[]),
         // Three types and the constant holding the payload-free `ErrorKind`
         // variants, which a program reaches through a match arm.
         ("std/fs", &[], &["ErrorKind", "FileInfo", "FsError", "LineReader"]),

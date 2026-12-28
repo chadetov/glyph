@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-758 entries, 557 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+758 entries, 558 are fixed, 19 are partly fixed, 21 are decided or resolved, and
 160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -22103,7 +22103,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.281 (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways.*
 
-- **G770. [HALF FIXED] Four more stdlib object types are not refused against a
+- **G770. [FIXED] Four more stdlib object types are not refused against a
   primitive.** `websocket.Socket`, `http.Request`, `random.Rng` and
   `stream.Stream` are object types in `runtime/std/*.ts`, and each is TS2322
   against a primitive, while Glyph is silent and `glyph_assignable` answers
@@ -22137,6 +22137,13 @@ and is the owner's to confirm.
   probe keeps the open half: `random.Rng` and `stream.Stream` are still
   silent, and they get the same treatment with batch c, whose rows take
   them.
+
+  Fixed in 0.1.283 with G895's last batch. `random.Rng` and
+  `stream.Stream` are named stdlib object types, since `random.seeded`,
+  the `std/stream` constructors and `test.property` name them, so each is
+  E0204 against a `string` in both directions and `glyph query assignable`
+  refuses all four pairings. The stored probe was re-run against the dev
+  build, failed on every expectation, and was removed.
 
 - **G771. `glyph_assignable` refuses a named-import stdlib type with an empty
   kind word.** Under `import std/timers { Timer }`, `glyph query assignable
@@ -25792,6 +25799,23 @@ and is the owner's to confirm.
   every other stdlib array parameter does. Every new row agrees with the
   runtime in both directions, and each call `tsc` refuses in these shapes
   is now E0211 under `--no-tsc`.
+
+  `std/random`, `std/stream`, `std/taint` and `std/test` follow in the same
+  release, and their 8 entries are off the list. `random.seeded` takes a
+  `number` and answers a `random.Rng`; `stream.from`, `stream.ints` and
+  `stream.bools` answer a `stream.Stream<T>`; `test.property` takes a
+  `fn(T) -> bool`, a `stream.Stream<T>` and a count that may be left out;
+  the `std/taint` functions move a `T` in and out of `taint.Tainted<T>`
+  and `taint.Trusted<T>`. `random.Rng` and `stream.Stream` join the named
+  stdlib object types, which closes G770.
+
+  Seven entries remain, and each needs a type Glyph cannot write:
+  `task.all`, `task.all_settled`, `task.pool`, `task.pool_settled` and
+  `task.race` take thunks returning `T` or a promise of `T`, the same
+  either-kind shape as `http.listen`'s handler, inside an array;
+  `schema.schema` takes a type predicate (`value is T`); `time.debounce`
+  is variadic over the arguments of the function it wraps. Each needs a
+  ruling before it gets a row.
 
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |

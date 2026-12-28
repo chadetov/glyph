@@ -184,8 +184,9 @@ def complete_rows(doc: dict) -> list[tuple[str, str, str, int | None]]:
             forms = e.get("call_forms")
             if forms:
                 sig = forms[-1]
-                shortest = split_top_level(forms[0][forms[0].index("(") + 1:forms[0].index(") -> ")])
-                omittable = 0 if shortest == [""] else len(shortest or [])
+                # Split by `top_params`, which reads a parameter that is
+                # itself a function type (`fn(T) -> bool`) as one.
+                omittable = len(top_params(forms[0]))
             if e["kind"] != "value" or sig is None or e.get("signature_partial"):
                 continue
             if has_hole(sig):
@@ -406,6 +407,19 @@ def opaque_types() -> list[tuple[str, str]]:
 
 
 RUNTIME_STD = ROOT / "glyph-compiler/runtime/std"
+
+
+def opaque_args(module: str, name: str) -> str:
+    """`<unknown, ...>` for a generic opaque type (`stream.Stream<T>`), else ``.
+
+    The rule is about the type whatever its arguments, so each is `unknown`.
+    """
+    src = (RUNTIME_STD / f"{module}.ts").read_text()
+    m = re.search(rf"^export type {name}<([^>=]*)>", src, re.M)
+    if m is None:
+        return ""
+    params = split_top_level(m.group(1)) or []
+    return "<" + ", ".join("unknown" for _ in params) + ">"
 
 # Each runtime export's call signatures, read by the pinned TypeScript: per
 # parameter its type as `tsc` prints it and whether it is `any` or `unknown`.
@@ -783,7 +797,7 @@ def main() -> int:
         # each primitive both ways.
         opaque_line_of: dict[int, str] = {}
         for i, (m, name) in enumerate(opaque):
-            runtime = f"{ns('std/' + m)}.{name}"
+            runtime = f"{ns('std/' + m)}.{name}{opaque_args(m, name)}"
             check.append(f"// std/{m}::{name} (opaque, G563)")
             check.append(f"export function o{i}(v: {runtime}, s: string, n: number, g: bigint, b: boolean): void {{")
             check.append("  const obj: object = v;")

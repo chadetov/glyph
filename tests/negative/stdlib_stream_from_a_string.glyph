@@ -1,0 +1,13 @@
+module neg
+
+// `stream.from` draws from an array. The checker had no row for it, so a
+// string reached only `tsc`.
+import std/stream
+import std/test
+
+pub fn main() -> void {
+  match test.property(fn(s: string) -> bool { return s != "" }, stream.from("abc")) {
+    Ok(v) => print("ok"),
+    Err(e) => print(e),
+  }
+}

@@ -445,6 +445,12 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
     if let Some(sig) = log_fn_ty(prelude, module_key, field) {
         return Some(sig);
     }
+    if let Some(sig) = generator_fn_ty(prelude, module_key, field) {
+        return Some(sig);
+    }
+    if let Some(sig) = taint_fn_ty(module_key, field) {
+        return Some(sig);
+    }
 
     // (parameters, ok, err, is_async). Each parameter is the type the
     // runtime declares (G895); a `body: unknown` stays `unknown`.
@@ -1022,6 +1028,91 @@ pub(crate) fn log_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Opt
     Some(Ty::Fn {
         params: params.into_iter().map(required).collect(),
         return_ty: Arc::new(Ty::Prim(Primitive::Void)),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// `std/random`, `std/stream` and `std/test`, as `runtime/std/random.ts`,
+/// `runtime/std/stream.ts` and `runtime/std/test.ts` declare them (G895).
+/// `random.Rng` and `stream.Stream<T>` are named stdlib object types, so
+/// each is refused against a primitive (G770); the checker models neither
+/// one's members. `test.property`'s sample count may be left out.
+pub(crate) fn generator_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    let t = || Ty::Param {
+        name: Ident::from("T"),
+        owner: ParamOwner::std_callable(module_key, field),
+    };
+    let stream_of = |elem: Ty| Ty::App {
+        base: Arc::new(stdlib_named("stream", "Stream")),
+        args: vec![elem],
+    };
+    let (params, ret): (Vec<FnParam>, Ty) = match (module_key, field) {
+        ("std/random", "seeded") => (vec![required(Ty::Prim(Primitive::Number))], stdlib_named("random", "Rng")),
+        ("std/stream", "ints") => (Vec::new(), stream_of(Ty::Prim(Primitive::Number))),
+        ("std/stream", "bools") => (Vec::new(), stream_of(Ty::Prim(Primitive::Bool))),
+        ("std/stream", "from") => (vec![required(array_ty(prelude, t())?)], stream_of(t())),
+        ("std/test", "property") => (
+            vec![
+                required(Ty::Fn {
+                    params: vec![required(t())],
+                    return_ty: Arc::new(Ty::Prim(Primitive::Bool)),
+                    is_async: false,
+                    type_params: None,
+                }),
+                required(stream_of(t())),
+                optional(Ty::Prim(Primitive::Number)),
+            ],
+            result_ty(prelude, Ty::Prim(Primitive::Void), Ty::Prim(Primitive::String))?,
+        ),
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params,
+        return_ty: Arc::new(ret),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// `std/taint`, as `runtime/std/taint.ts` declares it (G895): a value moves
+/// into a `taint.Tainted<T>` and out through `sanitize`'s cleaner, or is
+/// declared trusted by `trust_unchecked`, and each wrapper is read back by
+/// its own function.
+pub(crate) fn taint_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
+    if module_key != "std/taint" {
+        return None;
+    }
+    let t = || Ty::Param {
+        name: Ident::from("T"),
+        owner: ParamOwner::std_callable(module_key, field),
+    };
+    let wrapped = |name: &str| Ty::App {
+        base: Arc::new(stdlib_named("taint", name)),
+        args: vec![t()],
+    };
+    let (params, ret) = match field {
+        "taint" => (vec![t()], wrapped("Tainted")),
+        "trust_unchecked" => (vec![t()], wrapped("Trusted")),
+        "sanitize" => (
+            vec![
+                wrapped("Tainted"),
+                Ty::Fn {
+                    params: vec![required(t())],
+                    return_ty: Arc::new(t()),
+                    is_async: false,
+                    type_params: None,
+                },
+            ],
+            wrapped("Trusted"),
+        ),
+        "expose" => (vec![wrapped("Trusted")], t()),
+        "reveal_tainted" => (vec![wrapped("Tainted")], t()),
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params: params.into_iter().map(required).collect(),
+        return_ty: Arc::new(ret),
         is_async: false,
         type_params: None,
     })

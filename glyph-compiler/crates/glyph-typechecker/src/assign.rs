@@ -6063,7 +6063,11 @@ impl Assigner<'_> {
                 // variant/binding classifier read it through `scrutinee_ty`,
                 // while hover and every query see the scrutinee as undecided,
                 // since no argument or declaration gave it that type.
-                if matches!(scrutinee_ty, Ty::Unknown) {
+                //
+                // `tsc`'s `any` (a declaration whose body is `extern_ts("any")`,
+                // G864) is read the same way: it may hold any variant, and its
+                // arms are not judged against it (G892).
+                if matches!(scrutinee_ty, Ty::Unknown) || self.is_extern_any(&scrutinee_ty) {
                     if let Some(recovered) = self.recover_union_from_arms(arms) {
                         self.tm.insert_recovered_scrutinee(scrutinee.span(), recovered.clone());
                         scrutinee_ty = recovered;

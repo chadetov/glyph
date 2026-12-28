@@ -33,7 +33,8 @@
 //!
 //! Not judged: a scrutinee the checker does not type, `unknown`, a type
 //! parameter with no bound and a pending value, exactly what E0270 leaves
-//! alone. A `match`
+//! alone, and `tsc`'s `any` (an `extern_ts("any")` type), which may hold any
+//! variant (G892). A `match`
 //! with a refused arm gets no coverage error, so the one mistake is reported
 //! once (record 148).
 
@@ -212,11 +213,16 @@ impl Assigner<'_> {
     /// decided at the top, read through a `Nullable` (D45), and is not a
     /// tagged union. Only the top decides, since no array, record or
     /// primitive is a union whatever its parts are. A type from a module this
-    /// compile cannot read is not judged.
+    /// compile cannot read is not judged, and neither is `tsc`'s `any` (a
+    /// declaration whose body is `extern_ts("any")`, G864), which may hold a
+    /// `Circle` and is read as an undecided value is (G892).
     fn not_a_union(&self, scrutinee: &Ty) -> bool {
         let scrutinee = &self.read_through_bound(scrutinee);
         let inner = self.nullable_inner(scrutinee).unwrap_or_else(|| scrutinee.clone());
         if !matches!(self.imported_type_visibility(&inner), ImportedTypeVisibility::Visible) {
+            return false;
+        }
+        if self.is_extern_any(&inner) {
             return false;
         }
         if self.required_variants(&inner).is_some() {
@@ -483,6 +489,31 @@ mod tests {
         // A head no union in scope declares is the resolver's E0103 alone.
         let unresolved = codes("pub fn f(x: Rec) -> number { return match x { Square(k) => k, else => 1, } }");
         assert!(!unresolved.contains(&"E0274"), "{unresolved:?}");
+    }
+
+    /// G892: `tsc`'s `any` may hold a `Circle`, so a variant head over it is
+    /// not E0274, at the top, through a second name or a `Nullable`, or one
+    /// level down. It is read as an undecided scrutinee is: the arms recover
+    /// the union, so a missing variant is E0200 and the payload is typed.
+    #[test]
+    fn variant_heads_over_tscs_any_are_read_as_undecided() {
+        let decls = "type L2 = Loose\n";
+        for (ty, arms) in [
+            ("Loose", "Circle(k) => k, Empty => 1,"),
+            ("Loose", "Circle(k) => 0, else => 1,"),
+            ("Loose", "Empty => 0, else => 1,"),
+            ("Loose", "Some(k) => 0, None => 1,"),
+            ("L2", "Circle(k) => k, Empty => 1,"),
+            ("Nullable<Loose>", "Circle(k) => 0, else => 1,"),
+            ("Option<Loose>", "Some(Circle(k)) => 0, else => 1,"),
+        ] {
+            let body = format!("{decls}pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            assert_eq!(codes(&body), Vec::<&str>::new(), "{ty} with {arms}");
+        }
+        let missing = codes("pub fn f(x: Loose) -> number { return match x { Circle(k) => k, } }");
+        assert_eq!(missing, ["E0200"]);
+        let typed = codes("pub fn f(x: Loose) -> string { return match x { Circle(k) => k, Empty => \"e\", } }");
+        assert_eq!(typed, ["E0204"]);
     }
 
     /// A bounded type parameter is judged as its bound by the arm rule and by

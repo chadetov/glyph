@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-752 entries, 551 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+753 entries, 552 are fixed, 20 are partly fixed, 21 are decided or resolved, and
 160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -25324,6 +25324,34 @@ and is the owner's to confirm.
   *Reproduced against 0.1.277 (the published package), and against
   0.1.276, 0.1.260, 0.1.250 and 0.1.100: the `Some("a")` and `Ok(true)`
   programs pass full `check`.*
+
+- **G892. [FIXED] A variant arm over `tsc`'s `any` is E0274.** With `type
+  Loose = extern_ts("any")` and `type Shape = Circle(number) | Empty`,
+  `match r { Circle(k) => 0, Empty => 1, }` with `r: Loose` is refused under
+  `check --no-tsc` and full `check`:
+
+  ```
+  [E0274] Error: typecheck: the arm `Circle` can never match a value of type `Loose`, which is not a tagged union
+  ```
+
+  Since G864, `extern_ts("any")` is `tsc`'s `any`, and an `any` may hold a
+  `Circle`, so the message is false. `tsc` accepts the emitted `switch`. A
+  literal arm over `Loose` was already accepted, as over any value the
+  checker does not read. Found while scoping G732.
+
+  *Reproduced against 0.1.277 (the published package) and 0.1.276: the
+  program exits 1 with the E0274 above in both modes, and so do the same
+  arms through `type L2 = Loose`, over `Nullable<Loose>`, with `else`, and
+  `Some(Circle(k))` over `Option<Loose>`.*
+
+  Fixed in 0.1.278. A recognised `any`, through second names and a
+  `Nullable`, is not judged for arms, at the top or one level down. At the
+  top it is read as an undecided scrutinee is: the arms recover the union,
+  so the payload is typed (`Circle(k) => k` binds a `number`), a variant
+  with a record payload binds the whole object, and a missing variant is
+  E0200. A variant head under an `any` payload (`Some(Circle(k))` over
+  `Option<Loose>`) stops at the emitter's E0300, since the payload's
+  storage cannot be decided there.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

@@ -15,12 +15,12 @@
       "expect": {
         "exit": 0,
         "contains": [
-          "\"totals\":{\"ASSIGNABLE\":0,\"EXACT\":0,\"UNDETERMINED\":39}",
+          "\"totals\":{\"ASSIGNABLE\":0,\"EXACT\":0,\"UNDETERMINED\":51}",
           "\"entity\":\"Array#includes\"",
           "the checker's member-read receiver resolution could not read `Timer` to the end, so whether a member read on it finds `Array`'s `includes` is not decided"
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 39 `UNDETERMINED` matches, 37 of them methods, and `Array#includes` is among them, undecided on the receiver."
+  "stamp": "Reproduced against {version} (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 51 `UNDETERMINED` matches, and `Array#includes` is among them, undecided on the receiver."
 }

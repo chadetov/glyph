@@ -1,0 +1,9 @@
+module neg
+
+// A `random.Rng` is an object, so it is not a `string` (G770). Only `tsc`
+// refused this before the type was named.
+import std/random
+
+pub fn label(r: random.Rng) -> string {
+  return r
+}

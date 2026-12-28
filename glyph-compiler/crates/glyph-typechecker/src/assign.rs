@@ -19701,6 +19701,8 @@ pub(crate) const OPAQUE_STDLIB_TYPES: &[(&str, &str)] = &[
     ("http", "Request"),
     ("net", "Server"),
     ("net", "Socket"),
+    ("random", "Rng"),
+    ("stream", "Stream"),
     ("time", "Duration"),
     ("timers", "Timer"),
     ("websocket", "Server"),

@@ -11672,11 +11672,10 @@ impl Assigner<'_> {
                 if interface(&expected) {
                     return None;
                 }
-                match self.prelude_container(&expected) {
-                    // A function is never the null half, so against a
-                    // `Nullable` it is the pairing against the argument.
-                    Some(("Nullable", [inner])) => return self.function_misfit(&found, inner),
-                    _ => {}
+                // A function is never the null half, so against a `Nullable`
+                // it is the pairing against the argument.
+                if let Some(("Nullable", [inner])) = self.prelude_container(&expected) {
+                    return self.function_misfit(&found, inner);
                 }
                 match container(&expected) {
                     Some("Array") => return Some(RecordMisfit::FunctionAgainst("an array")),

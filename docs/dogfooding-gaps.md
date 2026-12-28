@@ -25910,6 +25910,29 @@ and is the owner's to confirm.
   corpus unit `examples/corpus/match_nested_array.glyph` holds one example
   per shape. The probe is deleted.
 
+- **G898. A function value passes where an `Array` is declared.** With
+  `fn one() -> int` and `fn f(xs: Array<int>)`, `f(one)` passes `check
+  --no-tsc`, and so does `task.all_settled(one)`. Full `check` refuses both:
+  `[TS2345] Argument of type '() => number' is not assignable to parameter
+  of type 'number[]'`, and the same against `readonly (() => unknown)[]`.
+  The gap is in the relation, not in a row: a function type is not refused
+  against an `Array`. It is the same family as G843 (a record against an
+  `Array`) and G866 (an `Array` against a record). The other direction has
+  the same hole: an `Array` or a record literal where a `fn() -> int` is
+  declared, and a function value where a declared record or a tagged union
+  is declared, all pass `--no-tsc` and are TS2345 or TS2353 under full
+  `check`. A function value where a `string` is declared is already E0211.
+  The rule: a function value is refused where an `Array`, a record
+  (structural or declared), a tagged union or a primitive is declared, and
+  an `Array` or a record where a function type is declared, E0211 or E0204
+  naming both types. A record whose required fields are all members a
+  function has (`{ length: number }`) follows the record rule G866 uses.
+  Found while building 0.1.284's `std/task` rows.
+
+  *Reproduced against 0.1.284 (the dev build) with the stored probe: both
+  calls exit 0 under `check --no-tsc` and 1 under full `check` with
+  TS2345.*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

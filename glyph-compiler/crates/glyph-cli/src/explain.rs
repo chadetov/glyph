@@ -2048,11 +2048,13 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `tsc` refuses the same arms (TS2678, or TS2559 for a record whose \
             fields are all optional, and TS2339 on the `.tag` read a variant \
             arm compiles to, and on the `.length` read an array arm compiles \
-            to). An array arm over a `string`, a string-literal union, a \
-            record with a `length` field, a function or a `Record` map is not \
-            judged, since `tsc` reads that `.length`. A record with `tag` and `value` fields matched \
-            with variant heads is refused too, though `tsc` accepts its \
-            emitted read. A `Nullable<T>` is judged as `T` or \
+            to). An array arm over a `string`, a string-literal union or a \
+            record with a `length` field is refused too, though `tsc` reads \
+            the `.length` the test compiles to: none of them is an array, and \
+            an empty string would match `[]` at run time (G900). An array arm \
+            over a function or a `Record` map is not judged. A record with \
+            `tag` and `value` fields matched with variant heads is refused \
+            too, though `tsc` accepts its emitted read. A `Nullable<T>` is judged as `T` or \
             null (D45), and a string literal outside a string-literal union \
             stays E0220, with its did-you-mean. A type parameter with a \
             bound is judged as its bound (`\"a\"` over `T: number`). Not \
@@ -3520,7 +3522,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0274",
         phase: "typechecker",
-        meaning: "A `match` arm that can never match the scrutinee, whose type is decided (G729, D9): a literal arm no value of the type is ever equal to, by the rule E0270 applies to `==` (`\"a\"` over a record or an array, `1` over a `string`, `true` over a string-literal union), or a variant head over a scrutinee that is not a tagged union (`Circle(k)` over a record, an array or a primitive), or an array pattern over a scrutinee that is not an array (`[]` over a record without a `length` field, an interface, a tagged union, an `Option`, a `Result`, a `number` or a `bool`, G894). `tsc` refuses the same arms (TS2678, TS2559, and TS2339 on the emitted `.tag` or `.length` read), apart from a variant head over a record that has `tag` and `value` fields, which Glyph alone refuses. An array pattern over a `string`, a string-literal union, a record with a `length` field, a function or a `Record<K, V>` map is not judged, since `tsc` reads the emitted `.length` on each. The same rule judges a pattern inside an arm against the value it is matched against: a payload's pattern (`Circle(\"a\")` over `Circle(number)`, `Some(\"a\")` over `Option<number>`) and a record field's pattern (`{ name: 1, n }` over `name: string`), which `tsc` refuses as TS2678 or TS2367. A `Nullable<T>` is judged as `T` or null (D45). A string literal outside a string-literal union stays E0220. A type parameter with a bound is judged as its bound. An `Array`, `Option`, `Result` or tagged union is judged whatever its element is, and named by its kind. `unknown`, an untyped value, `tsc`'s `any` (a type whose body is `extern_ts(\"any\")`), a type parameter with no bound, a record with an undecided field and `{}` are not judged. Its `next` is the `glyph_symbol` query for the scrutinee's type, when that type is a declaration",
+        meaning: "A `match` arm that can never match the scrutinee, whose type is decided (G729, D9): a literal arm no value of the type is ever equal to, by the rule E0270 applies to `==` (`\"a\"` over a record or an array, `1` over a `string`, `true` over a string-literal union), or a variant head over a scrutinee that is not a tagged union (`Circle(k)` over a record, an array or a primitive), or an array pattern over a scrutinee that is not an array (`[]` over a record, an interface, a tagged union, an `Option`, a `Result`, a `number`, a `bool` or a `string`, G894, G900). `tsc` refuses the same arms (TS2678, TS2559, and TS2339 on the emitted `.tag` or `.length` read), apart from a variant head over a record that has `tag` and `value` fields and an array pattern over a `string`, a string-literal union or a record with a `length` field, which Glyph alone refuses. An array pattern over a function or a `Record<K, V>` map is not judged. The same rule judges a pattern inside an arm against the value it is matched against: a payload's pattern (`Circle(\"a\")` over `Circle(number)`, `Some(\"a\")` over `Option<number>`) and a record field's pattern (`{ name: 1, n }` over `name: string`), which `tsc` refuses as TS2678 or TS2367. A `Nullable<T>` is judged as `T` or null (D45). A string literal outside a string-literal union stays E0220. A type parameter with a bound is judged as its bound. An `Array`, `Option`, `Result` or tagged union is judged whatever its element is, and named by its kind. `unknown`, an untyped value, `tsc`'s `any` (a type whose body is `extern_ts(\"any\")`), a type parameter with no bound, a record with an undecided field and `{}` are not judged. Its `next` is the `glyph_symbol` query for the scrutinee's type, when that type is a declaration",
         fix: "Write arms of the scrutinee's own type, or match the part of the value the arm is about",
     },
     CodeEntry {

@@ -28,11 +28,12 @@
 //! have `tag` and `value` fields, which is refused here alone (class b).
 //!
 //! An array pattern (`[]`, `[a, ...rest]`) is refused when the scrutinee's
-//! type, read through a `Nullable`, is one whose emitted `.length` read
-//! `tsc` refuses (TS2339): a `number`, a `bool`, a `bigint`, a tagged union
-//! and a declared record or interface with no `length` field (G894). A
-//! `string`, a record with a `length` field, a function and a map keep it,
-//! since `tsc` reads their `.length`.
+//! type, read through a `Nullable`, is not an array: a `number`, a `bool`, a
+//! `bigint`, a tagged union and a declared record or interface with no
+//! `length` field, whose emitted `.length` read `tsc` refuses (TS2339,
+//! G894), and a `string` or a record with a `length` field, which `tsc`
+//! accepts because the emitted test reads `.length` (G900, class b). A
+//! function and a map keep it.
 //!
 //! A scrutinee that is one of the body's own bounded type parameters is
 //! judged as its bound, for both rules, as `tsc` judges `case "a"` over a
@@ -420,16 +421,19 @@ impl Assigner<'_> {
         )
     }
 
-    /// Whether an array pattern can never match `scrutinee` (G894): its type,
-    /// read through a `Nullable` (D45) and a type parameter's bound, is one
-    /// whose emitted `.length` read `tsc` refuses (TS2339). That is a
-    /// `number`, an `int`, a `bigint`, a `bool`, a tagged union (the prelude
-    /// `Option` and `Result` among them), and a record or interface the
-    /// program declares, structural or by name, that has no `length` field.
+    /// Whether an array pattern can never match `scrutinee`: its type, read
+    /// through a `Nullable` (D45) and a type parameter's bound, is not an
+    /// array. That is a `number`, an `int`, a `bigint`, a `bool`, a tagged
+    /// union (the prelude `Option` and `Result` among them), and a record or
+    /// interface the program declares, structural or by name, whose emitted
+    /// `.length` read `tsc` refuses (TS2339, G894). A `string`, a
+    /// string-literal union and a record with a `length` field are not arrays
+    /// either (G900): Glyph reads nothing through a value's apparent type, so
+    /// the `.length` the emitted test reads, which `tsc` accepts and which
+    /// lets an empty string match `[]` at run time, is an accident of the
+    /// lowering (class b).
     ///
-    /// Not judged: an array, a `string` and a string-literal union, whose
-    /// `.length` and elements `tsc` reads; a record with a `length` field; a
-    /// `Record<K, V>` map; a function type, which has a `length`; a stdlib
+    /// Not judged: an array; a `Record<K, V>` map; a function type; a stdlib
     /// type; `tsc`'s `any`; a type from a module this compile cannot read; and
     /// every undecided type, `unknown` included (E0265 reads it).
     fn not_an_array(&self, scrutinee: &Ty) -> bool {
@@ -446,7 +450,7 @@ impl Assigner<'_> {
         if let ReceiverRead::Receiver(receiver, _) = self.builtin_receiver_read(&inner) {
             return matches!(
                 receiver,
-                BuiltinReceiver::Number | BuiltinReceiver::BigInt | BuiltinReceiver::Bool
+                BuiltinReceiver::Number | BuiltinReceiver::BigInt | BuiltinReceiver::Bool | BuiltinReceiver::String
             );
         }
         let top = self.expand_transparent(&inner);
@@ -459,10 +463,7 @@ impl Assigner<'_> {
         let shape = self
             .record_shape_of(&inner)
             .or_else(|| self.record_shape_of(&self.canonicalize_aliases(&inner)));
-        match shape {
-            Some(shape) => !shape.fields.iter().any(|f| f.name.as_ref() == "length"),
-            None => false,
-        }
+        shape.is_some()
     }
 
     /// G305 through a `Nullable`: a string literal over `Nullable<U>`, where
@@ -1019,20 +1020,33 @@ mod tests {
         assert_eq!(bound, ["E0274"]);
     }
 
-    /// An array pattern stays accepted where `tsc` reads the emitted
-    /// `.length`: an array, a `string`, a string-literal union, a record with
-    /// a `length` field, a function, a map, and every undecided scrutinee.
+    /// G900: a `string`, a string-literal union and a record with a
+    /// `length` field are not arrays, so an array pattern over one is E0274,
+    /// at the top and one level down. `tsc` accepts each (class b): the
+    /// emitted test reads `.length`.
     #[test]
-    fn array_patterns_where_tsc_reads_a_length_are_not_judged() {
+    fn array_patterns_over_a_string_or_a_length_record_are_refused() {
         let cases = [
-            "Array<number>",
-            "string",
-            "Mode",
-            "{ length: number, }",
-            "fn() -> void",
-            "Record<string, number>",
-            "Loose",
+            ("string", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `string`, which is not an array"),
+            ("Mode", "[a, ...rest] => 0, else => 1,", "the arm `[..]` can never match a value of type `Mode`, which is not an array"),
+            ("{ length: number, }", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `{ length: number }`, which is not an array"),
+            ("Nullable<string>", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Nullable<string>`, which is not an array"),
+            ("Option<string>", "Some([]) => 0, else => 1,", "the pattern `[]` can never match a value of type `string`, which is not an array"),
         ];
+        for (ty, arms, want) in cases {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            let errs = errors_of(&body);
+            let got: Vec<(&str, String)> = errs.iter().map(|e| (e.code(), e.to_string())).collect();
+            assert_eq!(got, vec![("E0274", want.to_string())], "{ty} with {arms}");
+        }
+        assert_eq!(codes("pub fn f<T: string>(x: T) -> number { return match x { [] => 0, else => 1, } }"), ["E0274"]);
+    }
+
+    /// An array pattern stays accepted over an array, a function, a map and
+    /// every undecided scrutinee.
+    #[test]
+    fn array_patterns_over_an_array_or_an_undecided_scrutinee_are_not_judged() {
+        let cases = ["Array<number>", "fn() -> void", "Record<string, number>", "Loose"];
         for ty in cases {
             let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ [] => 0, else => 1, }} }}");
             assert!(!codes(&body).contains(&"E0274"), "{ty}: {:?}", errors_of(&body));

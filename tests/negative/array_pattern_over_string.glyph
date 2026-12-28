@@ -1,0 +1,16 @@
+module neg
+
+// An array arm over a string passed every check, and an empty string
+// matched it at run time through the `.length` the test reads (G900).
+
+fn blank(s: string) -> bool {
+  return match s {
+    [] => true,
+    else => false,
+  }
+}
+
+pub fn main() -> void {
+  let none = ""
+  print("${blank(none)}")
+}

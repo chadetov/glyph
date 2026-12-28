@@ -3788,7 +3788,7 @@ impl TypeError {
                 "A PascalCase arm head names a variant of the scrutinee's own union (D9). This scrutinee is not a tagged union, so the head names nothing it can hold.",
             ),
             TypeError::ImpossibleArm { kind: ImpossibleArmKind::Array, .. } => Some(
-                "An array pattern tests the scrutinee's length and its elements (D9). A value of this type is not an array and has no length, so the arm never runs.",
+                "An array pattern tests an array's length and its elements (D9). A value of this type is not an array, so in Glyph's types the arm can never match. A `string` and a record with a `length` field are not arrays either, although the emitted test would read their `length`.",
             ),
             TypeError::AwaitOutsideAsyncFn { .. } => Some(
                 "A call to an `async fn -> T` is a pending `T` until it is awaited (D51), and `await` only appears inside an async callable.",

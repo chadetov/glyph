@@ -636,13 +636,16 @@
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 case ラベルの重複</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 case ラベルの重複</span><span class="chip code">E0275 決して実行されないアーム</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint">0.1.93 より前の死んだアームと、E0305 のガード</span></summary><div class="body">
         <p>
           <code>Err(e)</code> の隣にある <code>Err(Blank)</code> は「空行は無視し、それ以外のパースエラーはすべて表示する」と読めます。しかし 0.1.93 までは、外側のタグに対する 2 つの <code>case "Err":</code> ラベルにコンパイルされ、最初のラベルがペイロード全体を <code>Blank</code> という名前で束縛していました。すべてのエラーが最初のアームに入り、2 つ目は死んだコードでしたが、何も指摘されませんでした。Glyph は診断を 1 つも出さず、<code>tsc --strict</code> は重複した case ラベルを受け入れます。今は、外側のバリアントが何であってもアームはペイロード自身のタグで分岐し、コンパイラは型チェッカーと同じように名前を読みます。ペイロードのユニオン自身のバリアント一覧で決め、その一覧が手の届かないときだけ名前の形で決めます。同じファイルで宣言したユニオンなら、大文字かどうかはもう関係ありません。別のモジュールからインポートしたユニオンでは、今のところバリアント一覧が手の届かないところにあるので、大文字のバリアントは分岐し、小文字のものはビルドを止めます。
         </p>
         <p>
           止まるのは、switch にガードが入ったからです。同じ <code>case</code> ラベルを書くことになる 2 つのアームは <code>E0305</code> になります。同じタグを 2 回使う変換は、今ではビルドを失敗させます。
+        </p>
+        <p>
+          0.1.280 から、チェッカーは死んだアームを自分で指摘します。上のアームが、あるアームの受け取る値をどの深さでもすべて受け取るとき、そのアームには <code>E0275</code> が付きます。これは警告で、そのアームと、その値を受け取るアームを名指しします: <code>Some(m)</code> の後の <code>Some("x")</code>、あるいはすべてのバリアントにアームがある後の <code>else</code> です。
         </p>
       </div></details>
 

@@ -134,13 +134,15 @@ fn step(z: Zipper, line: string) -> Zipper {
 }
 ```
 
-E0305 duplicate case label
+E0305 duplicate case label E0275 an arm that can never run
 
 **History the dead arm before 0.1.93, and the E0305 guard **
 
 `Err(Blank)` beside `Err(e)` reads as "ignore a blank line, print every other parse error", and until 0.1.93 it compiled to two `case "Err":` labels on the outer tag whose first bound the whole payload under the name `Blank`. Every error took the first arm, the second was dead code, and nothing said so: Glyph reported no diagnostics and `tsc --strict` accepts a duplicate case label. The arm now dispatches on the payload's own tag, whatever the outer variant is, and the compiler reads the name the way the typechecker does: the payload union's own variant list decides, and only when that list is out of reach does the name's shape decide. For a union declared in the same file the capitalization no longer matters. For one imported from another module the variant list is out of reach today, so a capitalized variant dispatches and a lowercase one stops the build.
 
 It stops because the switch is guarded now. Two arms that would write the same `case` label are `E0305`. A lowering that reaches for the same tag twice now fails the build.
+
+Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets `E0275`, a warning that names it and the arm that takes its values: `Some("x")` after `Some(m)`, or an `else` after an arm for every variant.
 
 ## Every import spelling keeps the check
 

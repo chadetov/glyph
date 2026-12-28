@@ -632,13 +632,16 @@
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 rótulo de case duplicado</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 rótulo de case duplicado</span><span class="chip code">E0275 um braço que nunca roda</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">o braço morto antes da 0.1.93, e a proteção do E0305</span></summary><div class="body">
         <p>
           <code>Err(Blank)</code> ao lado de <code>Err(e)</code> se lê como "ignore uma linha em branco, imprima todos os outros erros de parse", e até a 0.1.93 isso compilava para dois rótulos <code>case "Err":</code> na tag externa, e o primeiro ligava o payload inteiro com o nome <code>Blank</code>. Todo erro caía no primeiro braço, o segundo era código morto, e nada avisava: o Glyph não reportava nenhum diagnóstico e o <code>tsc --strict</code> aceita um rótulo de case duplicado. O braço agora despacha pela tag do próprio payload, seja qual for a variante externa, e o compilador lê o nome do mesmo jeito que o verificador de tipos: quem decide é a lista de variantes da própria union do payload, e só quando essa lista está fora de alcance é que o formato do nome decide. Para uma union declarada no mesmo arquivo, a capitalização não importa mais. Para uma importada de outro módulo, a lista de variantes hoje está fora de alcance, então uma variante com maiúscula despacha e uma com minúscula para o build.
         </p>
         <p>
           Ele para porque agora o switch tem uma proteção. Dois braços que escreveriam o mesmo rótulo <code>case</code> são <code>E0305</code>. Uma tradução para TypeScript que usa a mesma tag duas vezes agora falha o build.
+        </p>
+        <p>
+          Desde a 0.1.280 o verificador aponta sozinho um braço morto. Quando os braços acima tomam todo valor que um braço aceita, em qualquer profundidade, ele recebe <code>E0275</code>, um aviso que nomeia o braço e o braço que toma os valores dele: <code>Some("x")</code> depois de <code>Some(m)</code>, ou um <code>else</code> depois de um braço para cada variante.
         </p>
       </div></details>
 

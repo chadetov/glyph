@@ -671,7 +671,7 @@ skipped still shows up as <code>E0200</code> right next to it.
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 duplicate case label</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 duplicate case label</span><span class="chip code">E0275 an arm that can never run</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>History <span class="hint">the dead arm before 0.1.93, and the E0305 guard</span></summary><div class="body">
         <p>
           <code>Err(Blank)</code> beside <code>Err(e)</code> reads as
@@ -693,6 +693,13 @@ skipped still shows up as <code>E0200</code> right next to it.
           It stops because the switch is guarded now. Two arms that would write
 the same <code>case</code> label are <code>E0305</code>. A lowering that
 reaches for the same tag twice now fails the build.
+        </p>
+        <p>
+          Since 0.1.280 the checker names a dead arm itself. When the arms
+          above an arm take every value it matches, at any depth, it gets
+          <code>E0275</code>, a warning that names it and the arm that takes
+          its values: <code>Some("x")</code> after <code>Some(m)</code>, or an
+          <code>else</code> after an arm for every variant.
         </p>
       </div></details>
 

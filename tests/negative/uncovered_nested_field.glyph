@@ -1,0 +1,11 @@
+module neg
+
+type Rec = { code: string, n: int }
+
+// `Some({ code: "a", ... })` is not matched.
+fn pick(o: Option<Rec>) -> int {
+  return match o {
+    Some({ code: "x", n }) => n,
+    None => 0,
+  }
+}

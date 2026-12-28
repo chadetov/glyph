@@ -1,0 +1,9 @@
+module neg
+
+// `Some([_, ...])` is not matched.
+fn pick(o: Option<Array<int>>) -> int {
+  return match o {
+    Some([]) => 0,
+    None => 1,
+  }
+}

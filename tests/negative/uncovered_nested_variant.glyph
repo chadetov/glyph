@@ -1,0 +1,13 @@
+module neg
+
+type Reason =
+  | Blank
+  | Long(int)
+
+// `Err(Blank)` is not matched.
+fn pick(r: Result<int, Reason>) -> int {
+  return match r {
+    Ok(v) => v,
+    Err(Long(n)) => n,
+  }
+}

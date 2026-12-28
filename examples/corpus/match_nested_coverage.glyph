@@ -1,0 +1,127 @@
+// A match the checker accepts covers every value at every depth. Each
+// function below covers one nested shape completely without an `else`, and
+// the examples feed it the values a nested pattern decides between.
+module match_nested_coverage
+
+type Mode = "r" | "w" | "x"
+
+type Shape =
+  | Circle(number)
+  | Square(number)
+  | Empty
+
+type Reason =
+  | Blank
+  | Long(int)
+  | Bad(string)
+
+type Box = { k: Shape, s: string }
+
+type Flag = { on: bool, n: int }
+
+// A literal under a payload, closed by an arm that takes the payload.
+@example lit(Some("a")) == 0
+@example lit(Some("b")) == 1
+@example lit(None) == 2
+fn lit(o: Option<string>) -> int {
+  return match o {
+    Some("a") => 0,
+    Some(_) => 1,
+    None => 2,
+  }
+}
+
+// Both booleans under a payload.
+@example flag(Ok(true)) == 0
+@example flag(Ok(false)) == 1
+@example flag(Err("e")) == 2
+fn flag(r: Result<bool, string>) -> int {
+  return match r {
+    Ok(true) => 0,
+    Ok(false) => 1,
+    Err(_) => 2,
+  }
+}
+
+// Every variant of the payload's union.
+@example reason(Ok(5)) == 5
+@example reason(Err(Blank)) == 0
+@example reason(Err(Long(3))) == 3
+@example reason(Err(Bad("x"))) == 1
+fn reason(r: Result<int, Reason>) -> int {
+  return match r {
+    Ok(v) => v,
+    Err(Blank) => 0,
+    Err(Long(n)) => n,
+    Err(Bad(_)) => 1,
+  }
+}
+
+// Every value of a string-literal union under a payload.
+@example mode(Some("r")) == 0
+@example mode(Some("w")) == 1
+@example mode(Some("x")) == 2
+@example mode(None) == 3
+fn mode(o: Option<Mode>) -> int {
+  return match o {
+    Some("r") => 0,
+    Some("w") => 1,
+    Some("x") => 2,
+    None => 3,
+  }
+}
+
+// Two levels down, closed at the second level by a binding.
+@example two(Some(Some(1))) == 0
+@example two(Some(Some(7))) == 7
+@example two(Some(None)) == 1
+@example two(None) == 2
+fn two(o: Option<Option<int>>) -> int {
+  return match o {
+    Some(Some(1)) => 0,
+    Some(Some(n)) => n,
+    Some(None) => 1,
+    None => 2,
+  }
+}
+
+// Field patterns under a payload, covering the record field by field.
+@example boxed(Some({ k: Circle(1), s: "a" })) == 0
+@example boxed(Some({ k: Square(1), s: "a" })) == 1
+@example boxed(Some({ k: Empty, s: "a" })) == 2
+@example boxed(Some({ k: Empty, s: "b" })) == 3
+@example boxed(None) == 4
+fn boxed(o: Option<Box>) -> int {
+  return match o {
+    Some({ k: Circle(_), s }) => 0,
+    Some({ k: Square(_), s }) => 1,
+    Some({ k: Empty, s: "a" }) => 2,
+    Some({ k: Empty, s }) => 3,
+    None => 4,
+  }
+}
+
+// Field patterns at the top, covering the record field by field.
+@example flagged(true, 2) == 2
+@example flagged(false, 2) == 0
+fn flagged(on: bool, n: int) -> int {
+  let f: Flag = { on: on, n: n }
+  return match f {
+    { on: true, n } => n,
+    { on: false, n: _ } => 0,
+  }
+}
+
+// Variant heads inside array patterns, covering every length and element.
+@example shapes([]) == 0
+@example shapes([Circle(1)]) == 1
+@example shapes([Square(1), Empty]) == 2
+@example shapes([Empty]) == 3
+fn shapes(xs: Array<Shape>) -> int {
+  return match xs {
+    [] => 0,
+    [Circle(_), ...rest] => 1,
+    [Square(_), ...rest] => 2,
+    [Empty, ...rest] => 3,
+  }
+}

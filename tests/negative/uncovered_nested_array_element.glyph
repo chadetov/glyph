@@ -1,0 +1,13 @@
+module neg
+
+type Shape =
+  | Circle(number)
+  | Empty
+
+// `[Empty]` is not matched.
+fn pick(xs: Array<Shape>) -> int {
+  return match xs {
+    [] => 0,
+    [Circle(_), ...rest] => 1,
+  }
+}

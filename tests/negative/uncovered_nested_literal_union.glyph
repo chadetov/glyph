@@ -1,0 +1,12 @@
+module neg
+
+type Mode = "r" | "w" | "x"
+
+// `Some("x")` is not matched.
+fn pick(o: Option<Mode>) -> int {
+  return match o {
+    Some("r") => 0,
+    Some("w") => 1,
+    None => 2,
+  }
+}

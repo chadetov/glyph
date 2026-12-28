@@ -16382,11 +16382,12 @@ fn an_imported_generic_union_is_exhaustiveness_checked() {
     );
 }
 
-/// A match whose arms can all fail, over a scrutinee with no variant set to
-/// reason about. There is no tag to count, but there is nothing to guarantee
-/// the match produces a value either, and the emitted chain throws. The
-/// compiler has to say so: a construct that compiles clean and throws is the
-/// one thing the first pillar rules out.
+/// A match whose arms can all fail, over a record. There is no tag to count,
+/// but there is nothing to guarantee the match produces a value either, and
+/// the emitted chain throws. The compiler has to say so: a construct that
+/// compiles clean and throws is the one thing the first pillar rules out. The
+/// record is judged field by field (G891), so the gap is named at `x`, where
+/// no arm takes the other numbers.
 #[test]
 fn a_record_match_whose_arms_can_all_fail_is_non_exhaustive() {
     let root = unique_tmp("recordexh");
@@ -16412,7 +16413,7 @@ fn main() {
     let report = build_project_inner(&src, &root.join("dist"), false).expect("build ok");
     let text = format!("{:?}", report.diagnostics);
     assert!(
-        text.contains("E0226"),
+        text.contains("E0218") && text.contains("field `x`: no arm takes the other numbers"),
         "a match with only refutable arms and no catch-all must be reported: {text}"
     );
 }

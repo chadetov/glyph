@@ -10144,16 +10144,11 @@ land here until they're assigned a release.
   is parked here: either `get`/`post` grow a required deadline the way
   `tls.connect` did, breaking the two most-used functions in the stdlib, or
   `request` stops reading 0 as permission and `fetch_of` carries a real default.
-- **Exhaustiveness over a product of record fields.** An object pattern's field
-  takes a pattern as of 0.1.90 (G137), and a field that tests a value makes the
-  arm refutable, so it no longer covers the variant it sits under. That is the
-  safe reading and the one the checker can prove, but it asks for a catch-all
-  where a reader can see there is nothing left: `Node({ color: Red, .. })` and
-  `Node({ color: Black, .. })` between them cover `Node`, and E0200 still fires.
-  Proving it needs usefulness over a product of fields (a decision tree, in the
-  Maranget sense) rather than a set of tags. It accepts strictly more programs
-  and rejects none that compile today, so it can land whenever the checker is
-  being worked on rather than blocking anything.
+- **Exhaustiveness over a product of record fields.** *Landed in 0.1.279 with
+  G891.* The usefulness algorithm over the arms judges a record field by field,
+  so `Node({ color: Red, .. })` and `Node({ color: Black, .. })` between them
+  cover `Node`. An optional field, or a type the checker does not read, keeps
+  the old reading: an arm that tests it covers nothing on its own.
 - **`is_constructor_shaped` exists three times.** D9's capitalization rule is
   the hinge every pattern decision turns on, and it is copied into
   `glyph-parser/src/pat.rs`, `glyph-resolver/src/resolve.rs` and

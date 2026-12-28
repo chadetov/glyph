@@ -4,9 +4,9 @@ module app
 // field's value. A field that tests a value can fail, which means the arm runs
 // only for the payloads whose fields match and so does not cover `Full` on its
 // own. The match is non-exhaustive until a second `Full` arm or an `else` takes
-// the rest. The checker proves coverage over a set of tags, not over a product
-// of record fields, so it does not conclude that a `Black` arm and a `Red` arm
-// between them exhaust `Full`.
+// the rest. Coverage is judged field by field, so a `Red` arm beside the
+// `Black` one would exhaust `Full`; with only `Black`, `Full({ color: Red,
+// ... })` is not matched.
 type Color = | Red | Black
 
 type Box =

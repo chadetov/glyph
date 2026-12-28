@@ -1,7 +1,7 @@
 ---
 title: Ajanlar ve araç geliştiriciler için · Glyph
 description: Bir ajan Glyph ile nasıl çalışır: on sekiz araçlı bir MCP sunucusu, her düzenlemeden sonra çalıştırılacak bir kontrol ve kırmızı bir build'i onarmak için glyph check --agent.
-source_hash: 195538e34854a398
+source_hash: 9c637721a92ed026
 next_steps: |
   Her parça ayrıntılı olarak
   Buradan başlayın | /mcp/ | agents | MCP sunucusu | Kurulum, argümanlarıyla birlikte on sekiz araç, <code>glyph query</code> fiilleri ve sunucunun henüz yapmadıkları. | Sunucuyu kurun
@@ -241,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Dili çevrimdışı okumak</h2>
         <p>
-          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, hataların çoğuna yol açan kurallar ve sık görülen on hata. 6 KB'nin altındadır, çünkü harness'lar onu her turda ajanın bağlamına koyar; araçları da kendi şemalarına bırakır. <code>glyph llms --topic language</code> tek sayfada dildir; yeni kod yazmadan önce okunur. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 106 diagnostic kodu, 25 prelude ismi, 371 export içeren 42 stdlib modülü, 85 dil kararı ve on sekiz araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
+          <code>glyph llms</code> temel rehberi yazdırır: nasıl çalışılacağı, hataların çoğuna yol açan kurallar ve sık görülen on hata. 6 KB'nin altındadır, çünkü harness'lar onu her turda ajanın bağlamına koyar; araçları da kendi şemalarına bırakır. <code>glyph llms --topic language</code> tek sayfada dildir; yeni kod yazmadan önce okunur. Tam referans <code>glyph llms --full</code>'dur; bu sitedeki <code>/llms.txt</code> de aynı belgedir. Kendi başlıklarına göre konulara bölünmüştür: <code>glyph llms --list-topics</code> konuları listeler, <code>glyph llms --topic std/array</code> birini yazdırır ve MCP sunucusu her birini <code>glyph://guide/&lt;topic&gt;</code> adresinde bir resource olarak sunar. <code>glyph llms --json</code>, derleyicinin kendi tablolarından okunan aynı bilgiyi veri olarak verir: 107 diagnostic kodu, 25 prelude ismi, 371 export içeren 42 stdlib modülü, 85 dil kararı ve on sekiz araç. <code>glyph llms --negative</code>, 0.1.229'da 172 hatalı program ve her birinin tetiklediği kodu döndürür; programlar siz istediğinizde derlenir. <code>scripts/check_llms_sync.py</code>, referanstaki diagnostic ve ayrılmış kelime tabloları derleyicinin kendi tablolarından saptığında başarısız olur.
         </p>
       </div>
 

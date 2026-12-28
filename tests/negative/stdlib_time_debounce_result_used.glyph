@@ -1,0 +1,15 @@
+module neg
+
+// A debounced function runs its argument later and returns nothing, so
+// reading a value from its call reached only `tsc`.
+import std/time
+
+fn five() -> int {
+  return 5
+}
+
+pub fn main() -> void {
+  let later = time.debounce(time.Duration.ms(10), five)
+  let x: int = later()
+  print("${x}")
+}

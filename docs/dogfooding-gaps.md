@@ -25872,13 +25872,18 @@ and is the owner's to confirm.
 
   In 0.1.285 `time.debounce` gets a row, as record 391 ruled:
   `fn<F>(Duration, F) -> F`, where `F` takes only a function. Any function
-  is accepted, of any arity, either kind and any return, and the result has
-  exactly its type, so the debounced function is called with the wrapped
-  function's own arguments. Anything else is E0211 "expected `a function`".
+  is accepted, of any arity, either kind and any return. Anything else is
+  E0211 "expected `a function`". A follow-up in the same release, record
+  392, makes the result exact: it has the argument's parameters with its
+  return replaced by a sync `void`, as the runtime's debounced function
+  returns nothing, so `let x: int = g()` on a debounced `g` is E0204 as full
+  `check` refuses it. The row is published as `fn(time.Duration, F) -> F
+  with return void`.
   The position is listed in `FUNCTION_VALUE_PARAMS` in `stdlib.rs` and
   `stdlib_loose.FUNCTION_VALUE`, and tests hold both to this one function.
   The gate reads `F` as the runtime's variadic generic, `f: (...args: A) =>
-  void`, so `time.debounce` is off the allowlist (1 remains).
+  void`, and the result as `(...args: A) => void`, so `time.debounce` is off
+  the allowlist (1 remains).
 
   Fixed in 0.1.285 with `schema.schema`, as record 391 ruled. Its second
   parameter is a TypeScript type predicate (`value is T`), which no Glyph

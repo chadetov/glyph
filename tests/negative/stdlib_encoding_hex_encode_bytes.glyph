@@ -1,0 +1,10 @@
+module neg
+
+// `encoding.hex_encode` takes text. `bytes.Bytes` has its own `to_hex`, and
+// the checker had no row for this one, so the bytes reached only `tsc`.
+import std/bytes
+import std/encoding
+
+pub fn main() -> void {
+  print(encoding.hex_encode(bytes.from_text("abc")))
+}

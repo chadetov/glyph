@@ -96,7 +96,7 @@ export function format_percent(locale: string, value: number): string {
  * A list joined the way the locale joins one: `"a, b, and c"` in en,
  * `"a, b i c"` in pl. Not `join(", ")`, which is wrong in most languages.
  */
-export function format_list(locale: string, items: Array<string>): string {
+export function format_list(locale: string, items: ReadonlyArray<string>): string {
   return new Intl.ListFormat(locale).format(items);
 }
 
@@ -145,7 +145,7 @@ export function compare(locale: string, a: string, b: string): number {
  * A fallback chain is the caller's to define, but knowing whether `"pl-PL"`
  * resolves to `pl-PL`, to `pl`, or to nothing is what decides it.
  */
-export function best_locale(requested: Array<string>): string {
+export function best_locale(requested: ReadonlyArray<string>): string {
   const supported = Intl.NumberFormat.supportedLocalesOf(requested);
   return supported.length > 0 ? supported[0] : "";
 }

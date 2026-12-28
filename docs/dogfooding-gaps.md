@@ -25780,6 +25780,19 @@ and is the owner's to confirm.
   Promise<R>`, so `http.listen` is off the allowlist (73 remain, all batch
   c).
 
+  Batch c starts in 0.1.283 with `std/bytes`, `std/crypto`,
+  `std/encoding`, `std/intl` and `std/log`, and their 58 entries are off
+  the list (15 remain). Every function in the five modules has a row
+  (`crypto.random_uuid`, which takes nothing, among them), each taking the
+  `string`, `number`, `bytes.Bytes` or `Array` the runtime declares;
+  `bytes.slice`'s end may be left out, `intl.relative_time`'s unit and
+  `log.with_fields`'s level are the runtime's literal unions, and the
+  fields are a `Record<string, unknown>`. `intl.format_list` and
+  `intl.best_locale` take a `ReadonlyArray<string>` in the runtime now, as
+  every other stdlib array parameter does. Every new row agrees with the
+  runtime in both directions, and each call `tsc` refuses in these shapes
+  is now E0211 under `--no-tsc`.
+
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
   Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:

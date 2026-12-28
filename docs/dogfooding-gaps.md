@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-753 entries, 552 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+753 entries, 553 are fixed, 19 are partly fixed, 21 are decided or resolved, and
 160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -26657,7 +26657,7 @@ and is the owner's to confirm.
   Glyph's own. No program in the corpus, the 32 apps or the ledger
   application used one.
 
-- **G732. [HALF FIXED] A variant arm over an `unknown` scrutinee is not refused.**
+- **G732. [FIXED] A variant arm over an `unknown` scrutinee is not refused.**
   `match U { Circle(k) => .., Empty => .. }` with `const U: unknown` passes
   `check --no-tsc`; the emitted switch reads `.tag` off an `unknown`, and
   `tsc` refuses it (TS18046 "'__m0' is of type 'unknown'"). G381's family.
@@ -26713,6 +26713,26 @@ and is the owner's to confirm.
   G732, G876), the first release after 0.1.271.
 
   *Reproduced against 0.1.269 (the stored probe): seed 1 program 5255 passes `check --no-tsc` with hover `unknown` on the call, and full `check` refuses it with TS18046 "'__m0' is of type 'unknown'"; it reproduces with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  *Reproduced against 0.1.277 (the published package): the six seed 236
+  rows (682, 1117, 1917, 2659, 3123, 4092) pass `check --no-tsc` with hover
+  `unknown` on the call, and full `check` refuses each with TS18046.*
+
+  Fixed in 0.1.278. A variant head (bare, with a payload, qualified, and
+  `Some`, `None`, `Ok`, `Err`) or an array pattern over the declared
+  `unknown` is E0265, read through second names (D46) and a `Nullable`
+  (D45): "`U` is `unknown`, so the arm `Circle` and 1 more cannot test it".
+  The same holds where a payload or a field is declared `unknown`: "the
+  payload of `Some` is `unknown`, so the pattern `Circle` cannot test it".
+  A match gets one E0265, at the first such arm, and no coverage error
+  beside it. A literal arm, an `is` arm, a binding and `else` are accepted,
+  as `tsc` accepts them, and a value the checker has no type for is not
+  judged. The six rows leave the fuzz known table and agree-refuse; the
+  probe (seed 1 program 5255) agree-refuses and is deleted, and so do seed
+  1's 17802, 19238 and 30797, which name G739 beside it. A variant head
+  nested over an `unknown` payload or field (`{ f: Circle(k) }`, `H([])`,
+  `Some(Circle(k))`) was the emitter's E0300 and is E0265 now. D9 and D65
+  say so.
 
 - **G733. [FIXED] An async lambda refused under D40 still binds its type parameter
   as `void`.** With `fn g<T>(p0: Box<T>, p1: fn() -> T) -> T`, `g({ v: U, },

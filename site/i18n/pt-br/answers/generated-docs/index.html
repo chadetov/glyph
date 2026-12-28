@@ -1,7 +1,7 @@
 ---
 title: A documentação que meu agente lê é gerada? · Glyph
 description: O glyph llms --json emite os diagnósticos, o prelude, as assinaturas da stdlib e as decisões da linguagem a partir das tabelas do próprio compilador, então não podem ficar defasados.
-source_hash: de6d6f24acc600c6
+source_hash: 4dc4737455dc43f1
 prev: /answers/repair-protocol/ | &larr; Anterior | Quando o build falha, o compilador diz ao meu agente como consertar?
 next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente importe a biblioteca crua quando temos um wrapper para ela?
 ---
@@ -95,8 +95,8 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 300, "partially_modeled": 12,
-"unmodeled": 59</pre>
+"modeled": 305, "partially_modeled": 12,
+"unmodeled": 54</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" e "decisions"</span>
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">como os exports se dividem</span></summary><div class="body">
         <p>
-          Os exports se dividem em três grupos: 300 assinaturas são modeladas em todas as posições, 12 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 59 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa.
+          Os exports se dividem em três grupos: 305 assinaturas são modeladas em todas as posições, 12 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 54 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">por que <code>duplicate_numbers</code> existe</span></summary><div class="body">
@@ -228,12 +228,12 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Na 0.1.229, 32 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 dos 371 exports da stdlib voltam sem assinatura</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">54 dos 371 exports da stdlib voltam sem assinatura</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>59 dos 371 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/task::all</code> ou <code>std/time::debounce</code> responde <code>kind: null</code> com esse motivo.</p>
+                <p>54 dos 371 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/schema::schema</code> ou <code>std/time::debounce</code> responde <code>kind: null</code> com esse motivo.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dos 312 que têm assinatura, 12 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dos 317 que têm assinatura, 12 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O documento é um snapshot que você baixa. Não há camada de busca, embeddings nem interface de chat sobre ele.</span></span></li>
           </ul>
         </section>

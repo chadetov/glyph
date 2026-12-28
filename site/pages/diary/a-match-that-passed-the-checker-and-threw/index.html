@@ -1,0 +1,522 @@
+---
+title: Why a match that passed the checker could still throw · Glyph
+description: A Glyph match the checker accepted could throw at run time on a nested value. How Glyph now proves a match covers every value at every depth.
+layout: article
+nav: diary
+date: 2026-12-28
+covers: 0.1.278, 0.1.279, 0.1.280, 0.1.281
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.279/ | file | The 0.1.279 release notes | Coverage at every depth and the breaking-change measurement.
+  /releases/0.1.281/ | file | The 0.1.281 release notes | E0305 from the checker and where the line between error and warning sits.
+  /diary/match-arms-that-can-never-match/ | file | Match arms that can never match | The rule for an arm that tests a value its scrutinee never holds.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why a <code>match</code> that passed the checker could still throw</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. A
+        <code>match</code> the checker accepts is supposed to give every value an arm. Until
+        0.1.279 that held only at the top of the value. A literal one level down, such as
+        <code>Some("a")</code>, was counted as if it covered the whole payload, so the program
+        passed every check and threw when a <code>Some("b")</code> arrived. This post covers what
+        TypeScript checks, the two bugs, the algorithm we picked, the one we turned down, what it
+        cost and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">What TypeScript does</h2>
+        <p>
+          In TypeScript you get exhaustiveness from a <code>switch</code> on a discriminant and a
+          <code>never</code> check in the <code>default</code>. That proves one thing: every tag at
+          that level has a <code>case</code>. It proves it again only where you write another
+          <code>switch</code> and another <code>never</code>. A string or a number under a tag
+          has no list of values to check against, so you test it by hand and end the branch with
+          a <code>throw</code>. The compiler is satisfied by the <code>throw</code>.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">nested.ts</span>
+<pre>type Option&lt;T&gt; = { tag: "Some"; value: T } | { tag: "None" }
+
+function describe(o: Option&lt;Option&lt;string&gt;&gt;): string {
+  switch (o.tag) {
+    case "Some":
+      switch (o.value.tag) {
+        case "Some":
+          if (o.value.value === "a") return "a"
+          throw new Error("non-exhaustive match")
+        case "None":
+          return "empty"
+        default: {
+          const unreachable: never = o.value
+          return unreachable
+        }
+      }
+    case "None":
+      return "none"
+    default: {
+      const unreachable: never = o
+      return unreachable
+    }
+  }
+}
+
+console.log(describe({ tag: "Some", value: { tag: "Some", value: "b" } }))</pre>
+      </div>
+      <div class="detail">
+        <p>
+          <code>tsc --strict --noEmit nested.ts</code> prints nothing and exits 0. Run it, and the
+          <code>throw</code> on line 9 fires for <code>"b"</code>, exit 1. Both <code>never</code>
+          checks did their job. Neither one was about the string.
+        </p>
+
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          In Glyph you write a <code>match</code>. It lists patterns at any depth, and
+          the compiler writes the TypeScript above for you, <code>throw</code> included. The
+          checker's job is to make sure that <code>throw</code> can never run. Two bugs broke that.
+        </p>
+        <p>
+          The first was in the code generator. Here is a <code>match</code> with an
+          <code>else</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fall.glyph</span>
+<pre>module main
+
+import std/io
+
+fn pick(o: Option&lt;string&gt;) -&gt; string {
+  return match o {
+    Some("a") =&gt; "first",
+    else =&gt; "other",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(pick(Some("b")))
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.277, glyph check, then glyph run (first line)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+Error: non-exhaustive match</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.278, glyph run</span>
+<pre>other</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The checker was right: <code>else</code> takes everything. The emitter grouped the arms
+          by outer tag and sent the payload of <code>Some</code> to an inner <code>switch</code>,
+          whose <code>default</code> threw. That inner <code>switch</code> had no way to reach the
+          <code>else</code> further down. Every published release from 0.1.34 to 0.1.277 compiled
+          this program and threw. 0.1.278 (G890) keeps the grouped <code>switch</code> where it is
+          faithful and lowers any other arm list to a chain of tests in source order, the order
+          D9 says a <code>match</code> runs in. It throws only when no arm is left.
+        </p>
+        <p>
+          A test written for that fix found the second bug. It generates every arm list the
+          checker accepts over seven small types, runs each on every value, and asks which arm a
+          source-order reading picks. Some values had no arm at all, and the checker had said
+          nothing:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">nested.glyph</span>
+<pre data-check="expect-error E0218">module main
+
+import std/io
+
+fn describe(o: Option&lt;Option&lt;string&gt;&gt;) -&gt; string {
+  return match o {
+    Some(Some("a")) =&gt; "a",
+    Some(None) =&gt; "empty",
+    None =&gt; "none",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(describe(Some(Some("b"))))
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.278, glyph check, then glyph run (first line)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+Error: non-exhaustive match</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.279, glyph check --no-tsc (exit 1)</span>
+<pre>[E0218] Error: typecheck: non-exhaustive match on `Option&lt;Option&lt;string&gt;&gt;`: the payload of `Some` of the payload of `Some`: no arm takes the other strings; `Some(Some("b"))` is not matched
+    ╭─[ main:6:10 ]
+    │
+  6 │ ╭─▶   return match o {
+    ┆ ┆   
+ 10 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `Option&lt;Option&lt;string&gt;&gt;`: the payload of `Some` of the payload of `Some`: no arm takes the other strings; `Some(Some("b"))` is not matched
+    │     
+    │     Help: Add an arm that takes `Some(Some("b"))`, or write a catch-all (`_` or a binding) at that position so one arm takes every value there.
+    │     
+    │     Note: `number` and `string` are unbounded, so literal arms can never cover every value; the emitted `switch` `default` throws at runtime.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0218 (or run `glyph --explain E0218`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The checker counted variants at the top. Its recursion into a payload followed variant
+          heads and nothing else, so <code>Some("a")</code> under <code>Some</code> counted as
+          covering every string. <code>tsc</code> accepted the emitted code for the reason
+          <code>nested.ts</code> passes: the inner dispatch ends in a <code>throw</code>.
+        </p>
+        <p>
+          The same checker made the opposite mistake on records. It proved coverage over a set of
+          tags, never over a combination of fields, so an arm that tested a field covered nothing
+          by itself. This match covers every <code>Flag</code>, and it was refused:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">flag.glyph</span>
+<pre>module main
+
+import std/io
+
+type Flag = { on: bool, n: string }
+
+fn read(f: Flag) -&gt; string {
+  return match f {
+    { on: true, n } =&gt; n,
+    { on: false, n: _ } =&gt; "off",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(read({ on: true, n: "three", }))
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.278, glyph check --no-tsc (exit 1)</span>
+<pre>[E0226] Error: typecheck: non-exhaustive match: every arm can fail and no arm is a catch-all
+    ╭─[ main:8:10 ]
+    │
+  8 │ ╭─▶   return match f {
+    ┆ ┆   
+ 11 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match: every arm can fail and no arm is a catch-all
+    │     
+    │     Help: Add an `else` arm, or an arm whose pattern always matches. A field pattern that tests a value can fail, so an arm carrying one covers nothing by itself.
+    │     
+    │     Note: Coverage is proved over a set of tags, not over a product of fields (D44), so two field tests are never read as leaving nothing between them.
+    │           docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0226 (or run `glyph --explain E0226`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.279, glyph run</span>
+<pre>three</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">The options</h2>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Keep coverage at the top</td><td>The emitted <code>default</code> throws for anything the arms miss</td><td>A green build that throws at run time, and correct record matches stay refused</td></tr>
+              <tr><td>A recursive check per payload</td><td>Check each payload, and each field, on its own, the way the top level is checked</td><td>Cannot see coverage that is spread across fields</td></tr>
+              <tr><td>The usefulness algorithm</td><td>Read all the arms together as a matrix and ask whether any value gets past every row</td><td>One new algorithm, and every gap message rewritten to name a path and a value</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first row was what we had, with the run-time throw as the safety net. A throw at
+          run time behind a green build is what the checker is there to prevent, so it was out.
+        </p>
+        <p>
+          The second row is the smaller change, because it extends the checker that was already
+          there. We turned it down because a field checked on its own does not know what the
+          other fields hold. Look at this match:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pair.glyph</span>
+<pre data-check="expect-error E0209">module main
+
+import std/io
+
+type Pair = { a: bool, b: bool }
+
+fn same(p: Pair) -&gt; string {
+  return match p {
+    { a: true, b: true } =&gt; "both",
+    { a: false, b: false } =&gt; "neither",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(same({ a: true, b: false, }))
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Field <code>a</code> has an arm for <code>true</code> and one for <code>false</code>.
+          So does field <code>b</code>. A check that reads each field alone accepts the match,
+          and <code>{ a: true, b: false }</code> reaches the <code>throw</code>. To avoid that, a
+          per-field check has to refuse any arm that tests a field, which is what 0.1.278 did,
+          and that refuses <code>flag.glyph</code>. Either way it is wrong in one direction.
+          0.1.278 shows both: it passed <code>nested.glyph</code> and refused
+          <code>flag.glyph</code>.
+        </p>
+        <p>
+          The usefulness algorithm, from Luc Maranget's work on compiling pattern matching, reads
+          the fields together. Each arm is a row and each field a column. The question for the
+          whole match is whether some value matches no row. Each column takes its possible
+          values from its type: the variants of a union, <code>true</code> and
+          <code>false</code>, the values of a string-literal union, array lengths. A
+          <code>string</code> or a <code>number</code> has no end, so only a catch-all covers it.
+          When the answer is yes, the algorithm hands back the value, which goes in the message.
+        </p>
+
+        <h2 class="block-label">What Glyph checks now</h2>
+        <p>
+          Since 0.1.279 (G891), coverage is that algorithm at every depth. A gap below the top
+          gets the code the top level gives the same kind of gap: E0200 for a missing variant,
+          E0209 for a <code>bool</code>, E0218 for literals, E0208 for an array length. The
+          message names the path and a value no arm takes:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">pair.glyph, 0.1.281, glyph check --no-tsc (exit 1)</span>
+<pre>[E0209] Error: typecheck: non-exhaustive match on `bool`: `false` not covered in field `b`; `{ a: true, b: false }` is not matched
+    ╭─[ main:8:10 ]
+    │
+  8 │ ╭─▶   return match p {
+    ┆ ┆   
+ 11 │ ├─▶   }
+    │ │         
+    │ ╰───────── non-exhaustive match on `bool`: `false` not covered in field `b`; `{ a: true, b: false }` is not matched
+    │     
+    │     Help: Add an arm that takes `{ a: true, b: false }`, or write a catch-all (`_` or a binding) at that position so one arm takes every value there.
+    │     
+    │     Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0209 (or run `glyph --explain E0209`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A record is one constructor with a column per field, so arms that cover it between them
+          pass (D44 was amended to say so). A catch-all at any depth closes the cases under it,
+          so adding <code>Some(_)</code> fixes <code>nested.glyph</code>.
+        </p>
+        <p>
+          The same matrix answers a second question. For each arm, does any value get past the
+          arms above it? If none does, the arm can never run. 0.1.280 reports such an arm as the
+          warning E0275, and 0.1.281 splits it by D9's rule: an arm that one earlier arm covers
+          on its own is an error, E0305, and an arm that only several arms cover together stays a
+          warning.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">dead.glyph</span>
+<pre data-check="expect-error E0305">module main
+
+import std/io
+
+fn label(o: Option&lt;string&gt;) -&gt; string {
+  return match o {
+    Some(m) =&gt; "some",
+    Some("x") =&gt; "x",
+    None =&gt; "none",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(label(Some("x")))
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.281, glyph check --no-tsc (exit 1)</span>
+<pre>[E0305] Error: typecheck: the arm `Some("x")` can never be reached: `Some(m)` on line 7 already matches every value it would
+   ╭─[ main:8:5 ]
+   │
+ 8 │     Some("x") =&gt; "x",
+   │     ────┬────  
+   │         ╰────── the arm `Some("x")` can never be reached: `Some(m)` on line 7 already matches every value it would
+   │ 
+   │ Help: Delete the arm, or give the two arms patterns that test different values. If this arm was meant to run first, move it above the arm that takes its values.
+   │ 
+   │ Note: `match` takes the first arm in source order that matches (D9). An arm one earlier arm already matches is refused; one that only several earlier arms cover together is the warning E0275.
+   │       next: `glyph query variants --path src/main.glyph --name Option` lists every `match` over `Option` and the variants each one names
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0305 (or run `glyph --explain E0305`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          This program has a short history. 0.1.277 refused it too, from the code generator, as
+          E0305 "an earlier arm already matches <code>Some</code>": two arms on one tag would
+          have written two identical <code>case</code> labels. When 0.1.278 moved such matches to
+          the source-order chain, the clash went away, and the dead arm passed with no word. On
+          0.1.278 and 0.1.279 it builds and prints <code>some</code>. 0.1.280 warned. 0.1.281
+          refuses it again, this time from the checker, which can name both arms. The emitter
+          keeps its own check behind it.
+        </p>
+        <p>
+          The line between error and warning follows what the mistake is. One arm covering
+          another is local: the later arm was written too low, or the earlier one too wide. An
+          <code>else</code> after an arm for every case is a fact about the whole match, and it
+          is often written on purpose:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">several.glyph</span>
+<pre>module main
+
+import std/io
+
+type Mode = "r" | "w"
+
+fn code(o: Option&lt;Mode&gt;) -&gt; string {
+  return match o {
+    Some("r") =&gt; "read",
+    Some("w") =&gt; "write",
+    None =&gt; "none",
+    else =&gt; "other",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(code(Some("w")))
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.281, glyph check --no-tsc (exit 0)</span>
+<pre>[E0275] Warning: typecheck: the arm `else` can never run: the arms above it match every value it would
+    ╭─[ main:12:5 ]
+    │
+ 12 │     else =&gt; "other",
+    │     ──┬─  
+    │       ╰─── the arm `else` can never run: the arms above it match every value it would
+    │ 
+    │ Help: Delete the arm. If it was meant to run, move it above the arm that takes its values.
+    │ 
+    │ Note: `match` takes the first arm in source order that matches (D9), so nothing this arm says ever happens.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0275 (or run `glyph --explain E0275`)
+────╯
+
+glyph check: 1 module(s) checked, 1 warning(s).</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Deleting that <code>else</code> is still the better move. Without it, adding a third
+          mode makes the checker point at this match.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran each program under the published packages and compared exit codes for
+          <code>glyph check --no-tsc</code> and full <code>glyph check</code>:
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.277</th><th>0.1.278</th><th>0.1.279</th><th>0.1.280</th><th>0.1.281</th></tr></thead>
+            <tbody>
+              <tr><td><code>fall.glyph</code></td><td>0 / 0, throws</td><td>0 / 0, <code>other</code></td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr>
+              <tr><td><code>nested.glyph</code></td><td>0 / 0, throws</td><td>0 / 0, throws</td><td>1 / 1, E0218</td><td>1 / 1</td><td>1 / 1</td></tr>
+              <tr><td><code>flag.glyph</code></td><td>1 / 1, E0226</td><td>1 / 1, E0226</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td></tr>
+              <tr><td><code>dead.glyph</code></td><td>1 / 1, emitter E0305</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0, E0275 warning</td><td>1 / 1, E0305</td></tr>
+              <tr><td><code>several.glyph</code></td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0, E0275 warning</td><td>0 / 0, E0275 warning</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          0.1.279 and 0.1.281 are marked Breaking. The new refusals in 0.1.279 are Glyph's own:
+          <code>tsc</code> accepts each of those programs, because the emitted code ends in a
+          <code>throw</code>. Every program 0.1.279 newly refuses would have thrown at run time on
+          the value its message names. Four shapes go from 0 / 0 to 1 / 1 in the release's own
+          measurement: a string literal, a <code>bool</code>, a string-literal union value and a
+          number two levels down, each under a payload with no catch-all. Four go from 1 / 1 to
+          0 / 0, among them the record match above.
+        </p>
+        <p>
+          The generated-match test is the closest thing to a count. Before 0.1.279 it left the
+          values no arm took out of its comparison. There were 18. Since 0.1.279 it requires
+          every value to land on an arm, over 913 arm lists, and none is left. For E0275 the same
+          test checks that no value ever lands on an arm the warning names.
+        </p>
+        <p>
+          Across the four releases our 32 sample apps kept their exit codes, and none needed an
+          edit, so none of their matches had a value without an arm. Our largest application, 78
+          modules, gives the same output and all 1,304 of its examples pass. One sample app picked
+          up seven E0275 warnings in 0.1.280, each an <code>else</code> after an arm for every
+          value of a string-literal union. They stayed warnings in 0.1.281.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          The algorithm judges a column only when it knows every value the column can hold. An
+          optional field, or a type that comes from a package, is read as a wildcard. There, the
+          old reading stands: a match that tests an optional field and has no catch-all is still
+          E0226, and a dead arm below such a column is not reported. Both are on the safe side.
+          The checker refuses a match it cannot prove, and it never names a live arm as dead.
+        </p>
+        <p>
+          The question of two arms on one tag is settled. <code>Err(e)</code> then
+          <code>Err(other)</code> is refused, as it was before this work, and the refusal now
+          comes from the checker with both arms named.
+        </p>
+        <p>
+          Two refusals in patterns are still made only by <code>tsc</code>. A variant pattern
+          over a type parameter with no bound passes <code>glyph check --no-tsc</code> (G893), and
+          so does an array pattern over a record (G894). Full <code>check</code> refuses both, so
+          neither reaches run time. Each is scheduled for its own release.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rules are D9 (arm order, and which dead arms are errors) and D44 (coverage over
+          fields) in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
+          <code>glyph --explain E0218</code>, <code>E0275</code> and <code>E0305</code> print
+          them with examples. The release notes for
+          <a href="/releases/0.1.278/">0.1.278</a>, <a href="/releases/0.1.279/">0.1.279</a>,
+          <a href="/releases/0.1.280/">0.1.280</a> and <a href="/releases/0.1.281/">0.1.281</a>
+          have the full measurements. Every Glyph output above came from the published package
+          of the version named, <code>@glyphlang/glyph</code>, installed from npm, on Node 22.
+          The TypeScript example ran on <code>tsc</code> 6.0.3.
+        </p>
+      </div>

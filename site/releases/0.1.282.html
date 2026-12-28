@@ -1,0 +1,50 @@
+---
+version: 0.1.282
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: HTTP, fetch, URL, WebSocket, TCP, DNS and TLS calls are checked against their runtime types without tsc
+title: HTTP, WebSocket and URL calls checked without tsc
+description: Glyph 0.1.282 checks the arguments of its HTTP, fetch, URL, WebSocket, TCP, DNS and TLS functions without tsc, so the editor sees what tsc refuses.
+related: /releases/0.1.281/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release extends that checker to the standard library's network modules.</p>
+            <p>Every function in <code>std/net</code>, <code>std/websocket</code> and <code>std/url</code> now has a signature, and the functions in <code>std/http</code>, <code>std/fetch</code>, <code>std/dns</code> and <code>std/tls</code> take the types their runtime declares. A status code is a <code>number</code>, a URL or a host is a <code>string</code>, and a socket is the socket its module hands out:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/http
+
+pub fn handle(req: http.Request) -&gt; Result&lt;http.Response, string&gt; {
+  let code = "404"
+  return Ok(http.text(code, http.path(req)))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `number`, found `string`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>0.1.281 passed this program under <code>--no-tsc</code>. Full <code>glyph check</code> refused it through <code>tsc</code> with TS2345. The same goes for a URL passed where a WebSocket is expected:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/websocket
+
+pub fn greet(url: string) -&gt; bool {
+  return websocket.send(url, "hello")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `websocket.Socket`, found `string`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>The editor, the agent tools and <code>--no-tsc</code> answer without <code>tsc</code>, so a call they let through is a call that looks fine until a full build. Last release we compared every standard-library function with the TypeScript its runtime declares and found 155 that the checker held to less. These modules are the ones servers and clients are built from, and 69 of the 155 were here.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G895: this is the second of three batches. A gate in CI fails when a standard-library signature is looser than its runtime declaration, and it reads from an allowlist that may only shrink. This release takes 68 entries off it, so 74 remain. Each new signature agrees with the runtime in both directions under the pinned TypeScript, so none of them refuses a call the runtime accepts. A body typed <code>unknown</code> in the runtime, as in <code>fetch.post</code> or <code>http.json</code>, takes anything here too.</p>
+            <p><code>http.Request</code> and <code>websocket.Socket</code> are now named standard-library types, the way <code>net.Socket</code> already was. Each is refused where a <code>string</code> is declared and the other way round, which closes half of G770. The other half, <code>random.Rng</code> and <code>stream.Stream</code>, comes with the last batch.</p>
+            <p>One position stays on the list. The handler <code>http.listen</code> takes may return a <code>Result</code> or a promise of one, so the runtime accepts a plain function and an <code>async</code> one. A Glyph function type is one kind or the other, so either choice would refuse handlers that work today. The handler stays unchecked until that has a spelling.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see a new E0211 on a network call, full <code>glyph check</code> already refused that call through <code>tsc</code>. You now see it in the editor and from the agent tools too. A call written the way the runtime declares it is accepted as before: an <code>int</code> port where a <code>number</code> is declared, a sync or an <code>async</code> handler for <code>http.listen</code>, and a record literal built as a request.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking under <code>--no-tsc</code> only. We ran the published 0.1.281 and this build on the smallest program for each changed shape, eighteen in all, and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Each goes from 0/1 to 1/1, because <code>tsc</code> already refused every one of these calls.</p>
+            <p>The 32 sample apps, eleven of which use these modules, give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

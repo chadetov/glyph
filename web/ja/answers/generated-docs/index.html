@@ -578,8 +578,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">169</span>, <span class="pk">"partially_modeled"</span>: <span class="n">52</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">150</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">230</span>, <span class="pk">"partially_modeled"</span>: <span class="n">21</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">120</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" と "decisions"</span>
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">エクスポートの分かれ方</span></summary><div class="body">
         <p>
-          エクスポートは 3 つに分かれます。169 個はすべての位置がモデル化されたシグネチャです。52 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。150 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。
+          エクスポートは 3 つに分かれます。230 個はすべての位置がモデル化されたシグネチャです。21 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。120 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint"><code>duplicate_numbers</code> がある理由</span></summary><div class="body">
@@ -711,12 +711,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答はそのコードの名前を示します。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib の 371 個のエクスポートのうち 150 個はシグネチャなしで返る</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib の 371 個のエクスポートのうち 120 個はシグネチャなしで返る</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>stdlib の 371 個のエクスポートのうち 150 個はシグネチャなしで返ります。実装は <code>tsc</code> が検査する TypeScript で、コンパイラ自身のテーブルはそれについて何もモデル化していないため、<code>std/crypto::sha256</code> や <code>std/bytes::concat</code> に対する <code>glyph_symbol</code> は、その理由とともに <code>kind: null</code> を返します。</p>
+                <p>stdlib の 371 個のエクスポートのうち 120 個はシグネチャなしで返ります。実装は <code>tsc</code> が検査する TypeScript で、コンパイラ自身のテーブルはそれについて何もモデル化していないため、<code>std/crypto::sha256</code> や <code>std/bytes::concat</code> に対する <code>glyph_symbol</code> は、その理由とともに <code>kind: null</code> を返します。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">シグネチャを持つ 221 個のうち 52 個には、まだパラメータの型の位置に <code>?</code> が残っています。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">シグネチャを持つ 251 個のうち 21 個には、まだパラメータの型の位置に <code>?</code> が残っています。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">この文書は取得するスナップショットです。その上に検索の仕組みも、埋め込みも、チャットのインターフェースもありません。</span></span></li>
           </ul>
         </section>

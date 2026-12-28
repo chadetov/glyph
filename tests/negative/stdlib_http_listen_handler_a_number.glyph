@@ -1,0 +1,12 @@
+module neg
+
+// `http.listen`'s third argument is the handler. A value that is not a
+// function there reached only `tsc`.
+import std/http
+
+pub async fn main() -> void {
+  match await http.listen("127.0.0.1", 8080, 5) {
+    Ok(server) => print("listening"),
+    Err(e) => print(e.message),
+  }
+}

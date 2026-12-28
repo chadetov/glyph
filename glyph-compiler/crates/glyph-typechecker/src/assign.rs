@@ -5224,6 +5224,7 @@ impl Assigner<'_> {
                 self.walk_expr(callee);
                 self.index_callee_args = outer_args;
                 self.call_callee = outer;
+                self.fit_either_kind_params(callee, args, false);
                 // `n?.f()` is one chain (G304): the call is its value now.
                 // A bare optional read called throws when absent (D102).
                 if let Some(mut c) = self.null_chains.take(callee.span()) {
@@ -5298,6 +5299,7 @@ impl Assigner<'_> {
                 if waits.iter().any(|d| *d) {
                     self.walk_contextual_args(callee, type_args, args, &waits, result.as_ref());
                 }
+                self.fit_either_kind_params(callee, args, true);
                 // `option.from_optional` takes a read that may be absent, which
                 // no Glyph type spells (D102), so it is typed here rather than
                 // from a signature row (G393a).
@@ -8137,6 +8139,46 @@ impl Assigner<'_> {
     // The tables themselves are free functions of the prelude: nothing in them
     // reads a program. These five wrappers keep the receiver spelling the rest
     // of this file uses.
+
+    /// G895: a stdlib parameter that takes a function of either kind
+    /// (`EITHER_KIND_PARAMS`) is held, at this call, to the form of the
+    /// argument's own kind, by writing that form into the callee's type
+    /// here. Before the arguments are walked only a lambda's kind is known,
+    /// from how it is written, so an untyped lambda is typed from the form
+    /// it will be held to; once they are walked (`walked`), any function
+    /// value's is, from its type. An argument that is not a function keeps
+    /// the sync form the row writes, and is refused against it.
+    fn fit_either_kind_params(&mut self, callee: &Expr, args: &[Expr], walked: bool) {
+        let Some((key, field)) = self.stdlib_callee(callee) else {
+            return;
+        };
+        let Ty::Fn { mut params, return_ty, is_async, type_params } = self.tm.get(callee.span()).clone() else {
+            return;
+        };
+        let mut changed = false;
+        for (i, a) in args.iter().enumerate() {
+            if !crate::stdlib::either_kind_param(&key, &field, i) {
+                continue;
+            }
+            let kind = match a {
+                Expr::Lambda { is_async, .. } => Some(*is_async),
+                _ if walked => match self.tm.get(a.span()) {
+                    Ty::Fn { is_async, .. } => Some(*is_async),
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let (Some(kind), Some(FnParam { ty: Ty::Fn { is_async: slot, .. }, .. })) = (kind, params.get_mut(i)) {
+                if *slot != kind {
+                    *slot = kind;
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            self.tm.insert(callee.span(), Ty::Fn { params, return_ty, is_async, type_params });
+        }
+    }
 
     /// The free [`stdlib_callee`] on this module's resolution, so a stdlib
     /// table is consulted only for a stdlib callee.
@@ -27480,6 +27522,48 @@ fn outer() -> string {
                    async fn f(url: string) -> Result<fetch.Response, string> {\n\
                    \x20 let r = await fetch.send(fetch.fetch_of(url, \"GET\"))?\n  return Ok(r)\n}\n";
         assert_eq!(codes_of(src), ["E0203"], "{src}");
+    }
+
+    /// G895, record 389: `http.listen`'s handler is a function of either
+    /// kind. A sync and an async handler with the right parameter and return
+    /// are accepted, by name and as a lambda, and each lambda's parameter is
+    /// typed from the slot. A non-function, a wrong parameter and a wrong
+    /// return are E0211 naming the form the argument is held to.
+    #[test]
+    fn http_listen_takes_a_handler_of_either_kind() {
+        let head = "module app\nimport std/http\n\
+                    fn ok_sync(req: http.Request) -> Result<http.Response, string> {\n  return Ok(http.text(200, http.path(req)))\n}\n\
+                    async fn ok_async(req: http.Request) -> Result<http.Response, string> {\n  return Ok(http.text(200, http.path(req)))\n}\n\
+                    fn bad_ret(req: http.Request) -> string {\n  return http.path(req)\n}\n\
+                    fn bad_param(n: number) -> Result<http.Response, string> {\n  return Err(\"x\")\n}\n\
+                    async fn bad_async_param(n: number) -> Result<http.Response, string> {\n  return Err(\"x\")\n}\n";
+        let call = |arg: &str| format!("{head}pub async fn main() -> void {{\n  let s = await http.listen(\"127.0.0.1\", 8080, {arg})\n  print(\"x\")\n}}\n");
+        for arg in [
+            "ok_sync",
+            "ok_async",
+            "fn(req) { return Ok(http.text(200, http.path(req))) }",
+            "async fn(req) { return Ok(http.text(200, http.path(req))) }",
+        ] {
+            let errs = errors_of(&call(arg));
+            assert!(errs.is_empty(), "{arg}: {errs:?}");
+        }
+        let sync = "expected `fn(http.Request) -> Result<fetch.Response, string>`";
+        let async_ = "expected `async fn(http.Request) -> Result<fetch.Response, string>`";
+        for (arg, named) in [
+            ("bad_ret", sync),
+            ("bad_param", sync),
+            ("5", sync),
+            ("bad_async_param", async_),
+            ("fn(req) { return \"x\" }", sync),
+            ("async fn(req) { return 5 }", async_),
+            // The lambda's parameter is an `http.Request`, not a `string`.
+            ("fn(req) { return Ok(http.text(200, req)) }", "expected `string`, found `http.Request`"),
+        ] {
+            let errs = errors_of(&call(arg));
+            let messages: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+            assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), ["E0211"], "{arg}: {messages:?}");
+            assert!(messages[0].contains(named), "{arg}: {messages:?}");
+        }
     }
 
     #[test]

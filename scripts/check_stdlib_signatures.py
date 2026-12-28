@@ -76,6 +76,13 @@ argument. The ones that were loose when this landed are listed in
 list only shrinks (`test_stdlib_loose.py`), and an entry whose function now
 matches, or whose positions changed, fails here until the entry follows it.
 
+A parameter that takes "a function of either kind" (`EITHER_KIND_PARAMS` in
+`stdlib.rs`, `stdlib_loose.EITHER_KIND` here, only `http.listen`'s handler)
+is written in the row as the sync form, `fn(A) -> R`, and accepted at a call
+as that or as `async fn(A) -> R`. The runtime declares it as `(a: A) => R |
+Promise<R>`, so the emitted alias's parameter there is compared as returning
+`R | Promise<R>`. The two lists must agree.
+
 `--llms-json FILE` reads the signatures from a saved `glyph llms --json`
 instead of asking the binary. It exists to break the gate on purpose: edit one
 signature in a copy and the check has to fail.
@@ -346,6 +353,50 @@ def readonly_params(emitted: str, alias: str, omittable: int | None = None) -> t
 
 
 ASSIGN_RS = ROOT / "glyph-compiler/crates/glyph-typechecker/src/assign.rs"
+STDLIB_RS = ROOT / "glyph-compiler/crates/glyph-typechecker/src/stdlib.rs"
+
+
+def either_kind_params() -> dict[tuple[str, str], tuple[int, ...]] | None:
+    """`EITHER_KIND_PARAMS` as `stdlib.rs` writes it, 1-based, or None if absent."""
+    m = re.search(r"EITHER_KIND_PARAMS: &\[\(&str, &str, usize\)\] = &\[(.*?)\];", STDLIB_RS.read_text(), re.S)
+    if m is None:
+        return None
+    out: dict[tuple[str, str], tuple[int, ...]] = {}
+    for mod, name, idx in re.findall(r'\("([\w/]+)", "(\w+)", (\d+)\)', m.group(1)):
+        out[(mod, name)] = tuple(sorted(out.get((mod, name), ()) + (int(idx) + 1,)))
+    return out
+
+
+def either_kind_returns(emitted: str, alias: str, positions: tuple[int, ...]) -> str | None:
+    """The alias with each function parameter at `positions` returning `R | Promise<R>`.
+
+    `positions` are 1-based. Returns None when the alias, or a function type
+    at one of the positions, is not where it should be.
+    """
+    m = re.search(rf"^export type {alias}(?:<[^=\n]*>)? = (<[^(\n]*>)?\(", emitted, re.M)
+    if m is None:
+        return None
+    open_at = m.end() - 1
+    close_at = closing(emitted, open_at)
+    if close_at < 0:
+        return None
+    params = split_top_level(emitted[open_at + 1:close_at])
+    if params is None:
+        return None
+    out = []
+    for i, p in enumerate(params):
+        if i + 1 in positions:
+            pm = re.fullmatch(r"(\s*[A-Za-z_][A-Za-z0-9_]*\??: )(\(.*)", p, re.S)
+            if pm is None:
+                return None
+            ty = pm.group(2).rstrip()
+            end = closing(ty, 0)
+            if end < 0 or not ty.startswith(" => ", end + 1):
+                return None
+            ret = ty[end + len(" => ") + 1:]
+            p = f"{pm.group(1)}{ty[:end + 1]} => {ret} | Promise<{ret}>"
+        out.append(p)
+    return emitted[:open_at + 1] + ",".join(out) + emitted[close_at:]
 
 
 def opaque_types() -> list[tuple[str, str]]:
@@ -560,6 +611,14 @@ def main() -> int:
         doc = json.loads(r.stdout)
 
     loose_ok = check_loose(doc, ts_dir)
+    either = either_kind_params()
+    if either is None:
+        print("found no EITHER_KIND_PARAMS list in stdlib.rs, so no position is compared as either kind.")
+        return 1
+    if either != stdlib_loose.EITHER_KIND:
+        print(f"\nEITHER-KIND LISTS DISAGREE: stdlib.rs names {either}, "
+              f"stdlib_loose.EITHER_KIND names {stdlib_loose.EITHER_KIND}.")
+        loose_ok = False
 
     rows = complete_rows(doc)
     if not rows:
@@ -665,6 +724,18 @@ def main() -> int:
                       f"({rows[i][0]}::{rows[i][1]}) in sigs.ts.")
                 return 1
             emitted = rewritten[0]
+            positions = either.get((rows[i][0], rows[i][1]))
+            if positions:
+                widened = either_kind_returns(emitted, f"S{i}", positions)
+                if widened is None:
+                    print(f"could not find the function parameter {positions} of the emitted alias `S{i}` "
+                          f"({rows[i][0]}::{rows[i][1]}) in sigs.ts.")
+                    return 1
+                emitted = widened
+        missing_either = sorted(set(either) - {(m, n) for m, n, _, _ in rows})
+        if missing_either:
+            print(f"EITHER_KIND_PARAMS names {missing_either}, which have no complete row.")
+            return 1
         (dist / "sigs.ts").write_text(emitted)
 
         check = ['import type * as S from "./sigs";']

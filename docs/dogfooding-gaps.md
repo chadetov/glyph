@@ -25766,6 +25766,20 @@ and is the owner's to confirm.
   directions, and each call `tsc` refuses in these shapes is now E0211
   under `--no-tsc`.
 
+  In 0.1.283 the handler takes "a function of either kind", a parameter
+  form that exists only in standard-library rows. The row writes
+  `fn(http.Request) -> Result<fetch.Response, string>`, and a call takes
+  that function as a sync or an `async` function. A lambda's kind is how it is
+  written, and an untyped lambda's parameter is typed `http.Request` from
+  the row. Anything else is held to the sync form, so a value that is not a
+  function, a handler taking a `number` and a handler returning a `string`
+  are E0211, as `tsc` refuses them on a full build. The positions using the
+  form are listed in `EITHER_KIND_PARAMS` in `stdlib.rs` and
+  `stdlib_loose.EITHER_KIND`, and tests hold both to this one handler. The
+  gate compares the position with the runtime's `Handler` as returning `R |
+  Promise<R>`, so `http.listen` is off the allowlist (73 remain, all batch
+  c).
+
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
   Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:

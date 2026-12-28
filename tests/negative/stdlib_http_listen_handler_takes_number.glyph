@@ -1,0 +1,16 @@
+module neg
+
+// `http.listen` passes the handler an `http.Request`. A handler whose
+// parameter is a `number` reached only `tsc`.
+import std/http
+
+async fn handle(n: number) -> Result<http.Response, string> {
+  return Ok(http.text(200, "hi"))
+}
+
+pub async fn main() -> void {
+  match await http.listen("127.0.0.1", 8080, handle) {
+    Ok(server) => print("listening"),
+    Err(e) => print(e.message),
+  }
+}

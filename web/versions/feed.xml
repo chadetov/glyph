@@ -8,6 +8,13 @@
   <updated>2026-12-28T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.283 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.283/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.283</id>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Glyph 0.1.283 checks the http.listen handler and the bytes, crypto, encoding, intl, log, random, stream, taint and test calls without tsc.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.282 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.282/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.282</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.254</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <summary>Glyph 0.1.254 chooses a generic call's type from unrelated arguments by TypeScript's own rule, and widens a literal a lambda returns, fixing wrong types.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.253 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.253/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.253</id>
-    <updated>2026-12-25T00:00:00Z</updated>
-    <summary>Glyph 0.1.253 infers a generic call's type from values inside record fields, as TypeScript does, and leaves a type open when it depends on an opaque type.</summary>
   </entry>
 </feed>

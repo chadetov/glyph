@@ -578,8 +578,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">230</span>, <span class="pk">"partially_modeled"</span>: <span class="n">21</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">120</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">300</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">59</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" 和 "decisions"</span>
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">导出是如何分类的</span></summary><div class="body">
         <p>
-          这些导出分为三类：230 个签名在每个位置都有建模；21 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；120 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
+          这些导出分为三类：300 个签名在每个位置都有建模；12 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；59 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint"><code>duplicate_numbers</code> 为什么存在</span></summary><div class="body">
@@ -711,12 +711,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">371 个标准库导出中有 120 个没有签名</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">371 个标准库导出中有 59 个没有签名</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>371 个标准库导出中有 120 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/crypto::sha256</code> 或 <code>std/bytes::concat</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。</p>
+                <p>371 个标准库导出中有 59 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/task::all</code> 或 <code>std/time::debounce</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在有签名的 251 个中，仍有 21 个在参数类型的位置带有 <code>?</code>。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在有签名的 312 个中，仍有 12 个在参数类型的位置带有 <code>?</code>。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">这份文档是你获取的一个快照。它上面没有检索层、向量嵌入或对话界面。</span></span></li>
           </ul>
         </section>

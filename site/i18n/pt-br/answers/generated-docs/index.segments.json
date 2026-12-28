@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "pt-br",
-  "source_hash": "226c8d67c8214f5d",
+  "source_hash": "de6d6f24acc600c6",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "Detalhes <span class=\"hint\">como os exports se dividem</span>"
     },
     {
-      "id": "h-c38a51f8",
+      "id": "h-65a7d255",
       "kind": "html",
-      "en": "The exports split three ways: 230 signatures are modeled in every position, 21 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 120 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Os exports se dividem em três grupos: 230 assinaturas são modeladas em todas as posições, 21 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 120 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa."
+      "en": "The exports split three ways: 300 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Os exports se dividem em três grupos: 300 assinaturas são modeladas em todas as posições, 12 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 59 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa."
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "Na 0.1.229, 32 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia."
     },
     {
-      "id": "h-db8bc22c",
+      "id": "h-31842c13",
       "kind": "html",
-      "en": "120 of the 371 stdlib exports come back with no signature",
-      "tr": "120 dos 371 exports da stdlib voltam sem assinatura"
+      "en": "59 of the 371 stdlib exports come back with no signature",
+      "tr": "59 dos 371 exports da stdlib voltam sem assinatura"
     },
     {
-      "id": "h-0f184373",
+      "id": "h-2492461f",
       "kind": "html",
-      "en": "120 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/crypto::sha256</code> or <code>std/bytes::concat</code> reports <code>kind: null</code> with that reason.",
-      "tr": "120 dos 371 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/crypto::sha256</code> ou <code>std/bytes::concat</code> responde <code>kind: null</code> com esse motivo."
+      "en": "59 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/task::all</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
+      "tr": "59 dos 371 exports da stdlib voltam sem assinatura: a implementação é TypeScript que o <code>tsc</code> verifica e as tabelas do próprio compilador não modelam nada dela, então o <code>glyph_symbol</code> em <code>std/task::all</code> ou <code>std/time::debounce</code> responde <code>kind: null</code> com esse motivo."
     },
     {
-      "id": "h-ff6b6ae1",
+      "id": "h-1c5652a4",
       "kind": "html",
-      "en": "Of the 251 that do have one, 21 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Dos 251 que têm assinatura, 21 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro."
+      "en": "Of the 312 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Dos 312 que têm assinatura, 12 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro."
     },
     {
       "id": "h-8ba5c2ac",

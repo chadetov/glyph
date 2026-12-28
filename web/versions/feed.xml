@@ -8,6 +8,13 @@
   <updated>2026-12-28T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.278 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.278/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.278</id>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Glyph 0.1.278 fixes a match that threw at run time where a later arm or else should run, and refuses patterns that read an unknown value by shape.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.277 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.277/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.277</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.249</id>
     <updated>2026-12-24T00:00:00Z</updated>
     <summary>Glyph 0.1.249 widens a written literal inside a generic function's result when TypeScript does, removing false errors and catching a few new ones.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.248</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.248/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.248</id>
-    <updated>2026-12-24T00:00:00Z</updated>
-    <summary>Glyph 0.1.248 stops refusing a value against an infer_output type it cannot evaluate, and records the owner's decisions on untagged unions.</summary>
   </entry>
 </feed>

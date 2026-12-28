@@ -56,16 +56,16 @@ A release reaches your project only when you move the pin. If an upgrade refuses
 
 ## Release cadence and the Breaking marker
 
-The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.277, 276 in all, and 79 of them shipped between 1 Dec 2026 and 28 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 132 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
+The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.278, 277 in all, and 80 of them shipped between 1 Dec 2026 and 28 Dec 2026. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. 133 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 
+- [0.1.278](https://glyphlang.io/releases/0.1.278/): The note does not say.
 - [0.1.277](https://glyphlang.io/releases/0.1.277/): The note does not say.
 - [0.1.276](https://glyphlang.io/releases/0.1.276/): The note does not say.
 - [0.1.275](https://glyphlang.io/releases/0.1.275/): The note does not say.
 - [0.1.274](https://glyphlang.io/releases/0.1.274/): The note does not say.
 - [0.1.273](https://glyphlang.io/releases/0.1.273/): The note does not say.
-- [0.1.272](https://glyphlang.io/releases/0.1.272/): The note does not say.
 
 The example apps are the project's own code, kept compiling release by release, so a newly refused shape is less likely to turn up in them than in yours. Each note names the shapes it refuses, so read it before upgrading.
 

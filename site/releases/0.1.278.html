@@ -1,0 +1,62 @@
+---
+version: 0.1.278
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: A match no longer throws where a later arm should run, and an unknown value cannot be matched by shape
+title: A match that falls past a nested pattern no longer throws
+description: Glyph 0.1.278 fixes a match that threw at run time where a later arm or else should run, and refuses patterns that read an unknown value by shape.
+related: /releases/0.1.277/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release fixes a wrong answer at run time and closes one rule about <code>unknown</code>.</p>
+            <p>The wrong answer first. This program passed every check, and then threw when it ran:</p>
+<pre><code>module main
+
+import std/io
+
+fn pick(o: Option&lt;string&gt;) -&gt; string {
+  return match o {
+    Some("a") =&gt; "first",
+    else =&gt; "other",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(pick(Some("b")))
+}</code></pre>
+<pre><code>$ glyph run     # 0.1.277
+Error: non-exhaustive match
+$ glyph run     # 0.1.278
+other</code></pre>
+            <p>A <code>match</code> takes the first arm whose pattern matches. <code>Some("b")</code> fails <code>Some("a")</code>, so it belongs to <code>else</code>. The same fault ran an arm that can never be reached: in <code>Some("w") =&gt; 0, Some(m) =&gt; 1, Some("x") =&gt; 2, None =&gt; 3</code>, the value <code>Some("x")</code> got 2. Both now give the arm the source states.</p>
+            <p>Second, an arm that reads an <code>unknown</code> value by its shape is refused. A variant head (<code>Circle(k)</code>, <code>Some(v)</code>), an array pattern and an object pattern all read the value, so they are E0265, as a member read on it already was:</p>
+<pre data-check="expect-error E0265"><code>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn area(u: unknown) -&gt; number {
+  return match u {
+    Circle(r) =&gt; r * r,
+    Empty =&gt; 0,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0265] Error: typecheck: `u` is `unknown`, so the arm `Circle` and 1 more cannot test it</code></pre>
+            <p>A literal arm, an <code>is</code> arm, a binding and <code>else</code> read nothing off the value and still pass.</p>
+
+<h2 id="why">Why</h2>
+            <p>A match the checker accepts is supposed to cover every value. The first bug broke that promise with green checks. The emitter grouped arms by their outer tag and dispatched the payload through an inner <code>switch</code>. When the payload's pattern did not match, that inner <code>switch</code> threw, because it had no way to reach the <code>else</code> further down. Every published release from 0.1.34 had it.</p>
+            <p>The <code>unknown</code> rule closes a gap between the two checkers. A match over <code>Circle</code> compiles to a read of <code>.tag</code>, and <code>tsc</code> refuses that read on an <code>unknown</code>. Glyph's own checker let it through, so the editor and the agent tools said nothing until a full build ran <code>tsc</code>.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G890: the grouped <code>switch</code> stays where it is faithful, which is most matches. Where a group of arms can leave a value unmatched while a later arm could take it, the match compiles to an <code>if</code> chain that tries the arms in source order (D9) and throws only when no arm is left. An array match with a variant head inside, or with a binding as its last arm, takes the same chain; both were E0300 before. We check it by running code. A fixed-seed test generates every arm list the checker accepts over seven small types, runs each on every value, and requires the arm a source-order reading picks.</p>
+            <p>G732: the refusal is E0265 and not E0274. E0274 says an arm can never match, which would be false here, since an <code>unknown</code> may hold a <code>Circle</code>. The mistake is reading a value nothing has checked, which is what E0265 means (D65). A match gets one E0265, at the first arm that reads the value, and the message counts the others. The rule reads second names (D46) and <code>Nullable&lt;unknown&gt;</code> (D45), and applies where a payload or a field is declared <code>unknown</code>. An object pattern over <code>unknown</code> was E0204 and is E0265 now, so one mistake has one code.</p>
+            <p>G892: a variant arm over <code>tsc</code>'s <code>any</code>, a type whose body is <code>extern_ts("any")</code>, was E0274, though an <code>any</code> may hold any variant. It is read as a value the checker has no type for. Filed with this release: G891, the checker counts a literal under a payload as covering the payload (found by the new test), and G893, G894 and G895, three refusals only <code>tsc</code> makes today.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A program with a nested pattern followed by <code>else</code>, a binding or a later arm of the same variant now returns what it says. Nothing to change. If you match an <code>unknown</code> value by its variants, check it first: <code>json.parse&lt;Shape&gt;(text)</code> or <code>Shape.parse(value)</code> gives a <code>Result</code> whose <code>Ok</code> holds a <code>Shape</code>, and an <code>is</code> arm narrows the value inside the arm.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking under <code>--no-tsc</code>. We ran the published 0.1.277 and this build on the same programs and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Twenty-six variant and array patterns over <code>unknown</code> go from 0/1 to 1/1: full <code>check</code> already refused each one through <code>tsc</code>. The variant arms over an <code>extern_ts("any")</code> type go from 1/1 to 0/0. Literal, <code>is</code> and binding arms over <code>unknown</code> stay 0/0, and an object pattern over it stays 1/1 with the new code. The run-time fix changes no exit code at <code>check</code>: those programs built before and return the right value now.</p>
+            <p>Nothing else moved, also established by running both builds. The 32 sample apps give the same output with their examples on, and emit the same TypeScript, so none of their matches hit the bug. The 78-module application gives the same output and all 1,304 of its examples pass. One corpus program did hit it and now compiles to the chain. The inference fuzzer moves only the six programs this rule was written for, over 5,000 programs at each of two seeds.</p>

@@ -1,7 +1,7 @@
 ---
 title: Glyph는 왜 tsc가 잡는 것을 더 일찍 잡나요? · Glyph
 description: Glyph는 async fn 밖의 await, 값을 만들지 않는 match arm, 빠진 mut를 tsc보다 먼저, 규칙과 수정 방법과 함께 여러분의 소스 기준으로 보고합니다.
-source_hash: 09fd244e6f04802e
+source_hash: 6828f3f171a62fde
 prev: /answers/tooling/ | &larr; 이전 | 에디터, 디버깅, 오류 경험은 어떤가요?
 next: /answers/parse-errors/ | 다음 &rarr; | 파싱이 실패하면 이유를 알 수 있나요?
 ---
@@ -298,7 +298,7 @@ specify known properties, and 'code' does not exist in type 'Issue'.</span></pre
       <p class="ak-lede">
         타입 인자 없는 <code>json.parse(body)</code>는 검사하지 않은 읽기이며 <code>Result&lt;unknown, ...&gt;</code>입니다. <code>Result&lt;User, ...&gt;</code>가 선언된 곳에 쓰면, 예전에는 <code>tsc</code>가 선언에서 <code>User</code>를 추론했고 프로그램은 첫 필드를 읽을 때 충돌했습니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>emitter가 <code>unknown</code>을 명시적으로 쓰므로 <code>tsc</code>가 이를 거부합니다. 0.1.176부터는 Glyph 자체 검사기도 거부합니다. <code>unknown</code>은 깊이와 상관없이 <code>unknown</code>이 선언된 곳에만 올 수 있습니다. <code>Result&lt;User, ...&gt;</code>가 선언된 곳에 쓴 <code>Result&lt;unknown, ...&gt;</code>를 <code>--no-tsc</code>와 에디터가 <code>E0204</code>로 보고하며, 도움말은 <code>json.parse&lt;T&gt;</code>, <code>T.parse</code>, <code>is</code> 패턴을 안내합니다. 0.1.222부터는 검사하지 않은 값에서 읽는 것도 거부합니다. <code>json.parse(text)</code>의 <code>Ok</code>에 대한 <code>data.usr.name</code>은 <code>E0265</code>입니다. <code>unknown</code>으로 선언된 값에 대한 멤버 읽기, 인덱스, 호출도 마찬가지입니다. 그 전에는 전체 빌드의 <code>tsc</code> 단계만 <code>TS18046</code>을 말했습니다. Glyph가 타입을 모르는 값(npm 패키지의 멤버나 <code>extern_ts</code> 타입 등)은 <code>unknown</code>이 아니며 <code>tsc</code>에 맡깁니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>emitter가 <code>unknown</code>을 명시적으로 쓰므로 <code>tsc</code>가 이를 거부합니다. 0.1.176부터는 Glyph 자체 검사기도 거부합니다. <code>unknown</code>은 깊이와 상관없이 <code>unknown</code>이 선언된 곳에만 올 수 있습니다. <code>Result&lt;User, ...&gt;</code>가 선언된 곳에 쓴 <code>Result&lt;unknown, ...&gt;</code>를 <code>--no-tsc</code>와 에디터가 <code>E0204</code>로 보고하며, 도움말은 <code>json.parse&lt;T&gt;</code>, <code>T.parse</code>, <code>is</code> 패턴을 안내합니다. 0.1.222부터는 검사하지 않은 값에서 읽는 것도 거부합니다. <code>json.parse(text)</code>의 <code>Ok</code>에 대한 <code>data.usr.name</code>은 <code>E0265</code>입니다. <code>unknown</code>으로 선언된 값에 대한 멤버 읽기, 인덱스, 호출도 마찬가지입니다. 그 전에는 전체 빌드의 <code>tsc</code> 단계만 <code>TS18046</code>을 말했습니다. 0.1.278부터는 그런 값을 형태로 검사하는 <code>match</code> 갈래도 같은 방식으로 거부됩니다. 변형 머리, 배열 패턴, 객체 패턴이 그렇습니다. Glyph가 타입을 모르는 값(npm 패키지의 멤버나 <code>extern_ts</code> 타입 등)은 <code>unknown</code>이 아니며 <code>tsc</code>에 맡깁니다.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>Option&lt;User&gt;</code>가 선언된 곳에 쓴 <code>Some(u)</code>는 여전히 Glyph 검사기를 통과합니다. <code>Some</code>의 payload는 명시적으로 쓸 때만 비교하기 때문입니다. <code>tsc</code>는 이를 거부합니다. 이는 G436이며 <a href="https://github.com/chadetov/glyph/blob/main/docs/roadmap/releases.md">릴리스 로드맵</a>에 있습니다.</p></div>
       <div class="ak-chips"><span class="chip gap">G436</span></div>
 

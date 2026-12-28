@@ -148,7 +148,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/early-errors/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/early-errors/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/early-errors/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/answers/embedding/</loc>
@@ -848,6 +848,10 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/releases/0.1.278/</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
   <url>

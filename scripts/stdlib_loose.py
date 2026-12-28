@@ -41,7 +41,6 @@ class Loose(NamedTuple):
 
 
 LOOSE: dict[tuple[str, str], Loose] = {
-    ("std/schema", "schema"): Loose(None, "c", 'no row; the runtime declares `name: string, is_at: (value: unknown, depth: number) => value is T, parse_at: ((value: unknown, depth: number) => Result<T, Issue[]>) | undefined`'),
 }
 
 
@@ -52,6 +51,10 @@ WITHHELD: dict[tuple[str, str], str] = {
     # The parameter is a read that may be absent, `T | undefined` in the
     # runtime, which no Glyph type spells (D102). Any other argument is E0267.
     ("std/option", "from_optional"): "E0267",
+    # The second parameter is a TypeScript type predicate (`value is T`),
+    # which no Glyph function is, so every call is refused, pointing at
+    # `T.schema` (record 391).
+    ("std/schema", "schema"): "E0211",
 }
 
 

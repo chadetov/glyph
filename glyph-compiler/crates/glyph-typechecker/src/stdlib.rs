@@ -39,6 +39,11 @@ pub fn stdlib_signature_withheld(module_key: &str, field: &str) -> Option<&'stat
              declared `f?:` read with a plain dot, or a `?.` chain. The checker types the call as \
              `Option<T>`, `T` the read's type, and refuses any other argument (E0267)",
         ),
+        ("std/schema", "schema") => Some(
+            "unavailable from Glyph: the second parameter is a TypeScript type predicate (`value is T`), \
+             which no Glyph function is, so the checker refuses every call (E0211). Use `T.schema`, the \
+             schema Glyph derives from the type `T` and checks",
+        ),
         _ => None,
     }
 }

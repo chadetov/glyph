@@ -1525,6 +1525,14 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G895, record 391: a call to `schema.schema`. The runtime's second
+    /// parameter is a TypeScript type predicate (`value is T`), which no
+    /// Glyph function is, so `tsc` refuses every call written in Glyph
+    /// (TS2345). The schema a program wants is `T.schema`, derived from the
+    /// type `T` and checked.
+    #[error("`schema.schema` needs a TypeScript type predicate, which Glyph cannot write; use `T.schema` (the schema derived from the type `T`)")]
+    SchemaNeedsPredicate { span: Span },
+
     /// G393, D102: a read that may be absent stands where a value is needed.
     /// `field` is the field declared `f?:`, `declared` its type, `text` the
     /// value as written, and `position` what the position does with it. Only
@@ -2797,6 +2805,7 @@ impl TypeError {
             TypeError::NullableNested { span, .. } => *span,
             TypeError::NullableRead { span, .. } => *span,
             TypeError::FromOptionalArgument { span, .. } => *span,
+            TypeError::SchemaNeedsPredicate { span } => *span,
             TypeError::UnfinishedTodo { span, .. } => *span,
             TypeError::DeadCoalesce { span, .. } => *span,
             TypeError::NoOverlapComparison { span, .. } => *span,
@@ -2879,6 +2888,7 @@ impl TypeError {
             TypeError::NullableNested { .. } => "E0227",
             TypeError::NullableRead { .. } => "E0235",
             TypeError::FromOptionalArgument { .. } => "E0267",
+            TypeError::SchemaNeedsPredicate { .. } => "E0211",
             TypeError::UnfinishedTodo { .. } => "E0273",
             TypeError::DeadCoalesce { .. } => "E0268",
             TypeError::NoOverlapComparison { .. } => "E0270",
@@ -3328,6 +3338,9 @@ impl TypeError {
                 "Use `record.get(map, \"key\")`, which returns `Option<V>` so the absent case has somewhere to go. `record.has` tests for the key alone."
             }
             TypeError::FromOptionalArgument { .. } => unreachable!("FromOptionalArgument's help is computed above"),
+            TypeError::SchemaNeedsPredicate { .. } => {
+                "Declare the type and use its schema: `T.schema.parse(input)`, or `json.parse<T>(text)` for JSON text. Glyph derives the check from `T`."
+            }
             TypeError::UnfinishedTodo { .. } => {
                 "Write the value this case needs in place of the `todo` call. `glyph refactor` writes one for each arm or value it cannot decide, and the program does not build until each is replaced."
             }

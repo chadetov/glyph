@@ -2057,15 +2057,18 @@ pub fn route(req: Request) -> Result<Response, string> {
 
 ## std/schema
 
-Mostly internal: the factory behind a record type's auto-generated `T.schema`,
-the depth limit every generated check obeys (D50), and a second name for the
-prelude `Issue` (D95).
+Mostly internal: the depth limit every generated check obeys (D50), and a
+second name for the prelude `Issue` (D95).
 
 ```
-schema<T>(name: string, is_at: fn(unknown, number) -> bool, parse_at?: fn(unknown, number) -> Result<T, Array<Issue>>) -> Schema<T>
 MAX_DEPTH: number                                    // 1000
 type Issue                                           // the prelude Issue
 ```
+
+`schema.schema`, the factory behind a record type's generated `T.schema`, is
+unavailable from Glyph. Its second parameter is a TypeScript type predicate
+(`value is T`), which no Glyph function is, so every call is E0211. Use
+`T.schema`, the schema Glyph derives from the type `T` and checks.
 
 `schema.Issue` is the prelude `Issue` under a module's name. A module that
 declares or imports an `Issue` of its own (an issue tracker's core type) uses

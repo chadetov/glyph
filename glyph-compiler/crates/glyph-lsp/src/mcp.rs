@@ -11743,16 +11743,17 @@ fn stdlib_exports(
             );
             // The signature the checker holds, so a caller that has the export
             // list does not need a second call per name to learn what to pass.
-            fact(
-                &mut entry,
-                "signature",
-                signature.as_ref().map(|ty| json!(display_ty(ty))),
-                format!(
+            // A function the checker types by a rule of its own, or refuses
+            // outright, says so (`stdlib_signature_withheld`).
+            let absent = match glyph_typechecker::stdlib::stdlib_signature_withheld(module, name.as_ref()) {
+                Some(why) => format!("the checker withholds a signature for `{module}::{name}`: {why}"),
+                None => format!(
                     "the checker's stdlib signature tables hold no type for \
                      `{module}::{name}`, so a use of it is typed `unknown` here and \
                      checked by `tsc` alone"
                 ),
-            );
+            };
+            fact(&mut entry, "signature", signature.as_ref().map(|ty| json!(display_ty(ty))), absent);
             Value::Object(entry)
         })
         .collect();
@@ -13282,7 +13283,9 @@ fn describe_stdlib_symbol(
     // one of the unions the checker models, and the checker's signature tables
     // hold no type for it either, so what it is lives in the TypeScript `tsc`
     // checks.
-    let kind_absent = format!(
+    let kind_absent = match glyph_typechecker::stdlib::stdlib_signature_withheld(module, name) {
+        Some(why) => format!("`{module}` exports `{name}` and the checker withholds a signature for it: {why}"),
+        None => format!(
         "`{module}` exports `{name}` and the compiler models neither a declaration nor a \
          signature for it. It carries a declaration for the tagged unions it checks matches \
          against ({}), and its stdlib signature tables carry a signature for the stdlib \
@@ -13293,7 +13296,8 @@ fn describe_stdlib_symbol(
             .map(|u| format!("`{}::{}`", u.module, u.name))
             .collect::<Vec<_>>()
             .join(", ")
-    );
+        ),
+    };
 
     let origin = symbol_origin(project, root, module, name);
     let (origin_wire, origin_absent) = Origin::pair(origin.as_ref());
@@ -21958,6 +21962,31 @@ pub fn f() -> number {
             value["kind_absent"].as_str().is_some_and(|s| s.contains("std/schema")),
             "the absent kind names the module it asked: {value}"
         );
+    }
+
+    /// A stdlib function the checker withholds a signature for says why, in
+    /// `glyph_exports` and in `glyph_symbol`: `schema.schema` is refused at
+    /// every call and points at `T.schema` (record 391), which is where the
+    /// refusal's `next` query lands.
+    #[test]
+    fn a_withheld_stdlib_function_says_why() {
+        let root = shop_root();
+        let (value, is_error) = call(&root, "glyph_exports", json!({ "module": "std/schema" }));
+        assert!(!is_error, "{value}");
+        let entry = value["exports"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["name"] == "schema")
+            .cloned()
+            .unwrap_or_else(|| panic!("no schema entry: {value}"));
+        assert!(entry["signature"].is_null(), "{entry}");
+        let why = entry["signature_absent"].as_str().unwrap_or_default();
+        assert!(why.contains("withholds") && why.contains("`T.schema`") && why.contains("E0211"), "{why}");
+        assert!(!why.contains("checked by `tsc` alone"), "{why}");
+        let symbol = symbol(&root, "std/schema::schema");
+        let why = symbol["kind_absent"].as_str().unwrap_or_default();
+        assert!(why.contains("withholds") && why.contains("`T.schema`"), "{symbol}");
     }
 
     /// `glyph_exports` answers for a stdlib module from the resolver's own

@@ -7,7 +7,10 @@ function the list does not name and on any entry whose function now matches.
 This test is the other half: it holds the list as it landed in 0.1.281 and
 refuses an entry that was not in it, a loose position it did not name, a row
 taken away from a function that had one, and an entry moved to another batch.
-Taking an entry out, or naming fewer positions, always passes.
+Taking an entry out, or naming fewer positions, always passes. The list of
+functions the checker types by a rule of its own instead of a row,
+`stdlib_loose.WITHHELD`, is held the same way: it may name only the one
+function it was written with.
 
     python3 scripts/test_stdlib_loose.py
 """
@@ -199,11 +202,17 @@ def problems(loose: dict) -> list[str]:
     return out
 
 
+# The functions `stdlib_loose.WITHHELD` may name. Never add to this set.
+WITHHELD_LANDED = {("std/option", "from_optional")}
+
+
 def main() -> int:
     if len(LANDED) != 155:
         print(f"the landed table holds {len(LANDED)} entries; it was written with 155 and is never edited")
         return 1
     found = problems(stdlib_loose.LOOSE)
+    for key in sorted(set(stdlib_loose.WITHHELD) - WITHHELD_LANDED):
+        found.append(f"{key[0]}::{key[1]} is withheld without a row; a new std function needs a row that matches")
     # The rule itself, on lists made to break it.
     Loose = stdlib_loose.Loose
     cases = [

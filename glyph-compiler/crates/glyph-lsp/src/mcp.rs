@@ -21785,24 +21785,23 @@ pub fn f() -> number {
     /// A parameter the table leaves `unknown` renders `?`, and a `?` is
     /// neither a type nor an absence. The parameter says which it is.
     ///
-    /// `std/array::push` is the example because its second parameter is the
-    /// one the table deliberately holds back: the TypeScript says `T`, and a
-    /// second slot for a name the unifier has already bound would pin it to
-    /// the first argument's element type.
+    /// `std/json::discriminant` is the example: its first parameter is the
+    /// value to read, which the runtime declares `unknown`, and its second
+    /// the field name, a `string`.
     #[test]
     fn a_partly_modeled_stdlib_signature_says_which_parameter_is_unknown() {
         let root = shop_root();
-        let value = symbol(&root, "std/array::push");
+        let value = symbol(&root, "std/json::discriminant");
         assert_paired(&value);
         assert_eq!(value["kind"], "function", "{value}");
-        assert_eq!(value["type"], "fn(Array<T>, ?) -> Array<T>", "{value}");
-        assert_eq!(value["returns"], "Array<T>", "{value}");
+        assert_eq!(value["type"], "fn(?, string) -> Option<string>", "{value}");
+        assert_eq!(value["returns"], "Option<string>", "{value}");
         let params = value["parameters"].as_array().expect("parameters");
         assert_eq!(params.len(), 2, "{value}");
-        assert_eq!(params[0]["type"], "Array<T>", "{value}");
-        assert!(params[1]["type"].is_null(), "{value}");
+        assert_eq!(params[1]["type"], "string", "{value}");
+        assert!(params[0]["type"].is_null(), "{value}");
         assert!(
-            params[1]["type_absent"]
+            params[0]["type_absent"]
                 .as_str()
                 .is_some_and(|s| s.contains("lowered no type")),
             "a `?` parameter says why it is absent: {value}"
@@ -21854,11 +21853,11 @@ pub fn f() -> number {
     #[test]
     fn a_stdlib_export_with_no_modelled_declaration_says_so() {
         let root = shop_root();
-        let value = symbol(&root, "std/result::all");
+        let value = symbol(&root, "std/crypto::sha256");
         assert_paired(&value);
         assert!(value["kind"].is_null(), "{value}");
         assert!(
-            value["kind_absent"].as_str().is_some_and(|s| s.contains("std/result")),
+            value["kind_absent"].as_str().is_some_and(|s| s.contains("std/crypto")),
             "the absent kind names the module it asked: {value}"
         );
     }

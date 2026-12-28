@@ -436,8 +436,10 @@ fn stdlib() -> Stdlib {
                     };
                     // `?` is `display_ty`'s rendering of `Ty::Unknown`, which is
                     // what the table holds for a position it does not model.
-                    // The longest call form holds every position.
-                    let holes = rendered.matches('?').count();
+                    // The longest call form holds every position. A `?` right
+                    // before a `:` marks an optional record field (`{
+                    // indent?: number }`) and is not a hole.
+                    let holes = rendered.match_indices('?').filter(|(i, _)| !rendered[i + 1..].starts_with(':')).count();
                     let what = match forms.is_some() {
                         true => "the longest of these call forms",
                         false => "this signature",
@@ -1088,11 +1090,12 @@ mod tests {
             Some("parameter 3 may be left out, and a Glyph function type cannot spell an optional parameter")
         );
         assert!(pad_end.signature_partial.is_none());
-        // `json.stringify` keeps its `?` in each form, and says so.
+        // `json.stringify` keeps its `?` for the value in each form, and says
+        // so. The options' `indent?:` is an optional field, not a hole.
         let stringify = export("std/json", "stringify");
         assert_eq!(
             stringify.call_forms.as_deref(),
-            Some(&["fn(?) -> string".to_string(), "fn(?, ?) -> string".to_string()][..])
+            Some(&["fn(?) -> string".to_string(), "fn(?, { indent?: number }) -> string".to_string()][..])
         );
         assert!(stringify.signature_partial.is_some());
     }
@@ -1116,7 +1119,7 @@ mod tests {
                     assert!(e.signature.is_none());
                     assert!(e.signature_absent.is_some());
                     let longest = forms.last().expect("a call form");
-                    let holes = longest.matches('?').count();
+                    let holes = longest.match_indices('?').filter(|(i, _)| !longest[i + 1..].starts_with(':')).count();
                     match &e.signature_partial {
                         None => {
                             assert_eq!(holes, 0, "{}::{}: {longest}", module.path, e.name);

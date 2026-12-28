@@ -15410,38 +15410,10 @@ impl Assigner<'_> {
         Some(constructor_ty(union, &decl.generics, &owner, v.payload.clone()))
     }
 
-    /// `Some`, `None`, `Ok` and `Err` as the runtime declares them
-    /// (`runtime/std/option.ts`, `runtime/std/result.ts`): `fn<T>(T) ->
-    /// Option<T>`, `Option<never>`, `fn<T>(T) -> Result<T, never>` and
-    /// `fn<E>(E) -> Result<never, E>` (G344, D1, record 328).
+    /// `Some`, `None`, `Ok` and `Err` as the runtime declares them: see
+    /// [`crate::stdlib::prelude_constructor_ty`].
     fn prelude_constructor_ty(&self, kind: PreludeKind) -> Option<Ty> {
-        let prelude = self.lowerer.prelude;
-        let param = |module: &str, union: &str, name: &str| Ty::Param {
-            name: Ident::from(name),
-            owner: ParamOwner::std_type(module, union),
-        };
-        let generic = |name: &str, payload: Ty, ret: Ty| Ty::Fn {
-            params: vec![FnParam { name: None, owned: false, ty: payload, optional: false }],
-            return_ty: Arc::new(ret),
-            is_async: false,
-            type_params: Some(vec![Ident::from(name)]),
-        };
-        match kind {
-            PreludeKind::None => crate::stdlib::option_ty(prelude, Ty::Never),
-            PreludeKind::Some => {
-                let t = param("std/option", "Option", "T");
-                Some(generic("T", t.clone(), crate::stdlib::option_ty(prelude, t)?))
-            }
-            PreludeKind::Ok => {
-                let t = param("std/result", "Result", "T");
-                Some(generic("T", t.clone(), crate::stdlib::result_ty(prelude, t, Ty::Never)?))
-            }
-            PreludeKind::Err => {
-                let e = param("std/result", "Result", "E");
-                Some(generic("E", e.clone(), crate::stdlib::result_ty(prelude, Ty::Never, e)?))
-            }
-            _ => None,
-        }
+        crate::stdlib::prelude_constructor_ty(self.lowerer.prelude, kind)
     }
 
     /// Whether `value` is a generic call whose result context kept a written

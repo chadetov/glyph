@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-758 entries, 556 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-162 are open. G144, the D28 boundary cast that never reached the returns a
+758 entries, 557 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+161 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16780,7 +16780,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.275 (the stored probe): `glyph llms --json` still declares `std/record::keys` as `fn(Record<K, V>) -> Array<K>`.*
 
-- **G402. `record.set`'s value is not checked without `tsc`.** The checker
+- **G402. [FIXED] `record.set`'s value is not checked without `tsc`.** The checker
   types `record.set`'s third argument as `unknown`, so
   `record.set(r, "a", "oops")` on a `Record<Tier, int>` passes `check
   --no-tsc`, and only `tsc` refuses it (`TS2345: Argument of type 'string'
@@ -16841,6 +16841,12 @@ and is the owner's to confirm.
   *Reproduced against 0.1.269 (the stored probe): `record.set(r, "gold", "oops")` on a `Record<Tier, int>` passes `check --no-tsc` with no diagnostics and is `[TS2345] Error: tsc: Argument of type 'string' is not assignable to parameter of type 'number'` under full `check`; `stdlib.rs` still types the value slot `unknown()`.*
 
   *Reproduced against 0.1.275 (the stored probe): `record.set(r, "gold", "oops")` on a `Record<Tier, int>` passes `check --no-tsc` with no diagnostics and is `[TS2345] Error: tsc: Argument of type 'string' is not assignable to parameter of type 'number'` under full `check`; `stdlib.rs` still types the value slot `unknown()`.*
+
+  Fixed in 0.1.281 with G895's first batch. The third argument is the
+  map's `V`, as the runtime declares it, and the unifier now lets a
+  `string` replace a literal union bound first, so a wider value is
+  accepted the way `tsc` accepts it. `record.set(r, "gold", "oops")` on a
+  `Record<Tier, int>` is E0211 under `--no-tsc`.
 
 - **G403. E0217 skips the final statement of a block.** `fn tail(s: string)
   -> void { parse(s) }`, where `parse` returns a `Result`, drops it with no
@@ -25480,6 +25486,22 @@ and is the owner's to confirm.
   `scripts/stdlib_loose.py` lists it. The list started at these 155, each
   with its loose positions and its batch (a: 13, b: 69, c: 73), and
   `scripts/test_stdlib_loose.py` refuses any entry added to it.
+
+  Batch a landed in 0.1.281, and its 13 entries are off the list (142
+  remain: b 69, c 73). `string.join` and `path.join` take an
+  `Array<string>`; `array.contains`, `array.index_of` and `array.push`
+  take the element type `T`; `record.set` takes the map's `V`;
+  `json.discriminant` takes a `string` field name and `json.stringify` an
+  optional `{ indent?: number }`. `option.Some`, `option.None`,
+  `result.Ok` and `result.Err` publish the rows the checker already typed
+  them by, and `result.all` gets one. `option.from_optional` keeps no row:
+  its argument is a read that may be absent, which no Glyph type spells,
+  and the checker refuses any other argument (E0267), so the gate lists it
+  as typed by that rule. The premise of the old `string.join` row, an
+  un-annotated lambda's return lowered to `void`, no longer holds: the
+  `array.map` result in the original report is an `Array<string>`. Every
+  new row agrees with the runtime in both directions, and each call `tsc`
+  refuses in the original report's shape is now E0211 under `--no-tsc`.
 
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |

@@ -44,7 +44,53 @@ pub fn stdlib_signature_withheld(module_key: &str, field: &str) -> Option<&'stat
 }
 
 pub fn stdlib_signature(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
-    fn_ty(prelude, module_key, field)
+    // The prelude's constructors are typed by the checker as variant
+    // constructors, not through `fn_ty`, and published from the same
+    // function so the row and the call agree (G895).
+    let kind = match (module_key, field) {
+        ("std/option", "Some") => Some(PreludeKind::Some),
+        ("std/option", "None") => Some(PreludeKind::None),
+        ("std/result", "Ok") => Some(PreludeKind::Ok),
+        ("std/result", "Err") => Some(PreludeKind::Err),
+        _ => None,
+    };
+    match kind {
+        Some(kind) => prelude_constructor_ty(prelude, kind),
+        None => fn_ty(prelude, module_key, field),
+    }
+}
+
+/// `Some`, `None`, `Ok` and `Err` as the runtime declares them
+/// (`runtime/std/option.ts`, `runtime/std/result.ts`): `fn<T>(T) ->
+/// Option<T>`, `Option<never>`, `fn<T>(T) -> Result<T, never>` and
+/// `fn<E>(E) -> Result<never, E>` (G344, D1, record 328).
+pub(crate) fn prelude_constructor_ty(prelude: &Prelude, kind: PreludeKind) -> Option<Ty> {
+    let param = |module: &str, union: &str, name: &str| Ty::Param {
+        name: Ident::from(name),
+        owner: ParamOwner::std_type(module, union),
+    };
+    let generic = |name: &str, payload: Ty, ret: Ty| Ty::Fn {
+        params: vec![FnParam { name: None, owned: false, ty: payload, optional: false }],
+        return_ty: Arc::new(ret),
+        is_async: false,
+        type_params: Some(vec![Ident::from(name)]),
+    };
+    match kind {
+        PreludeKind::None => option_ty(prelude, Ty::Never),
+        PreludeKind::Some => {
+            let t = param("std/option", "Option", "T");
+            Some(generic("T", t.clone(), option_ty(prelude, t)?))
+        }
+        PreludeKind::Ok => {
+            let t = param("std/result", "Result", "T");
+            Some(generic("T", t.clone(), result_ty(prelude, t, Ty::Never)?))
+        }
+        PreludeKind::Err => {
+            let e = param("std/result", "Result", "E");
+            Some(generic("E", e.clone(), result_ty(prelude, Ty::Never, e)?))
+        }
+        _ => None,
+    }
 }
 
 /// The signature of a modeled stdlib TS-wrapper function, or `None` for any
@@ -117,6 +163,23 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         });
     }
 
+    // `result.all(results)` collects the `Ok` values, or answers the first
+    // `Err`, as `runtime/std/result.ts` declares it (G895).
+    if (module_key, field) == ("std/result", "all") {
+        let param = |name: &str| Ty::Param {
+            name: Ident::from(name),
+            owner: ParamOwner::std_callable(module_key, field),
+        };
+        let results = array_ty(prelude, result_ty(prelude, param("T"), param("E"))?)?;
+        let ret = result_ty(prelude, array_ty(prelude, param("T"))?, param("E"))?;
+        return Some(Ty::Fn {
+            params: vec![required(results)],
+            return_ty: Arc::new(ret),
+            is_async: false,
+            type_params: None,
+        });
+    }
+
     // The CLDR plural category is the reason `std/intl` exists. Modeling the
     // return as the closed six-member literal union is what makes a `match`
     // over it exhaustive without a catch-all (D30); as a bare `string` it
@@ -173,9 +236,18 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
     // trailing-optional functions G39 named: modelable now that the arity
     // check understands a minimum and a maximum, so its result stops being
     // `Unknown` and a program that matches or concatenates it is checked.
+    // The options are `{ indent?: number }`, as the runtime declares them
+    // (G895); the value is anything, as it is there.
     if (module_key, field) == ("std/json", "stringify") {
+        let options = Ty::Record {
+            fields: vec![RecordField {
+                name: Ident::from("indent"),
+                ty: Ty::Prim(Primitive::Number),
+                optional: true,
+            }],
+        };
         return Some(Ty::Fn {
-            params: vec![required(Ty::Unknown), optional(Ty::Unknown)],
+            params: vec![required(Ty::Unknown), optional(options)],
             return_ty: Arc::new(Ty::Prim(Primitive::String)),
             is_async: false,
             type_params: None,
@@ -243,9 +315,19 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
     // return as `Option<string>` gives the caller a `match` the
     // exhaustiveness checker understands, so a missing header or query
     // parameter can't be read as if it were present.
+    // `json.discriminant(value, field)` reads `field` off an `unknown`, so
+    // the value is anything and the field name a `string`, as the runtime
+    // declares them (G895).
+    if (module_key, field) == ("std/json", "discriminant") {
+        return Some(Ty::Fn {
+            params: vec![required(Ty::Unknown), required(Ty::Prim(Primitive::String))],
+            return_ty: Arc::new(option_ty(prelude, Ty::Prim(Primitive::String))?),
+            is_async: false,
+            type_params: None,
+        });
+    }
     if let Some(inner) = match (module_key, field) {
         ("std/http", "header") | ("std/http", "query_param") => Some(Ty::Prim(Primitive::String)),
-        ("std/json", "discriminant") => Some(Ty::Prim(Primitive::String)),
         _ => None,
     } {
         let return_ty = option_ty(prelude, inner)?;
@@ -616,17 +698,12 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
         // does not decide what may be rendered; D54 does, at the call, by
         // the rule that judges a `${}` (E0237).
         "from" => (vec![required(Ty::Unknown)], string()),
-        // The element type is deliberately left off. `string.join` is where
-        // an `array.map` result lands, and an un-annotated callable's return
-        // lowers to `void` rather than to what it returns
-        // (`lower_lambda_signature`), so `array.map(xs, fn(i: Note) {
-        // i.message })` is an `Array<void>` and `Array<string>` here would
-        // reject a program that runs and that `tsc` accepts. Saying `Array`
-        // and nothing more still rejects `string.join("abc", ",")`, which is
-        // the hole this row was missing. It takes a `string` element on the
-        // release that stops inferring an omitted return as `void`.
+        // The parts are strings, as the runtime declares them (G895). An
+        // un-annotated lambda's return is read from its body now, so
+        // `array.map(xs, fn(i: Note) { i.message })` is an `Array<string>`
+        // and lands here as one.
         "join" => (
-            vec![required(array_ty(prelude, Ty::Unknown)?), required(string())],
+            vec![required(array_ty(prelude, string())?), required(string())],
             string(),
         ),
         "split" => (
@@ -1182,9 +1259,9 @@ pub(crate) fn path_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
     let (params, ret): (Vec<FnParam>, Ty) = match field {
         // The one that is not a varargs call: the segments arrive as one
         // array, so `path.join(dir, name)` is an arity error and not a
-        // silently dropped second argument. The element type is left off for
-        // the reason `string.join`'s is.
-        "join" => (vec![required(array_ty(prelude, Ty::Unknown)?)], string()),
+        // silently dropped second argument. The segments are strings, as the
+        // runtime declares them (G895).
+        "join" => (vec![required(array_ty(prelude, string())?)], string()),
         "dirname" | "basename" | "extname" | "normalize" => {
             (vec![required(string())], string())
         }
@@ -1215,17 +1292,13 @@ pub(crate) fn path_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
 /// rejected it. Every receiver is an `Array<T>` now, and `concat`'s second
 /// argument is an array of the same `T`.
 ///
-/// What is still `unknown` is the *searched-for* or *appended* value in
-/// `push`, `contains` and `index_of`, and it is not because the TypeScript is
-/// vague: it says `T` in all three. `collect_type_param_bindings` takes the
-/// first candidate it sees for a name and never widens it, so a second `T`
-/// slot pins the parameter to whatever the first argument happened to be.
-/// `array.contains(["a", "b"], s)` would then be an error against `"a" | "b"`
-/// for a plain `string`, which `tsc` accepts and which no program should have
-/// to work around. The same thing happens to a user-declared `fn pair<T>(a:
-/// T, b: T)` called as `pair("lit", s)`, so this is the unifier's rule and not
-/// a stdlib question; these three take a second `T` on the release that joins
-/// candidates instead of taking the first.
+/// The *searched-for* or *appended* value in `push`, `contains` and
+/// `index_of` is a `T` too, as the TypeScript declares it (G895). It was left
+/// `unknown` while `collect_type_param_bindings` pinned a name to its first
+/// candidate, which made `array.contains(["a", "b"], s)` an error against
+/// `"a" | "b"` for a plain `string`. The unifier now lets a `string` replace a
+/// literal union bound first, as `tsc` joins them, so that call is accepted
+/// and `array.contains(names, 1)` is E0211 where `tsc` says TS2345.
 ///
 /// `map`, `flat_map`, and `zip` carry a *second* parameter `U`, which comes
 /// from the callback's return rather than from any argument's own type.
@@ -1258,12 +1331,6 @@ pub(crate) fn array_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
         owner: ParamOwner::std_callable(module_key, field),
     };
     let xs = array_ty(prelude, elem())?;
-    let unknown = || FnParam {
-        name: None,
-        owned: false,
-        ty: Ty::Unknown,
-        optional: false,
-    };
     let of = |ty: Ty| FnParam {
         name: None,
         owned: false,
@@ -1325,21 +1392,17 @@ pub(crate) fn array_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
         "any" => (vec![of(xs.clone()), of(pred())], Ty::Prim(Primitive::Bool)),
         // `any`'s pair (record 274): `true` on `[]`, stops at the first false.
         "all" => (vec![of(xs.clone()), of(pred())], Ty::Prim(Primitive::Bool)),
-        // The searched-for value stays `unknown` in both, and the reason is
-        // the note above `array_fn_ty`: writing it as the `T` the TypeScript
-        // declares turns `array.contains(["a", "b"], s)` into an error
-        // against `"a" | "b"`, which `tsc` accepts. What these gain is the
-        // receiver: `array.contains("abc", c)` was two `unknown`s and is now
-        // an `Array` against a `string`.
-        "contains" => (vec![of(xs), unknown()], Ty::Prim(Primitive::Bool)),
+        // The searched-for value is the element type, as the runtime
+        // declares it (G895): see the note above `array_fn_ty`.
+        "contains" => (vec![of(xs), of(elem())], Ty::Prim(Primitive::Bool)),
         "index_of" => (
-            vec![of(xs), unknown()],
+            vec![of(xs), of(elem())],
             option_ty(prelude, Ty::Prim(Primitive::Number))?,
         ),
         "reverse" => (vec![of(xs.clone())], xs),
         // `push` appends one element, so its second parameter is the element
-        // type and stays `unknown` for the same reason `contains`'s does.
-        "push" => (vec![of(xs.clone()), unknown()], xs),
+        // type.
+        "push" => (vec![of(xs.clone()), of(elem())], xs),
         // `concat` joins two arrays of one element type, as the runtime's
         // `concat<T>(a: ReadonlyArray<T>, b: ReadonlyArray<T>)` does (G307,
         // D92). `T` binds from the first argument and the second is compared
@@ -1643,12 +1706,6 @@ pub(crate) fn record_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
         owner: ParamOwner::std_callable(module_key, field),
     };
     let rec = record_ty(prelude, key_ty(), value())?;
-    let unknown = || FnParam {
-        name: None,
-        owned: false,
-        ty: Ty::Unknown,
-            optional: false,
-    };
     let of = |ty: Ty| FnParam {
         name: None,
         owned: false,
@@ -1673,13 +1730,11 @@ pub(crate) fn record_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
         ),
         "keys" => (vec![of(rec)], array_ty(prelude, key_ty())?),
         "values" => (vec![of(rec)], array_ty(prelude, value())?),
-        // The stored value stays `unknown`. `runtime/std/record.ts` declares
-        // it `V`, the same `V` as the map's, and a second slot for a name the
-        // unifier has already bound pins it to the first argument's element
-        // type: see the note above `array_fn_ty` for what that does to a
-        // literal. It takes a `V` once the unifier joins candidates; until
-        // then a wrong value reaches only `tsc` (G402).
-        "set" => (vec![of(rec.clone()), key(), unknown()], rec),
+        // The stored value is the map's `V`, as `runtime/std/record.ts`
+        // declares it (G402, G895). A `string` replaces a literal union bound
+        // from the map first, as `tsc` joins them, so a wider value is
+        // accepted the way `tsc` accepts it.
+        "set" => (vec![of(rec.clone()), key(), of(value())], rec),
         "remove" => (vec![of(rec.clone()), key()], rec),
         _ => return None,
     };

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-759 entries, 561 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-158 are open. G144, the D28 boundary cast that never reached the returns a
+759 entries, 562 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+157 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25564,7 +25564,7 @@ and is the owner's to confirm.
   or interface whose fields are all optional, and the empty record, are
   left to the rest of the relation, as before.
 
-- **G889. A string-literal index read of a field the record does not
+- **G889. [FIXED] A string-literal index read of a field the record does not
   declare passes without `tsc`.** With `type Rec = { name: string, n:
   number }` and `type Shape = Circle(number) | Empty`, `r["zz"]` on a `Rec`
   and `s["n"]` on a `Shape` pass `check --no-tsc`. Full `check` refuses
@@ -25580,6 +25580,21 @@ and is the owner's to confirm.
   --no-tsc` and 1 under full `check` with the two TS7053.*
 
   *Reproduced against 0.1.281 (the stored probe): `r["zz"]` on a `Rec` without `zz` and `s["n"]` on a `Shape` pass `check --no-tsc`, and full `check` refuses both with TS7053.*
+
+  *Reproduced against 0.1.285 (the published package) before the fix: the
+  probe exits 0 under `check --no-tsc`.*
+
+  Fixed in 0.1.286. A string literal written as the key of a read is E0210
+  at the key when the record's fields do not include it, with the record
+  read as the dot form reads it: a local or imported record, an interface,
+  a second name, and a type parameter through its record bound. The message
+  names the type and the field, with the fields and the did-you-mean the dot
+  form carries. On a tagged union any string key is E0210 through G731's
+  rule, so `s["tag"]` is refused as `s.tag` is, although `tsc` reads it off
+  the emitted object. A key the record declares, a `Record<K, V>` map, an
+  array, a `string`, the prelude `Option` and `Result`, a key that is not a
+  written literal, and a write (`mut r["zz"] = 1`) keep their rules. A unit
+  test file and one negative case go with it, and the probe is deleted.
 
 - **G890. [FIXED] A `match` the checker accepts throws "non-exhaustive
   match" at run time where control belongs to a later arm.** With `o:

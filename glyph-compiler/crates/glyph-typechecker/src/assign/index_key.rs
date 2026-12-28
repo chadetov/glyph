@@ -245,6 +245,46 @@ impl Assigner<'_> {
         true
     }
 
+    /// E0210 in its index spelling (G889): a string literal written as the
+    /// key of a read, `r["zz"]`, on a record whose fields do not include it,
+    /// and any string literal on a tagged union, which has no members
+    /// (G731). The record is read as the dot form reads it, so the same
+    /// receivers are judged and the error names the type and the field the
+    /// same way; it is reported at the key. `tsc` refuses each read
+    /// (TS7053). A key that is not a written string literal, a `Record<K, V>`
+    /// map, an array, a string and the prelude `Option` and `Result` are not
+    /// this rule's. Returns whether it reported.
+    pub(super) fn judge_index_field(&mut self, object: &Expr, index: &Expr, obj_ty: &Ty) -> bool {
+        let Expr::String { value, span: key_span } = index else {
+            return false;
+        };
+        let field: glyph_ast::Ident = std::sync::Arc::from(value.as_str());
+        if self.refuse_member_on_union(object, obj_ty, &field, *key_span) {
+            return true;
+        }
+        let Some(shape) = self.record_shape_of(obj_ty) else {
+            return false;
+        };
+        if shape.fields.iter().any(|f| f.name.as_ref() == value.as_str()) {
+            return false;
+        }
+        let record = self.field_owner_decl(&shape.owner);
+        self.errors.push(TypeError::UnknownField {
+            field: value.clone(),
+            type_name: crate::ty::field_owner_display(obj_ty),
+            second_name_for: self.second_name_target(obj_ty, &shape.owner),
+            fields: shape.fields.iter().map(|f| f.name.to_string()).collect(),
+            record,
+            builtin: None,
+            tagged: None,
+            param: None,
+            suggestion: super::nearest_name(value, shape.fields.iter().map(|f| f.name.as_ref())),
+            literal: None,
+            span: *key_span,
+        });
+        true
+    }
+
     /// The key domain of a container type: an array, or a `Record` map whose
     /// key type is one this rule decides. `None` for anything else.
     fn index_key(&self, ty: &Ty) -> Option<IndexKey> {

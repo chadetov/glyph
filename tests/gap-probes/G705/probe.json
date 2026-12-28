@@ -18,7 +18,7 @@
           "\"entity\":\"lib::rec\"",
           "the checker has no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)",
           "the checker has no rule deciding argument 1 (a `Person` where `{ name: string }` is declared)",
-          "\"totals\":{\"ASSIGNABLE\":0,\"EXACT\":0,\"UNDETERMINED\":3}"
+          "\"totals\":{\"ASSIGNABLE\":0,\"EXACT\":0,\"UNDETERMINED\":10}"
         ]
       }
     },

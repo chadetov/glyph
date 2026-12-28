@@ -1,0 +1,9 @@
+module neg
+
+// `log.with_fields` takes one of the four levels. The checker had no row
+// for it, so a level outside them reached only `tsc`.
+import std/log
+
+pub fn main() -> void {
+  log.with_fields("fatal", "disk full", { free: 0 })
+}

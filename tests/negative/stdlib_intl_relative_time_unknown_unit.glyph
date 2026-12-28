@@ -1,0 +1,9 @@
+module neg
+
+// `intl.relative_time` takes one of eight units. The checker had no row for
+// it, so a unit outside them reached only `tsc`.
+import std/intl
+
+pub fn main() -> void {
+  print(intl.relative_time("en", 3, "decade"))
+}

@@ -467,6 +467,126 @@ pub async fn main() -> void {
     );
 }
 
+/// The rows of G895's last batch for `std/bytes`, `std/crypto`,
+/// `std/encoding`, `std/intl` and `std/log`, each called the way the runtime
+/// declares it, in one module that must build clean: `bytes.slice` with and
+/// without its end, an `int` where `number` is declared, `log.with_fields`
+/// with a record of fields.
+#[test]
+fn the_codec_rows_accept_the_calls_they_describe() {
+    let source = r#"module ok
+
+import std/bytes
+import std/crypto
+import std/encoding
+import std/intl
+import std/log
+
+fn codecs() -> string {
+  let raw = bytes.from_text("hello")
+  let n: int = 2
+  let part = bytes.slice(raw, 0, n)
+  let rest = bytes.slice(raw, n)
+  let joined = bytes.join([part, rest, bytes.concat(part, rest)])
+  let byte = match bytes.get(joined, 0) {
+    Some(b) => b,
+    None => 0,
+  }
+  let at = match bytes.index_of(joined, part) {
+    Some(i) => i,
+    None => -1,
+  }
+  let same = bytes.equals(part, rest) || bytes.starts_with(joined, part)
+  let decoded = match bytes.from_hex(bytes.to_hex(raw)) {
+    Ok(b) => match bytes.to_text(b) {
+      Ok(t) => t,
+      Err(e) => e.message,
+    },
+    Err(e) => e.message,
+  }
+  let others = bytes.to_base64(raw) + bytes.to_base64url(raw) + bytes.to_base32(raw)
+  let back = match bytes.from_array(bytes.to_array(raw)) {
+    Ok(b) => bytes.len(b),
+    Err(e) => 0,
+  }
+  let decoded64 = match bytes.from_base64(others) {
+    Ok(b) => bytes.len(b),
+    Err(e) => 0,
+  }
+  let decoded64url = match bytes.from_base64url(others) {
+    Ok(b) => bytes.len(b),
+    Err(e) => 0,
+  }
+  let decoded32 = match bytes.from_base32(others) {
+    Ok(b) => bytes.len(b),
+    Err(e) => 0,
+  }
+  let hashes = crypto.sha1("a") + crypto.sha256("a") + crypto.sha512("a")
+    + crypto.hmac_sha1("k", "a") + crypto.hmac_sha256("k", "a") + crypto.hmac_sha512("k", "a")
+    + crypto.random_hex(n) + crypto.random_uuid()
+  let digests = [
+    crypto.sha1_bytes(raw),
+    crypto.sha256_bytes(raw),
+    crypto.sha512_bytes(raw),
+    crypto.hmac_sha1_bytes(raw, raw),
+    crypto.hmac_sha256_bytes(raw, raw),
+    crypto.hmac_sha512_bytes(raw, raw),
+    crypto.random_bytes(n),
+  ]
+  let safe = crypto.timing_safe_equal(raw, raw)
+  let encoded = encoding.base64_decode(encoding.base64_encode("a"))
+    + encoding.base64url_decode(encoding.base64url_encode("a"))
+    + encoding.hex_decode(encoding.hex_encode("a"))
+  let total = byte + at + back + decoded64 + decoded64url + decoded32 + bytes.len(bytes.join(digests))
+  return "${same}${safe}${total}" + decoded + others + hashes + encoded
+}
+
+fn formats() -> string {
+  let n: int = 3
+  let locale = intl.best_locale(["en-US", "fr"])
+  let plural = match intl.plural_category(locale, n) {
+    "zero" => "0",
+    "one" => "1",
+    "two" => "2",
+    "few" => "f",
+    "many" => "m",
+    "other" => "o",
+  }
+  let order = intl.compare(locale, "a", "b")
+  let ordinal = match intl.ordinal_category(locale, n) {
+    "zero" => "0",
+    "one" => "1",
+    "two" => "2",
+    "few" => "f",
+    "many" => "m",
+    "other" => "o",
+  }
+  return intl.format_number(locale, n) + intl.format_fixed(locale, 1.5, n)
+    + intl.format_percent(locale, 0.5) + intl.format_currency(locale, 9.5, "EUR")
+    + intl.format_date(locale, 0) + intl.format_datetime(locale, 0)
+    + intl.format_list(locale, ["a", "b"]) + intl.relative_time(locale, -1, "day")
+    + "${order}" + plural + ordinal
+}
+
+pub fn main() -> void {
+  log.debug(codecs())
+  log.info(formats())
+  log.warn("w")
+  log.error("e")
+  log.with_fields("info", "request", { path: "/", status: 200 })
+}
+"#;
+    let root = unique_tmp();
+    fs::write(root.join("src").join("main.glyph"), source).expect("write module");
+    let report = build_project_inner(&root.join("src"), &root.join("out"), false)
+        .expect("build did not run");
+    assert!(
+        !report.has_errors(),
+        "a codec, intl or log row rejects a call the runtime accepts:\n{}",
+        report.diagnostics.join("\n")
+    );
+}
+
 /// How much of the stdlib surface carries a type, pinned.
 ///
 /// `modeled` is a signature with a type in every position, `partially_modeled`
@@ -499,7 +619,11 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // body is `unknown`, as the `post`, `put` and `patch` bodies stay.
         // `http.listen`'s handler, a function of either kind (record 389),
         // moves its row to modeled.
-        (231, 20, 120),
+        // G895's last batch moves eight partial rows to modeled (six in
+        // `std/bytes`, the two `std/intl` categories) and gives 51 unmodeled
+        // exports their rows in `std/bytes`, `std/crypto`, `std/encoding`,
+        // `std/intl` and `std/log`.
+        (290, 12, 69),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -519,9 +643,16 @@ fn the_stdlib_coverage_counts_are_pinned() {
 /// one grows, a signature was loosened and this is where it shows.
 #[test]
 fn the_modeled_modules_have_exactly_the_holes_they_document() {
-    let expected: [(&str, &[&str], &[&str]); 18] = [
+    let expected: [(&str, &[&str], &[&str]); 23] = [
         // Modeled all the way down since G895's first batch.
         ("std/array", &[], &[]),
+        // G895's last batch. What is left is a type or, in `std/bytes`, the
+        // `empty` constant, neither of which has a call signature.
+        ("std/bytes", &[], &["Bytes", "BytesError", "empty"]),
+        ("std/crypto", &[], &[]),
+        ("std/encoding", &[], &[]),
+        ("std/intl", &[], &[]),
+        ("std/log", &[], &["Level"]),
         // Three types and the constant holding the payload-free `ErrorKind`
         // variants, which a program reaches through a match arm.
         ("std/fs", &[], &["ErrorKind", "FileInfo", "FsError", "LineReader"]),

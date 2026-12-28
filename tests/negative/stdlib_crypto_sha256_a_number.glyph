@@ -1,0 +1,9 @@
+module neg
+
+// `crypto.sha256` hashes a `string`. The checker had no row for it, so a
+// number reached only `tsc`.
+import std/crypto
+
+pub fn main() -> void {
+  print(crypto.sha256(42))
+}

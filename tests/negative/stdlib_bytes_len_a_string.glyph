@@ -1,0 +1,10 @@
+module neg
+
+// `bytes.len` takes a `bytes.Bytes`. The checker had no row for it, so a
+// string reached only `tsc`.
+import std/bytes
+
+pub fn main() -> void {
+  let n = bytes.len("abc")
+  print("${n}")
+}

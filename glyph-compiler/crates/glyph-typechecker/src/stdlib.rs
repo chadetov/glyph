@@ -189,7 +189,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         && matches!(field, "plural_category" | "ordinal_category")
     {
         return Some(Ty::Fn {
-            params: vec![required(Ty::Unknown), required(Ty::Unknown)],
+            params: vec![required(Ty::Prim(Primitive::String)), required(Ty::Prim(Primitive::Number))],
             return_ty: Arc::new(Ty::StringLiteralUnion(vec![
                 "zero".to_string(),
                 "one".to_string(),
@@ -436,6 +436,15 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
     if let Some(sig) = state_fn_ty(prelude, module_key, field) {
         return Some(sig);
     }
+    if let Some(sig) = codec_fn_ty(prelude, module_key, field) {
+        return Some(sig);
+    }
+    if let Some(sig) = intl_fn_ty(prelude, module_key, field) {
+        return Some(sig);
+    }
+    if let Some(sig) = log_fn_ty(prelude, module_key, field) {
+        return Some(sig);
+    }
 
     // (parameters, ok, err, is_async). Each parameter is the type the
     // runtime declares (G895); a `body: unknown` stays `unknown`.
@@ -503,12 +512,19 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // 256, `to_text` over a PNG, `from_hex` over a typo. A silent
         // truncation is what the alternative would be, so each is a
         // `Result` and Glyph holds the caller to matching it.
-        ("std/bytes", "from_array")
-        | ("std/bytes", "from_hex")
+        // Each takes what the runtime declares (G895): the encoded text, or
+        // the byte values.
+        ("std/bytes", "from_array") => (
+            vec![array_ty(prelude, number())?],
+            stdlib_named("bytes", "Bytes"),
+            stdlib_named("bytes", "BytesError"),
+            false,
+        ),
+        ("std/bytes", "from_hex")
         | ("std/bytes", "from_base64")
         | ("std/bytes", "from_base64url")
         | ("std/bytes", "from_base32") => (
-            vec![Ty::Unknown],
+            vec![string()],
             stdlib_named("bytes", "Bytes"),
             stdlib_named("bytes", "BytesError"),
             false,
@@ -601,7 +617,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
             true,
         ),
         ("std/bytes", "to_text") => (
-            vec![Ty::Unknown],
+            vec![stdlib_named("bytes", "Bytes")],
             Ty::Prim(Primitive::String),
             stdlib_named("bytes", "BytesError"),
             false,
@@ -894,6 +910,117 @@ pub(crate) fn task_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
             is_async: true,
             type_params: Some(Vec::new()),
         })],
+        return_ty: Arc::new(Ty::Prim(Primitive::Void)),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// The rows of `std/bytes` that do not return a `Result`, and of
+/// `std/crypto` and `std/encoding`, as `runtime/std/bytes.ts`,
+/// `runtime/std/crypto.ts` and `runtime/std/encoding.ts` declare them
+/// (G895). Each takes and answers a `string`, a `number` or the opaque
+/// `bytes.Bytes`; `bytes.slice`'s end may be left out.
+pub(crate) fn codec_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    let string = || Ty::Prim(Primitive::String);
+    let number = || Ty::Prim(Primitive::Number);
+    let boolean = || Ty::Prim(Primitive::Bool);
+    let bytes = || stdlib_named("bytes", "Bytes");
+    let (params, ret): (Vec<FnParam>, Ty) = match (module_key, field) {
+        ("std/bytes", "from_text") => (vec![required(string())], bytes()),
+        ("std/bytes", "len") => (vec![required(bytes())], number()),
+        ("std/bytes", "get") => (vec![required(bytes()), required(number())], option_ty(prelude, number())?),
+        ("std/bytes", "slice") => (vec![required(bytes()), required(number()), optional(number())], bytes()),
+        ("std/bytes", "concat") => (vec![required(bytes()), required(bytes())], bytes()),
+        ("std/bytes", "join") => (vec![required(array_ty(prelude, bytes())?)], bytes()),
+        ("std/bytes", "equals" | "starts_with") => (vec![required(bytes()), required(bytes())], boolean()),
+        ("std/bytes", "index_of") => (vec![required(bytes()), required(bytes())], option_ty(prelude, number())?),
+        ("std/bytes", "to_array") => (vec![required(bytes())], array_ty(prelude, number())?),
+        ("std/bytes", "to_hex" | "to_base64" | "to_base64url" | "to_base32") => (vec![required(bytes())], string()),
+        ("std/crypto", "sha1" | "sha256" | "sha512") => (vec![required(string())], string()),
+        ("std/crypto", "sha1_bytes" | "sha256_bytes" | "sha512_bytes") => (vec![required(bytes())], bytes()),
+        ("std/crypto", "hmac_sha1" | "hmac_sha256" | "hmac_sha512") => {
+            (vec![required(string()), required(string())], string())
+        }
+        ("std/crypto", "hmac_sha1_bytes" | "hmac_sha256_bytes" | "hmac_sha512_bytes") => {
+            (vec![required(bytes()), required(bytes())], bytes())
+        }
+        ("std/crypto", "random_bytes") => (vec![required(number())], bytes()),
+        ("std/crypto", "random_hex") => (vec![required(number())], string()),
+        ("std/crypto", "random_uuid") => (Vec::new(), string()),
+        ("std/crypto", "timing_safe_equal") => (vec![required(bytes()), required(bytes())], boolean()),
+        (
+            "std/encoding",
+            "base64_encode" | "base64_decode" | "base64url_encode" | "base64url_decode" | "hex_encode" | "hex_decode",
+        ) => (vec![required(string())], string()),
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params,
+        return_ty: Arc::new(ret),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// The `std/intl` formatters, as `runtime/std/intl.ts` declares them
+/// (G895). The two category functions have their own row above, for their
+/// closed return. `relative_time`'s unit is the runtime's literal union.
+pub(crate) fn intl_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    if module_key != "std/intl" {
+        return None;
+    }
+    let string = || Ty::Prim(Primitive::String);
+    let number = || Ty::Prim(Primitive::Number);
+    let (params, ret): (Vec<Ty>, Ty) = match field {
+        "best_locale" => (vec![array_ty(prelude, string())?], string()),
+        "compare" => (vec![string(), string(), string()], number()),
+        "format_currency" => (vec![string(), number(), string()], string()),
+        "format_date" | "format_datetime" | "format_number" | "format_percent" => (vec![string(), number()], string()),
+        "format_fixed" => (vec![string(), number(), number()], string()),
+        "format_list" => (vec![string(), array_ty(prelude, string())?], string()),
+        "relative_time" => (
+            vec![
+                string(),
+                number(),
+                Ty::StringLiteralUnion(
+                    ["year", "quarter", "month", "week", "day", "hour", "minute", "second"]
+                        .iter()
+                        .map(|u| u.to_string())
+                        .collect(),
+                ),
+            ],
+            string(),
+        ),
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params: params.into_iter().map(required).collect(),
+        return_ty: Arc::new(ret),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// The `std/log` functions, as `runtime/std/log.ts` declares them (G895).
+/// `with_fields` takes the runtime's `Level`, a literal union, and fields of
+/// any value.
+pub(crate) fn log_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    if module_key != "std/log" {
+        return None;
+    }
+    let string = || Ty::Prim(Primitive::String);
+    let params = match field {
+        "debug" | "info" | "warn" | "error" => vec![string()],
+        "with_fields" => vec![
+            Ty::StringLiteralUnion(["debug", "info", "warn", "error"].iter().map(|l| l.to_string()).collect()),
+            string(),
+            record_ty(prelude, string(), Ty::UnknownTop)?,
+        ],
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params: params.into_iter().map(required).collect(),
         return_ty: Arc::new(Ty::Prim(Primitive::Void)),
         is_async: false,
         type_params: None,

@@ -7374,6 +7374,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.280 by the stored probe (a narrower measure than the original count): diagnostics across `catches/`, `tests/negative` and `examples/apps` under `check --no-tsc --json`, a majority of them on a line indented two or more spaces.*
 
+  *Reproduced against 0.1.286 by the stored probe (a narrower measure than the original count): diagnostics across `catches/`, `tests/negative` and `examples/apps` under `check --no-tsc --json`, a majority of them on a line indented two or more spaces.*
+
 - **G172. A file's own `module` line and the path the project keys it by can disagree, and nothing says so.**
   `glyph-cli`'s `derive_module_path` and the language server's `module_path_of`
   key a file by where it sits. The typechecker keys a locally declared type by
@@ -14472,6 +14474,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.274 (the dev build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` whatever the error count, under the comment "Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist".*
 
   *Reproduced against 0.1.280 (the dev build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` whatever the error count, under the comment "Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist".*
+
+  *Reproduced against 0.1.286 (the dev build) by reading `glyph-wasm`: `compile_inner` still calls `emit_module` whatever the error count, under the comment "Emit best-effort: the playground shows the TypeScript even when later-phase diagnostics exist".*
 
 - **G353. An applyEdit that writes one of an E0200's missing arms is refused
   as introducing an E0200.** An E0200's identity includes its list of missing
@@ -24636,6 +24640,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.280 (the dev build): `glyph query plan --entity pay::PaymentProcessor --change add_member --field refund` on `tests/exact-or-absent/implementation-sites` lists five implementation entries, each `consequence` UNDETERMINED.*
 
+  *Reproduced against 0.1.286 (the dev build): `glyph query plan --entity pay::PaymentProcessor --change add_member --field refund` on `tests/exact-or-absent/implementation-sites` lists five implementation entries, each `consequence` UNDETERMINED.*
+
 - **G860. `glyph_references` and `glyph_impact` hold no object-pattern field,
   so a field rename's plan misses every pattern that destructures it.** In
   `tests/exact-or-absent/refactor-sites`, `pay::describe` matches
@@ -25044,6 +25050,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.280 (the dev build): the literal above is E0204 "expected `string`, found `Option<string>`" under `check --no-tsc`, and the `let` plus `match` form checks clean.*
 
+  *Reproduced against 0.1.286 (the dev build): the literal above is E0204 "expected `string`, found `Option<string>`" under `check --no-tsc`.*
+
 - **G873. An `Option` has no `ok_or`, and an early return has no statement
   form.** Two parts. (a) `option.ok_or(o, "missing")` is E0105 "`ok_or` is
   not exported by `std/option`", so turning an `Option<T>` into a
@@ -25063,6 +25071,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.280 (the dev build): `option.ok_or(o, "missing")` is E0105 under `check --no-tsc` (`std/option` exports None, Option, Some, from_optional, map, unwrap_or), and the `match` form above checks clean.*
 
+  *Reproduced against 0.1.286 (the dev build): `option.ok_or(o, "missing")` is E0105 under `check --no-tsc` (`std/option` exports None, Option, Some, from_optional, map, unwrap_or).*
+
 - **G874. A string-literal union must fit on one line, and its members
   cannot be listed as a value.** `type Kind =` followed by `| "created"` and
   `| "deleted"` on their own lines is E0002 "expected variant name, found
@@ -25080,6 +25090,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.274 (the dev build): the multi-line `Kind` above is E0002 "expected variant name, found String("created")" under `check --no-tsc`.*
 
   *Reproduced against 0.1.280 (the dev build): the multi-line `Kind` above is E0002 "expected variant name, found String("created")" under `check --no-tsc`.*
+
+  *Reproduced against 0.1.286 (the dev build): the multi-line `Kind` above is E0002 "expected variant name, found String("created")" under `check --no-tsc`.*
 
 - **G875. E0304 inside a generic function does not lead to the `Schema<T>`
   pattern.** `json.parse<T>(text)` in `fn decode<T>` is E0304 "cannot
@@ -25100,6 +25112,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.274 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, with the `Schema<T>` help line and `next` null in `--json`; `glyph llms --topic validators` still has no generic function taking a `Schema<T>`.*
 
   *Reproduced against 0.1.280 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, with the `Schema<T>` help line and `next` null in `--json`; `glyph llms --topic validators` still has no generic function taking a `Schema<T>`.*
+
+  *Reproduced against 0.1.286 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, with the `Schema<T>` help line and `next` null in `--json`; `glyph llms --topic validators` still has no generic function taking a `Schema<T>`.*
 
 - **G876. A member read on a string-literal union's name passes `check
   --no-tsc`.** With `type Kind = "created" | "deleted"`, `return
@@ -25122,6 +25136,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.274 (the stored probe): with `type Kind = "created" | "deleted"`, `return Kind.values` and `return Kind.schema` pass `check --no-tsc`, and full `check` gives TS2693 "'Kind' only refers to a type, but is being used as a value here" for each.*
 
   *Reproduced against 0.1.280 (the stored probe): with `type Kind = "created" | "deleted"`, `return Kind.values` and `return Kind.schema` pass `check --no-tsc`, and full `check` gives TS2693 "'Kind' only refers to a type, but is being used as a value here" for each.*
+
+  *Reproduced against 0.1.286 (the stored probe): with `type Kind = "created" | "deleted"`, `return Kind.values` and `return Kind.schema` pass `check --no-tsc`, and full `check` gives TS2693 "'Kind' only refers to a type, but is being used as a value here" for each.*
 
 - **G877. [FIXED] Two `glyph init` tests fail when a process id comes
   back.** `crates/glyph-cli/tests/init.rs` named its scratch directory by the

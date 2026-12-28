@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ja",
-  "source_hash": "4dc4737455dc43f1",
+  "source_hash": "6e1dd38d324d2b31",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "詳細 <span class=\"hint\">エクスポートの分かれ方</span>"
     },
     {
-      "id": "h-9a4653a2",
+      "id": "h-8738a359",
       "kind": "html",
-      "en": "The exports split three ways: 305 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 54 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "エクスポートは 3 つに分かれます。305 個はすべての位置がモデル化されたシグネチャです。12 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。54 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
+      "en": "The exports split three ways: 306 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "エクスポートは 3 つに分かれます。306 個はすべての位置がモデル化されたシグネチャです。12 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。53 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答はそのコードの名前を示します。"
     },
     {
-      "id": "h-48bbb1b3",
+      "id": "h-7f458914",
       "kind": "html",
-      "en": "54 of the 371 stdlib exports come back with no signature",
-      "tr": "stdlib の 371 個のエクスポートのうち 54 個はシグネチャなしで返る"
+      "en": "53 of the 371 stdlib exports come back with no signature",
+      "tr": "stdlib の 371 個のエクスポートのうち 53 個はシグネチャなしで返る"
     },
     {
-      "id": "h-7b10fe61",
+      "id": "h-a54cbb73",
       "kind": "html",
-      "en": "54 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/schema::schema</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
-      "tr": "stdlib の 371 個のエクスポートのうち 54 個はシグネチャなしで返ります。実装は <code>tsc</code> が検査する TypeScript で、コンパイラ自身のテーブルはそれについて何もモデル化していないため、<code>std/schema::schema</code> や <code>std/time::debounce</code> に対する <code>glyph_symbol</code> は、その理由とともに <code>kind: null</code> を返します。"
+      "en": "53 of the 371 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "371 個の stdlib エクスポートのうち 53 個はシグネチャなしで返ります。ほとんどは <code>std/schema::MAX_DEPTH</code> のような型と定数で、それに対する <code>glyph_symbol</code> は理由付きで <code>kind: null</code> を返します。<code>std/schema::schema</code> もその一つです。チェッカーはすべての呼び出しを拒否し、<code>glyph_symbol</code> はその理由を述べて <code>T.schema</code> を案内します。"
     },
     {
-      "id": "h-87660f7d",
+      "id": "h-cfa448e3",
       "kind": "html",
-      "en": "Of the 317 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "シグネチャを持つ 317 個のうち 12 個には、まだパラメータの型の位置に <code>?</code> が残っています。"
+      "en": "Of the 318 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "シグネチャを持つ 318 個のうち 12 個には、まだパラメータの型の位置に <code>?</code> が残っています。"
     },
     {
       "id": "h-8ba5c2ac",

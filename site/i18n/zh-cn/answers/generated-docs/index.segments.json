@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "zh-cn",
-  "source_hash": "4dc4737455dc43f1",
+  "source_hash": "6e1dd38d324d2b31",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "详情 <span class=\"hint\">导出是如何分类的</span>"
     },
     {
-      "id": "h-9a4653a2",
+      "id": "h-8738a359",
       "kind": "html",
-      "en": "The exports split three ways: 305 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 54 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "这些导出分为三类：305 个签名在每个位置都有建模；12 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；54 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。"
+      "en": "The exports split three ways: 306 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "这些导出分为三类：306 个签名在每个位置都有建模；12 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；53 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。"
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们。"
     },
     {
-      "id": "h-48bbb1b3",
+      "id": "h-7f458914",
       "kind": "html",
-      "en": "54 of the 371 stdlib exports come back with no signature",
-      "tr": "371 个标准库导出中有 54 个没有签名"
+      "en": "53 of the 371 stdlib exports come back with no signature",
+      "tr": "371 个标准库导出中有 53 个没有签名"
     },
     {
-      "id": "h-7b10fe61",
+      "id": "h-a54cbb73",
       "kind": "html",
-      "en": "54 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/schema::schema</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
-      "tr": "371 个标准库导出中有 54 个没有签名：它们的实现是由 <code>tsc</code> 检查的 TypeScript，编译器自己的表没有为它们建模任何东西，所以对 <code>std/schema::schema</code> 或 <code>std/time::debounce</code> 调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并附上这个原因。"
+      "en": "53 of the 371 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "371 个 stdlib 导出中有 53 个没有签名。大多数是类型和常量，例如 <code>std/schema::MAX_DEPTH</code>，对其中一个调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并给出原因。<code>std/schema::schema</code> 也在其中：检查器拒绝对它的每一次调用，<code>glyph_symbol</code> 会说明原因并指向 <code>T.schema</code>。"
     },
     {
-      "id": "h-87660f7d",
+      "id": "h-cfa448e3",
       "kind": "html",
-      "en": "Of the 317 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "在有签名的 317 个中，仍有 12 个在参数类型的位置带有 <code>?</code>。"
+      "en": "Of the 318 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "在有签名的 318 个中，仍有 12 个在参数类型的位置带有 <code>?</code>。"
     },
     {
       "id": "h-8ba5c2ac",

@@ -74,15 +74,17 @@ fn two_levels(o: Option<Option<Mode>>) -> int {
   }
 }
 
-// An arm after the one that takes the whole payload never runs.
-@example dead_after_whole(Some("w")) == 0
-@example dead_after_whole(Some("x")) == 1
-@example dead_after_whole(None) == 3
-fn dead_after_whole(o: Option<Mode>) -> int {
+// Two literals under one payload, then the arm that takes the rest of it.
+// `Some("r")` falls past both literals to the last `Some` arm.
+@example rest_after_literals(Some("w")) == 0
+@example rest_after_literals(Some("x")) == 2
+@example rest_after_literals(Some("r")) == 1
+@example rest_after_literals(None) == 3
+fn rest_after_literals(o: Option<Mode>) -> int {
   return match o {
     Some("w") => 0,
-    Some(m) => 1,
     Some("x") => 2,
+    Some(m) => 1,
     None => 3,
   }
 }

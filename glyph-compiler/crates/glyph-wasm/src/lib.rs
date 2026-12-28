@@ -151,7 +151,8 @@ fn compile_inner(source: &str) -> CompileOutput {
     // the lint tier below; a type error does not.
     let front_failed = diagnostics.iter().any(|d| d.severity == "error");
 
-    let (types, type_errors) = assign_types(&module, &resolved, &prelude);
+    let (types, mut type_errors) = assign_types(&module, &resolved, &prelude);
+    glyph_typechecker::locate_shadowing_arms(&mut type_errors, source);
     for e in &type_errors {
         let severity = match e.severity() {
             glyph_typechecker::Severity::Error => "error",

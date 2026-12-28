@@ -1903,6 +1903,26 @@ pub enum TypeError {
     #[error("{}", useless_arm_message(arm, by.as_deref()))]
     UselessMatchArm { arm: String, by: Option<String>, span: Span },
 
+    /// E0305: a `match` arm that one earlier arm, other than a catch-all,
+    /// already matches entirely (D9): the same head with a binding or `_`
+    /// payload (`Err(e)` then `Err(other)`), or a pattern that takes every
+    /// value of a later one (`Some(m)` then `Some("x")`). Found by the
+    /// usefulness algorithm, asked of that one arm alone. `arm` and `by` are
+    /// the two patterns as written, `by_span` the earlier one, and `by_line`
+    /// its 1-based line once [`locate_shadowing_arms`] has read the file.
+    /// `union` is the scrutinee's tagged union, when it is one, for `next`.
+    /// An arm after a catch-all is E0216, and one that only several arms
+    /// cover together is E0275, a warning.
+    #[error("{}", shadowed_arm_message(arm, by, *by_line))]
+    ShadowedMatchArm {
+        arm: String,
+        by: String,
+        by_span: Span,
+        by_line: Option<u32>,
+        union: Option<DiagnosticDecl>,
+        span: Span,
+    },
+
     /// A `Result`-typed expression used as a statement and discarded. Because a
     /// `Result` carries a possible `Err`, dropping it silently swallows a
     /// failure. This is a **warning** (severity `Warning`), not an error:
@@ -2701,6 +2721,29 @@ pub const UNKNOWN_TOP_USE_HELP: &str = "Check the value first, then read the mem
 /// declared (G325, record 89).
 /// E0275's message: the arm, and the earlier arm that takes its values when
 /// one does.
+/// E0305's message: both arms, with the earlier one's line when the file has
+/// been read.
+fn shadowed_arm_message(arm: &str, by: &str, by_line: Option<u32>) -> String {
+    let at = match by_line {
+        Some(line) => format!("on line {line}"),
+        None => "above it".to_string(),
+    };
+    format!("the arm `{arm}` can never be reached: `{by}` {at} already matches every value it would")
+}
+
+/// Fill in the line of the earlier arm each E0305 names, from the text of
+/// the file the errors were raised over. The checker holds the tree and not
+/// the text, so the surfaces that hold both call this once.
+pub fn locate_shadowing_arms(errors: &mut [TypeError], source: &str) {
+    for e in errors {
+        if let TypeError::ShadowedMatchArm { by_span, by_line, .. } = e {
+            let end = (by_span.start as usize).min(source.len());
+            let line = source.as_bytes()[..end].iter().filter(|b| **b == b'\n').count() as u32 + 1;
+            *by_line = Some(line);
+        }
+    }
+}
+
 fn useless_arm_message(arm: &str, by: Option<&str>) -> String {
     match by {
         Some(by) => format!("the arm `{arm}` can never run: `{by}` above it matches every value it would"),
@@ -2798,6 +2841,7 @@ impl TypeError {
             TypeError::UnreachableMatchArm { span } => *span,
             TypeError::UnusedResult { span } => *span,
             TypeError::UselessMatchArm { span, .. } => *span,
+            TypeError::ShadowedMatchArm { span, .. } => *span,
             TypeError::UnknownVariantPattern { span, .. } => *span,
             TypeError::UnknownLiteralPattern { span, .. } => *span,
             TypeError::ImpossibleArm { span, .. } => *span,
@@ -2877,6 +2921,7 @@ impl TypeError {
             TypeError::UnreachableMatchArm { .. } => "E0216",
             TypeError::UnusedResult { .. } => "E0217",
             TypeError::UselessMatchArm { .. } => "E0275",
+            TypeError::ShadowedMatchArm { .. } => "E0305",
             TypeError::UnknownVariantPattern { .. } => "E0220",
             TypeError::UnknownLiteralPattern { .. } => "E0220",
             TypeError::ImpossibleArm { .. } => "E0274",
@@ -3393,6 +3438,9 @@ impl TypeError {
             TypeError::UselessMatchArm { .. } => {
                 "Delete the arm. If it was meant to run, move it above the arm that takes its values."
             }
+            TypeError::ShadowedMatchArm { .. } => {
+                "Delete the arm, or give the two arms patterns that test different values. If this arm was meant to run first, move it above the arm that takes its values."
+            }
             TypeError::UnusedResult { .. } => {
                 "Handle it with `match`, propagate it with `?`, or bind it (`let _ = ...`) to say the discard is intentional."
             }
@@ -3532,6 +3580,9 @@ impl TypeError {
             ),
             TypeError::UselessMatchArm { .. } => Some(
                 "`match` takes the first arm in source order that matches (D9), so nothing this arm says ever happens.",
+            ),
+            TypeError::ShadowedMatchArm { .. } => Some(
+                "`match` takes the first arm in source order that matches (D9). An arm one earlier arm already matches is refused; one that only several earlier arms cover together is the warning E0275.",
             ),
             TypeError::UnusedResult { .. } => Some(
                 "Errors in Glyph are values, not exceptions: a dropped `Result` is a dropped error path. Making the discard explicit keeps failures visible.",

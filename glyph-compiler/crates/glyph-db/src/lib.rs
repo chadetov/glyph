@@ -1971,12 +1971,13 @@ fn typed_file(db: &dyn Db, file: SourceFile) -> TypedFile {
         };
     };
     let decl_ty_resolver = SalsaDeclTy { db, file };
-    let (tm, ty_errs, coverage, fields) = assign_types_with_relations(
+    let (tm, mut ty_errs, coverage, fields) = assign_types_with_relations(
         module,
         resolved_module,
         db.prelude(),
         &decl_ty_resolver,
     );
+    glyph_typechecker::locate_shadowing_arms(&mut ty_errs, file.text(db));
     TypedFile {
         types: Types::new(tm, ty_errs),
         coverage: MatchCoverage::new(module_key.clone(), coverage),

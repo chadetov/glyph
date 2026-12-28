@@ -14820,27 +14820,31 @@ pub fn g() -> number {
             &root,
             "a.glyph",
             "module a
-pub type U =
-  | A
-  | B
-pub fn f(u: U) -> number {
-  return match u {
-    A => 1,
-    A => 2,
-    B => 3,
-  }
+pub type Id =
+  | None
+  | Some(number)
+fn g(b: string) -> Result<string, string> {
+  return Ok(b)
+}
+fn shout(s: string) -> string {
+  return s
+}
+pub fn f(id: Id, b: string) -> Result<string, string> {
+  return Ok(shout(match id {
+    None => g(b)?,
+    Some(n) => b,
+  }))
 }
 ",
         );
         let (value, is_error) = call(&root, "glyph_diagnostics", json!({ "path": "a.glyph" }));
         assert!(!is_error, "{value}");
-        // The checker also warns that the second `A` can never run (E0275).
         let all = reported(&value);
         let d = all
             .iter()
             .find(|d| d["severity"] == "error")
             .unwrap_or_else(|| panic!("no error reported: {value}"));
-        assert_eq!(d["code"], "E0305", "{value}");
+        assert_eq!(d["code"], "E0302", "{value}");
         assert_eq!(d["stage"], "emit", "{value}");
         assert_eq!(d["entity"], "a::f", "{value}");
     }

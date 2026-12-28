@@ -9269,24 +9269,48 @@ impl Assigner<'_> {
         } else {
             self.errors.extend(deferred);
         }
-        // The same matrix names the arms that can never run (E0275, a
-        // warning). It is asked only when nothing inside the match is
-        // refused: an arm the checker could not read (E0220, E0274) would
-        // otherwise count as one that takes every value, and an arm after a
-        // catch-all already has E0216.
+        // The same matrix names the arms that can never run. An arm one
+        // earlier arm already matches entirely is refused (E0305): the author
+        // repeated or subsumed that arm in one place. An arm only several
+        // earlier arms cover together is a warning (E0275), a fact about the
+        // match as a whole. Both are asked only when nothing inside the
+        // match is refused: an arm the checker could not read (E0220, E0274)
+        // would otherwise count as one that takes every value, and an arm
+        // after a catch-all already has E0216.
         let refused_inside = self.errors.iter().any(|e| {
             let at = e.span();
             e.severity() == crate::Severity::Error && at.start >= match_span.start && at.end <= match_span.end
         });
         if !refused_inside {
-            for (i, by) in self.unreachable_arms(scrutinee_ty, arms) {
-                self.errors.push(TypeError::UselessMatchArm {
-                    arm: usefulness::pattern_text(&arms[i].pattern),
-                    by: by.map(|j| usefulness::pattern_text(&arms[j].pattern)),
-                    span: arms[i].pattern.span(),
+            let dead = self.unreachable_arms(scrutinee_ty, arms);
+            let union = match dead.iter().any(|(_, by)| by.is_some()) {
+                true => self.shadowing_union(scrutinee_ty, arms),
+                false => None,
+            };
+            for (i, by) in dead {
+                let arm = usefulness::pattern_text(&arms[i].pattern);
+                let span = arms[i].pattern.span();
+                self.errors.push(match by {
+                    Some(j) => TypeError::ShadowedMatchArm {
+                        arm,
+                        by: usefulness::pattern_text(&arms[j].pattern),
+                        by_span: arms[j].pattern.span(),
+                        by_line: None,
+                        union: union.clone(),
+                        span,
+                    },
+                    None => TypeError::UselessMatchArm { arm, by: None, span },
                 });
             }
         }
+    }
+
+    /// The tagged union an E0305's `next` lists the matches of: the
+    /// scrutinee's own, read the way coverage reads it. A match over
+    /// anything else has no such list.
+    fn shadowing_union(&self, scrutinee_ty: &Ty, arms: &[MatchArm]) -> Option<DiagnosticDecl> {
+        let root = self.coverage_root(scrutinee_ty, arms);
+        self.required_variants(&root).map(|(u, _)| DiagnosticDecl::from(&u))
     }
 
     /// The top-level half of `check_match_exhaustiveness`: the variant, value,
@@ -24573,7 +24597,8 @@ fn f(r: Result<Point, string>) -> int {
         // `Ok` (bare) fully covers the variant; a sibling `Ok(Some(y))` arm
         // also classifies it as nested. The whole-variant cover must win, so
         // no inner `Option` check runs and `Ok(None)` is not reported missing.
-        // The nested arm can never run, which is E0275, a warning.
+        // The nested arm can never run, and the bare `Ok` above it covers it
+        // on its own, which is E0305.
         let src = r#"module x
 fn run(r: Result<Option<number>, string>) -> number {
   return match r {
@@ -24585,8 +24610,7 @@ fn run(r: Result<Option<number>, string>) -> number {
 "#;
         let errs = ty_errors_of(src);
         let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
-        assert_eq!(codes, ["E0275"], "{errs:?}");
-        assert_eq!(errs[0].severity(), crate::Severity::Warning, "{errs:?}");
+        assert_eq!(codes, ["E0305"], "{errs:?}");
     }
 
     #[test]

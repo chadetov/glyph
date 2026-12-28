@@ -607,7 +607,8 @@ pub enum UnknownTopUseKind {
     /// `v(...)`.
     Call,
     /// A `match` arm whose pattern reads the value by its shape: a variant
-    /// head or an array pattern, at the top or nested (G732). `within` names
+    /// head, an array pattern or an object pattern, at the top or nested
+    /// (G732). `within` names
     /// where a nested one sits ("the payload of `Some`"), and `others`
     /// counts the further arms of the same match that read it so, which get
     /// no diagnostic of their own.
@@ -619,9 +620,12 @@ impl UnknownTopUseKind {
         match self {
             UnknownTopUseKind::Pattern { head, within, others } => {
                 let what = if within.is_some() { "pattern" } else { "arm" };
+                // An object pattern destructures the value; a head or an
+                // array pattern tests it.
+                let verb = if head.starts_with('{') { "destructure" } else { "test" };
                 match others {
-                    0 => format!("the {what} `{head}` cannot test it"),
-                    n => format!("the {what} `{head}` and {n} more cannot test it"),
+                    0 => format!("the {what} `{head}` cannot {verb} it"),
+                    n => format!("the {what} `{head}` and {n} more cannot {verb} it"),
                 }
             }
             UnknownTopUseKind::Member { field, optional } => {

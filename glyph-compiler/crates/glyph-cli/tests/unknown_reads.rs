@@ -429,6 +429,12 @@ fn an_arm_that_reads_an_unknown_by_its_shape_is_refused_once_per_match() {
         ("h", "h: Hold", "H([]) => 0, else => 1,", "the payload of `H` is `unknown`, so the pattern `[..]` cannot test it"),
         ("w", "w: W", "{ f: Circle(k) } => 0, else => 1,", "the field `f` is `unknown`, so the pattern `Circle` cannot test it"),
         ("r", "r: Result<unknown, string>", "Ok(Empty) => 0, else => 1,", "the payload of `Ok` is `unknown`, so the pattern `Empty` cannot test it"),
+        // An object pattern destructures the value, and was E0204 before.
+        ("U", "", "{ name, n } => 0, else => 1,", "`U` is `unknown`, so the arm `{..}` cannot destructure it"),
+        ("u", "u: Nullable<unknown>", "{ name: \"a\", n } => 0, else => 1,", "`u` is `Nullable<unknown>`, which is `unknown`, so the arm `{..}` cannot destructure it"),
+        ("o", "o: Option<unknown>", "Some({ name, n }) => 0, else => 1,", "the payload of `Some` is `unknown`, so the pattern `{..}` cannot destructure it"),
+        ("w", "w: W", "{ f: { name, n } } => 0, else => 1,", "the field `f` is `unknown`, so the pattern `{..}` cannot destructure it"),
+        ("U", "", "Circle(k) => 0, { name, n } => 1, else => 2,", "`U` is `unknown`, so the arm `Circle` and 1 more cannot test it"),
     ];
     for (scrutinee, params, arms, message) in cases {
         let src = module(&format!(

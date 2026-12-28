@@ -75,6 +75,6 @@ export function first(p: P): number {
     const a = __m1.x;
     return a;
   } else {
-    return 0;
+    throw new Error("non-exhaustive match");
   }
 }

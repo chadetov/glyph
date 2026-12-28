@@ -1,0 +1,17 @@
+module neg
+
+// An array pattern over a record reached only `tsc` (G894).
+
+type Rec = { name: string, n: number }
+
+fn size(r: Rec) -> number {
+  return match r {
+    [] => 0,
+    else => 1,
+  }
+}
+
+pub fn main() -> void {
+  let r: Rec = { name: "a", n: 1, }
+  print("${size(r)}")
+}

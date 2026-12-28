@@ -597,6 +597,17 @@ pub enum DeclaredKind {
     Const,
 }
 
+/// The kind of arm E0274 refuses (G729, G894).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImpossibleArmKind {
+    /// A literal the scrutinee's type never equals.
+    Literal,
+    /// A variant head over a scrutinee that is not a tagged union.
+    Variant,
+    /// An array pattern over a scrutinee that is not an array.
+    Array,
+}
+
 /// What E0265 refuses on an `unknown` value (G381).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UnknownTopUseKind {
@@ -1976,9 +1987,11 @@ pub enum TypeError {
     /// type is decided. A literal arm the scrutinee's type never equals, by
     /// the relation E0270 applies to `==` (`"a"` over a record, `1` over a
     /// `string`, `true` over `Mode`), or a variant head over a scrutinee that
-    /// is not a tagged union (`Circle(k)` over a record). `tsc` refuses the
-    /// first as TS2678 (TS2559 for a record whose fields are all optional)
-    /// and the second as TS2339 on the emitted `.tag` read. `arm` is the arm
+    /// is not a tagged union (`Circle(k)` over a record), or an array pattern
+    /// over a scrutinee that is not an array (`[]` over a record, G894).
+    /// `tsc` refuses the first as TS2678 (TS2559 for a record whose fields
+    /// are all optional), the second as TS2339 on the emitted `.tag` read and
+    /// the third as TS2339 on the emitted `.length` read. `arm` is the arm
     /// as written, `scrutinee` the scrutinee's type as hover shows it, and
     /// `cause` the declaration that type names, when it names one.
     ///
@@ -1987,11 +2000,11 @@ pub enum TypeError {
     /// `Some(..)` or `Ok(..)`, or a record field's pattern (`{ name: 1, n }`).
     /// `scrutinee` is then the type of the value that pattern is matched
     /// against: the payload's or the field's.
-    #[error("{}", impossible_arm_message(.arm, .scrutinee, *.variant, *.nested))]
+    #[error("{}", impossible_arm_message(.arm, .scrutinee, *.kind, *.nested))]
     ImpossibleArm {
         arm: String,
         scrutinee: String,
-        variant: bool,
+        kind: ImpossibleArmKind,
         nested: bool,
         cause: Option<DiagnosticDecl>,
         span: Span,
@@ -2760,11 +2773,12 @@ fn useless_arm_message(arm: &str, by: Option<&str>) -> String {
 }
 
 /// E0274's message (G729).
-fn impossible_arm_message(arm: &str, scrutinee: &str, variant: bool, nested: bool) -> String {
+fn impossible_arm_message(arm: &str, scrutinee: &str, kind: ImpossibleArmKind, nested: bool) -> String {
     let what = if nested { "pattern" } else { "arm" };
-    match variant {
-        false => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`"),
-        true => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`, which is not a tagged union"),
+    match kind {
+        ImpossibleArmKind::Literal => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`"),
+        ImpossibleArmKind::Variant => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`, which is not a tagged union"),
+        ImpossibleArmKind::Array => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`, which is not an array"),
     }
 }
 
@@ -3463,11 +3477,14 @@ impl TypeError {
             TypeError::UnknownLiteralPattern { .. } => {
                 "Check the literal for a typo, or add the value to the union. If the arm is for a value the union no longer has, delete it."
             }
-            TypeError::ImpossibleArm { variant: false, .. } => {
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::Literal, .. } => {
                 "Write arms of the scrutinee's own type, or match the part of the value the arm is about. Delete the arm if it is left over from another type."
             }
-            TypeError::ImpossibleArm { variant: true, .. } => {
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::Variant, .. } => {
                 "Variant arms test the tag of a tagged union. Match a value of the union the variant belongs to, or write arms of the scrutinee's own type."
+            }
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::Array, .. } => {
+                "Array arms test an array's length and elements. Match an array, or write arms of the scrutinee's own type."
             }
             TypeError::AwaitOutsideAsyncFn { .. } => {
                 "Mark the enclosing function `async fn`, or call a non-async function here."
@@ -3663,11 +3680,14 @@ impl TypeError {
             TypeError::UnknownLiteralPattern { .. } => Some(
                 "A string-literal union is a closed set of values (D30), so a value outside it never reaches the match and the arm is dead code.",
             ),
-            TypeError::ImpossibleArm { variant: false, .. } => Some(
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::Literal, .. } => Some(
                 "A literal arm compares the scrutinee with the literal, and a value of this type is never equal to it, so the arm never runs (D9).",
             ),
-            TypeError::ImpossibleArm { variant: true, .. } => Some(
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::Variant, .. } => Some(
                 "A PascalCase arm head names a variant of the scrutinee's own union (D9). This scrutinee is not a tagged union, so the head names nothing it can hold.",
+            ),
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::Array, .. } => Some(
+                "An array pattern tests the scrutinee's length and its elements (D9). A value of this type is not an array and has no length, so the arm never runs.",
             ),
             TypeError::AwaitOutsideAsyncFn { .. } => Some(
                 "A call to an `async fn -> T` is a pending `T` until it is awaited (D51), and `await` only appears inside an async callable.",

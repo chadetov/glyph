@@ -81,12 +81,12 @@ fn an_interface_and_a_bound_are_judged() {
     assert_eq!(got, vec![("E0210", 6), ("E0210", 7)]);
 }
 
-/// A map keeps its own rule, and a key that is not a written literal is not
-/// this rule's.
+/// A map keeps its own rule. A key that is not a written literal is
+/// G899's (`tests/index_access.rs`).
 #[test]
-fn a_map_and_a_computed_key_are_left_alone() {
+fn a_map_is_left_alone() {
     let src = format!(
-        "{DECLS}pub fn f(m: Record<string, number>, r: Rec, k: string) -> void {{\n  let _a = record.get(m, \"zz\")\n  let _b = r[k]\n}}\n"
+        "{DECLS}pub fn f(m: Record<string, number>) -> void {{\n  let _a = record.get(m, \"zz\")\n}}\n"
     );
     assert!(diags(&src).iter().all(|(c, _, _)| *c != "E0210"), "{:?}", diags(&src));
 }

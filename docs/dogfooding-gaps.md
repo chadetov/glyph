@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-759 entries, 563 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+760 entries, 564 are fixed, 20 are partly fixed, 21 are decided or resolved, and
 155 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -26301,6 +26301,60 @@ and is the owner's to confirm.
   apps and the frozen benchmark app give the same output, examples on.
   Breaking under `--no-tsc` only, class (a): each new refusal is one full
   `check` already made.
+
+- **G899. [FIXED] Index access on a decided receiver is neither typed nor judged.**
+  With `type Rec = { name: string, n: number }`, `return r["name"]` from a
+  `fn count(r: Rec) -> number`, `let v = r[k]` with `k: string`, `mut
+  r["zz"] = 1`, and `let c = s[k]` on `s: string, k: string` all pass
+  `check --no-tsc`. Full `check` refuses each: TS2322 on the return,
+  since `tsc` types `r["name"]` as a `string`, TS7053 on the two record
+  keys, and TS7015 on the string. G889 judged one case of this, a string
+  literal on a record at a read; the rest is one mechanism. A read of a
+  field by index is typed `unknown` where `r.name` has the field's type, a
+  write is not judged at all, a `string` key on a record is not judged,
+  and neither is any key on a `string`, an `Option` or a `Result`, or a
+  write on a tagged union. `xs["length"]` on an `Array<string>` was typed
+  as the element, so `return xs["length"]` from a `-> number` was a false
+  E0204. The rule: an index, read or written, on a receiver whose type is
+  decided is judged by the members it has. A record's or interface's field
+  named by the key has the field's type; a key that names no field, a key
+  typed as a string-literal union with a member that is not a field, and a
+  key typed `string` are E0210. On a `string` and an `Array`, `"length"`
+  is a `number` and any other string key that is not a member or a
+  position is refused. Any key on `Option`, `Result` and a tagged union is
+  E0210 (G731). A `Record<K, V>` map keeps its rule. Found by review after
+  0.1.286.
+
+  *Reproduced against 0.1.287 (the stored probe): `return r["name"]` from a `-> number`, `r[k]` with `k: string`, `mut r["zz"] = 1` on a `Rec` and `s[k]` on a `string` pass `check --no-tsc`, and full `check` refuses them with TS2322, TS7053 twice and TS7015.*
+
+  Fixed in 0.1.288. An index on a receiver whose type is decided, read or
+  written, is judged by the members the receiver has. On a record or an
+  interface, read as the dot form reads it, a key that names a field has
+  the field's type, so `return r["name"]` under `-> number` is E0204, and
+  a write to it is held to the field's type; a key typed as a
+  string-literal union of fields reads as the join of their types. A key
+  that names no field, a union member that is not a field ("type `Rec` has
+  no field `zz`") and a key typed `string` ("type `Rec` cannot be indexed
+  by a `string`: a record has no string index; read a field, or use a
+  `Record` map") are E0210 at the key. On a `string`, `"length"` is a
+  `number`, a method name stays E0234, a numeric name is a position, and
+  any other name or a `string` key is E0210. On an array `"length"` is a
+  `number`, which removes the false E0204, and every other key keeps G511's
+  E0204. Any key on `Option`, `Result` or a tagged union is E0210 (G731),
+  written as well as read; `tsc` accepts `o["tag"]` on an `Option`, so that
+  row is Glyph's alone. A `Record<K, V>` map keeps its rule; a field
+  declared `f?:` stays undecided on a read (D102); a key or receiver the
+  checker does not decide, a number key on a record, and a write through a
+  union key of several fields are not judged. D77 and D79 say so. A unit
+  test file and one negative case go with it, and the probe is deleted.
+
+  Measured alone against the published 0.1.287: the binding sweep over
+  seed 236's 5000 programs does not move; the fuzz verdicts at seed 236 and
+  seed 254 do not move and no Glyph diagnostic changes; the corpus changes
+  only in the new negative case; the 32 apps and `app-v1.1` give the same
+  output and exit codes with their examples on. Breaking under `--no-tsc`,
+  class (a) apart from the `Option`, `Result` and union rows, which are
+  class (b).
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

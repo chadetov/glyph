@@ -1119,6 +1119,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::OwnedUsedAfterMove { .. }
         | T::NonExhaustiveArrayMatch { .. }
         | T::MemberOnUnion { .. }
+        | T::StringKeyIndex { .. }
         | T::MapFieldAccess { .. }
         | T::ArgumentTypeMismatch { .. }
         | T::JsxSpreadCarriesKey { .. }

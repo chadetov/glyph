@@ -663,6 +663,16 @@ fn memberless_pattern_message(head: &str, within: Option<&str>, type_name: &str,
     format!("{arms} cannot test {value}, which has no members")
 }
 
+/// E0210's message for a `string` key (G899).
+fn string_key_index_message(type_name: &str, receiver: StringKeyReceiver) -> String {
+    let why = match receiver {
+        StringKeyReceiver::Record => "a record has no string index; read a field, or use a `Record` map",
+        StringKeyReceiver::Text => "a string is indexed by a number",
+        StringKeyReceiver::Union => "a tagged union has no members",
+    };
+    format!("type `{type_name}` cannot be indexed by a `string`: {why}")
+}
+
 /// E0265's message: the value, its type as written, and the use refused.
 fn unknown_top_use_message(subject: Option<&str>, type_name: &str, use_: &UnknownTopUseKind) -> String {
     let subject = match (subject, use_) {
@@ -1052,6 +1062,20 @@ pub enum TypeError {
         open: String,
         /// The member is the callee of a call (`s.describe()`).
         method: bool,
+        span: Span,
+    },
+
+    /// G899: an index whose key is typed `string` on a receiver with no
+    /// string index: a record or an interface, a `string`, a tagged union,
+    /// or the prelude `Option` or `Result`. A written literal key and a key
+    /// typed as a literal union are judged member by member instead
+    /// (`UnknownField`, `MemberOnUnion`). `tsc` refuses the record, the
+    /// union and the `Option` read (TS7053) and the `string` read (TS7015).
+    /// Underlined at the key.
+    #[error("{}", string_key_index_message(.type_name, *.receiver))]
+    StringKeyIndex {
+        type_name: String,
+        receiver: StringKeyReceiver,
         span: Span,
     },
 
@@ -2331,6 +2355,19 @@ pub enum MemberlessParam {
     ParamBound,
 }
 
+/// The receiver a `string` key is refused on (G899, `StringKeyIndex`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StringKeyReceiver {
+    /// A record or an interface, which has its declared fields and no string
+    /// index.
+    Record,
+    /// A `string`, which is indexed by a position.
+    Text,
+    /// A tagged union, the prelude `Option` and `Result` among them, which
+    /// has no members (G731).
+    Union,
+}
+
 /// A plain-dot member read on a prelude `Option` or `Result` that is not one
 /// of its members (E0210, G311). What the help needs to write the `match` or
 /// the `?` back in the program's own names.
@@ -2878,6 +2915,7 @@ impl TypeError {
             TypeError::UnknownAnnotation { span, .. } => *span,
             TypeError::UnknownField { span, .. } => *span,
             TypeError::MemberOnUnion { span, .. } => *span,
+            TypeError::StringKeyIndex { span, .. } => *span,
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::UnknownTopUse { span, .. } => *span,
             TypeError::PatternOnMemberlessParam { span, .. } => *span,
@@ -2961,6 +2999,7 @@ impl TypeError {
             TypeError::UnknownAnnotation { .. } => "E0221",
             TypeError::UnknownField { .. } => "E0210",
             TypeError::MemberOnUnion { .. } => "E0210",
+            TypeError::StringKeyIndex { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
             TypeError::UnknownTopUse { .. } => "E0265",
             TypeError::PatternOnMemberlessParam { .. } => "E0210",
@@ -3409,6 +3448,15 @@ impl TypeError {
             TypeError::UnorderedOperands { .. } => unreachable!("UnorderedOperands' help is computed above"),
             TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
             TypeError::MemberOnUnion { .. } => unreachable!("MemberOnUnion's help is computed above"),
+            TypeError::StringKeyIndex { receiver: StringKeyReceiver::Record, .. } => {
+                "Read the field by name (`r.name`, or `r[\"name\"]`), or match on the key and read one field in each arm. A value whose keys are not known ahead belongs in a `Record<string, V>` map."
+            }
+            TypeError::StringKeyIndex { receiver: StringKeyReceiver::Text, .. } => {
+                "Index a string by a number (`s[0]`), or read its length with `string.len(s)`."
+            }
+            TypeError::StringKeyIndex { receiver: StringKeyReceiver::Union, .. } => {
+                "Open the value with a `match` and read the payload in the arm that holds it."
+            }
             TypeError::PatternOnMemberlessParam { .. } => unreachable!("PatternOnMemberlessParam's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
@@ -3726,6 +3774,9 @@ impl TypeError {
             ),
             TypeError::UnknownLiteralPattern { .. } => Some(
                 "A string-literal union is a closed set of values (D30), so a value outside it never reaches the match and the arm is dead code.",
+            ),
+            TypeError::StringKeyIndex { .. } => Some(
+                "An index with a key the checker cannot name reads a member the type may not have. A record's members are its declared fields, a string is indexed by a position, and a tagged union has no members (D49).",
             ),
             TypeError::PatternOnMemberlessParam { .. } => Some(
                 "A PascalCase arm head names a variant (D9), and its test reads the variant off the value. A type parameter whose bound declares nothing has no members (D58), so `tsc` refuses that read (TS2339), as the checker refuses `x.tag` on it.",

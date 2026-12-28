@@ -1,0 +1,13 @@
+module neg
+
+// An index with a `string` key on a record, which has no string index,
+// reached only `tsc` (G899).
+
+type Rec = { name: string, n: number }
+
+pub fn main() -> void {
+  let r: Rec = { name: "a", n: 1, }
+  let key = "name"
+  let name = r[key]
+  print("${name}")
+}

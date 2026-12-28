@@ -18665,6 +18665,11 @@ impl Assigner<'_> {
             .record_shape_of(ty)
             .or_else(|| self.record_shape_of(&self.canonicalize_aliases(ty)));
         let Some(shape) = shape else {
+            // An object pattern over the declared `unknown` is E0265, which the
+            // arm judge reports once per match (G732, F3).
+            if self.decided_unknown(ty) {
+                return;
+            }
             if let PropsParam::NotRecord(_) = self.props_param(ty, 0) {
                 self.errors.push(TypeError::PatternNotRecord {
                     ty: ty_display(ty),

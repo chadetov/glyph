@@ -37,10 +37,10 @@
 //! hold any variant (G892).
 //!
 //! The declared `unknown` gets E0265 instead, for an arm that reads it by its
-//! shape (G732, D65): a variant head or an array pattern, at the top or where
-//! a payload or a field is declared `unknown`, read through second names and
-//! a `Nullable`. Its emitted test reads `.tag`, `.value` or `.length`, which
-//! `tsc` refuses (TS18046). Such an arm could match at run time, so E0274's
+//! shape (G732, D65): a variant head, an array pattern or an object pattern,
+//! at the top or where a payload or a field is declared `unknown`, read
+//! through second names and a `Nullable`. Its emitted test reads `.tag`,
+//! `.value`, `.length` or a field, which `tsc` refuses (TS18046). Such an arm could match at run time, so E0274's
 //! "can never match" would be false. One mistake gets one diagnostic: the
 //! first such arm carries it, with the count of the others. A literal arm, an
 //! `is` arm, a binding and `else` read nothing off the value and stay
@@ -155,16 +155,17 @@ impl Assigner<'_> {
     /// word, a second name of it (D46), or either inside a `Nullable` (D45:
     /// `Nullable<unknown>` is `unknown | null`, which `tsc` reads as
     /// `unknown`). A value the checker has no type for is not.
-    fn decided_unknown(&self, ty: &Ty) -> bool {
+    pub(super) fn decided_unknown(&self, ty: &Ty) -> bool {
         let inner = self.nullable_inner(ty).unwrap_or_else(|| ty.clone());
         matches!(self.canonicalize_aliases(&inner), Ty::UnknownTop)
     }
 
     /// Whether a variant head names something, so an unresolved one stays the
-    /// resolver's E0103 alone. An array pattern has no head to resolve.
+    /// resolver's E0103 alone. An array or object pattern has no head to
+    /// resolve.
     fn head_resolved(&self, pattern: &Pattern) -> bool {
         match pattern {
-            Pattern::Array { .. } => true,
+            Pattern::Array { .. } | Pattern::Object { .. } => true,
             _ => self.resolved.resolutions.get(pattern.span()).is_some(),
         }
     }
@@ -361,16 +362,20 @@ struct ShapeRead {
 }
 
 /// Whether `pattern` reads the value it meets by its shape: a variant head
-/// (its emitted test reads `.tag`) or an array pattern (`.length`). A literal,
-/// an `is` test, a binding and `else` read nothing off the value.
+/// (its emitted test reads `.tag`), an array pattern (`.length`) or an object
+/// pattern (each field). A literal, an `is` test, a binding and `else` read
+/// nothing off the value.
 fn reads_shape(pattern: &Pattern) -> bool {
-    matches!(pattern, Pattern::Array { .. }) || variant_head(pattern).is_some()
+    matches!(pattern, Pattern::Array { .. } | Pattern::Object { .. }) || variant_head(pattern).is_some()
 }
 
-/// The pattern as the message names it: the head as written, or `[..]` for
-/// an array pattern.
+/// The pattern as the message names it: the head as written, `[..]` for an
+/// array pattern and `{..}` for an object pattern.
 fn shape_head(pattern: &Pattern) -> String {
-    variant_head(pattern).unwrap_or_else(|| "[..]".to_string())
+    match pattern {
+        Pattern::Object { .. } => "{..}".to_string(),
+        _ => variant_head(pattern).unwrap_or_else(|| "[..]".to_string()),
+    }
 }
 
 /// A variant head as written (`Circle`, `Shape.Circle`), when `pattern` is
@@ -599,6 +604,8 @@ mod tests {
             ("Nullable<unknown>", "Empty => 0, else => 1,"),
             ("Option<unknown>", "Some(Circle(k)) => k, Some(Empty) => 0, None => 1,"),
             ("{ v: unknown, }", "{ v: Circle(k) } => k, else => 1,"),
+            ("unknown", "{ name, n } => 0, else => 1,"),
+            ("Option<unknown>", "Some({ name, n }) => 0, else => 1,"),
         ] {
             let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
             assert_eq!(codes(&body), ["E0265"], "{ty} with {arms}");

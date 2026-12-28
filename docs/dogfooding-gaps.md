@@ -26734,6 +26734,13 @@ and is the owner's to confirm.
   `Some(Circle(k))`) was the emitter's E0300 and is E0265 now. D9 and D65
   say so.
 
+  In the same release an object pattern over the declared `unknown`, at
+  the top or nested, moved from G279's E0204 ("`unknown` is not a record,
+  so an object pattern cannot destructure it") to E0265 ("`U` is
+  `unknown`, so the arm `{..}` cannot destructure it"), so every pattern
+  refused over `unknown` has one code and one help. It counts with the
+  match's other reads of the value. The exit code does not change.
+
 - **G733. [FIXED] An async lambda refused under D40 still binds its type parameter
   as `void`.** With `fn g<T>(p0: Box<T>, p1: fn() -> T) -> T`, `g({ v: U, },
   async fn() { Circle(2) })` draws D40's E0211 at the async lambda, which is

@@ -18857,6 +18857,24 @@ impl Assigner<'_> {
         if let Some(ty) = ty {
             self.tm.insert(pattern.span(), ty.clone());
         }
+        // A variant head below the top, over a value of `tsc`'s `any`
+        // (`Some(Circle(k))` over `Option<Loose>`): the union the head names
+        // is recovered for it as for a scrutinee of that type (G892, G896),
+        // and kept beside the type map, so the emitter reads where the
+        // payload is stored from that union and the value keeps its type.
+        let recovered = match (ty, pattern) {
+            (Some(t), Pattern::Constructor { path, .. }) if self.is_extern_any(t) => {
+                path.last().and_then(|v| self.union_ty_of_variant(v))
+            }
+            (Some(t), Pattern::Ident { name, .. }) if self.is_extern_any(t) && is_constructor_shaped(name) => {
+                self.union_ty_of_variant(name)
+            }
+            _ => None,
+        };
+        if let Some(union) = &recovered {
+            self.tm.insert_recovered_scrutinee(pattern.span(), union.clone());
+        }
+        let ty = recovered.as_ref().or(ty);
         match pattern {
             Pattern::Ident { name, span } => {
                 let variants: Vec<Ident> = ty

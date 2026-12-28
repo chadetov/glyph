@@ -94,9 +94,9 @@ pub(crate) fn prelude_constructor_ty(prelude: &Prelude, kind: PreludeKind) -> Op
 }
 
 /// The signature of a modeled stdlib TS-wrapper function, or `None` for any
-/// function not in the v1 table. Parameter types are left `Unknown` (only
-/// the arity is modeled) so this never introduces a new argument-type
-/// diagnostic; the value it adds is the decidable `Result<T, E>` return.
+/// function not in the table. A parameter is the type the runtime declares,
+/// and `Unknown` only where no Glyph type spells it; the gate in
+/// `scripts/check_stdlib_signatures.py` lists each such position (G895).
 pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
     // `std/http`'s client functions are `std/fetch`'s (D96), so one row
     // answers for both spellings.
@@ -326,42 +326,8 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
             type_params: None,
         });
     }
-    if let Some(inner) = match (module_key, field) {
-        ("std/http", "header") | ("std/http", "query_param") => Some(Ty::Prim(Primitive::String)),
-        _ => None,
-    } {
-        let return_ty = option_ty(prelude, inner)?;
-        let params = (0..2)
-            .map(|_| FnParam {
-                name: None,
-                owned: false,
-                ty: Ty::Unknown,
-            optional: false,
-            })
-            .collect();
-        return Some(Ty::Fn {
-            params,
-            return_ty: Arc::new(return_ty),
-            is_async: false,
-            type_params: None,
-        });
-    }
-
-    // `segments(req) -> Array<string>`: modeled so a router's array-pattern
-    // match (`["tasks", id]`) binds `id` as a `string`.
-    if (module_key, field) == ("std/http", "segments") {
-        let return_ty = array_ty(prelude, Ty::Prim(Primitive::String))?;
-        return Some(Ty::Fn {
-            params: vec![FnParam {
-                name: None,
-                owned: false,
-                ty: Ty::Unknown,
-            optional: false,
-            }],
-            return_ty: Arc::new(return_ty),
-            is_async: false,
-            type_params: None,
-        });
+    if let Some(sig) = http_server_fn_ty(prelude, module_key, field) {
+        return Some(sig);
     }
 
     // `range(count)` / `range_from(start, end) -> Array<number>`: the
@@ -412,29 +378,11 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         });
     }
 
-    // Response constructors that do not return a `Result`. Modeled so a
-    // handler's `Ok(http.html(...))` is checked against its declared
-    // `Result<Response, string>` here, rather than only by `tsc` on the
-    // emitted TypeScript.
-    if let Some(arity) = match (module_key, field) {
-        ("std/http", "html") | ("std/http", "redirect") => Some(2),
-        ("std/http", "with_header") => Some(3),
-        _ => None,
-    } {
-        let params = (0..arity)
-            .map(|_| FnParam {
-                name: None,
-                owned: false,
-                ty: Ty::Unknown,
-            optional: false,
-            })
-            .collect();
-        return Some(Ty::Fn {
-            params,
-            return_ty: Arc::new(stdlib_named("fetch", "Response")),
-            is_async: false,
-            type_params: None,
-        });
+    if let Some(sig) = socket_fn_ty(prelude, module_key, field) {
+        return Some(sig);
+    }
+    if let Some(sig) = url_fn_ty(prelude, module_key, field) {
+        return Some(sig);
     }
 
     if let Some(sig) = string_fn_ty(prelude, module_key, field) {
@@ -489,21 +437,24 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         return Some(sig);
     }
 
-    // (arity, ok, err, is_async)
-    let (arity, ok, err, is_async): (usize, Ty, Ty, bool) = match (module_key, field) {
+    // (parameters, ok, err, is_async). Each parameter is the type the
+    // runtime declares (G895); a `body: unknown` stays `unknown`.
+    let string = || Ty::Prim(Primitive::String);
+    let number = || Ty::Prim(Primitive::Number);
+    let (params, ok, err, is_async): (Vec<Ty>, Ty, Ty, bool) = match (module_key, field) {
         // Without an entry here the return type is unknown, D30
         // exhaustiveness never fires, and a `match` with only an `Ok` arm
         // builds clean, passes `tsc --strict`, and throws at run time. The
         // accessor exists so a failure is a value you must handle, so the
         // checker has to know its shape.
         ("std/fetch", "to_text") => (
-            1,
+            vec![stdlib_named("fetch", "Response")],
             Ty::Prim(Primitive::String),
             Ty::Prim(Primitive::String),
             false,
         ),
         ("std/fetch", "get") => (
-            1,
+            vec![string()],
             stdlib_named("fetch", "Response"),
             stdlib_named("fetch", "HttpError"),
             true,
@@ -512,37 +463,37 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // redirect policy, rather than optional trailing arguments the
         // checker cannot model.
         ("std/fetch", "send") => (
-            1,
+            vec![stdlib_named("fetch", "Fetch")],
             stdlib_named("fetch", "Response"),
             stdlib_named("fetch", "HttpError"),
             true,
         ),
         ("std/fetch", "head") => (
-            1,
+            vec![string()],
             stdlib_named("fetch", "Response"),
             stdlib_named("fetch", "HttpError"),
             true,
         ),
         ("std/fetch", "post") => (
-            2,
+            vec![string(), Ty::Unknown],
             stdlib_named("fetch", "Response"),
             stdlib_named("fetch", "HttpError"),
             true,
         ),
         ("std/fetch", "put") => (
-            2,
+            vec![string(), Ty::Unknown],
             stdlib_named("fetch", "Response"),
             stdlib_named("fetch", "HttpError"),
             true,
         ),
         ("std/fetch", "patch") => (
-            2,
+            vec![string(), Ty::Unknown],
             stdlib_named("fetch", "Response"),
             stdlib_named("fetch", "HttpError"),
             true,
         ),
         ("std/fetch", "del") => (
-            1,
+            vec![string()],
             stdlib_named("fetch", "Response"),
             stdlib_named("fetch", "HttpError"),
             true,
@@ -557,7 +508,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         | ("std/bytes", "from_base64")
         | ("std/bytes", "from_base64url")
         | ("std/bytes", "from_base32") => (
-            1,
+            vec![Ty::Unknown],
             stdlib_named("bytes", "Bytes"),
             stdlib_named("bytes", "BytesError"),
             false,
@@ -568,7 +519,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // silently ignored bind error.
         // Resolves when the socket is bound, so `Ok` means the port is yours.
         ("std/websocket", "listen") => (
-            3,
+            vec![string(), number(), sync_void(vec![stdlib_named("websocket", "Socket")])],
             stdlib_named("websocket", "Server"),
             stdlib_named("net", "ServerError"),
             true,
@@ -578,34 +529,37 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // decisions, and scraping that out of a message string is what
         // `ServerError` exists to avoid.
         // Node's HTTP server is a TCP server, so this hands back the same
-        // `net.Server` and is stopped by the same `net.stop`.
+        // `net.Server` and is stopped by the same `net.stop`. The handler
+        // stays `unknown`: the runtime's `Handler` returns a `Result` or a
+        // promise of one, so it takes a sync and an async function alike,
+        // and a Glyph function type is one kind or the other (G895).
         ("std/http", "listen") => (
-            3,
+            vec![string(), number(), Ty::Unknown],
             stdlib_named("net", "Server"),
             stdlib_named("net", "ServerError"),
             true,
         ),
         ("std/net", "listen") => (
-            3,
+            vec![string(), number(), sync_void(vec![stdlib_named("net", "Socket")])],
             stdlib_named("net", "Server"),
             stdlib_named("net", "ServerError"),
             true,
         ),
         ("std/url", "parse") => (
-            1,
+            vec![string()],
             stdlib_named("url", "Url"),
             Ty::Prim(Primitive::String),
             false,
         ),
         // `join(base, relative)`, so two.
         ("std/url", "join") => (
-            2,
+            vec![string(), string()],
             stdlib_named("url", "Url"),
             Ty::Prim(Primitive::String),
             false,
         ),
         ("std/url", "decode_component") => (
-            1,
+            vec![string()],
             Ty::Prim(Primitive::String),
             Ty::Prim(Primitive::String),
             false,
@@ -613,15 +567,15 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // Every lookup is async and every one fails for ordinary reasons, so
         // the caller is held to matching them rather than being handed a
         // throw from a name resolution.
-        ("std/dns", "lookup") => (1, Ty::Prim(Primitive::String), Ty::Prim(Primitive::String), true),
+        ("std/dns", "lookup") => (vec![string()], Ty::Prim(Primitive::String), Ty::Prim(Primitive::String), true),
         ("std/dns", "ipv4") | ("std/dns", "ipv6") | ("std/dns", "text") => (
-            1,
+            vec![string()],
             array_ty(prelude, Ty::Prim(Primitive::String))?,
             Ty::Prim(Primitive::String),
             true,
         ),
         ("std/dns", "mail") => (
-            1,
+            vec![string()],
             array_ty(prelude, stdlib_named("dns", "MailHost"))?,
             Ty::Prim(Primitive::String),
             true,
@@ -631,13 +585,13 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // required, because a dial with no bound can hang forever with no
         // handle to abort it.
         ("std/tls", "connect") => (
-            3,
+            vec![string(), number(), number()],
             stdlib_named("net", "Socket"),
             Ty::Prim(Primitive::String),
             true,
         ),
         ("std/bytes", "to_text") => (
-            1,
+            vec![Ty::Unknown],
             Ty::Prim(Primitive::String),
             stdlib_named("bytes", "BytesError"),
             false,
@@ -645,26 +599,8 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         _ => return None,
     };
     let return_ty = result_ty(prelude, ok, err)?;
-    let mut params: Vec<FnParam> = (0..arity)
-        .map(|_| FnParam {
-            name: None,
-            owned: false,
-            ty: Ty::Unknown,
-            optional: false,
-        })
-        .collect();
-    // The connection handler is a sync `void` slot: each connection calls it
-    // and nothing waits for what it returns, so an `async fn` there is E0211
-    // (D40). The rest of the row keeps its `Unknown` parameters.
-    match (module_key, field) {
-        ("std/net", "listen") => {
-            params[2] = required(sync_void(vec![stdlib_named("net", "Socket")]));
-        }
-        ("std/websocket", "listen") => params[2] = required(sync_void(vec![Ty::Unknown])),
-        _ => {}
-    }
     Some(Ty::Fn {
-        params,
+        params: params.into_iter().map(required).collect(),
         return_ty: Arc::new(return_ty),
         is_async,
         type_params: None,
@@ -972,12 +908,11 @@ fn sync_void(params: Vec<Ty>) -> Ty {
 ///
 /// Modeled for the handler. An `async fn` handler was accepted here and by
 /// `tsc`, and each event then started work nothing awaited, whose failure
-/// was lost; the handler's type is what lets the checker refuse it. A
-/// `websocket.Socket` has no type in the checker, so it stays `Unknown`, as
-/// it is everywhere else.
+/// was lost; the handler's type is what lets the checker refuse it. The
+/// socket is the module's own `Socket`, as the runtime declares it (G895).
 pub(crate) fn socket_event_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
     let net_socket = || stdlib_named("net", "Socket");
-    let ws_socket = || Ty::Unknown;
+    let ws_socket = || stdlib_named("websocket", "Socket");
     let string = || Ty::Prim(Primitive::String);
     let bytes = || stdlib_named("bytes", "Bytes");
     let (target, handler) = match (module_key, field) {
@@ -1001,6 +936,120 @@ pub(crate) fn socket_event_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
     Some(Ty::Fn {
         params: vec![required(target), required(sync_void(handler))],
         return_ty: Arc::new(Ty::Prim(Primitive::Void)),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// The server half of `std/http` that does not return a `Result`, as
+/// `runtime/std/http.ts` declares it (G895): the response builders and the
+/// readers of a `Request`.
+///
+/// The builders are modeled so a handler's `Ok(http.html(...))` is checked
+/// against its declared `Result<Response, string>` here, rather than only by
+/// `tsc`. `header` and `query_param` answer an `Option<string>`, which gives
+/// the caller a `match` the exhaustiveness checker understands, so a missing
+/// header can't be read as if it were present. `segments` is an
+/// `Array<string>` so a router's array-pattern match (`["tasks", id]`) binds
+/// `id` as a `string`.
+pub(crate) fn http_server_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    if module_key != "std/http" {
+        return None;
+    }
+    let string = || Ty::Prim(Primitive::String);
+    let status = || Ty::Prim(Primitive::Number);
+    let request = || stdlib_named("http", "Request");
+    let response = || stdlib_named("fetch", "Response");
+    let (params, ret): (Vec<Ty>, Ty) = match field {
+        "json" => (vec![status(), Ty::Unknown], response()),
+        "text" | "html" | "redirect" => (vec![status(), string()], response()),
+        "with_header" => (vec![response(), string(), string()], response()),
+        "query" | "form" => (vec![request()], record_ty(prelude, string(), string())?),
+        "path" | "raw" => (vec![request()], string()),
+        "segments" => (vec![request()], array_ty(prelude, string())?),
+        "header" | "query_param" => (vec![request(), string()], option_ty(prelude, string())?),
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params: params.into_iter().map(required).collect(),
+        return_ty: Arc::new(ret),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// The `std/net` and `std/websocket` calls on a socket or a server that are
+/// not event registrations, as `runtime/std/net.ts` and
+/// `runtime/std/websocket.ts` declare them (G895). Each module's `Socket` and
+/// `Server` is its own type: a `net.Socket` is not a `websocket.Socket`.
+pub(crate) fn socket_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    let string = || Ty::Prim(Primitive::String);
+    let number = || Ty::Prim(Primitive::Number);
+    let bool_ = || Ty::Prim(Primitive::Bool);
+    let void = || Ty::Prim(Primitive::Void);
+    let bytes = || stdlib_named("bytes", "Bytes");
+    let (params, ret): (Vec<Ty>, Ty) = match module_key {
+        "std/net" => {
+            let socket = || stdlib_named("net", "Socket");
+            let server = || stdlib_named("net", "Server");
+            match field {
+                "connect" => (vec![string(), number()], socket()),
+                "send" => (vec![socket(), string()], void()),
+                "send_bytes" => (vec![socket(), bytes()], void()),
+                "close" | "destroy" => (vec![socket()], void()),
+                "no_delay" => (vec![socket(), bool_()], void()),
+                "peer_address" => (vec![socket()], option_ty(prelude, string())?),
+                "peer_port" => (vec![socket()], option_ty(prelude, number())?),
+                "stop" => (vec![server()], void()),
+                "port" => (vec![server()], number()),
+                _ => return None,
+            }
+        }
+        "std/websocket" => {
+            let socket = || stdlib_named("websocket", "Socket");
+            let server = || stdlib_named("websocket", "Server");
+            match field {
+                "connect" => (vec![string()], socket()),
+                "connect_with" => (vec![string(), array_ty(prelude, string())?], socket()),
+                "protocol" => (vec![socket()], string()),
+                "send" => (vec![socket(), string()], bool_()),
+                "send_bytes" => (vec![socket(), bytes()], bool_()),
+                "close" => (vec![socket()], void()),
+                "is_open" => (vec![socket()], bool_()),
+                "stop" => (vec![server()], void()),
+                "port" => (vec![server()], number()),
+                _ => return None,
+            }
+        }
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params: params.into_iter().map(required).collect(),
+        return_ty: Arc::new(ret),
+        is_async: false,
+        type_params: None,
+    })
+}
+
+/// The `std/url` functions that do not return a `Result`, as
+/// `runtime/std/url.ts` declares them (G895).
+pub(crate) fn url_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    if module_key != "std/url" {
+        return None;
+    }
+    let string = || Ty::Prim(Primitive::String);
+    let param = || stdlib_named("url", "Param");
+    let (params, ret): (Vec<Ty>, Ty) = match field {
+        "format" => (vec![stdlib_named("url", "Url")], string()),
+        "query_params" => (vec![string()], array_ty(prelude, param())?),
+        "query_param" => (vec![string(), string()], option_ty(prelude, string())?),
+        "to_query" => (vec![array_ty(prelude, param())?], string()),
+        "encode_component" => (vec![string()], string()),
+        _ => return None,
+    };
+    Some(Ty::Fn {
+        params: params.into_iter().map(required).collect(),
+        return_ty: Arc::new(ret),
         is_async: false,
         type_params: None,
     })

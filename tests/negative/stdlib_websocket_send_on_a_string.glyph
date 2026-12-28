@@ -1,0 +1,11 @@
+module neg
+
+// `websocket.send` takes the socket `connect` or `listen` handed out, and a
+// URL is not one. The checker had no row for it, so only `tsc` on the emitted
+// TypeScript refused the call.
+import std/websocket
+
+pub fn main() -> void {
+  let sent = websocket.send("ws://example.com", "hello")
+  print(match sent { true => "sent", false => "dropped", })
+}

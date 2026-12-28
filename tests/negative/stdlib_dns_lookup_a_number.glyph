@@ -1,0 +1,12 @@
+module neg
+
+// `dns.lookup` takes a host name. The row modeled the `Result` it resolves
+// to and left the argument open, so a number reached only `tsc`.
+import std/dns
+
+pub async fn main() -> void {
+  match await dns.lookup(127) {
+    Ok(address) => print(address),
+    Err(e) => print(e),
+  }
+}

@@ -1,0 +1,9 @@
+module neg
+
+// `http.text` takes the status first, as a number. The row had no
+// parameters, so a string status passed `glyph check --no-tsc`.
+import std/http
+
+pub fn handle(req: http.Request) -> Result<http.Response, string> {
+  return Ok(http.text("200", http.path(req)))
+}

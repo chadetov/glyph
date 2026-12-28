@@ -1,0 +1,57 @@
+---
+version: 0.1.280
+month: 2026-12
+date: 2026-12-28
+headline: The compiler names a match arm that can never run, and an array pattern under a variant compiles
+title: A compiler warning for match arms that can never run
+description: Glyph 0.1.280 warns about a match arm no value can reach, naming the arm above it that takes its values, and compiles array patterns under a variant.
+related: /releases/0.1.279/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This is a small release with two changes to <code>match</code>.</p>
+            <p>The first is a new warning. When the arms above an arm already take every value it matches, the arm can never run, and the checker now says so and names the arm that takes its values:</p>
+<pre><code>module main
+
+type Mode = "r" | "w" | "x"
+
+pub fn pick(o: Option&lt;Mode&gt;) -&gt; int {
+  return match o {
+    Some("w") =&gt; 0,
+    Some(m) =&gt; 1,
+    Some("x") =&gt; 2,
+    None =&gt; 3,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0275] Warning: typecheck: the arm `Some("x")` can never run: `Some(m)` above it matches every value it would
+glyph check: 1 module(s) checked, 1 warning(s).</code></pre>
+            <p>It reads every depth: a literal under a payload, a record field, an array length or element. When no single arm takes the dead arm's values, the message says the arms above it take them between them, as with an <code>else</code> after an arm for every value of a string-literal union.</p>
+            <p>The second is a pattern that now compiles. An array pattern under a variant was refused by the code generator, though the checker accepted it and <code>tsc</code> accepts the code it lowers to:</p>
+<pre><code>module main
+
+pub fn head_or_zero(o: Option&lt;Array&lt;number&gt;&gt;) -&gt; number {
+  return match o {
+    Some([]) =&gt; 0,
+    Some([x, ...rest]) =&gt; x,
+    None =&gt; -1,
+  }
+}</code></pre>
+            <p>An array pattern inside another array pattern, such as <code>[[], ...rest]</code>, compiles the same way.</p>
+
+<h2 id="why">Why</h2>
+            <p>A <code>match</code> runs the first arm in source order that matches. An arm placed after one that already takes its values never runs, and the program still compiles and passes <code>tsc</code>, so the arm reads like code that does something. The usual cause is an arm written too low, after a binding that takes the whole payload. The last release taught the checker to read every depth of a match to prove that every value has an arm. The same reading shows which arms no value reaches, so we report them.</p>
+            <p>The array pattern was a refusal of a valid program. Both arms test the tag <code>Some</code>, and the code generator's <code>switch</code> could not tell them apart by length.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>E0275 is a warning, not an error. The program it reports is valid and does what its source says; the dead arm is a sign of a mistake, not a mistake the compiler can prove. An arm after a catch-all stays E0216, an error, as before.</p>
+            <p>The warning is given only where the checker reads every pattern above the arm. A position it cannot judge, such as an optional field or a type from a package, hides a dead arm. That keeps the warning from ever naming an arm that some value reaches. A test runs about 1,200 generated matches on a list of values for each type and checks this: no value lands on an arm the warning names.</p>
+            <p>G897: an array pattern below the top of a match makes the match compile to a chain of tests in source order (G890), which tests the tag and then the length.</p>
+            <p>G895: we compared every standard-library function's signature in the checker with the TypeScript its runtime declares. 155 functions accept an argument the runtime refuses, so <code>glyph check --no-tsc</code> passes a call that full <code>glyph check</code> refuses. None is stricter than the runtime. The list is recorded and the fix comes in a later release.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see E0275, look at the arm it names. Delete it, or move it above the arm that takes its values if it was meant to run first. A defensive <code>else</code> after an arm for every case is reported too; deleting it lets the checker tell you when a new case is added and not handled.</p>
+            <p>If you wrote around the array pattern refusal with a nested <code>match</code>, you can put the pattern back in the outer one.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. We ran the published 0.1.279 and this build on the same programs and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. The array patterns above go from 1/1 to 0/0. Every program E0275 reports keeps its exit code, because a warning does not fail the build.</p>
+            <p>The 32 sample apps give the same exit codes with their examples on. One of them gets seven E0275 warnings, each an <code>else</code> after an arm for every value of a string-literal union. The 78-module application gives the same output and all 1,304 of its examples pass. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

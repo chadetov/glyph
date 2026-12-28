@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-27. -->
+<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-28. -->
 
 25 · Docs that can't drift
 
@@ -50,11 +50,11 @@ Every one of those is the same defect. A document about a compiler, maintained b
 
 A diagnostic entry carries the catalogue sentence, the one-line fix, the long explanation, and the help and note taken from a diagnostic the compiler drew.
 
-60 of the 106 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.
+61 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.
 
 **Details three copies merged into one **
 
-106 codes come out of one table in the compiler, and `docs/error-codes.md` and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.
+107 codes come out of one table in the compiler, and `docs/error-codes.md` and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.
 
 ## The prelude, the stdlib, and the decisions
 
@@ -176,7 +176,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  `glyph llms --json` emits seven sections out of the compiler: 106 diagnostic codes, 60 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
+  `glyph llms --json` emits seven sections out of the compiler: 107 diagnostic codes, 61 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
 
 - `docs/error-codes.md` and the bootstrap's diagnostic table are written from the compiler's own code table
 
@@ -199,7 +199,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  Two counts of the wrong programs appear in this document and they count different things: 60 of the 106 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
+  Two counts of the wrong programs appear in this document and they count different things: 61 of the 107 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
 
 - In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.
 - 155 of the 371 stdlib exports come back with no signature
@@ -211,4 +211,4 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 - Of the 216 that do have one, 58 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
-Code examples on this page are checked against Glyph 0.1.280 on every build. Last changed 27 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.280 on every build. Last changed 28 Dec 2026.

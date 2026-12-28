@@ -4177,6 +4177,9 @@ impl Assigner<'_> {
                             // A position past the end of a hook result is
                             // refused on a write as on a read (G591).
                             let obj_ty = self.read_through_bound(self.tm.get(object.span()));
+                            // A key naming no member of a decided receiver
+                            // is refused on a write as on a read (G899).
+                            self.judge_index_access(object, index, &obj_ty, true);
                             if let Some(hook_pair::PairSlot::PastEnd) = self.hook_pair_slot(&obj_ty, index) {
                                 self.report_hook_index_past_end(object, index, &obj_ty, *span);
                             }
@@ -4353,7 +4356,9 @@ impl Assigner<'_> {
     ///   recorded at the target.
     /// - `v[i]` holds `E` on an `Array<E>` and `V` on a `Record<K, V>`, read
     ///   by `indexed_element_ty`, the lookup a read of `v[i]` uses (D77), so
-    ///   the two never disagree. A receiver of any other type is not judged.
+    ///   the two never disagree. `r["f"]` on a record holds the field's
+    ///   type, and so does `r[k]` when every field `k` can name has that one
+    ///   type (G899). A receiver of any other type is not judged.
     fn mut_place(&self, target: &Expr) -> Option<(Ty, MutPlaceOrigin)> {
         match target {
             Expr::Ident { span, .. } => {
@@ -4384,6 +4389,11 @@ impl Assigner<'_> {
                     };
                     let container = ty_display(&self.named_params(&obj_ty));
                     return Some((ty, MutPlaceOrigin::Element { container, map: false }));
+                }
+                // A record's field named by the key holds the field's type
+                // (G899), the place `r.f` is.
+                if let Some((ty, field)) = self.index_field_place(object, index, &obj_ty) {
+                    return Some((ty, MutPlaceOrigin::Field { field }));
                 }
                 // The same lookup a read of the slot uses (D77, record 203).
                 let (ty, container_kind) = self.indexed_element_ty(&obj_ty)?;
@@ -5150,7 +5160,8 @@ impl Assigner<'_> {
             // it is checked like any other typed value. A `Record<K, V>` map
             // is different, because there is no bound to check against and
             // the key is a guess, so the same reasoning as the dot form
-            // applies (E0224); a read E0224 allows is typed `V`. Any other
+            // applies (E0224); a read E0224 allows is typed `V`. A record's
+            // field named by the key has the field's type (G899). Any other
             // receiver leaves the read `Unknown`.
             Expr::Index {
                 object,
@@ -5182,13 +5193,24 @@ impl Assigner<'_> {
                 // A string key naming a built-in method is E0234's read in
                 // its index spelling (G425), called or not.
                 let method_read = self.judge_indexed_method(object, index, *span, &obj_ty);
-                // A string literal naming no field of a record, or any on a
-                // tagged union, is E0210 in its index spelling (G889).
-                let field_refused = !method_read && self.judge_index_field(object, index, &obj_ty);
+                // An index on a decided receiver, judged by the members it
+                // has (G889, G899): a record's field has its type, and a key
+                // naming no member is E0210.
+                let access = match method_read {
+                    true => index_key::IndexAccess::NotJudged,
+                    false => self.judge_index_access(object, index, &obj_ty, false),
+                };
                 // A hook result read by position (G591).
                 let pair_slot = self.hook_pair_slot(&obj_ty, index);
-                let ty = match self.indexed_element_ty(&obj_ty) {
-                    _ if method_read || field_refused => Ty::Unknown,
+                let (refused, typed) = match access {
+                    index_key::IndexAccess::Refused => (true, None),
+                    index_key::IndexAccess::Typed(ty) => (false, Some(ty)),
+                    index_key::IndexAccess::NotJudged => (false, None),
+                };
+                let ty = match typed {
+                    Some(ty) => ty,
+                    None => match self.indexed_element_ty(&obj_ty) {
+                    _ if method_read || refused => Ty::Unknown,
                     _ if crate::react_model::hook_result_items(&obj_ty).is_some() => match pair_slot {
                         Some(hook_pair::PairSlot::Element(elem)) => elem,
                         Some(hook_pair::PairSlot::PastEnd) => {
@@ -5210,6 +5232,7 @@ impl Assigner<'_> {
                         }
                     },
                     None => Ty::Unknown,
+                },
                 };
                 self.tm.insert(*span, ty);
             }

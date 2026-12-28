@@ -1968,7 +1968,8 @@ http.segments(req: Request) -> Array<string>         // path split into non-empt
 ```
 
 A `Handler` returns `Ok(response)` for any status (a 404 is a normal `Ok`) or
-`Err(message)` to send a 500.
+`Err(message)` to send a 500. `handler` may also be an `async fn` of the same
+shape.
 
 `listen` resolves when the socket is **bound**, and hands back the same `Server`
 `std/net` uses, because node's HTTP server is a TCP server: stop it with

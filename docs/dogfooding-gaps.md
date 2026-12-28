@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-757 entries, 553 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-164 are open. G144, the D28 boundary cast that never reached the returns a
+757 entries, 555 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+162 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24269,6 +24269,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.273 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
 
+  *Reproduced against 0.1.279 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
+
 - **G856. A refused lambda's message names two types for its return.** With
   `type Op = "eq" | "ne"`, `return fn() { Some("zz") }` under `-> fn() ->
   Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() ->
@@ -24291,6 +24293,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.267 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
   *Reproduced against 0.1.273 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
+
+  *Reproduced against 0.1.279 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
 - **G857. [FIXED] `glyph_impact` drops a function's calls inside its own
   body.** `impact` read every occurrence of the entity inside its own
@@ -24683,6 +24687,14 @@ and is the owner's to confirm.
   --json` prints `"project_root": "./src"`, and the `initialize`
   instructions now say "The project root is <dir>: the root this server was
   started with. A relative path in a tool argument resolves against it", so
+  one term still names two directories.*
+
+  *Reproduced against 0.1.279 (the dev build): the same project answers
+  `"project_root": "src"` from `diagnostics`, and from `verify` once the file
+  has an error (a clean `verify` answer is shorter now and carries no root),
+  `check --no-tsc --json` prints `"project_root": "./src"`, and the
+  `initialize` instructions say "The project root is <dir>: the directory this
+  server started in, which holds a `package.json` with a `"glyph"` key", so
   one term still names two directories.*
 
 - **G870. [FIXED] D55 types a fixed parameter wider than `tsc` under a primitive

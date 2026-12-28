@@ -8,7 +8,9 @@
 //! ones the checker accepts, emits them, type-checks the result with `tsc
 //! --strict`, runs each on every value of its type under `tsx`, and requires
 //! that nothing throws and that every value lands on the arm a source-order
-//! reading picks.
+//! reading picks. Every value lands on some arm: a match the checker accepts
+//! covers every value at every depth (G891), so the emitted throw is never
+//! reached.
 //!
 //! The paths it covers: a literal under a variant payload, a variant head
 //! under a payload, record field patterns at the top and under a payload,
@@ -377,10 +379,8 @@ fn copy_dir(from: &Path, to: &Path) {
 struct Case {
     family: usize,
     arms: Vec<P>,
-    /// The source-order arm per value. `None` where no arm matches: the
-    /// checker accepted a match that misses the value (G891), which leaves
-    /// the emitted throw as the only answer, so that value is not compared.
-    expected: Vec<Option<usize>>,
+    /// The source-order arm per value.
+    expected: Vec<usize>,
 }
 
 #[test]
@@ -422,15 +422,14 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
             }
             let mut expected = Vec::new();
             for v in &fam.values {
-                let arm = arms.iter().position(|a| matches(a, v));
-                if arm.is_none() {
-                    missed.push(format!(
+                match arms.iter().position(|a| matches(a, v)) {
+                    Some(arm) => expected.push(arm),
+                    None => missed.push(format!(
                         "match v {{ {} }} misses {}",
                         arms.iter().map(render_p).collect::<Vec<_>>().join(", "),
                         render_v(v)
-                    ));
+                    )),
                 }
-                expected.push(arm);
             }
             stats[fi].3 += 1;
             cases.push(Case { family: fi, arms, expected });
@@ -443,14 +442,19 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
         );
         assert!(*run >= 10, "too few runnable cases for {}: {run}", fams[fi].ty);
     }
-    eprintln!("{} values no accepted arm takes (G891):\n{}", missed.len(), missed.join("\n"));
+    // G891: the checker accepts no match that leaves a value without an arm.
+    assert!(
+        missed.is_empty(),
+        "{} values no accepted arm takes:\n{}",
+        missed.len(),
+        missed.join("\n")
+    );
     // At least some cases must need a fall-through, or the test proves nothing.
     let falls = cases
         .iter()
         .filter(|c| {
             c.expected
                 .iter()
-                .flatten()
                 .any(|&a| matches!(c.arms[a], P::Else | P::Wild | P::Bind(_)))
                 && c.arms.iter().any(|a| matches!(a, P::Tag(_, Some(_)) | P::Rec(_) | P::Arr(..)))
         })
@@ -517,7 +521,6 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
     let mut failures = Vec::new();
     for (c, row) in cases.iter().zip(&rows) {
         for ((v, want), got) in fams[c.family].values.iter().zip(&c.expected).zip(row) {
-            let Some(want) = want else { continue };
             if *got != *want as i64 {
                 failures.push(format!(
                     "match v {{ {} }} on {}: expected arm {want}, got {}",

@@ -1,0 +1,9 @@
+module neg
+
+// `Ok(false)` is not matched.
+fn pick(r: Result<bool, string>) -> int {
+  return match r {
+    Ok(true) => 0,
+    Err(_) => 1,
+  }
+}

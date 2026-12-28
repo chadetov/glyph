@@ -1,0 +1,10 @@
+module neg
+
+// `Some(Some(0))` is not matched.
+fn pick(o: Option<Option<int>>) -> int {
+  return match o {
+    Some(Some(1)) => 0,
+    Some(None) => 1,
+    None => 2,
+  }
+}

@@ -52,9 +52,9 @@ applies to fields and elements too (`mut r.count = 1`, `mut xs[0] = v`).
 so `Full({ color: Black })` was rejected. A field now takes any pattern and
 matches the field's value, which is what that spelling always looked like it
 meant. One thing to know about it: a field that tests a value can fail, so the
-arm no longer covers its variant. `match t { Leaf => .., Node({ color: Red, ..
-}) => .. }` is non-exhaustive (E0200) until a `Node({ color: Black, ... })` arm
-takes the rest.
+arm alone does not cover its variant. `match t { Leaf => .., Node({ color: Red,
+.. }) => .. }` is non-exhaustive (E0200) until a `Node({ color: Black, ... })`
+arm takes the rest. The two arms together cover `Node`.
 
 **E0010: a variant carries one payload.** `Node(Color, Tree, int)` writes three
 positional fields where a variant takes one. A multi-field payload is a record:
@@ -81,7 +81,10 @@ string-literal union must cover every case (E0200 lists the missing ones). A
 an `else` (E0218). If you get E0218 on a `match` over a type you believe is a
 string-literal union, check what the scrutinee's type actually is: E0218 means
 the checker read it as a bare `string`. Importing the type from another module is
-no longer a reason for that, whichever spelling you used.
+no longer a reason for that, whichever spelling you used. The same holds below
+the top: `Some("a")` beside `None` over an `Option<string>` is E0218, and the
+message names the path ("the payload of `Some`") and a value no arm takes
+(`Some("b")`). A catch-all at that position, `Some(_)`, closes it.
 
 **E0232: the match is over a type the checker cannot see.** The scrutinee's type
 is declared in a module that is not part of this compile: a sibling outside the
@@ -95,12 +98,13 @@ standard library's own literal unions (`http.RedirectPolicy`, `log.Level`) are
 always in sight, so a match over one of them never draws this.
 
 **E0226: every arm can fail and none is a catch-all.** A `match` over something
-with no cases to count — a record, or a type the checker could not resolve —
-where every arm's pattern tests a value. `match p { { x: 0, y: y, } => .. }` over
-a `Point` covers nothing the compiler can name, and the emitted chain throws when
-nothing matches. Add an `else`. You will get this even when the arms look
-complete between them (`{ flag: true, .. }` and `{ flag: false, .. }`): coverage
-is proved over a set of tags, not over a combination of field values.
+with no cases to count, where every arm's pattern tests a value and the checker
+cannot judge the values: a type it could not resolve, or a record field that is
+optional. The emitted chain throws when nothing matches. Add an `else`. A record
+whose fields the checker reads is judged field by field instead:
+`{ flag: true, .. }` beside `{ flag: false, .. }` covers a required `bool` field,
+and `match p { { x: 0, y: y, } => .. }` is E0218 at the field `x`, since no arm
+takes the other numbers.
 
 **E0220: unknown variant in a `match` arm.** A PascalCase arm head that names no
 variant of the union you are matching, usually a typo (`Loadign` for `Loading`)

@@ -1031,23 +1031,27 @@ pub fn explain(code: &str) -> Option<&'static str> {
         // ----- emitter (E03xx) -----
         "E0226" => "E0226: every arm can fail and no arm is a catch-all\n\n\
             The scrutinee has no variant set, no length set and no bounded value \
-            domain to count against — a record, or a type this module cannot \
-            resolve — and every arm's pattern can fail. Nothing makes the match \
+            domain to count against — a record whose fields the checker cannot \
+            judge, or a type this module cannot resolve — and every arm's pattern \
+            can fail. Nothing makes the match \
             produce a value, so the chain it lowers to falls off its end and \
             throws. A field pattern that tests a value (D44) is what makes an arm \
             like this writable.\n\n\
-            Before:  match p {\n              \
-              { x: 0, y: y } => \"on the axis\",\n            \
+            Before:  type Flagged = { on?: bool, label: string }\n         \
+            match f {\n              \
+              { on: true, label: l } => l,\n              \
+              { on: false, label: l } => \"off\",\n            \
             }\n\
-            After:   match p {\n              \
-              { x: 0, y: y } => \"on the axis\",\n              \
-              else => \"elsewhere\",\n            \
+            After:   match f {\n              \
+              { on: true, label: l } => l,\n              \
+              else => \"off\",\n            \
             }\n\n\
-            The catch-all is asked for even where a reader can see there is \
-            nothing left: `{ flag: true, .. }` beside `{ flag: false, .. }` \
-            covers a bool field between them, and coverage is proved over a set \
-            of tags rather than a product of fields, so the checker does not \
-            conclude it.",
+            A record whose declared fields the checker reads is judged field by \
+            field: `{ on: true, .. }` beside `{ on: false, .. }` covers a \
+            required `bool` field, and a gap is reported at the field with its \
+            own code (E0200, E0209, E0218). An optional field may be absent, \
+            which no pattern names, so an arm that tests one covers nothing on \
+            its own.",
         "E0227" => "E0227: `Nullable` over `Nullable` or `Option`\n\n\
             `Nullable<T>` (D45) is `T | null` at run time: the type for a field a \
             real API sends as JSON null. Its null is the whole of its absent \
@@ -3092,7 +3096,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0200",
         phase: "typechecker",
-        meaning: "Non-exhaustive `match` on a tagged union (yours, a prelude `Result`/`Option`, or a stdlib one such as `fs.ErrorKind`), or a string-literal union (`\"free\" | \"pro\"`, D30) missing a literal. Either kind counts whether it is declared in this module or imported from a sibling. A union that takes type parameters counts the same as its bare form, whether the matching module declares it or imports it, and whether the argument is an open type parameter or a concrete instantiation (`tree.Tree<string>`). What the imported path still does not do is look inside a variant's payload, so `B(X)` over an imported union whose payload is itself a union is not counted (`docs/dogfooding-gaps.md` G143)",
+        meaning: "Non-exhaustive `match` on a tagged union (yours, a prelude `Result`/`Option`, or a stdlib one such as `fs.ErrorKind`), or a string-literal union (`\"free\" | \"pro\"`, D30) missing a literal. Either kind counts whether it is declared in this module or imported from a sibling. A union that takes type parameters counts the same as its bare form, whether the matching module declares it or imports it, and whether the argument is an open type parameter or a concrete instantiation (`tree.Tree<string>`). A gap below the top counts the same way: a variant head or a literal-union value under a payload, a record field or an array element. The message names the path and a value no arm takes (\"missing variants `Blank` in the payload of `Err`; `Err(Blank)` is not matched\")",
         fix: "Add an arm for each missing variant",
     },
     CodeEntry {
@@ -3140,13 +3144,13 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0208",
         phase: "typechecker",
-        meaning: "Non-exhaustive `match` on an array (length not covered)",
+        meaning: "Non-exhaustive `match` on an array (length not covered), at the top or below it. An arm whose elements test values covers a length only with the arms beside it; when every length is covered and an element is not, the gap gets the element's own code (`E0200` for a variant)",
         fix: "Cover the length, or add a catch-all",
     },
     CodeEntry {
         code: "E0209",
         phase: "typechecker",
-        meaning: "Non-exhaustive `match` on a `bool`",
+        meaning: "Non-exhaustive `match` on a `bool`, at the top or under a payload, a field or an element (\"`false` not covered in the payload of `Ok`; `Ok(false)` is not matched\")",
         fix: "Cover `true` and `false`, or add `else`",
     },
     CodeEntry {
@@ -3200,7 +3204,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0218",
         phase: "typechecker",
-        meaning: "Non-exhaustive `match` on `number`/`string` (no catch-all for the unbounded rest; a bounded string-literal union is E0200 instead, including one imported from another module, and a type whose declaration this compile cannot see is E0232)",
+        meaning: "Non-exhaustive `match` on `number`/`string` (no catch-all for the unbounded rest; a bounded string-literal union is E0200 instead, including one imported from another module, and a type whose declaration this compile cannot see is E0232). Literals under a payload, a field or an element need a catch-all at that position the same way (\"the payload of `Some`: no arm takes the other strings; `Some(\"b\")` is not matched\")",
         fix: "Add an `else` arm",
     },
     CodeEntry {
@@ -3248,7 +3252,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0226",
         phase: "typechecker",
-        meaning: "A `match` whose scrutinee has no variant set to count against, where every arm's pattern can fail and no arm is a catch-all. Add an `else`",
+        meaning: "A `match` whose scrutinee has no variant set to count against, where every arm's pattern can fail and no arm is a catch-all, and the checker cannot judge the values: a type it does not resolve, or an optional record field. A record whose declared fields it reads is judged field by field: arms that take every record between them pass, and a gap is reported at the field (`E0200`, `E0209`, `E0218`)",
         fix: "Add an `else` arm",
     },
     CodeEntry {

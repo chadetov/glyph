@@ -6140,6 +6140,8 @@ impl<'a> Emitter<'a> {
                 }
                 self.emit_arm_body(&arm.body, term, false)?
             }
+            // A guard: the checker accepts no match that leaves a value
+            // without an arm (G891), so this throw is not reached.
             None => {
                 let err = self.g("Error");
                 self.line(&format!("throw new {err}(\"non-exhaustive match\");"))

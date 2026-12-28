@@ -653,6 +653,37 @@ fn unknown_top_use_message(subject: Option<&str>, type_name: &str, use_: &Unknow
     format!("{subject} is {ty}, so {}", use_.describe())
 }
 
+/// Where below the top of a scrutinee a coverage gap sits, and a value no arm
+/// takes (G891). `path` reads from the gap outward ("the payload of `Err`",
+/// "field `code` of the payload of `Some`"); `witness` is written as a value
+/// of the scrutinee's type, with `_` for any value (`Err(Blank)`,
+/// `Some("b")`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NestedGap {
+    pub path: String,
+    pub witness: String,
+}
+
+/// The tail a nested coverage gap adds to the top-level message.
+fn nested_gap_suffix(within: &Option<NestedGap>) -> String {
+    match within {
+        Some(g) => format!(" in {}; `{}` is not matched", g.path, g.witness),
+        None => String::new(),
+    }
+}
+
+/// E0218's message: the top-level form, or the path to the literals and the
+/// value no arm takes when they sit under a payload, a field or an element.
+fn value_match_message(type_name: &str, others: &str, within: &Option<NestedGap>) -> String {
+    match within {
+        None => format!("non-exhaustive match on `{type_name}`: no catch-all for {others}"),
+        Some(g) => format!(
+            "non-exhaustive match on `{type_name}`: {}: no arm takes {others}; `{}` is not matched",
+            g.path, g.witness
+        ),
+    }
+}
+
 /// Errors emitted by the typechecker. Day-14 surfaces the first real
 /// variant: `NonExhaustiveMatch`, emitted when a `match` over a
 /// tagged-union scrutinee fails to cover every variant (D9). Further
@@ -675,10 +706,15 @@ pub enum TypeError {
     /// `union` is `None` for a literal set written inline into a signature,
     /// which is declared nowhere and has nothing to address. The missing
     /// members are still known and still listed.
-    #[error("non-exhaustive match on `{type_name}`: missing variants {missing}")]
+    ///
+    /// `within` is set when the gap sits below the top of the scrutinee, under
+    /// a payload, a field or an array element (G891): it names the path to the
+    /// gap and a value no arm takes.
+    #[error("non-exhaustive match on `{type_name}`: missing variants {missing}{}", nested_gap_suffix(.within))]
     NonExhaustiveMatch {
         type_name: String,
         missing: String,
+        within: Option<NestedGap>,
         /// The union the match is over, when it has a declaration or a builtin
         /// name to give.
         union: Option<DiagnosticDecl>,
@@ -886,8 +922,14 @@ pub enum TypeError {
     /// when the fixed elements are irrefutable (bindings/wildcards), since a
     /// literal element like `["help"]` matches only some arrays of that length.
     /// `missing` names the smallest uncovered case.
-    #[error("non-exhaustive array match: {missing} not covered")]
-    NonExhaustiveArrayMatch { missing: String, span: Span },
+    ///
+    /// `within` is set for an array below the top of the scrutinee (G891).
+    #[error("non-exhaustive array match: {missing} not covered{}", nested_gap_suffix(.within))]
+    NonExhaustiveArrayMatch {
+        missing: String,
+        within: Option<NestedGap>,
+        span: Span,
+    },
 
     /// `x.field` where `x`'s type is decidably a record (or a named record
     /// type) that has no field named `field`. Fires only when the object's type
@@ -1334,8 +1376,14 @@ pub enum TypeError {
     /// Boolean *expressions* such as comparisons type as `Unknown` and are
     /// not checked; only a value of statically-known `bool` type triggers
     /// this.
-    #[error("non-exhaustive match on `bool`: {missing} not covered")]
-    NonExhaustiveBoolMatch { missing: String, span: Span },
+    ///
+    /// `within` is set for a `bool` below the top of the scrutinee (G891).
+    #[error("non-exhaustive match on `bool`: {missing} not covered{}", nested_gap_suffix(.within))]
+    NonExhaustiveBoolMatch {
+        missing: String,
+        within: Option<NestedGap>,
+        span: Span,
+    },
 
     /// A `match` over a `number` or `string` scrutinee with literal-value arms
     /// but no catch-all. Those domains are unbounded, so a set of literal arms
@@ -1347,15 +1395,20 @@ pub enum TypeError {
     /// `typeof` name), a `Nullable`, or `?` for a scrutinee with no type at
     /// all (record 252), never the kind the arms imply. `others` says which
     /// values no arm takes: null first, for a `Nullable` scrutinee.
-    #[error("non-exhaustive match on `{type_name}`: no catch-all for {others}")]
+    #[error("{}", value_match_message(.type_name, .others, .within))]
     ///
     /// `widened_let` is the help for a scrutinee that is a name whose
     /// unannotated `let` widened a generic call's literals to `string` (G658,
     /// record 228): it says how to keep the set.
+    ///
+    /// `within` is set when the literals sit below the top of the scrutinee
+    /// (G891): `type_name` is still the scrutinee's type, and `others` names
+    /// the domain at the gap ("the other strings").
     NonExhaustiveValueMatch {
         type_name: String,
         others: &'static str,
         widened_let: Option<String>,
+        within: Option<NestedGap>,
         span: Span,
     },
 
@@ -2890,6 +2943,18 @@ impl TypeError {
         if let TypeError::NonExhaustiveValueMatch { widened_let: Some(note), .. } = self {
             return Some(Cow::Owned(note.clone()));
         }
+        // A gap under a payload, a field or an element is closed at that
+        // position: an arm for the value named, or a catch-all written there.
+        if let TypeError::NonExhaustiveMatch { within: Some(g), .. }
+        | TypeError::NonExhaustiveValueMatch { within: Some(g), .. }
+        | TypeError::NonExhaustiveArrayMatch { within: Some(g), .. }
+        | TypeError::NonExhaustiveBoolMatch { within: Some(g), .. } = self
+        {
+            return Some(Cow::Owned(format!(
+                "Add an arm that takes `{}`, or write a catch-all (`_` or a binding) at that position so one arm takes every value there.",
+                g.witness
+            )));
+        }
         if let TypeError::TypeArgumentBound { record_key: true, .. } = self {
             return Some(Cow::Borrowed(RECORD_KEY_HELP));
         }
@@ -3498,7 +3563,7 @@ impl TypeError {
                 "Glyph has no `TypeName { ... }` construction form. A type name appears in an annotation; the only place it stands in an expression is as the receiver of its own descriptor, `T.parse` and `T.is`.",
             ),
             TypeError::NonExhaustiveFieldMatch { .. } => Some(
-                "Coverage is proved over a set of tags, not over a product of fields (D44), so two field tests are never read as leaving nothing between them.",
+                "Coverage is proved over the record's fields one by one (D44), and a field the checker cannot judge, such as an optional one, credits no arm that tests it.",
             ),
             TypeError::UnknownVariantPattern { .. } => Some(
                 "A bare PascalCase arm head is a variant reference, not a binding (D9). Treating a non-variant as a binding would hide it as a silent catch-all.",

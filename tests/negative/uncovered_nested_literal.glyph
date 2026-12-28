@@ -1,0 +1,9 @@
+module neg
+
+// `Some("b")` is not matched: a literal under a payload needs a catch-all.
+fn pick(o: Option<string>) -> int {
+  return match o {
+    Some("a") => 0,
+    None => 1,
+  }
+}

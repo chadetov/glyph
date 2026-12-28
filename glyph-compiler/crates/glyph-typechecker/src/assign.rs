@@ -39,6 +39,7 @@ mod signature;
 mod sql_query;
 mod text;
 mod todo;
+mod usefulness;
 use text::is_primitive_union;
 
 pub use signature::{
@@ -9247,6 +9248,40 @@ impl Assigner<'_> {
         arms: &[MatchArm],
         match_span: glyph_ast::Span,
     ) {
+        let before = self.errors.len();
+        let mut deferred: Vec<TypeError> = Vec::new();
+        self.check_match_top_level(scrutinee_ty, scrutinee, arms, match_span, &mut deferred);
+        // The checks above judge the top of the scrutinee, and their own
+        // payload recursion follows variant heads only. When they report
+        // nothing, the usefulness pass judges every depth (G891): literals
+        // and `bool`s under a payload, field patterns, array lengths and
+        // elements, and their combinations. What they set aside in
+        // `deferred` (a gap under a payload, and a variant or a record taken
+        // only by arms that test a field) is dropped only when the pass
+        // proves every value lands on an arm or names the gap itself, so no
+        // match the old reading refused is accepted on a guess.
+        if self.errors.len() == before {
+            match self.nested_coverage(scrutinee_ty, arms, match_span) {
+                usefulness::Coverage::Gap(gap) => self.errors.push(*gap),
+                usefulness::Coverage::Proved => {}
+                usefulness::Coverage::Unsure => self.errors.extend(deferred),
+            }
+        } else {
+            self.errors.extend(deferred);
+        }
+    }
+
+    /// The top-level half of `check_match_exhaustiveness`: the variant, value,
+    /// length and field rules for the scrutinee itself, and the variant-head
+    /// recursion into payloads, whose gaps go to `deferred`.
+    fn check_match_top_level(
+        &mut self,
+        scrutinee_ty: &Ty,
+        scrutinee: &Expr,
+        arms: &[MatchArm],
+        match_span: glyph_ast::Span,
+        deferred: &mut Vec<TypeError>,
+    ) {
         let scrutinee_span = scrutinee.span();
         // The type the arms are counted against is the one at the end of the
         // scrutinee's chain of second names (D46), read across modules and
@@ -9261,7 +9296,7 @@ impl Assigner<'_> {
         // catch-all would otherwise let a shadowed later `case` win at runtime.
         self.check_arm_reachability(scrutinee_ty, arms);
         if self.is_prelude_array(scrutinee_ty) {
-            self.check_array_exhaustiveness(arms, match_span);
+            self.check_array_exhaustiveness(arms, match_span, deferred);
             return;
         }
         // A `bool` match, either by the scrutinee's statically-known type or —
@@ -9386,6 +9421,8 @@ impl Assigner<'_> {
                     &patterns,
                     match_span,
                     Some(CoverageAt::Entry(scrutinee_span)),
+                    false,
+                    deferred,
                 );
                 return;
             }
@@ -9397,7 +9434,7 @@ impl Assigner<'_> {
         // the one that matters: if every arm can fail and no arm is a
         // catch-all, the chain the emitter builds falls off its end.
         if self.required_variants(scrutinee_ty).is_none() {
-            self.check_refutable_arms_have_a_catch_all(arms, match_span);
+            self.check_refutable_arms_have_a_catch_all(arms, match_span, deferred);
             // Union-shaped and unresolvable: an imported scrutinee whose
             // declaration this module cannot read as a union, and whose arms
             // named no variant of it either. It still has a name, so the
@@ -9413,6 +9450,8 @@ impl Assigner<'_> {
             &patterns,
             match_span,
             Some(CoverageAt::Entry(scrutinee_span)),
+            false,
+            deferred,
         );
     }
 
@@ -9427,15 +9466,18 @@ impl Assigner<'_> {
     /// and widening this to every refutable arm shape would start reporting
     /// matches whose scrutinee simply went unresolved.
     ///
-    /// It asks for a catch-all where a reader can sometimes see there is
-    /// nothing left (`{ flag: true, .. }` beside `{ flag: false, .. }`). That is
-    /// the same conservative reading D44 already takes one level down, and it
-    /// relaxes the day coverage is proved over a product of fields rather than
-    /// a set of tags. The alternative is accepting a match that throws.
+    /// On its own it asks for a catch-all where a reader can see there is
+    /// nothing left (`{ flag: true, .. }` beside `{ flag: false, .. }`).
+    ///
+    /// The error waits in `deferred`: the usefulness pass proves coverage over
+    /// the fields when it can, and names the field no arm completes when it
+    /// does not (G891). This conservative reading is the answer only when the
+    /// pass cannot judge the record.
     fn check_refutable_arms_have_a_catch_all(
         &mut self,
         arms: &[MatchArm],
         match_span: glyph_ast::Span,
+        deferred: &mut Vec<TypeError>,
     ) {
         let tests_a_field = arms
             .iter()
@@ -9452,8 +9494,7 @@ impl Assigner<'_> {
         {
             return;
         }
-        self.errors
-            .push(TypeError::NonExhaustiveFieldMatch { span: match_span });
+        deferred.push(TypeError::NonExhaustiveFieldMatch { span: match_span });
     }
 
     /// Resolve an imported union's `(type name, variant set)` from the match
@@ -9554,6 +9595,7 @@ impl Assigner<'_> {
     /// arm. The bare spelling stayed silent one release longer (G169), which
     /// left the resolver's `unresolved name` as the only signal and sent the
     /// author looking for a missing import rather than a missing variant.
+    #[allow(clippy::too_many_arguments)]
     fn check_imported_union_coverage(
         &mut self,
         module: &ModuleKey,
@@ -9562,6 +9604,8 @@ impl Assigner<'_> {
         patterns: &[(u16, &Pattern)],
         match_span: glyph_ast::Span,
         at: Option<CoverageAt>,
+        in_payload: bool,
+        deferred: &mut Vec<TypeError>,
     ) {
         // The site these writes belong to: this entry's own, or the one a
         // payload recursion is already inside.
@@ -9581,6 +9625,8 @@ impl Assigner<'_> {
         let mut nested: HashMap<&str, Vec<(u16, &Pattern)>> = HashMap::new();
         let mut has_catch_all = false;
         let mut unknown: Vec<(String, glyph_ast::Span)> = Vec::new();
+        // Variants named only by arms whose record payload tests a field.
+        let mut tested: HashSet<String> = HashSet::new();
         for &(arm, pat) in patterns {
             // The same classification the module-local side runs, with the
             // imported union's own variant set as the context. What differs is
@@ -9628,6 +9674,9 @@ impl Assigner<'_> {
                 }
                 ArmCoverage::Declined { variant } => {
                     let variant = variant.map(|v| v.to_string());
+                    if let Some(v) = &variant {
+                        tested.insert(v.clone());
+                    }
                     self.cover_decline(cov.as_ref(), arm, variant.as_deref());
                 }
             }
@@ -9671,6 +9720,8 @@ impl Assigner<'_> {
                             subs,
                             match_span,
                             cov.as_ref().map(CoverageWriter::payload),
+                            true,
+                            deferred,
                         );
                     }
                 }
@@ -9686,7 +9737,15 @@ impl Assigner<'_> {
             // `check_patterns_exhaustive`: E0200 has one shape whether the
             // union was declared here or imported (greppability — one rule,
             // one rendering).
-            self.errors.push(TypeError::NonExhaustiveMatch {
+            //
+            // A gap found by the payload recursion waits in `deferred`: the
+            // usefulness pass reports it with its path when it finds it, and
+            // this is the report when it does not (G891). So does a gap made
+            // only of variants whose arms test a field of the payload, which
+            // the pass judges field by field.
+            let only_tested = missing.iter().all(|v| tested.contains(*v));
+            let sink = if in_payload || only_tested { &mut *deferred } else { &mut self.errors };
+            sink.push(TypeError::NonExhaustiveMatch {
                 type_name: type_name.to_string(),
                 missing: missing
                     .iter()
@@ -9699,6 +9758,7 @@ impl Assigner<'_> {
                 }),
                 missing_variants: missing.iter().map(|v| (*v).to_string()).collect(),
                 variants: required.iter().map(|v| v.to_string()).collect(),
+                within: None,
                 span: match_span,
             });
         }
@@ -9838,6 +9898,7 @@ impl Assigner<'_> {
                     false => "the other values",
                 },
                 widened_let,
+                within: None,
                 span: match_span,
             });
         }
@@ -9994,6 +10055,7 @@ impl Assigner<'_> {
                 union: union_ref,
                 variants: values.to_vec(),
                 missing_variants: missing.iter().map(|v| (*v).clone()).collect(),
+                within: None,
                 span: match_span,
             });
         }
@@ -10091,6 +10153,7 @@ impl Assigner<'_> {
         };
         self.errors.push(TypeError::NonExhaustiveBoolMatch {
             missing: missing.to_string(),
+            within: None,
             span: match_span,
         });
     }
@@ -10158,8 +10221,19 @@ impl Assigner<'_> {
     /// of its length, so it is not counted. `[]` covers length 0, `[a, b]`
     /// covers exactly length 2, and `[a, ...rest]` covers every length ≥ 1.
     /// The smallest uncovered length is reported.
-    fn check_array_exhaustiveness(&mut self, arms: &[MatchArm], match_span: glyph_ast::Span) {
+    ///
+    /// When an arm was passed over because an element tests a value, the
+    /// error waits in `deferred`: the usefulness pass judges the elements as
+    /// well as the lengths, and this reading is the answer only when it
+    /// cannot (G891).
+    fn check_array_exhaustiveness(
+        &mut self,
+        arms: &[MatchArm],
+        match_span: glyph_ast::Span,
+        deferred: &mut Vec<TypeError>,
+    ) {
         let mut covered_lengths: HashSet<usize> = HashSet::new();
+        let mut tests_elements = false;
         // The smallest fixed-prefix length of an irrefutable rest pattern; it
         // covers every length at or above that value.
         let mut rest_min: Option<usize> = None;
@@ -10173,6 +10247,7 @@ impl Assigner<'_> {
                 continue;
             };
             if !elements.iter().all(is_irrefutable_pattern) {
+                tests_elements = true;
                 continue;
             }
             match rest {
@@ -10184,7 +10259,7 @@ impl Assigner<'_> {
                     rest_min = Some(rest_min.map_or(k, |m| m.min(k)));
                 }
                 // A refutable rest (unusual) credits nothing.
-                Some(_) => {}
+                Some(_) => tests_elements = true,
             }
         }
 
@@ -10210,8 +10285,10 @@ impl Assigner<'_> {
         } else {
             format!("arrays of length {len}")
         };
-        self.errors.push(TypeError::NonExhaustiveArrayMatch {
+        let sink = if tests_elements { &mut *deferred } else { &mut self.errors };
+        sink.push(TypeError::NonExhaustiveArrayMatch {
             missing,
+            within: None,
             span: match_span,
         });
     }
@@ -10230,6 +10307,8 @@ impl Assigner<'_> {
         patterns: &[(u16, &Pattern)],
         match_span: glyph_ast::Span,
         at: Option<CoverageAt>,
+        in_payload: bool,
+        deferred: &mut Vec<TypeError>,
     ) {
         // Resolve the scrutinee to a tagged union (user-defined, imported, or
         // a prelude/stdlib one) and its required variant set.
@@ -10252,6 +10331,8 @@ impl Assigner<'_> {
         let mut nested: HashMap<Ident, Vec<(u16, &Pattern)>> = HashMap::new();
         let mut has_catch_all = false;
         let mut unknown: Vec<(String, glyph_ast::Span)> = Vec::new();
+        // Variants named only by arms whose record payload tests a field.
+        let mut tested: HashSet<Ident> = HashSet::new();
         for &(arm, pat) in patterns {
             // `is TypeName` (D9) is read here rather than in the shared
             // classifier: only this side ever credited one, and crediting it
@@ -10317,6 +10398,9 @@ impl Assigner<'_> {
                 // and a reader has to be able to tell that from a site where
                 // they are.
                 ArmCoverage::Declined { variant } => {
+                    if let Some(v) = variant {
+                        tested.insert(v.clone());
+                    }
                     let variant = variant.map(|v| v.to_string());
                     self.cover_decline(cov.as_ref(), arm, variant.as_deref());
                 }
@@ -10380,6 +10464,8 @@ impl Assigner<'_> {
                                 subs,
                                 match_span,
                                 cov.as_ref().map(CoverageWriter::payload),
+                                true,
+                                deferred,
                             );
                         } else if self.resolves_to_non_union_decl(&payload_ty) {
                             for &(_arm, sub) in subs {
@@ -10427,12 +10513,18 @@ impl Assigner<'_> {
             .map(|n| format!("`{n}`"))
             .collect::<Vec<_>>()
             .join(", ");
-        self.errors.push(TypeError::NonExhaustiveMatch {
+        // A payload recursion's gap waits for the usefulness pass, as on the
+        // imported side, and so does a gap made only of variants whose arms
+        // test a field of the payload.
+        let only_tested = missing.iter().all(|v| tested.contains(*v));
+        let sink = if in_payload || only_tested { &mut *deferred } else { &mut self.errors };
+        sink.push(TypeError::NonExhaustiveMatch {
             type_name,
             missing: missing_str,
             union: Some(DiagnosticDecl::from(&union)),
             missing_variants: missing.iter().map(|n| n.to_string()).collect(),
             variants: variants.iter().map(|v| v.to_string()).collect(),
+            within: None,
             span: match_span,
         });
     }
@@ -24501,8 +24593,9 @@ component View(props: { s: Status }) -> Component {
 
     /// D44 through a `<case>`: a case whose pattern tests a field can fail,
     /// so on its own it does not cover the variant, exactly as the arm
-    /// `Done({ status: 404 })` does not. A sibling case taking the rest of
-    /// `Done` closes it.
+    /// `Done({ status: 404 })` does not. The gap is named at the field, where
+    /// no case takes the other numbers (G891). A sibling case taking the rest
+    /// of `Done` closes it.
     #[test]
     fn a_refutable_jsx_case_alone_does_not_cover_its_variant() {
         let open = r#"module x
@@ -24516,7 +24609,8 @@ component View(props: { r: Resp }) -> Component {
 "#;
         let errs = ty_errors_of(open);
         assert!(
-            matches!(&errs[..], [TypeError::NonExhaustiveMatch { missing, .. }] if missing.contains("Done")),
+            matches!(&errs[..], [e @ TypeError::NonExhaustiveValueMatch { .. }]
+                if e.to_string().contains("field `status` of the payload of `Done`")),
             "{errs:?}"
         );
         let closed = open.replace(

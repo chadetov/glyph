@@ -25310,7 +25310,7 @@ and is the owner's to confirm.
   value, and requires the source-order arm; a corpus unit
   (`examples/corpus/match_fallthrough.glyph`) holds one example per path.
 
-- **G891. The checker does not judge a nested pattern for coverage.** A
+- **G891. [FIXED] The checker does not judge a nested pattern for coverage.** A
   literal under a payload counts as covering the whole payload: with `o:
   Option<string>`, `match o { Some("a") => 0, None => 1, }` passes full
   `check` and throws "non-exhaustive match" for `Some("b")`, and so does
@@ -25328,6 +25328,23 @@ and is the owner's to confirm.
   *Reproduced against 0.1.277 (the published package), and against
   0.1.276, 0.1.260, 0.1.250 and 0.1.100: the `Some("a")` and `Ok(true)`
   programs pass full `check`.*
+
+  Fixed in 0.1.279. Coverage is the usefulness algorithm over the arms, at
+  every depth: a union's variants, `true` and `false`, a string-literal
+  union's values, array lengths with a rest, and literals over `number` and
+  `string`, which need a catch-all. A record is judged field by field. A gap
+  below the top gets the code the top level gives that kind of gap, with the
+  path and a value no arm takes: the `Some("a")` program is E0218 "the payload
+  of `Some`: no arm takes the other strings; `Some("b")` is not matched", and
+  the `Ok(true)` one is E0209 "`false` not covered in the payload of `Ok`;
+  `Ok(false)` is not matched". A missing variant under a payload is E0200 and
+  an uncovered length E0208. Arms that together cover a record now pass:
+  `{ on: true, n }` beside `{ on: false, n: _ }`, and `Node({ color: Red, .. })`
+  beside `Node({ color: Black, .. })`, which were E0226 and E0200. A field the
+  checker cannot judge, such as an optional one, keeps the earlier reading. The
+  dead arm (`Some("x")` after `Some(m)`) is found by the same algorithm and is
+  not reported yet. G890's property test now requires that every value lands
+  on an arm; it found 18 that did not before.
 
 - **G892. [FIXED] A variant arm over `tsc`'s `any` is E0274.** With `type
   Loose = extern_ts("any")` and `type Shape = Circle(number) | Empty`,

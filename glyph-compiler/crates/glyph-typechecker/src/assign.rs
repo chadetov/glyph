@@ -5329,6 +5329,13 @@ impl Assigner<'_> {
                 }
                 self.fit_either_kind_params(callee, args, true);
                 self.check_function_value_params(callee, args);
+                // `schema.schema` takes a TypeScript type predicate, which no
+                // Glyph function is, so every call is refused (record 391).
+                if matches!(self.stdlib_callee(callee), Some((k, f)) if k == "std/schema" && f == "schema") {
+                    self.errors.push(TypeError::SchemaNeedsPredicate { span: *span });
+                    self.tm.insert(*span, Ty::Unknown);
+                    return;
+                }
                 // `option.from_optional` takes a read that may be absent, which
                 // no Glyph type spells (D102), so it is typed here rather than
                 // from a signature row (G393a).
@@ -27885,6 +27892,28 @@ fn outer() -> string {
             let messages: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
             assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), [code], "{stmt}: {messages:?}");
             assert!(messages[0].contains(named), "{stmt}: {messages:?}");
+        }
+    }
+
+    /// G895, record 391: every call to `schema.schema` is refused with one
+    /// E0211, whatever is passed, since its predicate parameter is a
+    /// TypeScript type predicate no Glyph function is. The message points at
+    /// `T.schema`.
+    #[test]
+    fn every_schema_schema_call_is_refused() {
+        let head = "module app\nimport std/schema\n\
+                    fn is_num(v: unknown, d: number) -> bool {\n  return true\n}\n";
+        for call in [
+            "schema.schema(\"n\", is_num)",
+            "schema.schema(\"n\", fn(v, d) { true })",
+            "schema.schema(\"n\", is_num, fn(v: unknown, d: number) -> Result<number, Array<schema.Issue>> { return Ok(1) })",
+            "schema.schema(5)",
+        ] {
+            let src = format!("{head}pub fn main() -> void {{\n  let a = {call}\n  print(\"x\")\n}}\n");
+            let errs = errors_of(&src);
+            let messages: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+            assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), ["E0211"], "{call}: {messages:?}");
+            assert!(messages[0].contains("use `T.schema`"), "{call}: {messages:?}");
         }
     }
 

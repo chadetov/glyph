@@ -950,6 +950,9 @@ fn type_next(err: &TypeError, module_path: &str) -> Option<NextSubject> {
                 name: u.name().to_string(),
             },
         }),
+        // Record 391: what `std/schema` exports, where `schema.schema` is
+        // listed as unavailable from Glyph and pointed at `T.schema`.
+        TypeError::SchemaNeedsPredicate { .. } => Some(NextSubject::Exports { module: "std/schema".to_string() }),
         // G729: the type an arm that can never match was written against,
         // when the scrutinee's type is a declaration.
         TypeError::ImpossibleArm { .. } => {
@@ -1134,6 +1137,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NullableNested { .. }
         | T::NullableRead { .. }
         | T::FromOptionalArgument { .. }
+        | T::SchemaNeedsPredicate { .. }
         | T::DeadCoalesce { .. }
         | T::NoOverlapComparison { .. }
         | T::UnorderedOperands { .. }

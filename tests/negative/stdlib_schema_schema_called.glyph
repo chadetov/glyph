@@ -1,0 +1,14 @@
+module neg
+
+// `schema.schema` takes a TypeScript type predicate, which no Glyph function
+// is. Every call reached only `tsc`; `T.schema` is the schema to use.
+import std/schema
+
+fn is_num(v: unknown, depth: number) -> bool {
+  return true
+}
+
+pub fn main() -> void {
+  let s = schema.schema("number", is_num)
+  print("${s.name}")
+}

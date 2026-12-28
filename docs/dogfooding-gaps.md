@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-759 entries, 560 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-159 are open. G144, the D28 boundary cast that never reached the returns a
+759 entries, 561 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+158 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25707,7 +25707,7 @@ and is the owner's to confirm.
   1, }` over `r: Rec` exits 0 under `check --no-tsc` and 1 under full
   `check` with TS2339 "Property 'length' does not exist on type 'Rec'".*
 
-- **G895. `string.join` over an array of records passes without `tsc`.**
+- **G895. [FIXED] `string.join` over an array of records passes without `tsc`.**
   With `type B = { name: string }` and `items: Array<B>`, `return
   string.join(items, ", ")` passes `check --no-tsc`. Full `check` refuses
   it: `[TS2345] Argument of type 'B[]' is not assignable to parameter of
@@ -25863,6 +25863,18 @@ and is the owner's to confirm.
   `stdlib_loose.FUNCTION_VALUE`, and tests hold both to this one function.
   The gate reads `F` as the runtime's variadic generic, `f: (...args: A) =>
   void`, so `time.debounce` is off the allowlist (1 remains).
+
+  Fixed in 0.1.285 with `schema.schema`, as record 391 ruled. Its second
+  parameter is a TypeScript type predicate (`value is T`), which no Glyph
+  function is, so full `check` refused every call written in Glyph. Every
+  call is E0211 now, with the message "`schema.schema` needs a TypeScript
+  type predicate, which Glyph cannot write; use `T.schema` (the schema
+  derived from the type `T`)" and a `next:` line naming `glyph query
+  exports --module std/schema`, whose entry for it gives the same reason.
+  `stdlib_loose.WITHHELD` lists it with E0211, and the stdlib reference
+  lists it as unavailable from Glyph. The allowlist is empty: every std
+  function is held to its runtime declaration or refused outright, and
+  `check_stdlib_signatures.py` keeps it so.
 
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |

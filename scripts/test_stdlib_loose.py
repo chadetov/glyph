@@ -9,8 +9,9 @@ refuses an entry that was not in it, a loose position it did not name, a row
 taken away from a function that had one, and an entry moved to another batch.
 Taking an entry out, or naming fewer positions, always passes. The list of
 functions the checker types by a rule of its own instead of a row,
-`stdlib_loose.WITHHELD`, is held the same way: it may name only the one
-function it was written with. So is the list of positions that take a
+`stdlib_loose.WITHHELD`, is held the same way: it may name only
+`option.from_optional`, which it was written with, and `schema.schema`,
+which the checker refuses at every call. So is the list of positions that take a
 function of either kind, `stdlib_loose.EITHER_KIND`: only `http.listen`'s
 handler and the thunks of the five `std/task` joins. So is the list of
 positions whose type parameter takes only a function,
@@ -206,8 +207,9 @@ def problems(loose: dict) -> list[str]:
     return out
 
 
-# The functions `stdlib_loose.WITHHELD` may name. Never add to this set.
-WITHHELD_LANDED = {("std/option", "from_optional")}
+# The functions `stdlib_loose.WITHHELD` may name. Never add to this set
+# without a ruling: `schema.schema` is refused at every call (record 391).
+WITHHELD_LANDED = {("std/option", "from_optional"), ("std/schema", "schema")}
 
 # The positions `stdlib_loose.EITHER_KIND` may name: `http.listen`'s handler
 # (record 389) and the thunks of the five `std/task` joins (record 390), and

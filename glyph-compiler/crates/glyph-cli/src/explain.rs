@@ -660,6 +660,9 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `?.`, read, called or written, and so are `s.tag` and `s.value`, which \
             are how the emitted TypeScript encodes a union. Read the variant with \
             `match s { Circle(c) => c.radius, Empty => 0 }`.\n\n\
+            A string key is the same read in its index spelling: `r[\"rowz\"]` \
+            on a record that declares no `rowz` is this error at the key, and so \
+            is any string key read off a tagged union.\n\n\
             Check the field name, or add the field to the type. Only a value whose \
             type resolves to a concrete record, an array, a string or a number is checked; \
             access on an unknown-typed value, a generic parameter or an interop \

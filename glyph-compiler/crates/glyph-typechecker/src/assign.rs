@@ -5182,10 +5182,13 @@ impl Assigner<'_> {
                 // A string key naming a built-in method is E0234's read in
                 // its index spelling (G425), called or not.
                 let method_read = self.judge_indexed_method(object, index, *span, &obj_ty);
+                // A string literal naming no field of a record, or any on a
+                // tagged union, is E0210 in its index spelling (G889).
+                let field_refused = !method_read && self.judge_index_field(object, index, &obj_ty);
                 // A hook result read by position (G591).
                 let pair_slot = self.hook_pair_slot(&obj_ty, index);
                 let ty = match self.indexed_element_ty(&obj_ty) {
-                    _ if method_read => Ty::Unknown,
+                    _ if method_read || field_refused => Ty::Unknown,
                     _ if crate::react_model::hook_result_items(&obj_ty).is_some() => match pair_slot {
                         Some(hook_pair::PairSlot::Element(elem)) => elem,
                         Some(hook_pair::PairSlot::PastEnd) => {

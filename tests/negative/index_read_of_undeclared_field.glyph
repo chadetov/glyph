@@ -1,0 +1,12 @@
+module neg
+
+// A string-literal index read of a field the record does not declare
+// reached only `tsc` (G889).
+
+type Rec = { name: string, n: number }
+
+pub fn main() -> void {
+  let r: Rec = { name: "a", n: 1, }
+  let name = r["nmae"]
+  print("${name}")
+}

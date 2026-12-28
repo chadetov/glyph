@@ -1896,7 +1896,7 @@ import std/time { Duration }
 type Duration                                 // Duration.ms(n), or time.Duration.ms(n)
 time.now() -> number                          // epoch milliseconds
 time.sleep(duration) -> void                  // async; await it
-time.debounce<F>(wait, f: F) -> F              // f must be a function; the result calls it at most once per wait, with the latest arguments
+time.debounce<F>(wait, f: F) -> F with return void  // the result takes f's arguments and returns nothing; f runs at most once per wait, with the latest arguments
 time.format_iso(epoch_ms) -> string           // ISO-8601 UTC string (no need for a Date via extern_ts)
 time.parse_iso(iso) -> Option<number>          // epoch ms; strict ISO-8601 only (see below)
 time.add_days(epoch_ms, days) -> number

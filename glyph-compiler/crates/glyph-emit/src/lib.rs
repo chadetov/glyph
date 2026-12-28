@@ -6229,9 +6229,11 @@ impl<'a> Emitter<'a> {
     /// The type of the value a pattern node is matched against, as the checker
     /// recorded it (`record_pattern_tys`). `Ty::Unknown` where it could not
     /// resolve one, which `payload_shape` reads as "decide from the variant
-    /// name or refuse".
+    /// name or refuse". A variant head over `tsc`'s `any` is read against the
+    /// union the checker recovered from that head, as a scrutinee of that
+    /// type is (G896).
     fn pattern_ty(&self, pat: &Pattern) -> Ty {
-        self.types.get(pat.span()).clone()
+        self.types.scrutinee_ty(pat.span()).clone()
     }
 
     /// Where a constructor pattern's payload sub-pattern reads from: the tag
@@ -14461,6 +14463,19 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
         );
         assert!(ts.contains("} else if (__m0.tag === \"Some\") {\n    const m = __m0.value;\n    return 1;"), "{ts}");
         assert!(!ts.contains("=== \"x\""), "{ts}");
+    }
+
+    #[test]
+    fn a_variant_head_under_an_any_payload_reads_its_storage_from_the_union_it_names() {
+        // G896: `Some(Circle(k))` over `Option<Loose>`, with `Loose` declared
+        // as `tsc`'s `any`, was E0300 because the payload's storage could not
+        // be decided from `any`. The head names `Circle`, whose union stores
+        // a number under `value` and a record flat.
+        let src = "module x\ntype Shape = Circle(number) | Rect({ w: number, h: number }) | Empty\ntype Loose = extern_ts(\"any\")\npub fn f(o: Option<Loose>) -> number {\n  return match o {\n    Some(Circle(k)) => k,\n    Some(Rect({ w, h })) => w * h,\n    else => 0,\n  }\n}\n";
+        let ts = emit(src);
+        assert!(ts.contains("__m0.value.tag === \"Circle\""), "{ts}");
+        assert!(ts.contains("const k = __m0.value.value;"), "{ts}");
+        assert!(ts.contains("const w = __m0.value.w;"), "{ts}");
     }
 
     #[test]

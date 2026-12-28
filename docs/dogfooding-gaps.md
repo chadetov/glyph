@@ -25423,7 +25423,7 @@ and is the owner's to confirm.
   build): the program exits 0 under `check --no-tsc` and 1 under full
   `check` with TS2345. First reported against 0.1.274.*
 
-- **G896. A variant head nested under an `any` payload is E0300.** With
+- **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
   Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:
   Option<Loose>` fails in both modes:
@@ -25443,6 +25443,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.278 (the dev build) with the stored probe: E0300
   under `check --no-tsc` and full `check`. 0.1.277 refused the same arm
   with E0274.*
+
+  Fixed in 0.1.279. A variant head below the top over a value of `tsc`'s
+  `any` recovers the union it names, as a scrutinee of that type does, and
+  the emitter reads the payload's storage from that union: `Some(Circle(k))`
+  lowers to `o.value.tag === "Circle"` with `k` read from `o.value.value`, and
+  a record payload (`Some(Rect({ w, h }))`) is read flat. The program above
+  passes both modes. Coverage reads the same union, so `Some(Circle(k))`
+  beside `None` with no `else` is E0200 naming the other variants, as the
+  same arms over a top-level `any` are.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

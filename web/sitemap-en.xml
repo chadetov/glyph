@@ -523,7 +523,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/" />
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/contribute/</loc>
@@ -848,6 +848,10 @@
   </url>
   <url>
     <loc>https://glyphlang.io/releases/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/releases/0.1.281/</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
   <url>
@@ -2581,7 +2585,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/catches/duplicate-case/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/catches/duplicate-case/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/catches/duplicate-case/" />
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/playground/</loc>

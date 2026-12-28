@@ -1,0 +1,55 @@
+---
+version: 0.1.281
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: A match arm another arm already covers is an error, and standard-library calls are checked against their runtime types
+title: Unreachable match arms refused, with both arms named
+description: Glyph 0.1.281 refuses a match arm one earlier arm already covers, naming both arms, and checks more standard-library arguments without tsc.
+related: /releases/0.1.280/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release has two changes.</p>
+            <p>The first is about <code>match</code>. An arm that one earlier arm already covers is now an error, and the message names both arms and the line of the earlier one:</p>
+<pre data-check="expect-error E0305"><code>module main
+
+pub fn label(o: Option&lt;string&gt;) -&gt; int {
+  return match o {
+    Some(m) =&gt; 1,
+    Some("x") =&gt; 2,
+    None =&gt; 0,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0305] Error: typecheck: the arm `Some("x")` can never be reached: `Some(m)` on line 5 already matches every value it would
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The second is about the standard library. A call whose argument the runtime refuses used to pass <code>glyph check --no-tsc</code> for a set of functions, and only full <code>glyph check</code> caught it. The first batch of those functions now checks its arguments:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/string
+
+type Note = { message: string }
+
+pub fn summary(items: Array&lt;Note&gt;) -&gt; string {
+  return string.join(items, ", ")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;string&gt;`, found `Array&lt;Note&gt;`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The batch covers <code>string.join</code>, <code>path.join</code>, <code>array.contains</code>, <code>array.index_of</code>, <code>array.push</code>, <code>record.set</code>, <code>json.discriminant</code>, <code>json.stringify</code>'s options and <code>result.all</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>A <code>match</code> runs the first arm in source order that matches. The last release warned about an arm no value reaches. When a single earlier arm takes all of its values, the author repeated or widened that arm in one place, and Glyph has always refused the plain repeated case, <code>Err(e)</code> then <code>Err(other)</code>. That refusal came from the code generator, which saw two identical <code>case</code> labels, and it said nothing about which arm was in the way. The checker now finds it, names both arms, and catches the cases the code generator could not see, such as a literal after a binding.</p>
+            <p>The editor, the agent tools and <code>--no-tsc</code> run without <code>tsc</code>, so a standard-library call they let through is a call an agent believes is fine. We compared every standard-library function with the TypeScript its runtime declares and found 155 that the checker held to less.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D9 draws the line: an arm made unreachable by one earlier arm is refused (E0216 after a catch-all, E0305 otherwise); one made unreachable only by several arms together is a warning (E0275). One arm covering another is a local mistake. Coverage that only adds up across several arms is a fact about the match as a whole, such as an <code>else</code> after an arm for every case, so a warning says enough. The code generator keeps its own check as a defence behind the checker.</p>
+            <p>G895: a gate in CI now fails when a standard-library signature is looser than its runtime declaration, or has no row. It started with an allowlist of the 155 functions, which may only shrink. This release takes 13 off it, so 142 remain, in two more batches. <code>option.from_optional</code> has no row because no Glyph type spells its argument, a read that may be absent; the checker refuses any other argument (E0267), and the gate lists it as checked by that rule. G402, an unchecked <code>record.set</code> value, closes with the batch.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see E0305 on an arm, look at the arm it names above it. Delete the later arm, or move it up if it was meant to run first. A string searched in an array of string literals, and a wider value set into a map, are still accepted, as <code>tsc</code> accepts them.</p>
+            <p>If you see a new E0211 on one of the functions above, full <code>glyph check</code> already refused that call through <code>tsc</code>. You now see it in the editor too.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.280 and this build on the same programs and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. The <code>Some(m)</code> then <code>Some("x")</code> program above goes from 0/0 to 1/1. A repeated head such as <code>Err(e)</code> then <code>Err(other)</code> was already 1/1. The standard-library calls <code>tsc</code> refuses go from 0/1 to 1/1, so only <code>--no-tsc</code> changes for them.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

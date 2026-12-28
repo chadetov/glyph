@@ -8,6 +8,13 @@
   <updated>2026-12-28T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.281 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.281/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.281</id>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Glyph 0.1.281 refuses a match arm one earlier arm already covers, naming both arms, and checks more standard-library arguments without tsc.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.280</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.280/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.280</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.252</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <summary>Glyph 0.1.252 refuses a record where an Array or a tagged union is declared, in its own checker, so the error arrives with Glyph's position and message.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.251 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.251/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.251</id>
-    <updated>2026-12-25T00:00:00Z</updated>
-    <summary>Glyph 0.1.251 reads object and array literal arguments last when a generic call chooses its type, as TypeScript does, fixing wrong inferred types.</summary>
   </entry>
 </feed>

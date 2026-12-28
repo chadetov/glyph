@@ -50,7 +50,7 @@ Every one of those is the same defect. A document about a compiler, maintained b
 
 A diagnostic entry carries the catalogue sentence, the one-line fix, the long explanation, and the help and note taken from a diagnostic the compiler drew.
 
-61 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.
+62 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.
 
 **Details three copies merged into one **
 
@@ -74,8 +74,8 @@ The prelude is the 25 names the resolver resolves against, with what each one is
     "signature":
       "fn(Array<T>, A, fn(A, T) -> A) -> A" } ] }
 
-"modeled": 158, "partially_modeled": 58,
-"unmodeled": 155
+"modeled": 169, "partially_modeled": 52,
+"unmodeled": 150
 ```
 
 "prelude" and "decisions"
@@ -98,7 +98,7 @@ The prelude is the 25 names the resolver resolves against, with what each one is
 
 **Details how the exports split **
 
-The exports split three ways: 158 signatures are modeled in every position, 58 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 155 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
+The exports split three ways: 169 signatures are modeled in every position, 52 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 150 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
 
 **History why `duplicate_numbers` exists **
 
@@ -176,7 +176,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  `glyph llms --json` emits seven sections out of the compiler: 107 diagnostic codes, 61 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
+  `glyph llms --json` emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
 
 - `docs/error-codes.md` and the bootstrap's diagnostic table are written from the compiler's own code table
 
@@ -199,16 +199,16 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  Two counts of the wrong programs appear in this document and they count different things: 61 of the 107 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
+  Two counts of the wrong programs appear in this document and they count different things: 62 of the 107 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
 
 - In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.
-- 155 of the 371 stdlib exports come back with no signature
+- 150 of the 371 stdlib exports come back with no signature
 
   **Details**
 
-  155 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that `tsc` checks and the compiler's own tables model nothing for it, so `glyph_symbol` on `std/result::all` or `std/bytes::concat` reports `kind: null` with that reason.
+  150 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that `tsc` checks and the compiler's own tables model nothing for it, so `glyph_symbol` on `std/crypto::sha256` or `std/bytes::concat` reports `kind: null` with that reason.
 
-- Of the 216 that do have one, 58 still carry a `?` where a parameter type belongs.
+- Of the 221 that do have one, 52 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
 Code examples on this page are checked against Glyph 0.1.281 on every build. Last changed 28 Dec 2026.

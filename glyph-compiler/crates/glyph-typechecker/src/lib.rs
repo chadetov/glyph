@@ -649,6 +649,20 @@ impl UnknownTopUseKind {
     }
 }
 
+/// G893's message: the arm, where the value sits, and the parameter.
+fn memberless_pattern_message(head: &str, within: Option<&str>, type_name: &str, others: usize) -> String {
+    let what = if within.is_some() { "pattern" } else { "arm" };
+    let arms = match others {
+        0 => format!("the {what} `{head}`"),
+        n => format!("the {what} `{head}` and {n} more"),
+    };
+    let value = match within {
+        Some(w) => format!("{w}, a value of type `{type_name}`"),
+        None => format!("a value of type `{type_name}`"),
+    };
+    format!("{arms} cannot test {value}, which has no members")
+}
+
 /// E0265's message: the value, its type as written, and the use refused.
 fn unknown_top_use_message(subject: Option<&str>, type_name: &str, use_: &UnknownTopUseKind) -> String {
     let subject = match (subject, use_) {
@@ -1073,6 +1087,26 @@ pub enum TypeError {
         /// or a `Nullable<unknown>` read with `?.`.
         type_name: String,
         use_: UnknownTopUseKind,
+        span: Span,
+    },
+
+    /// G893, D58: a variant head (`Circle(k)`, `Empty`, `Some(v)`) over a
+    /// value of one of the enclosing body's own type parameters whose bound
+    /// declares nothing: no bound, a bound of `unknown`, or another such
+    /// parameter. Such a parameter has no members, as `x.tag` on it is E0210
+    /// (G504), and the arm's emitted test reads `.tag` off the value, which
+    /// `tsc` refuses (TS2339). Judged at the top, through a `Nullable`, and
+    /// where a payload or a field is such a parameter. One per match: the
+    /// first such arm carries it, and `others` counts the rest. `within`
+    /// names where a nested one sits ("the payload of `Ok`").
+    #[error("{}", memberless_pattern_message(.head, .within.as_deref(), .type_name, *.others))]
+    PatternOnMemberlessParam {
+        head: String,
+        within: Option<String>,
+        others: usize,
+        /// The parameter as the program writes it.
+        type_name: String,
+        param: MemberlessParam,
         span: Span,
     },
 
@@ -2846,6 +2880,7 @@ impl TypeError {
             TypeError::MemberOnUnion { span, .. } => *span,
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::UnknownTopUse { span, .. } => *span,
+            TypeError::PatternOnMemberlessParam { span, .. } => *span,
             TypeError::BodyEndsWithoutValue { span, .. } => *span,
             TypeError::ArgumentTypeMismatch { span, .. } => *span,
             TypeError::JsxSpreadCarriesKey { span, .. } => *span,
@@ -2928,6 +2963,7 @@ impl TypeError {
             TypeError::MemberOnUnion { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
             TypeError::UnknownTopUse { .. } => "E0265",
+            TypeError::PatternOnMemberlessParam { .. } => "E0210",
             TypeError::BodyEndsWithoutValue { .. } => "E0266",
             TypeError::ArgumentTypeMismatch { .. } | TypeError::JsxSpreadCarriesKey { .. } => "E0211",
             TypeError::NameWrittenTwice { .. }
@@ -3188,6 +3224,16 @@ impl TypeError {
         if let TypeError::UnknownField { tagged: Some(t), field, .. } = self {
             return Some(Cow::Owned(tagged_member_help(field, t)));
         }
+        if let TypeError::PatternOnMemberlessParam { type_name, param, .. } = self {
+            let why = match param {
+                MemberlessParam::Unbounded => format!("`{type_name}` writes no bound, so a caller may choose any type for it"),
+                MemberlessParam::UnknownBound => format!("`{type_name}` is bounded by `unknown`, which declares no members"),
+                MemberlessParam::ParamBound => format!("`{type_name}` is bounded by a type parameter that writes no bound"),
+            };
+            return Some(Cow::Owned(format!(
+                "{why}, and a variant arm reads the variant off the value. Bound it by the tagged union the arm names (`<{type_name}: Shape>` for a `Circle` of `type Shape`), or declare the parameter's type as that union. A literal arm, an `is` arm and a binding read nothing off the value and are accepted."
+            )));
+        }
         if let TypeError::MemberOnUnion { field, open, .. } = self {
             return Some(Cow::Owned(union_member_help(field, open)));
         }
@@ -3363,6 +3409,7 @@ impl TypeError {
             TypeError::UnorderedOperands { .. } => unreachable!("UnorderedOperands' help is computed above"),
             TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
             TypeError::MemberOnUnion { .. } => unreachable!("MemberOnUnion's help is computed above"),
+            TypeError::PatternOnMemberlessParam { .. } => unreachable!("PatternOnMemberlessParam's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
             }
@@ -3679,6 +3726,9 @@ impl TypeError {
             ),
             TypeError::UnknownLiteralPattern { .. } => Some(
                 "A string-literal union is a closed set of values (D30), so a value outside it never reaches the match and the arm is dead code.",
+            ),
+            TypeError::PatternOnMemberlessParam { .. } => Some(
+                "A PascalCase arm head names a variant (D9), and its test reads the variant off the value. A type parameter whose bound declares nothing has no members (D58), so `tsc` refuses that read (TS2339), as the checker refuses `x.tag` on it.",
             ),
             TypeError::ImpossibleArm { kind: ImpossibleArmKind::Literal, .. } => Some(
                 "A literal arm compares the scrutinee with the literal, and a value of this type is never equal to it, so the arm never runs (D9).",

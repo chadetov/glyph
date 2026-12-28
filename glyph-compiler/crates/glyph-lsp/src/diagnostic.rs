@@ -1156,6 +1156,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::ReadOnlyFieldWrite { .. }
         | T::NonBoolOperand { .. }
         | T::UnknownTopUse { .. }
+        | T::PatternOnMemberlessParam { .. }
         | T::BodyEndsWithoutValue { .. }
         | T::DeprecatedBuiltinMember { .. }
         | T::NoTextForm { .. }

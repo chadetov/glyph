@@ -63,7 +63,7 @@ use super::{
 };
 use crate::builtin_members::BuiltinReceiver;
 use crate::ty::{ty_display, Primitive, Ty};
-use crate::{DiagnosticDecl, ImpossibleArmKind, TypeError};
+use crate::{DiagnosticDecl, ImpossibleArmKind, MemberlessParam, TypeError};
 
 impl Assigner<'_> {
     /// E0274 and the `Nullable` half of G305 over `arms`, against the
@@ -79,6 +79,10 @@ impl Assigner<'_> {
         // shape, at the top and nested, in source order. One E0265 per match.
         let mut reads: Vec<ShapeRead> = Vec::new();
         let top_unknown = self.decided_unknown(decided);
+        // G893: a variant head over a memberless type parameter, at the top
+        // and nested. One E0210 per match.
+        let mut param_reads: Vec<ParamRead> = Vec::new();
+        let top_param = self.memberless_scrutinee(decided);
         for arm in arms {
             if top_unknown && reads_shape(&arm.pattern) && self.head_resolved(&arm.pattern) {
                 reads.push(ShapeRead {
@@ -87,6 +91,18 @@ impl Assigner<'_> {
                     type_name: ty_display(decided),
                     span: arm.pattern.span(),
                 });
+                continue;
+            }
+            if let (Some((param, type_name)), Some(head)) = (&top_param, variant_head(&arm.pattern)) {
+                if self.head_resolved(&arm.pattern) {
+                    param_reads.push(ParamRead {
+                        head,
+                        within: None,
+                        type_name: type_name.clone(),
+                        param: *param,
+                        span: arm.pattern.span(),
+                    });
+                }
                 continue;
             }
             if let Some(head) = variant_head(&arm.pattern) {
@@ -106,12 +122,12 @@ impl Assigner<'_> {
                 } else {
                     // The head can match: the same rule, one level down, at
                     // the pattern its payload is matched against.
-                    refused |= self.judge_payload(decided, &arm.pattern, &mut reads);
+                    refused |= self.judge_payload(decided, &arm.pattern, &mut reads, &mut param_reads);
                 }
                 continue;
             }
             if let Pattern::Object { fields, .. } = &arm.pattern {
-                refused |= self.judge_fields(decided, fields, &mut reads);
+                refused |= self.judge_fields(decided, fields, &mut reads, &mut param_reads);
                 continue;
             }
             if let Pattern::Array { elements, rest, span } = &arm.pattern {
@@ -173,7 +189,28 @@ impl Assigner<'_> {
             });
             refused = true;
         }
+        if let Some(first) = param_reads.first() {
+            self.errors.push(TypeError::PatternOnMemberlessParam {
+                head: first.head.clone(),
+                within: first.within.clone(),
+                others: param_reads.len() - 1,
+                type_name: first.type_name.clone(),
+                param: first.param,
+                span: first.span,
+            });
+            refused = true;
+        }
         refused
+    }
+
+    /// G893: which memberless kind `ty` is, read through a `Nullable` (D45),
+    /// when it is one of the enclosing body's own type parameters whose bound
+    /// declares no member (G504, D58), with the parameter as the program
+    /// writes it.
+    fn memberless_scrutinee(&self, ty: &Ty) -> Option<(MemberlessParam, String)> {
+        let inner = self.nullable_inner(ty).unwrap_or_else(|| ty.clone());
+        let param = self.memberless_param(&inner)?;
+        Some((param, ty_display(&self.named_params(&inner))))
     }
 
     /// Whether `ty` is the decided `unknown` (G381's predicate): the written
@@ -207,7 +244,14 @@ impl Assigner<'_> {
     /// mistake has one code wherever it is written. A head that can match,
     /// and an object pattern, are walked one more level. Array elements are
     /// not walked.
-    fn judge_nested(&mut self, ty: &Ty, pattern: &Pattern, within: &str, reads: &mut Vec<ShapeRead>) -> bool {
+    fn judge_nested(
+        &mut self,
+        ty: &Ty,
+        pattern: &Pattern,
+        within: &str,
+        reads: &mut Vec<ShapeRead>,
+        param_reads: &mut Vec<ParamRead>,
+    ) -> bool {
         let scrutinee = self.coverage_end(ty);
         if reads_shape(pattern) && self.head_resolved(pattern) && self.decided_unknown(ty) {
             reads.push(ShapeRead {
@@ -217,6 +261,20 @@ impl Assigner<'_> {
                 span: pattern.span(),
             });
             return false;
+        }
+        if let Some(head) = variant_head(pattern) {
+            if let Some((param, type_name)) = self.memberless_scrutinee(ty) {
+                if self.head_resolved(pattern) {
+                    param_reads.push(ParamRead {
+                        head,
+                        within: Some(within.to_string()),
+                        type_name,
+                        param,
+                        span: pattern.span(),
+                    });
+                }
+                return false;
+            }
         }
         if let Some(head) = variant_head(pattern) {
             let resolved = self.resolved.resolutions.get(pattern.span()).is_some();
@@ -231,10 +289,10 @@ impl Assigner<'_> {
                 });
                 return true;
             }
-            return self.judge_payload(ty, pattern, reads);
+            return self.judge_payload(ty, pattern, reads, param_reads);
         }
         match pattern {
-            Pattern::Object { fields, .. } => self.judge_fields(ty, fields, reads),
+            Pattern::Object { fields, .. } => self.judge_fields(ty, fields, reads, param_reads),
             Pattern::Array { elements, rest, span } => {
                 if !self.not_an_array(&scrutinee) {
                     return false;
@@ -289,20 +347,32 @@ impl Assigner<'_> {
     /// The pattern a variant's payload is matched against (`Circle("a")`,
     /// `Some("a")`), judged against the payload's type over `ty`. A payload
     /// whose type is not known is not judged.
-    fn judge_payload(&mut self, ty: &Ty, pattern: &Pattern, reads: &mut Vec<ShapeRead>) -> bool {
+    fn judge_payload(
+        &mut self,
+        ty: &Ty,
+        pattern: &Pattern,
+        reads: &mut Vec<ShapeRead>,
+        param_reads: &mut Vec<ParamRead>,
+    ) -> bool {
         let Pattern::Constructor { path, args, .. } = pattern else { return false };
         let [sub] = args.as_slice() else { return false };
         let Some(variant) = path.last() else { return false };
         let Some(payload) = self.variant_payload(ty, variant) else { return false };
         let within = format!("the payload of `{variant}`");
-        self.judge_nested(&payload, sub, &within, reads)
+        self.judge_nested(&payload, sub, &within, reads, param_reads)
     }
 
     /// Each field pattern of an object pattern (`{ name: 1, n }`), judged
     /// against the field's type in `ty`, read as the field check reads it.
     /// A field that only binds a name is not a test and is not judged, and a
     /// type with no field table is not judged.
-    fn judge_fields(&mut self, ty: &Ty, fields: &[ObjectPatternField], reads: &mut Vec<ShapeRead>) -> bool {
+    fn judge_fields(
+        &mut self,
+        ty: &Ty,
+        fields: &[ObjectPatternField],
+        reads: &mut Vec<ShapeRead>,
+        param_reads: &mut Vec<ParamRead>,
+    ) -> bool {
         let shape = self
             .record_shape_of(ty)
             .or_else(|| self.record_shape_of(&self.canonicalize_aliases(ty)));
@@ -316,7 +386,7 @@ impl Assigner<'_> {
             let Some(rf) = shape.fields.iter().find(|rf| rf.name == pf.key) else { continue };
             let field_ty = rf.ty.clone();
             let within = format!("the field `{}`", pf.key);
-            refused |= self.judge_nested(&field_ty, sub, &within, reads);
+            refused |= self.judge_nested(&field_ty, sub, &within, reads, param_reads);
         }
         refused
     }
@@ -442,6 +512,17 @@ struct ShapeRead {
     /// Where the value sits, for a nested pattern: "the payload of `Some`".
     within: Option<String>,
     type_name: String,
+    span: Span,
+}
+
+/// A variant head over a memberless type parameter, kept until the match is
+/// judged so the match gets one E0210 (G893).
+struct ParamRead {
+    head: String,
+    /// Where the value sits, for a nested pattern: "the payload of `Ok`".
+    within: Option<String>,
+    type_name: String,
+    param: MemberlessParam,
     span: Span,
 }
 
@@ -745,6 +826,76 @@ mod tests {
         assert_eq!(codes("pub fn f<T: Shape>(x: T) -> number { return match x { Circle(k) => k, else => 1, } }"), Vec::<&str>::new());
         let errs = errors_of("pub fn f<T: number>(x: T) -> number { return match x { \"a\" => 0, else => 1, } }");
         assert_eq!(errs[0].to_string(), "the arm `\"a\"` can never match a value of type `T`");
+    }
+
+    /// G893: a variant head over one of the body's own type parameters whose
+    /// bound declares nothing is one E0210 per match, at the top, through a
+    /// `Nullable`, a second name of `unknown` and a parameter bound, and where
+    /// a payload or a field is such a parameter. `tsc` refuses each emitted
+    /// `.tag` read (TS2339). No coverage error is reported beside it.
+    #[test]
+    fn a_variant_head_over_a_memberless_parameter_is_one_e0210() {
+        for (generics, ty, arms) in [
+            ("<T>", "T", "Circle(k) => k, else => 1,"),
+            ("<T>", "T", "Circle(k) => k, Empty => 1,"),
+            ("<T>", "T", "Circle(k) => k,"),
+            ("<T: unknown>", "T", "Empty => 0, else => 1,"),
+            ("<T: U0>", "T", "Empty => 0, else => 1,"),
+            ("<U, T: U>", "T", "Circle(k) => k, else => 1,"),
+            ("<T>", "T", "Some(v) => 0, else => 1,"),
+            ("<T>", "T", "Ok(v) => 0, else => 1,"),
+            ("<T>", "T", "None => 0, else => 1,"),
+            ("<T>", "T", "Shape.Empty => 0, else => 1,"),
+            ("<T>", "Nullable<T>", "Circle(k) => k, else => 1,"),
+            ("<T>", "Result<T, string>", "Ok(Empty) => 0, else => 1,"),
+            ("<T>", "Option<T>", "Some(Circle(k)) => k, else => 1,"),
+            ("<T>", "{ v: T, }", "{ v: Empty } => 0, else => 1,"),
+        ] {
+            let body = format!("type U0 = unknown\npub fn f{generics}(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            assert_eq!(codes(&body), ["E0210"], "{generics} {ty} with {arms}");
+        }
+        let errs = errors_of("pub fn f<T>(x: T) -> number { return match x { Circle(k) => k, Empty => 1, else => 2, } }");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].to_string(), "the arm `Circle` and 1 more cannot test a value of type `T`, which has no members");
+        assert!(matches!(errs[0], TypeError::PatternOnMemberlessParam { param: crate::MemberlessParam::Unbounded, .. }));
+        let help = errs[0].help().expect("help");
+        assert!(help.contains("`T` writes no bound"), "{help}");
+        let nested = errors_of("pub fn f<T>(x: Result<T, string>) -> number { return match x { Ok(Empty) => 0, else => 1, } }");
+        assert_eq!(
+            nested[0].to_string(),
+            "the pattern `Empty` cannot test the payload of `Ok`, a value of type `T`, which has no members"
+        );
+        let bound = errors_of("pub fn f<T: unknown>(x: T) -> number { return match x { Empty => 0, else => 1, } }");
+        assert!(matches!(bound[0], TypeError::PatternOnMemberlessParam { param: crate::MemberlessParam::UnknownBound, .. }));
+        let chain = errors_of("pub fn f<U, T: U>(x: T) -> number { return match x { Empty => 0, else => 1, } }");
+        assert!(matches!(chain[0], TypeError::PatternOnMemberlessParam { param: crate::MemberlessParam::ParamBound, .. }));
+    }
+
+    /// G893's edges: arms that read nothing off the value, a bound that
+    /// declares the variants or members, a bound the checker does not read,
+    /// and a head that names nothing are not this error.
+    #[test]
+    fn arms_over_a_memberless_parameter_that_read_nothing_are_accepted() {
+        for (generics, arms) in [
+            ("<T>", "1 => 0, else => 1,"),
+            ("<T>", "y => 0,"),
+            ("<T>", "is string => 0, else => 1,"),
+            ("<T>", "else => 1,"),
+            ("<T: Shape>", "Circle(k) => k, else => 1,"),
+            ("<T: Ext>", "Empty => 0, else => 1,"),
+        ] {
+            let body = format!("type Ext = extern_ts(\"{{ tag: string }}\")\npub fn f{generics}(x: T) -> number {{ return match x {{ {arms} }} }}");
+            let got = codes(&body);
+            assert!(!got.contains(&"E0210"), "{generics} with {arms}: {got:?}");
+        }
+        // A bound that declares members but no variants stays E0274.
+        assert_eq!(codes("pub fn f<T: Rec>(x: T) -> number { return match x { Empty => 0, else => 1, } }"), ["E0274"]);
+        // A head no union in scope declares is the resolver's E0103 alone.
+        let unresolved = codes("pub fn f<T>(x: T) -> number { return match x { Square(k) => 0, else => 1, } }");
+        assert!(!unresolved.contains(&"E0210"), "{unresolved:?}");
+        // A parameter some other declaration owns is not the body's own.
+        let outer = codes("type Box<T> = { v: T, }\npub fn f(b: Box<number>) -> number { return match b.v { 1 => 0, else => 1, } }");
+        assert!(!outer.contains(&"E0210"), "{outer:?}");
     }
 
     /// G305 through a `Nullable`: `"c"` over `Nullable<Mode>` is E0220 with

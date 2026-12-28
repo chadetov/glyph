@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "de",
-  "source_hash": "4dc4737455dc43f1",
+  "source_hash": "6e1dd38d324d2b31",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "Details <span class=\"hint\">wie sich die Exports aufteilen</span>"
     },
     {
-      "id": "h-9a4653a2",
+      "id": "h-8738a359",
       "kind": "html",
-      "en": "The exports split three ways: 305 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 54 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Die Exports teilen sich in drei Gruppen: 305 Signaturen sind an jeder Position modelliert, 12 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 54 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht."
+      "en": "The exports split three ways: 306 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Die Exports teilen sich in drei Gruppen: 306 Signaturen sind an jeder Position modelliert, 12 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 53 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht."
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "In 0.1.229 haben 32 Codes in keinem der beiden Korpora ein fehlerhaftes Programm, und die Antwort nennt sie."
     },
     {
-      "id": "h-48bbb1b3",
+      "id": "h-7f458914",
       "kind": "html",
-      "en": "54 of the 371 stdlib exports come back with no signature",
-      "tr": "54 der 371 Stdlib-Exports kommen ohne Signatur zurück"
+      "en": "53 of the 371 stdlib exports come back with no signature",
+      "tr": "53 der 371 Stdlib-Exports kommen ohne Signatur zurück"
     },
     {
-      "id": "h-7b10fe61",
+      "id": "h-a54cbb73",
       "kind": "html",
-      "en": "54 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/schema::schema</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
-      "tr": "54 der 371 Stdlib-Exports kommen ohne Signatur zurück: Die Implementierung ist TypeScript, das <code>tsc</code> prüft, und die eigenen Tabellen des Compilers modellieren nichts dafür, also meldet <code>glyph_symbol</code> auf <code>std/schema::schema</code> oder <code>std/time::debounce</code> <code>kind: null</code> mit diesem Grund."
+      "en": "53 of the 371 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "53 der 371 Stdlib-Exports kommen ohne Signatur zurück. Die meisten sind Typen und Konstanten wie <code>std/schema::MAX_DEPTH</code>, und <code>glyph_symbol</code> meldet für einen davon <code>kind: null</code> mit diesem Grund. <code>std/schema::schema</code> gehört auch dazu: Der Checker lehnt jeden Aufruf ab, und <code>glyph_symbol</code> sagt warum und verweist auf <code>T.schema</code>."
     },
     {
-      "id": "h-87660f7d",
+      "id": "h-cfa448e3",
       "kind": "html",
-      "en": "Of the 317 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Von den 317, die eine haben, tragen 12 noch ein <code>?</code>, wo ein Parametertyp hingehört."
+      "en": "Of the 318 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Von den 318, die eine haben, tragen 12 noch ein <code>?</code>, wo ein Parametertyp hingehört."
     },
     {
       "id": "h-8ba5c2ac",

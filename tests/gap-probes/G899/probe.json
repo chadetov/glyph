@@ -1,0 +1,26 @@
+{
+  "gap": "G899",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 0,
+        "contains": ["1 module(s) checked, no diagnostics."]
+      }
+    },
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS7053] Error: tsc: Element implicitly has an 'any' type because expression of type '0' can't be used to index type 'Rec'.",
+          "[TS2322] Error: tsc: Type 'number | undefined' is not assignable to type 'number'.",
+          "[TS2322] Error: tsc: Type '\"x\"' is not assignable to type 'never'.",
+          "[TS18047] Error: tsc: 'r' is possibly 'null'.",
+          "[TS2322] Error: tsc: Type 'Result<number, string>' is not assignable to type 'number'."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `r[0]` on a record, `return r[\"opt\"]` for an optional field under `-> number`, `mut r[k] = \"x\"` with `k: \"name\" | \"n\"`, `r[\"name\"]` on a `Nullable<Rec>` and `return o[\"map\"](double)` under `-> number` pass `check --no-tsc`, and full `check` refuses them with TS7053, TS2322, TS2322, TS18047 and TS2322."
+}

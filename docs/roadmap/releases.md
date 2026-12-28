@@ -153,6 +153,8 @@ Published 2026-12-26: "A compiler that tells an agent what to ask next" (0.1.258
 
 Published 2026-12-28: "A tagged union has no members" (0.1.276, 0.1.277; G731, G888, G889, D18, D49, E0210).
 
+Published 2026-12-28: "Why a `match` that passed the checker could still throw" (0.1.278, 0.1.279, 0.1.280, 0.1.281; G890, G891, G896, G897, D9, D44, E0200, E0218, E0275, E0305).
+
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - A type keeps its identity through an import cycle: `a`'s own `Choice`, read back through `b`, is still `a`'s `Choice` (0.1.237; G796).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

@@ -16,6 +16,14 @@
     <summary>tsc lets you read a property every variant object carries. Why Glyph refuses s.tag, s.value and shared fields on a tagged union, and reads it with match. Covers 0.1.276.</summary>
   </entry>
   <entry>
+    <title>Why a match that passed the checker could still throw</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/a-match-that-passed-the-checker-and-threw/" />
+    <id>https://glyphlang.io/diary/a-match-that-passed-the-checker-and-threw/</id>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>A Glyph match the checker accepted could throw at run time on a nested value. How Glyph now proves a match covers every value at every depth. Covers 0.1.278, 0.1.279, 0.1.280 and 0.1.281.</summary>
+  </entry>
+  <entry>
     <title>Why Glyph refuses a match arm that can never match</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/match-arms-that-can-never-match/" />
     <id>https://glyphlang.io/diary/match-arms-that-can-never-match/</id>

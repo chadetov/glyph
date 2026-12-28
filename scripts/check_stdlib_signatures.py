@@ -68,11 +68,13 @@ The pinned TypeScript reads each runtime export's parameters, and a function
 fails when the checker holds an argument to less than the runtime declares: a
 row with a `?` at a parameter the runtime types (anything but `any` or
 `unknown`), or no row at all while the runtime types a parameter. `check
---no-tsc` passes such a call and full `check` refuses it. The ones that were loose when this
-landed are listed in `stdlib_loose.LOOSE`, each with its positions and the
-batch its fix is in; the list only shrinks (`test_stdlib_loose.py`), and an
-entry whose function now matches, or whose positions changed, fails here
-until the entry follows it.
+--no-tsc` passes such a call and full `check` refuses it. A function whose row
+the checker withholds, because it types the call by a rule of its own, is
+listed in `stdlib_loose.WITHHELD` with the code that refuses any other
+argument. The ones that were loose when this landed are listed in
+`stdlib_loose.LOOSE`, each with its positions and the batch its fix is in; the
+list only shrinks (`test_stdlib_loose.py`), and an entry whose function now
+matches, or whose positions changed, fails here until the entry follows it.
 
 `--llms-json FILE` reads the signatures from a saved `glyph llms --json`
 instead of asking the binary. It exists to break the gate on purpose: edit one
@@ -128,6 +130,14 @@ IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
 FIELD_NAME = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\??:")
 STRING_LIT = re.compile(r'"(?:[^"\\]|\\.)*"')
 FN_SIG = re.compile(r"(?:async )?fn\(")
+# `indent?:` marks an optional record field; only a `?` standing for a type
+# is a hole.
+OPTIONAL_FIELD = re.compile(r"\?:")
+
+
+def has_hole(text: str) -> bool:
+    """Whether a rendered type has a `?` the checker reads as `unknown`."""
+    return "?" in OPTIONAL_FIELD.sub(":", STRING_LIT.sub("", text))
 
 
 def typescript_dir() -> pathlib.Path | None:
@@ -171,7 +181,7 @@ def complete_rows(doc: dict) -> list[tuple[str, str, str, int | None]]:
                 omittable = 0 if shortest == [""] else len(shortest or [])
             if e["kind"] != "value" or sig is None or e.get("signature_partial"):
                 continue
-            if "?" in STRING_LIT.sub("", sig):
+            if has_hole(sig):
                 # `signature_partial` is what says a row has holes; a `?` it
                 # did not mention means the two disagree, and a row with a hole
                 # has no declared type to compare at that position.
@@ -209,7 +219,7 @@ def member_tables(doc: dict) -> list[tuple[str, str, list[str], list[tuple[str, 
 
 
 def table_complete(members: list[tuple[str, str]]) -> bool:
-    return all("?" not in STRING_LIT.sub("", sig) for _, sig in members)
+    return all(not has_hole(sig) for _, sig in members)
 
 
 def names_in(sig: str) -> tuple[list[str], set[str]]:
@@ -424,14 +434,19 @@ def top_params(sig: str) -> list[str]:
     raise SystemExit(f"cannot split the parameters of `{sig}`")
 
 
-def loose_functions(doc: dict, rt: dict) -> tuple[dict, list[str]]:
+UNMODELED = "the checker models no signature"
+
+
+def loose_functions(doc: dict, rt: dict) -> tuple[dict, list[str], set]:
     """(module, name) -> (positions or None, words) for every loose function.
 
     Also the names `glyph llms` publishes that the runtime does not export,
-    which no allowlist can excuse.
+    which no allowlist can excuse, and the functions whose row the checker
+    withholds because it types the call by a rule of its own.
     """
     loose: dict[tuple[str, str], tuple[tuple[int, ...] | None, str]] = {}
     missing: list[str] = []
+    withheld: set[tuple[str, str]] = set()
     for module in doc["stdlib"]["modules"]:
         mod = module["path"]
         for e in module["exports"]:
@@ -449,18 +464,22 @@ def loose_functions(doc: dict, rt: dict) -> tuple[dict, list[str]]:
             if forms:
                 sig = forms[-1]
             if sig is None:
+                absent = e.get("signature_absent") or ""
+                if not absent.startswith(UNMODELED):
+                    withheld.add((mod, name))
+                    continue
                 typed = [p for p in sigs[-1] if not p["any"]]
                 if typed:
                     words = ", ".join(f"{p['name']}: {p['type']}" for p in typed)
                     loose[(mod, name)] = (None, f"no row; the runtime declares `{words}`")
                 continue
-            if "?" not in STRING_LIT.sub("", sig) or not FN_SIG.match(sig):
+            if not has_hole(sig) or not FN_SIG.match(sig):
                 continue
             params = sigs[-1]
             positions = []
             words = []
             for i, p in enumerate(top_params(sig)):
-                if "?" not in STRING_LIT.sub("", p):
+                if not has_hole(p):
                     continue
                 if i >= len(params):
                     raise SystemExit(f"{mod}::{name}: the row has parameter {i + 1}, the runtime does not")
@@ -471,15 +490,23 @@ def loose_functions(doc: dict, rt: dict) -> tuple[dict, list[str]]:
                 words.append(f"parameter {i + 1} is `{p}` where the runtime declares `{q['type']}`")
             if positions:
                 loose[(mod, name)] = (tuple(positions), "; ".join(words))
-    return loose, missing
+    return loose, missing, withheld
 
 
 def check_loose(doc: dict, ts_dir: pathlib.Path) -> bool:
     """Every `std` function against the runtime by position, and the allowlist against both."""
     rt = runtime_exports(ts_dir)
-    loose, missing = loose_functions(doc, rt)
+    loose, missing, withheld = loose_functions(doc, rt)
     allowed = stdlib_loose.LOOSE
     ok = True
+    for key in sorted(withheld - set(stdlib_loose.WITHHELD)):
+        print(f"\nWITHHELD WITHOUT A RULE {key[0]}::{key[1]}: the checker withholds its row and "
+              "stdlib_loose.WITHHELD names no rule that holds its argument.")
+        ok = False
+    for key in sorted(set(stdlib_loose.WITHHELD) - withheld):
+        print(f"\nNOT WITHHELD {key[0]}::{key[1]}: stdlib_loose.WITHHELD lists it and the checker "
+              "does not withhold its row.")
+        ok = False
     for name in missing:
         print(f"\nNO RUNTIME EXPORT {name}: `glyph llms` publishes it and runtime/std does not export it.")
         ok = False

@@ -664,7 +664,7 @@ fn the_stdlib_with_no_signature_is_split_by_kind() {
     assert_eq!(fns["count"], f.len());
     assert_eq!(other["count"], o.len());
     assert!(f.contains(&"std/crypto::sha256".to_string()), "{fns}");
-    for not_a_function in ["std/schema::MAX_DEPTH", "std/decimal::zero", "std/option::None", "std/fs::ErrorKind"] {
+    for not_a_function in ["std/schema::MAX_DEPTH", "std/decimal::zero", "std/bytes::empty", "std/fs::ErrorKind"] {
         assert!(o.contains(&not_a_function.to_string()), "{not_a_function}: {other}");
         assert!(!f.contains(&not_a_function.to_string()), "{not_a_function} counted as a function");
     }

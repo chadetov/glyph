@@ -9,6 +9,11 @@ parameter. `check --no-tsc` passes such a call and full `check` refuses it
 landed in 0.1.281, with the positions that are loose (`None` for a function
 with no row), the batch its fix is scheduled in, and the gap in words.
 
+A function the checker types by a rule of its own, with no row because no
+Glyph type spells its parameter, is listed in WITHHELD with the rule instead.
+The gate holds the two lists to `glyph llms --json`: a withheld signature
+needs an entry there, and an entry needs the checker to withhold it.
+
 The list only shrinks. `test_stdlib_loose.py` holds the list as it landed and
 refuses an entry that is not in it, a position it did not name, and a batch
 moved. The gate refuses an entry whose function now matches, so a fix takes
@@ -36,9 +41,6 @@ class Loose(NamedTuple):
 
 
 LOOSE: dict[tuple[str, str], Loose] = {
-    ("std/array", "contains"): Loose((2,), "a", 'parameter 2 is `?` where the runtime declares `T`'),
-    ("std/array", "index_of"): Loose((2,), "a", 'parameter 2 is `?` where the runtime declares `T`'),
-    ("std/array", "push"): Loose((2,), "a", 'parameter 2 is `?` where the runtime declares `T`'),
     ("std/bytes", "concat"): Loose(None, "c", 'no row; the runtime declares `a: Bytes, b: Bytes`'),
     ("std/bytes", "equals"): Loose(None, "c", 'no row; the runtime declares `a: Bytes, b: Bytes`'),
     ("std/bytes", "from_array"): Loose((1,), "c", 'parameter 1 is `?` where the runtime declares `readonly number[]`'),
@@ -126,8 +128,6 @@ LOOSE: dict[tuple[str, str], Loose] = {
     ("std/intl", "ordinal_category"): Loose((1, 2,), "c", 'parameter 1 is `?` where the runtime declares `string`; parameter 2 is `?` where the runtime declares `number`'),
     ("std/intl", "plural_category"): Loose((1, 2,), "c", 'parameter 1 is `?` where the runtime declares `string`; parameter 2 is `?` where the runtime declares `number`'),
     ("std/intl", "relative_time"): Loose(None, "c", 'no row; the runtime declares `locale: string, value: number, unit: "year" | "quarter" | "month" | "week" | "day" | "hour" | "minute" | "second"`'),
-    ("std/json", "discriminant"): Loose((2,), "a", 'parameter 2 is `?` where the runtime declares `string`'),
-    ("std/json", "stringify"): Loose((2,), "a", 'parameter 2 is `?` where the runtime declares `{ indent?: number | undefined; } | undefined`'),
     ("std/log", "debug"): Loose(None, "c", 'no row; the runtime declares `message: string`'),
     ("std/log", "error"): Loose(None, "c", 'no row; the runtime declares `message: string`'),
     ("std/log", "info"): Loose(None, "c", 'no row; the runtime declares `message: string`'),
@@ -144,17 +144,9 @@ LOOSE: dict[tuple[str, str], Loose] = {
     ("std/net", "send"): Loose(None, "b", 'no row; the runtime declares `socket: Socket, text: string`'),
     ("std/net", "send_bytes"): Loose(None, "b", 'no row; the runtime declares `socket: Socket, data: Bytes`'),
     ("std/net", "stop"): Loose(None, "b", 'no row; the runtime declares `server: Server`'),
-    ("std/option", "Some"): Loose(None, "a", 'no row; the runtime declares `value: T`'),
-    ("std/option", "from_optional"): Loose(None, "a", 'no row; the runtime declares `v: T | undefined`'),
-    ("std/path", "join"): Loose((1,), "a", 'parameter 1 is `Array<?>` where the runtime declares `readonly string[]`'),
     ("std/random", "seeded"): Loose(None, "c", 'no row; the runtime declares `seed: number`'),
-    ("std/record", "set"): Loose((3,), "a", 'parameter 3 is `?` where the runtime declares `V`'),
-    ("std/result", "Err"): Loose(None, "a", 'no row; the runtime declares `error: E`'),
-    ("std/result", "Ok"): Loose(None, "a", 'no row; the runtime declares `value: T`'),
-    ("std/result", "all"): Loose(None, "a", 'no row; the runtime declares `results: readonly Result<T, E>[]`'),
     ("std/schema", "schema"): Loose(None, "c", 'no row; the runtime declares `name: string, is_at: (value: unknown, depth: number) => value is T, parse_at: ((value: unknown, depth: number) => Result<T, Issue[]>) | undefined`'),
     ("std/stream", "from"): Loose(None, "c", 'no row; the runtime declares `values: readonly T[]`'),
-    ("std/string", "join"): Loose((1,), "a", 'parameter 1 is `Array<?>` where the runtime declares `readonly string[]`'),
     ("std/taint", "expose"): Loose(None, "c", 'no row; the runtime declares `t: Trusted<T>`'),
     ("std/taint", "reveal_tainted"): Loose(None, "c", 'no row; the runtime declares `t: Tainted<T>`'),
     ("std/taint", "sanitize"): Loose(None, "c", 'no row; the runtime declares `t: Tainted<T>, clean: (raw: T) => T`'),
@@ -191,4 +183,14 @@ LOOSE: dict[tuple[str, str], Loose] = {
     ("std/websocket", "send"): Loose(None, "b", 'no row; the runtime declares `socket: Socket, text: string`'),
     ("std/websocket", "send_bytes"): Loose(None, "b", 'no row; the runtime declares `socket: Socket, data: Bytes`'),
     ("std/websocket", "stop"): Loose(None, "b", 'no row; the runtime declares `server: Server`'),
+}
+
+
+# Functions whose row the checker withholds (`stdlib_signature_withheld`) and
+# whose argument it holds by a rule of its own, with the code that refuses
+# any other argument.
+WITHHELD: dict[tuple[str, str], str] = {
+    # The parameter is a read that may be absent, `T | undefined` in the
+    # runtime, which no Glyph type spells (D102). Any other argument is E0267.
+    ("std/option", "from_optional"): "E0267",
 }

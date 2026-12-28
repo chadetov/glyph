@@ -337,7 +337,12 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // withheld: its parameter is a read no Glyph type spells (D102).
         // `option.map`, `option.unwrap_or` (G804) and `array.all` (G787)
         // add three, each modeled all the way down.
-        (158, 58, 155),
+        // G895's first batch moves six partial rows to modeled
+        // (`array.contains`, `index_of`, `push`, `path.join`, `record.set`,
+        // `string.join`) and gives five unmodeled exports their rows
+        // (`option.Some`, `option.None`, `result.Ok`, `result.Err`,
+        // `result.all`).
+        (169, 52, 150),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -358,10 +363,8 @@ fn the_stdlib_coverage_counts_are_pinned() {
 #[test]
 fn the_modeled_modules_have_exactly_the_holes_they_document() {
     let expected: [(&str, &[&str], &[&str]); 18] = [
-        // The unifier takes the first candidate it binds for a type parameter
-        // and never widens it, so a second `T` slot would reject a call `tsc`
-        // accepts. These three take a `T` on the release that joins candidates.
-        ("std/array", &["contains", "index_of", "push"], &[]),
+        // Modeled all the way down since G895's first batch.
+        ("std/array", &[], &[]),
         // Three types and the constant holding the payload-free `ErrorKind`
         // variants, which a program reaches through a match arm.
         ("std/fs", &[], &["ErrorKind", "FileInfo", "FsError", "LineReader"]),
@@ -370,16 +373,12 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
         ("std/math", &[], &[]),
         // The two conversions (G571), modeled all the way down.
         ("std/bigint", &[], &[]),
-        // The element type is left off while an omitted return annotation
-        // lowers to `void`: see the note on the row.
-        ("std/path", &["join"], &[]),
+        ("std/path", &[], &[]),
         ("std/process", &[], &[]),
-        // The stored value is the map's own `V`, which is the unifier's rule
-        // again.
-        ("std/record", &["set"], &[]),
+        ("std/record", &[], &[]),
         ("std/regex", &[], &[]),
-        // `from` renders anything; `join` is `path.join`'s case.
-        ("std/string", &["from", "join"], &[]),
+        // `from` renders anything.
+        ("std/string", &["from"], &[]),
         // `debounce` is variadic over the arguments of the function it wraps,
         // which Glyph has no type parameter to write.
         ("std/time", &[], &["debounce"]),

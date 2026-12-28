@@ -80,8 +80,9 @@ impl Assigner<'_> {
         // shape, at the top and nested, in source order. One E0265 per match.
         let mut reads: Vec<ShapeRead> = Vec::new();
         let top_unknown = self.decided_unknown(decided);
-        // G893: a variant head over a memberless type parameter, at the top
-        // and nested. One E0210 per match.
+        // G893: a variant head, an array pattern or an object pattern that
+        // tests a field, over a memberless type parameter, at the top and
+        // nested. One E0210 per match.
         let mut param_reads: Vec<ParamRead> = Vec::new();
         let top_param = self.memberless_scrutinee(decided);
         for arm in arms {
@@ -94,7 +95,7 @@ impl Assigner<'_> {
                 });
                 continue;
             }
-            if let (Some((param, type_name)), Some(head)) = (&top_param, variant_head(&arm.pattern)) {
+            if let (Some((param, type_name)), Some(head)) = (&top_param, memberless_read(&arm.pattern)) {
                 if self.head_resolved(&arm.pattern) {
                     param_reads.push(ParamRead {
                         head,
@@ -263,7 +264,7 @@ impl Assigner<'_> {
             });
             return false;
         }
-        if let Some(head) = variant_head(pattern) {
+        if let Some(head) = memberless_read(pattern) {
             if let Some((param, type_name)) = self.memberless_scrutinee(ty) {
                 if self.head_resolved(pattern) {
                     param_reads.push(ParamRead {
@@ -516,8 +517,8 @@ struct ShapeRead {
     span: Span,
 }
 
-/// A variant head over a memberless type parameter, kept until the match is
-/// judged so the match gets one E0210 (G893).
+/// A pattern that reads a memberless type parameter's value by its shape,
+/// kept until the match is judged so the match gets one E0210 (G893).
 struct ParamRead {
     head: String,
     /// Where the value sits, for a nested pattern: "the payload of `Ok`".
@@ -541,6 +542,19 @@ fn shape_head(pattern: &Pattern) -> String {
     match pattern {
         Pattern::Object { .. } => "{..}".to_string(),
         _ => variant_head(pattern).unwrap_or_else(|| "[..]".to_string()),
+    }
+}
+
+/// A pattern that reads a value by its shape, as the message names it, when
+/// it is one G893 judges over a memberless type parameter: a variant head
+/// (its test reads `.tag`), an array pattern (`.length`) or an object
+/// pattern with a field that can fail to match (the field). An object
+/// pattern that only binds tests nothing, and keeps E0305.
+fn memberless_read(pattern: &Pattern) -> Option<String> {
+    match pattern {
+        Pattern::Array { elements, rest, .. } => Some(array_text(elements, rest)),
+        Pattern::Object { fields, .. } => fields.iter().any(ObjectPatternField::is_refutable).then(|| "{..}".to_string()),
+        _ => variant_head(pattern),
     }
 }
 
@@ -870,6 +884,36 @@ mod tests {
         assert!(matches!(bound[0], TypeError::PatternOnMemberlessParam { param: crate::MemberlessParam::UnknownBound, .. }));
         let chain = errors_of("pub fn f<U, T: U>(x: T) -> number { return match x { Empty => 0, else => 1, } }");
         assert!(matches!(chain[0], TypeError::PatternOnMemberlessParam { param: crate::MemberlessParam::ParamBound, .. }));
+    }
+
+    /// G893's open half: an array pattern, and an object pattern that tests
+    /// a field, over a memberless parameter are the same E0210, at the top
+    /// and nested, one per match with the variant heads. `tsc` refuses the
+    /// emitted `.length` or field read (TS2339). An object pattern that only
+    /// binds keeps E0305.
+    #[test]
+    fn an_array_or_testing_object_pattern_over_a_memberless_parameter_is_one_e0210() {
+        for (generics, ty, arms) in [
+            ("<T>", "T", "[] => 0, else => 1,"),
+            ("<T>", "T", "[a, ...rest] => 0, else => 1,"),
+            ("<T: unknown>", "T", "[a] => 0, else => 1,"),
+            ("<T>", "T", "{ name: \"a\" } => 0, else => 1,"),
+            ("<T>", "T", "{ name: \"a\", n } => 0, else => 1,"),
+            ("<T>", "Nullable<T>", "[] => 0, else => 1,"),
+            ("<T>", "Option<T>", "Some([]) => 0, else => 1,"),
+            ("<T>", "{ v: T, }", "{ v: { name: \"a\" } } => 0, else => 1,"),
+            ("<T>", "T", "Empty => 0, [] => 1, else => 2,"),
+        ] {
+            let body = format!("pub fn f{generics}(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            assert_eq!(codes(&body), ["E0210"], "{generics} {ty} with {arms}");
+        }
+        let errs = errors_of("pub fn f<T>(x: T) -> number { return match x { [] => 0, { name: \"a\" } => 1, else => 2, } }");
+        assert_eq!(errs.len(), 1, "{errs:?}");
+        assert_eq!(errs[0].to_string(), "the arm `[]` and 1 more cannot test a value of type `T`, which has no members");
+        let object = errors_of("pub fn f<T>(x: T) -> number { return match x { { name: \"a\" } => 0, else => 1, } }");
+        assert_eq!(object[0].to_string(), "the arm `{..}` cannot test a value of type `T`, which has no members");
+        let binds = codes("pub fn f<T>(x: T) -> number { return match x { { name, n } => 0, else => 1, } }");
+        assert!(!binds.contains(&"E0210"), "{binds:?}");
     }
 
     /// G893's edges: arms that read nothing off the value, a bound that

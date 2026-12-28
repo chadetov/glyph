@@ -1114,9 +1114,10 @@ pub enum TypeError {
         span: Span,
     },
 
-    /// G893, D58: a variant head (`Circle(k)`, `Empty`, `Some(v)`) over a
-    /// value of one of the enclosing body's own type parameters whose bound
-    /// declares nothing: no bound, a bound of `unknown`, or another such
+    /// G893, D58: a variant head (`Circle(k)`, `Empty`, `Some(v)`), an array
+    /// pattern or an object pattern that tests a field, over a value of one
+    /// of the enclosing body's own type parameters whose bound declares
+    /// nothing: no bound, a bound of `unknown`, or another such
     /// parameter. Such a parameter has no members, as `x.tag` on it is E0210
     /// (G504), and the arm's emitted test reads `.tag` off the value, which
     /// `tsc` refuses (TS2339). Judged at the top, through a `Nullable`, and
@@ -3270,7 +3271,7 @@ impl TypeError {
                 MemberlessParam::ParamBound => format!("`{type_name}` is bounded by a type parameter that writes no bound"),
             };
             return Some(Cow::Owned(format!(
-                "{why}, and a variant arm reads the variant off the value. Bound it by the tagged union the arm names (`<{type_name}: Shape>` for a `Circle` of `type Shape`), or declare the parameter's type as that union. A literal arm, an `is` arm and a binding read nothing off the value and are accepted."
+                "{why}, and a variant arm reads the variant off the value, an array arm its length and an object arm its fields. Bound it by the type the arm tests (`<{type_name}: Shape>` for a `Circle` of `type Shape`), or declare the parameter's type as that type. A literal arm, an `is` arm, a binding and an object pattern that only binds read nothing off the value and are accepted."
             )));
         }
         if let TypeError::MemberOnUnion { field, open, .. } = self {
@@ -3779,7 +3780,7 @@ impl TypeError {
                 "An index with a key the checker cannot name reads a member the type may not have. A record's members are its declared fields, a string is indexed by a position, and a tagged union has no members (D49).",
             ),
             TypeError::PatternOnMemberlessParam { .. } => Some(
-                "A PascalCase arm head names a variant (D9), and its test reads the variant off the value. A type parameter whose bound declares nothing has no members (D58), so `tsc` refuses that read (TS2339), as the checker refuses `x.tag` on it.",
+                "A variant head's test reads the variant off the value (D9), an array pattern's its length and an object pattern's the fields it tests. A type parameter whose bound declares nothing has no members (D58), so `tsc` refuses each read (TS2339), as the checker refuses `x.tag` on it.",
             ),
             TypeError::ImpossibleArm { kind: ImpossibleArmKind::Literal, .. } => Some(
                 "A literal arm compares the scrutinee with the literal, and a value of this type is never equal to it, so the arm never runs (D9).",

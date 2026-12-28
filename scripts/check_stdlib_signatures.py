@@ -63,6 +63,17 @@ it is assigned to `object`, and each of the eight pairings with a primitive
 carries `@ts-expect-error`, which `tsc` reports as unused the moment one of
 them is accepted.
 
+Every other `std` function is held to the runtime too, by position (G895).
+The pinned TypeScript reads each runtime export's parameters, and a function
+fails when the checker holds an argument to less than the runtime declares: a
+row with a `?` at a parameter the runtime types (anything but `any` or
+`unknown`), or no row at all while the runtime types a parameter. `check
+--no-tsc` passes such a call and full `check` refuses it. The ones that were loose when this
+landed are listed in `stdlib_loose.LOOSE`, each with its positions and the
+batch its fix is in; the list only shrinks (`test_stdlib_loose.py`), and an
+entry whose function now matches, or whose positions changed, fails here
+until the entry follows it.
+
 `--llms-json FILE` reads the signatures from a saved `glyph llms --json`
 instead of asking the binary. It exists to break the gate on purpose: edit one
 signature in a copy and the check has to fail.
@@ -84,6 +95,7 @@ import sys
 import tempfile
 
 import glyph_bin
+import stdlib_loose
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CI_TOOLS = ROOT / ".github/ci-tools"
@@ -332,6 +344,167 @@ def opaque_types() -> list[tuple[str, str]]:
     return re.findall(r'\("(\w+)", "(\w+)"\)', m.group(1)) if m else []
 
 
+RUNTIME_STD = ROOT / "glyph-compiler/runtime/std"
+
+# Each runtime export's call signatures, read by the pinned TypeScript: per
+# parameter its type as `tsc` prints it and whether it is `any` or `unknown`.
+RUNTIME_DUMP_JS = r"""
+const ts = require(process.argv[2]);
+const path = require("path"), fs = require("fs");
+const dir = process.argv[3];
+const files = fs.readdirSync(dir).filter(f => f.endsWith(".ts") && !f.endsWith(".d.ts")).sort().map(f => path.join(dir, f));
+const prog = ts.createProgram(files, {
+  strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ["lib.es2022.d.ts", "lib.dom.d.ts"],
+  skipLibCheck: true, types: [],
+});
+const ch = prog.getTypeChecker();
+const flags = ts.TypeFormatFlags.NoTruncation;
+const out = {};
+for (const f of files) {
+  const sym = ch.getSymbolAtLocation(prog.getSourceFile(f));
+  if (!sym) continue;
+  const mod = "std/" + path.basename(f, ".ts");
+  out[mod] = {};
+  for (const ex of ch.getExportsOfModule(sym)) {
+    const s = ex.flags & ts.SymbolFlags.Alias ? ch.getAliasedSymbol(ex) : ex;
+    if (!(s.flags & (ts.SymbolFlags.Function | ts.SymbolFlags.Variable))) continue;
+    const decl = s.valueDeclaration || (s.declarations || [])[0];
+    if (!decl) continue;
+    const sigs = ch.getTypeOfSymbolAtLocation(s, decl).getCallSignatures();
+    if (!sigs.length) { out[mod][ex.name] = null; continue; }
+    out[mod][ex.name] = sigs.map(sg => sg.parameters.map(p => {
+      const t = ch.getTypeOfSymbolAtLocation(p, p.valueDeclaration);
+      return { name: p.name, type: ch.typeToString(t, undefined, flags), any: !!(t.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) };
+    }));
+  }
+}
+console.log(JSON.stringify(out));
+"""
+
+def runtime_exports(ts_dir: pathlib.Path) -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        script = pathlib.Path(tmp) / "dump.cjs"
+        script.write_text(RUNTIME_DUMP_JS)
+        r = subprocess.run(["node", str(script), str(ts_dir), str(RUNTIME_STD)],
+                           capture_output=True, text=True, timeout=600)
+    if r.returncode != 0:
+        raise SystemExit("reading the runtime's declarations failed:\n" + r.stderr)
+    return json.loads(r.stdout)
+
+
+def top_params(sig: str) -> list[str]:
+    """The parameter types of a rendered `fn(...) -> R`.
+
+    Split by hand rather than with `split_top_level`, which reads emitted
+    TypeScript: here the `>` of a nested `->` is not a bracket.
+    """
+    text = STRING_LIT.sub(lambda m: "_" * len(m.group(0)), sig)
+    start = text.index("fn(") + 3
+    parts: list[str] = []
+    depth = 0
+    last = start
+    for i in range(start, len(text)):
+        c = text[i]
+        if c in "([{<":
+            depth += 1
+        elif c == ">" and text[i - 1] == "-":
+            continue
+        elif c in ")]}>":
+            if depth == 0:
+                if c != ")":
+                    break
+                if sig[last:i].strip():
+                    parts.append(sig[last:i].strip())
+                return parts
+            depth -= 1
+        elif c == "," and depth == 0:
+            parts.append(sig[last:i].strip())
+            last = i + 1
+    raise SystemExit(f"cannot split the parameters of `{sig}`")
+
+
+def loose_functions(doc: dict, rt: dict) -> tuple[dict, list[str]]:
+    """(module, name) -> (positions or None, words) for every loose function.
+
+    Also the names `glyph llms` publishes that the runtime does not export,
+    which no allowlist can excuse.
+    """
+    loose: dict[tuple[str, str], tuple[tuple[int, ...] | None, str]] = {}
+    missing: list[str] = []
+    for module in doc["stdlib"]["modules"]:
+        mod = module["path"]
+        for e in module["exports"]:
+            if e["kind"] != "value":
+                continue
+            name = e["name"]
+            if name not in rt.get(mod, {}):
+                missing.append(f"{mod}::{name}")
+                continue
+            sigs = rt[mod][name]
+            if sigs is None:
+                continue
+            sig = e.get("signature")
+            forms = e.get("call_forms")
+            if forms:
+                sig = forms[-1]
+            if sig is None:
+                typed = [p for p in sigs[-1] if not p["any"]]
+                if typed:
+                    words = ", ".join(f"{p['name']}: {p['type']}" for p in typed)
+                    loose[(mod, name)] = (None, f"no row; the runtime declares `{words}`")
+                continue
+            if "?" not in STRING_LIT.sub("", sig) or not FN_SIG.match(sig):
+                continue
+            params = sigs[-1]
+            positions = []
+            words = []
+            for i, p in enumerate(top_params(sig)):
+                if "?" not in STRING_LIT.sub("", p):
+                    continue
+                if i >= len(params):
+                    raise SystemExit(f"{mod}::{name}: the row has parameter {i + 1}, the runtime does not")
+                q = params[i]
+                if q["any"] and p == "?":
+                    continue
+                positions.append(i + 1)
+                words.append(f"parameter {i + 1} is `{p}` where the runtime declares `{q['type']}`")
+            if positions:
+                loose[(mod, name)] = (tuple(positions), "; ".join(words))
+    return loose, missing
+
+
+def check_loose(doc: dict, ts_dir: pathlib.Path) -> bool:
+    """Every `std` function against the runtime by position, and the allowlist against both."""
+    rt = runtime_exports(ts_dir)
+    loose, missing = loose_functions(doc, rt)
+    allowed = stdlib_loose.LOOSE
+    ok = True
+    for name in missing:
+        print(f"\nNO RUNTIME EXPORT {name}: `glyph llms` publishes it and runtime/std does not export it.")
+        ok = False
+    for key, (positions, words) in sorted(loose.items()):
+        entry = allowed.get(key)
+        if entry is None:
+            print(f"\nLOOSER THAN THE RUNTIME {key[0]}::{key[1]}: {words}. "
+                  "Write the row the runtime declares; the allowlist takes no new entry.")
+            ok = False
+        elif entry.positions != positions:
+            print(f"\nALLOWLIST OUT OF DATE {key[0]}::{key[1]}: the entry names "
+                  f"{entry.positions or 'no row'}, the function now has {positions or 'no row'} ({words}).")
+            ok = False
+    for key, entry in sorted(allowed.items()):
+        if key not in loose:
+            print(f"\nNOW MATCHES {key[0]}::{key[1]}: take its entry out of stdlib_loose.LOOSE "
+                  f"(batch {entry.batch}: {entry.gap}).")
+            ok = False
+    if ok:
+        print(f"every std function is held to its runtime parameters, apart from "
+              f"{len(allowed)} allowlisted (batch a {sum(e.batch == 'a' for e in allowed.values())}, "
+              f"b {sum(e.batch == 'b' for e in allowed.values())}, c {sum(e.batch == 'c' for e in allowed.values())}).")
+    return ok
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--llms-json", type=pathlib.Path, help="read signatures from this file")
@@ -358,6 +531,8 @@ def main() -> int:
             print("`glyph llms --json` failed:\n" + r.stderr)
             return 1
         doc = json.loads(r.stdout)
+
+    loose_ok = check_loose(doc, ts_dir)
 
     rows = complete_rows(doc)
     if not rows:
@@ -627,7 +802,7 @@ def main() -> int:
     print(f"{len(tables)} stdlib member tables agree with their runtime types in both directions "
           f"({complete_tables} member by member, {len(tables) - complete_tables} by member name).")
     print(f"{len(opaque)} opaque stdlib types are object types that tsc refuses against each primitive, both ways.")
-    return 0
+    return 0 if loose_ok else 1
 
 
 if __name__ == "__main__":

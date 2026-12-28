@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "ko",
-  "source_hash": "34d5349e0c9238dc",
+  "source_hash": "1edcfeb9881b8bd8",
   "segments": [
     {
       "id": "title",
@@ -311,10 +311,10 @@
       "tr": "repl.glyph: 안쪽 arm은 payload를 바인딩하지 않고 검사함"
     },
     {
-      "id": "h-e29806a9",
+      "id": "h-ea54cfb4",
       "kind": "html",
-      "en": "E0305 duplicate case label",
-      "tr": "E0305 중복된 case 레이블"
+      "en": "E0305 an arm one earlier arm covers",
+      "tr": "E0305 앞의 한 갈래가 이미 덮는 갈래"
     },
     {
       "id": "h-80709045",
@@ -341,10 +341,16 @@
       "tr": "빌드가 멈추는 것은 이제 switch가 보호되기 때문입니다. 같은 <code>case</code> 레이블을 쓰게 되는 두 arm은 <code>E0305</code>입니다. 같은 태그를 두 번 사용하는 변환은 이제 빌드를 실패시킵니다."
     },
     {
-      "id": "h-c7c5b9d9",
+      "id": "h-1244c527",
       "kind": "html",
-      "en": "Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets <code>E0275</code>, a warning that names it and the arm that takes its values: <code>Some(\"x\")</code> after <code>Some(m)</code>, or an <code>else</code> after an arm for every variant.",
-      "tr": "0.1.280부터 검사기가 죽은 arm을 직접 짚어 줍니다. 위의 arm들이 어떤 arm이 받는 모든 값을 어느 깊이에서든 이미 받으면, 그 arm에는 <code>E0275</code>가 붙습니다. 이것은 경고이며, 그 arm과 그 값을 받는 arm을 함께 알려 줍니다: <code>Some(m)</code> 뒤의 <code>Some(\"x\")</code>, 또는 모든 변형마다 arm이 있은 뒤의 <code>else</code>입니다."
+      "en": "Since 0.1.281 the checker names a dead arm itself, at any depth. An arm that one earlier arm already covers is <code>E0305</code>, an error that names both arms and the earlier one's line: <code>Err(other)</code> after <code>Err(e)</code>, or <code>Some(\"x\")</code> after <code>Some(m)</code>.",
+      "tr": "0.1.281부터 체커가 도달하지 않는 갈래를 어느 깊이에서든 직접 짚어 줍니다. 앞의 한 갈래가 이미 덮는 갈래는 <code>E0305</code> 오류이며, 두 갈래와 앞 갈래의 줄을 알려 줍니다. 예를 들어 <code>Err(e)</code> 뒤의 <code>Err(other)</code>, <code>Some(m)</code> 뒤의 <code>Some(\"x\")</code>입니다."
+    },
+    {
+      "id": "h-66800f95",
+      "kind": "html",
+      "en": "An arm that only several arms above it cover together gets <code>E0275</code>, a warning: an <code>else</code> after an arm for every variant.",
+      "tr": "위의 여러 갈래가 함께 덮어야만 덮이는 갈래에는 경고 <code>E0275</code>가 붙습니다. 모든 변형에 갈래가 있은 뒤의 <code>else</code>가 그 예입니다."
     },
     {
       "id": "h-fe3ffd05",

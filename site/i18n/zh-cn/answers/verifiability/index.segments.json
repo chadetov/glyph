@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "zh-cn",
-  "source_hash": "34d5349e0c9238dc",
+  "source_hash": "1edcfeb9881b8bd8",
   "segments": [
     {
       "id": "title",
@@ -311,10 +311,10 @@
       "tr": "repl.glyph：内层分支检测负载，而不是绑定它"
     },
     {
-      "id": "h-e29806a9",
+      "id": "h-ea54cfb4",
       "kind": "html",
-      "en": "E0305 duplicate case label",
-      "tr": "E0305 重复的 case 标签"
+      "en": "E0305 an arm one earlier arm covers",
+      "tr": "E0305 被前面某一个分支覆盖的分支"
     },
     {
       "id": "h-80709045",
@@ -341,10 +341,16 @@
       "tr": "构建之所以停止，是因为 switch 现在有了防护。两个会写出相同 <code>case</code> 标签的分支是 <code>E0305</code>。两次用到同一标签的代码降级现在会让构建失败。"
     },
     {
-      "id": "h-c7c5b9d9",
+      "id": "h-1244c527",
       "kind": "html",
-      "en": "Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets <code>E0275</code>, a warning that names it and the arm that takes its values: <code>Some(\"x\")</code> after <code>Some(m)</code>, or an <code>else</code> after an arm for every variant.",
-      "tr": "从 0.1.280 起，检查器会自己指出死分支。当上面的分支已经取走某个分支匹配的每个值时，无论在哪一层，这个分支都会得到 <code>E0275</code>。这是一个警告，会说出这个分支和取走它的值的那个分支：<code>Some(m)</code> 之后的 <code>Some(\"x\")</code>，或者在每个变体都有分支之后的 <code>else</code>。"
+      "en": "Since 0.1.281 the checker names a dead arm itself, at any depth. An arm that one earlier arm already covers is <code>E0305</code>, an error that names both arms and the earlier one's line: <code>Err(other)</code> after <code>Err(e)</code>, or <code>Some(\"x\")</code> after <code>Some(m)</code>.",
+      "tr": "从 0.1.281 起，检查器会在任意深度自己指出永远不会运行的分支。被前面某一个分支完全覆盖的分支是 <code>E0305</code> 错误，它会指出两个分支以及前一个分支所在的行：<code>Err(e)</code> 之后的 <code>Err(other)</code>，或 <code>Some(m)</code> 之后的 <code>Some(\"x\")</code>。"
+    },
+    {
+      "id": "h-66800f95",
+      "kind": "html",
+      "en": "An arm that only several arms above it cover together gets <code>E0275</code>, a warning: an <code>else</code> after an arm for every variant.",
+      "tr": "只有上面几个分支合起来才能覆盖的分支会得到警告 <code>E0275</code>：例如每个变体都有分支之后的 <code>else</code>。"
     },
     {
       "id": "h-fe3ffd05",

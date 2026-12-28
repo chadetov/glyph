@@ -25679,6 +25679,13 @@ and is the owner's to confirm.
   build): the three matches above exit 0 under `check --no-tsc` and 1 under
   full `check` with TS2339.*
 
+  *Reproduced against 0.1.283 (the dev build): the variant-head matches,
+  `match x { Circle(k) => 0, else => 1, }` under `fn a<T>(x: T)` and
+  `match x { Empty => 0, else => 1, }` under `fn b<T: unknown>(x: T)`,
+  each exit 0 under `check --no-tsc` and 1 under full `check` with TS2339.
+  The object pattern `{ name, n }` over `x` is now E0305 under both, since
+  it binds every field and so already matches what the `else` would.*
+
 - **G894. An array pattern over a record passes without `tsc`.** With `type
   Rec = { name: string, n: number }`, `match r { [] => 0, else => 1, }`
   over `r: Rec` passes `check --no-tsc`. Full `check` refuses it: `[TS2339]
@@ -25691,6 +25698,10 @@ and is the owner's to confirm.
   *Reproduced against 0.1.277 (the published package) and 0.1.278 (the dev
   build): the match exits 0 under `check --no-tsc` and 1 under full `check`
   with TS2339.*
+
+  *Reproduced against 0.1.283 (the dev build): `match r { [] => 0, else =>
+  1, }` over `r: Rec` exits 0 under `check --no-tsc` and 1 under full
+  `check` with TS2339 "Property 'length' does not exist on type 'Rec'".*
 
 - **G895. `string.join` over an array of records passes without `tsc`.**
   With `type B = { name: string }` and `items: Array<B>`, `return
@@ -25710,6 +25721,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.277 (the published package) and 0.1.278 (the dev
   build): the program exits 0 under `check --no-tsc` and 1 under full
   `check` with TS2345. First reported against 0.1.274.*
+
+  *Reproduced against 0.1.283 (the dev build): the original program is
+  E0211 under both modes now, fixed with batch a. What stays open is the
+  seven allowlisted functions: `let xs: Array<string> = await
+  task.all([fn() -> number { return 5 }])` and `time.debounce(5, fn() {
+  print("x") })` exit 0 under `check --no-tsc` and 1 under full `check`,
+  with TS2322 and TS2345.*
 
   Swept in 0.1.280, every std function against its runtime declaration,
   read with the pinned TypeScript. 155 functions take an argument the

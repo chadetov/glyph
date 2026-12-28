@@ -477,8 +477,9 @@ fn check_codes(dir: &Path) -> Vec<(String, String, u64, u64)> {
         .collect()
 }
 
-/// G295. The emitter's refusals reach the editor. E0302 to E0305 are errors
-/// of `glyph check` that the checker does not make; the server used to stop
+/// G295. The emitter's refusals reach the editor. E0302 to E0304 are errors
+/// of `glyph check` that the checker does not make, and E0305 is the checker's
+/// since 0.1.281 with the emitter's refusal behind it; the server used to stop
 /// after the checker and publish nothing for them, so the editor showed a
 /// file as clean that `glyph check` refused. Each fixture is opened over the
 /// protocol, and what the server publishes for it is what `glyph check`

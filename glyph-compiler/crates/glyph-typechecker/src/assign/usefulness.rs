@@ -276,7 +276,7 @@ impl Assigner<'_> {
     /// scrutinee's chain of second names, and for an undecided scrutinee
     /// whose arms name an imported union, that union, as the top-level
     /// checks count it; its payloads are read the same way.
-    fn coverage_root(&self, scrutinee_ty: &Ty, arms: &[MatchArm]) -> Ty {
+    pub(super) fn coverage_root(&self, scrutinee_ty: &Ty, arms: &[MatchArm]) -> Ty {
         let ty = self.coverage_end(scrutinee_ty);
         if matches!(union_base(&ty), Ty::Unknown) {
             if let Some((module, name, _)) = self.imported_union_variants_from_arms(arms) {

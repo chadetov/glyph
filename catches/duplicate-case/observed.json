@@ -5,6 +5,6 @@
   },
   "glyph": {
     "command": "glyph build",
-    "output": "[E0305] Error: emit: this match arm can never run: an earlier arm already matches `\"paid\"`\nHelp: Remove the later arm, or give the two arms different patterns (a nested variant, a literal, or an object pattern) so they test different values."
+    "output": "[E0305] Error: typecheck: the arm `\"paid\"` can never be reached: `\"paid\"` on line 6 already matches every value it would\nHelp: Delete the arm, or give the two arms patterns that test different values. If this arm was meant to run first, move it above the arm that takes its values."
   }
 }

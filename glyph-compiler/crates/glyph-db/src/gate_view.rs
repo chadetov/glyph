@@ -397,7 +397,8 @@ pub fn test_view_types(db: &dyn Db, file: SourceFile) -> Types {
         return Types::empty();
     };
     let decls = SalsaDeclTy::new(db, file);
-    let (tm, errs, _, _) = assign_types_with_relations(module, resolved, db.prelude(), &decls);
+    let (tm, mut errs, _, _) = assign_types_with_relations(module, resolved, db.prelude(), &decls);
+    glyph_typechecker::locate_shadowing_arms(&mut errs, view.text(file.text(db)));
     Types::new(tm, errs)
 }
 

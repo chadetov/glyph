@@ -938,6 +938,18 @@ fn type_next(err: &TypeError, module_path: &str) -> Option<NextSubject> {
             let (module, name) = declared(err.cause()?)?;
             Some(NextSubject::Shape { module, name })
         }
+        // E0305: every `match` over the scrutinee's tagged union, where the
+        // same repeated arm may stand too.
+        TypeError::ShadowedMatchArm { union: Some(u), .. } => Some(match u {
+            DiagnosticDecl::Builtin { name, .. } => NextSubject::MatchSites {
+                module: None,
+                name: name.clone(),
+            },
+            _ => NextSubject::MatchSites {
+                module: u.module(module_path).map(str::to_string),
+                name: u.name().to_string(),
+            },
+        }),
         // G729: the type an arm that can never match was written against,
         // when the scrutinee's type is a declaration.
         TypeError::ImpossibleArm { .. } => {
@@ -1151,6 +1163,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::OwnedAliased { .. }
         | T::UnreachableMatchArm { .. }
         | T::UselessMatchArm { .. }
+        | T::ShadowedMatchArm { .. }
         | T::UnusedResult { .. }
         | T::AwaitOutsideAsyncFn { .. }
         | T::MatchArmProducesNoValue { .. }

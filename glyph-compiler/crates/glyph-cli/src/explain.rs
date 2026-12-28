@@ -2052,29 +2052,28 @@ pub fn explain(code: &str) -> Option<&'static str> {
 
         "E0275" => "E0275: an arm that can never run (warning)\n\n\
             `match` takes the first arm in source order that matches (D9). \
-            When every value an arm matches is already matched by the arms \
-            above it, the arm never runs:\n\n\
-            fn f(o: Option<number>) -> number {\n  \
+            When the arms above an arm match every value it matches between \
+            them, and no one of them does on its own, the arm never runs:\n\n\
+            fn f(o: Option<\"r\" | \"w\">) -> number {\n  \
             return match o {\n    \
-            Some(m) => m,\n    \
-            Some(_) => 1,        // E0275: `Some(m)` above it matches every value it would\n    \
+            Some(\"r\") => 1,\n    \
+            Some(\"w\") => 2,\n    \
+            Some(_) => 3,        // E0275: the arms above it match every value it would\n    \
             None => 0,\n  \
             }\n\
             }\n\n\
-            The message names the arm, and the earlier arm that takes all of \
-            its values when one does. Otherwise the arms above it take them \
-            between them (`Some(\"r\")`, `Some(\"w\")` and `Some(\"x\")` \
-            before a `Some(_)` over `Option<\"r\" | \"w\" | \"x\">`). \
-            Delete the arm, or move it above the arm that takes its values \
-            if it was meant to run first.\n\n\
+            An arm that one earlier arm covers on its own is refused instead: \
+            E0305, or E0216 when that arm is a catch-all. Coverage that only \
+            adds up across several arms is a fact about the match as a whole, \
+            so it is a warning. Delete the arm, or move it above the arms \
+            that take its values if it was meant to run first.\n\n\
             The arms are read with the matrix that proves coverage (G891): \
             variants, `bool`, string-literal unions, literals, array lengths \
             and record fields, at every depth. An arm is judged only where no \
             refutable pattern above it had to be read as a wildcard, so a \
             column the checker cannot judge (an optional field, an imported \
             type it does not read, `unknown`) hides a dead arm and never \
-            invents one. An arm after a catch-all is E0216, an error. A \
-            match with a refused arm gets no E0275.\n\n\
+            invents one. A match with a refused arm gets no E0275.\n\n\
             This is a warning. It does not fail the build.",
 
         "E0272" => "E0272: an ordering whose operands are not two numbers or two strings\n\n\
@@ -2375,13 +2374,26 @@ pub fn explain(code: &str) -> Option<&'static str> {
             The rule propagates: a field whose type is a record with an \
             unverifiable field, or an `Array`/`Option`/`Record` of one, is \
             unverifiable for the same reason.",
-        "E0305" => "E0305: two match arms reach the same case label\n\n\
-            A `match` over a tagged union lowers to a `switch` on the tag. Two \
-            arms that test the same tag would write that label twice, and \
-            JavaScript runs the first one for every value, so the later arm is \
-            dead code. TypeScript does not object to it either, which is how \
-            this shape shipped silently before: the wrong arm answered and the \
-            build was green.\n\n\
+        "E0305" => "E0305: an arm one earlier arm already matches\n\n\
+            `match` takes the first arm in source order that matches (D9). \
+            When one earlier arm, other than a catch-all, matches every value \
+            a later arm would, the later arm never runs, and the checker \
+            refuses it. The message names both arms and the earlier one's \
+            line:\n\n\
+            fn f(o: Option<string>) -> number {\n  \
+            return match o {\n    \
+            Some(m) => 1,\n    \
+            Some(\"x\") => 2,      // E0305: `Some(m)` on line 3 already matches every value it would\n    \
+            None => 0,\n  \
+            }\n\
+            }\n\n\
+            The shapes are the same head with a binding or `_` payload \
+            (`Err(e)` then `Err(other)`, `Some(m)` then `Some(_)`) and a \
+            pattern that takes every value of a later one (`Some(m)` then \
+            `Some(\"x\")`). TypeScript accepts all of them. An arm after a \
+            catch-all is E0216. An arm that only several earlier arms cover \
+            together is E0275, a warning. The diagnostic's `next` lists every \
+            `match` over the scrutinee's tagged union.\n\n\
             Before:  match r {\n              \
               Err(e) => log(e),\n              \
               Err(other) => report(other),   // never runs\n              \
@@ -2392,10 +2404,13 @@ pub fn explain(code: &str) -> Option<&'static str> {
               Err(other) => report(other),\n              \
               Ok(v) => v,\n            \
             }\n\n\
-            Arms that differ by a nested variant, a literal payload, or an \
-            object pattern test different values and lower to one label with an \
-            inner dispatch, so they are fine. Two plain bindings on one tag are \
-            not: they ask the same question twice.",
+            Arms on one tag that differ by a nested variant, a literal \
+            payload or an object pattern test different values and lower to \
+            one label with an inner dispatch. They are fine as long as no \
+            earlier one matches every value of a later one. Two plain \
+            bindings on one tag always do: they ask the same question twice.\n\n\
+            The emitter keeps its own refusal of two arms that lower to one \
+            `case` label, as a defence behind the checker.",
         "E0310" => "E0310: no `main` to run\n\n\
             `glyph run` executes a program's entry point, `main(argv)`. The module \
             you pointed it at compiles fine but is a library — it exports functions \
@@ -3495,8 +3510,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0275",
         phase: "typechecker",
-        meaning: "A `match` arm that can never run, because every value it matches is matched by the arms above it (warning, D9). The message names the arm, and the earlier arm that takes all of its values when one does. Read with the matrix that proves coverage (G891), at every depth, and only where no refutable pattern above the arm was read as a wildcard. An arm after a catch-all is E0216 instead",
-        fix: "Delete the arm, or move it above the arm that takes its values",
+        meaning: "A `match` arm that can never run, because the arms above it match every value it matches between them, and no one of them does on its own (warning, D9). Read with the matrix that proves coverage (G891), at every depth, and only where no refutable pattern above the arm was read as a wildcard. An arm one earlier arm covers is E0305, and one after a catch-all is E0216, both errors",
+        fix: "Delete the arm, or move it above the arms that take its values",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {
@@ -3531,9 +3546,9 @@ pub static CODES: &[CodeEntry] = &[
     },
     CodeEntry {
         code: "E0305",
-        phase: "emitter",
-        meaning: "Two arms of one `match` lower to the same `case` label, so the later arm can never run",
-        fix: "Remove the later arm, or give the two arms patterns that test different values",
+        phase: "typechecker",
+        meaning: "A `match` arm that one earlier arm, other than a catch-all, already matches entirely, so it can never run (D9): the same head with a binding or `_` payload (`Err(e)` then `Err(other)`), or a pattern that takes every value of a later one (`Some(m)` then `Some(\"x\")`). The checker raises it with the usefulness algorithm and names both arms and the earlier one's line; its `next` lists every `match` over the scrutinee's tagged union. The emitter keeps its own refusal of two arms that lower to one `case` label as a defence behind it",
+        fix: "Delete the arm, or give the two arms patterns that test different values",
     },
     CodeEntry {
         code: "E0310",

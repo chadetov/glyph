@@ -2,7 +2,8 @@ module neg
 
 type Mode = "r" | "w" | "x"
 
-// `Some(m)` takes every `Some`, so the `Some("x")` arm below it never runs.
+// `Some(m)` takes every `Some`, so the `Some("x")` arm below it never runs,
+// and one arm covering another on its own is refused.
 pub fn pick(o: Option<Mode>) -> int {
   return match o {
     Some("w") => 0,

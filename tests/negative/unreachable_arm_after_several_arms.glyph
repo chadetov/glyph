@@ -1,0 +1,15 @@
+module neg
+
+type Mode = "r" | "w"
+
+// `Some("r")` and `Some("w")` take every `Some` between them, so the
+// `Some(_)` arm below them never runs. No one arm covers it, so it is a
+// warning.
+pub fn pick(o: Option<Mode>) -> int {
+  return match o {
+    Some("r") => 0,
+    Some("w") => 1,
+    Some(_) => 2,
+    None => 3,
+  }
+}

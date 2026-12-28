@@ -268,7 +268,7 @@ fn mut_statements_and_object_patterns_over_an_optional_field() {
         ("mut-optional-read", "type R = { xs?: Array<int>, }\npub fn p(r: R) -> void {\n  mut r.xs?.push(1)\n}\n", &[]),
         ("mut-nullable", "pub fn p(n: Nullable<Array<int>>) -> void {\n  mut n?.push(1)\n}\n", &[]),
         ("mut-plain-dot-after-optional-read", "type In = { xs: Array<int>, }\ntype R = { o?: In, }\npub fn p(r: R) -> void {\n  mut r.o.xs.push(1)\n}\n", &["E0235"]),
-        ("pattern-binding", "type U = { name: string, middle?: string, }\npub fn p(u: U) -> string {\n  return match u {\n    { middle: m, } => m,\n    else => \"\",\n  }\n}\n", &["E0235"]),
+        ("pattern-binding", "type U = { name: string, middle?: string, }\npub fn p(u: U) -> string {\n  return match u {\n    { middle: m, } => m,\n    else => \"\",\n  }\n}\n", &["E0235", "E0305"]),
         ("pattern-binding-beside-literal", "type U = { name: string, middle?: string, }\npub fn p(u: U) -> string {\n  return match u {\n    { name: \"a\", middle: m, } => m,\n    else => \"\",\n  }\n}\n", &["E0235"]),
         ("pattern-literal", "type U = { name: string, middle?: string, }\npub fn p(u: U) -> int {\n  return match u {\n    { middle: \"x\", } => 1,\n    else => 0,\n  }\n}\n", &[]),
         ("match-option-patterns-once", "type R = { f?: int, }\npub fn p(r: R) -> int {\n  return match r.f {\n    Some(n) => n,\n    None => 0,\n  }\n}\n", &["E0235"]),

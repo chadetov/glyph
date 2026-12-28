@@ -500,7 +500,9 @@ statement: <code>let s = "a" "b"</code> used to
         is refused too, since 0.1.222: <code>data.usr.name</code> on
         <code>json.parse(text)</code>'s <code>Ok</code> is <code>E0265</code>, and so is a member
         read, an index or a call on any value declared <code>unknown</code>, where before only
-        the <code>tsc</code> step of a full build said <code>TS18046</code>. A value Glyph has
+        the <code>tsc</code> step of a full build said <code>TS18046</code>. Since 0.1.278 a
+        <code>match</code> arm that tests such a value by its shape is refused the same way: a
+        variant head, an array pattern or an object pattern. A value Glyph has
         no type for, such as a member of an npm package or an <code>extern_ts</code> type, is
         not <code>unknown</code> and is left to <code>tsc</code>.</p></div>
       <div class="ak-callout limit"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.4v3.1M8 11.3v.1"/></svg><p><code>Some(u)</code> written where

@@ -14874,21 +14874,20 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
     /// error is a single payload sub-pattern the emitter cannot lower yet, and
     /// the wording says that and nothing more.
     #[test]
-    fn a_deferred_payload_subpattern_does_not_claim_the_tuple_form_is_coming() {
-        let err = emit_err(
+    fn an_array_pattern_under_a_payload_lowers_to_the_chain() {
+        // `Hold([a, b])` beside `Hold(xs)` was the E0300 this test pinned the
+        // wording of. Both arms share the tag, so the match takes the
+        // source-order chain, which tests the length after the tag (G897).
+        let ts = emit(
             "module x\npub type W = Hold(Array<number>) | Empty\npub fn f(w: W) -> number {\n  return match w {\n    Hold([a, b]) => a,\n    Hold(xs) => 0,\n    Empty => 1,\n  }\n}\n",
         );
-        let EmitError::Unsupported { construct, .. } = err else {
-            panic!("expected Unsupported, got {err:?}")
-        };
         assert!(
-            construct.contains("payload"),
-            "the message should name what it defers: {construct}"
+            ts.contains("if (__m0.tag === \"Hold\" && __m0.value.length === 2) {"),
+            "{ts}"
         );
-        assert!(
-            !construct.contains("multi-argument"),
-            "the tuple form is rejected by the parser and is not a deferral: {construct}"
-        );
+        assert!(ts.contains("const a = __m0.value[0];"), "{ts}");
+        assert!(ts.contains("} else if (__m0.tag === \"Hold\") {"), "{ts}");
+        assert!(ts.contains("const xs = __m0.value;"), "{ts}");
     }
 
     #[test]

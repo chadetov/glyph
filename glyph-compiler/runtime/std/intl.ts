@@ -146,6 +146,8 @@ export function compare(locale: string, a: string, b: string): number {
  * resolves to `pl-PL`, to `pl`, or to nothing is what decides it.
  */
 export function best_locale(requested: ReadonlyArray<string>): string {
-  const supported = Intl.NumberFormat.supportedLocalesOf(requested);
+  // A copy: TypeScript 4.9's lib, the documented floor, takes a mutable
+  // `string[]` here.
+  const supported = Intl.NumberFormat.supportedLocalesOf([...requested]);
   return supported.length > 0 ? supported[0] : "";
 }

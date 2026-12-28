@@ -1,7 +1,7 @@
 ---
 title: A documentação que meu agente lê é gerada? · Glyph
 description: O glyph llms --json emite os diagnósticos, o prelude, as assinaturas da stdlib e as decisões da linguagem a partir das tabelas do próprio compilador, então não podem ficar defasados.
-source_hash: 94118b0cfe8af5e7
+source_hash: 58dcc2770eeb039a
 prev: /answers/repair-protocol/ | &larr; Anterior | Quando o build falha, o compilador diz ao meu agente como consertar?
 next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente importe a biblioteca crua quando temos um wrapper para ela?
 ---
@@ -70,10 +70,10 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
       <p class="ak-lede">
         Uma entrada de diagnóstico traz a frase do catálogo, a correção de uma linha, a explicação longa, e o help e a nota tirados de um diagnóstico que o compilador gerou.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>60 dos 106 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 46 dizem que o corpus não tem caso para eles.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>61 dos 107 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 46 dizem que o corpus não tem caso para eles.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">três cópias juntadas em uma</span></summary><div class="body">
         <p>
-          106 códigos saem de uma única tabela no compilador, e o <code>docs/error-codes.md</code> e a tabela do catálogo no bootstrap do agente são escritos a partir dela por um script que falha quando há divergência. Juntar as três cópias que existiam revelou um código com explicação e sem lugar na lista, e uma linha cujo pipe escapado tinha quebrado silenciosamente a tabela onde estava.
+          107 códigos saem de uma única tabela no compilador, e o <code>docs/error-codes.md</code> e a tabela do catálogo no bootstrap do agente são escritos a partir dela por um script que falha quando há divergência. Juntar as três cópias que existiam revelou um código com explicação e sem lugar na lista, e uma linha cujo pipe escapado tinha quebrado silenciosamente a tabela onde estava.
         </p>
       </div></details>
 
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>glyph llms --json</code> emite sete seções a partir do compilador</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 106 códigos de diagnóstico, 60 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
+                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 107 códigos de diagnóstico, 61 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>docs/error-codes.md</code> e a tabela de diagnósticos do bootstrap são escritos a partir da tabela de códigos do próprio compilador</span></span>
@@ -224,7 +224,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 60 dos 106 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 172 casos em 65 códigos na 0.1.229 porque também lê as recusas em <code>catches/</code>.</p>
+                <p>Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 61 dos 107 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 172 casos em 65 códigos na 0.1.229 porque também lê as recusas em <code>catches/</code>.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Na 0.1.229, 32 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia.</span></span></li>

@@ -1,7 +1,7 @@
 ---
 title: Ajanımın okuduğu dokümantasyon üretiliyor mu? · Glyph
 description: glyph llms --json, diagnostic'leri, prelude'u, stdlib imzalarını ve dil kararlarını derleyicinin kendi tablolarından üretir; bu yüzden gerçeklikten sapamazlar.
-source_hash: 94118b0cfe8af5e7
+source_hash: 58dcc2770eeb039a
 prev: /answers/repair-protocol/ | &larr; Önceki | Build başarısız olduğunda derleyici ajanıma nasıl düzelteceğini söylüyor mu?
 next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken bir ajanın ham kütüphaneyi içe aktarmasını engelleyebilir miyim?
 ---
@@ -70,10 +70,10 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
       <p class="ak-lede">
         Bir diagnostic kaydı katalog cümlesini, tek satırlık düzeltmeyi, uzun açıklamayı ve derleyicinin ürettiği bir diagnostic'ten alınan help ve note'u taşır.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>106 kodun 60'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 46'sı derlemde onun için bir durum olmadığını söyler.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>107 kodun 61'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 46'sı derlemde onun için bir durum olmadığını söyler.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">üç kopya tek bir kopyada birleşti</span></summary><div class="body">
         <p>
-          106 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı.
+          107 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı.
         </p>
       </div></details>
 
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 60'ı derlenmiş bir karşı örnekle gelen 106 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 371 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç.</p>
+                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 61'ı derlenmiş bir karşı örnekle gelen 107 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 371 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> ve başlangıç dokümanının diagnostic tablosu derleyicinin kendi kod tablosundan yazılır</span></span>
@@ -224,7 +224,7 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 106 kodun 60'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 65 kod üzerinde 172 durum listeler.</p>
+                <p>Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 107 kodun 61'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 65 kod üzerinde 172 durum listeler.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt onları adıyla söyler.</span></span></li>

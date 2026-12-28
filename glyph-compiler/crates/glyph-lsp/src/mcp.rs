@@ -8917,6 +8917,28 @@ fn signature_type_cell(
             arg_ty,
             param_ty,
         ),
+        // G898. A function where an array, a tagged union or a record that
+        // requires a field no function has is declared, and an array, a
+        // tagged union or a record where a function type is declared: the
+        // relation refuses each, and the cell asks it and names the rule, as
+        // `glyph_assignable` does.
+        _ if matches!(
+            misfit(),
+            Some(
+                glyph_typechecker::RecordMisfit::FunctionAgainst(_)
+                    | glyph_typechecker::RecordMisfit::FunctionLacks(_)
+                    | glyph_typechecker::RecordMisfit::NotAFunction(_)
+            )
+        ) =>
+        {
+            decided_cell(
+                decide(),
+                &misfit().map(|m| m.because(arg_ty, param_ty)).unwrap_or_default(),
+                "The relation did not read the pairing",
+                arg_ty,
+                param_ty,
+            )
+        }
         // G234, the third pairing decided by asking the relation. A
         // string-literal union is compared by literal set in both directions
         // and, against anything else, by the question that type asks against
@@ -20984,6 +21006,82 @@ pub fn f() -> number {
             "{extra}"
         );
         assert!(!answers[0].2.contains("TS2353"), "{}", answers[0].2);
+    }
+
+    /// G898. A function where an array, a tagged union or a record that
+    /// requires a field no function has is declared, and an array or a
+    /// record where a function type is declared: the relation refuses each,
+    /// and `glyph_impact` and `glyph_assignable` name the same rule. A record
+    /// whose required fields are all members every function has (`{ length:
+    /// number }`) is undecided in both.
+    #[test]
+    fn impact_and_assignable_agree_on_a_function_against_other_shapes() {
+        let root = tmp_root();
+        std::fs::write(root.join("package.json"), "{\"name\":\"i\",\"glyph\":{}}").unwrap();
+        write(
+            &root,
+            "api.glyph",
+            "module api\n\
+             pub type P = { label: string, }\npub type U = | Yes | No\n\
+             pub fn ta(x: Array<string>) -> number { return 1 }\n\
+             pub fn ts(x: { name: string, n: number, }) -> number { return 1 }\n\
+             pub fn tp(x: P) -> number { return 1 }\n\
+             pub fn tu(x: U) -> number { return 1 }\n\
+             pub fn tl(x: { length: number, }) -> number { return 1 }\n\
+             pub fn tf(x: fn() -> number) -> number { return 1 }\n\
+             pub fn ca(v: fn() -> number) -> number { return ta(v) }\n\
+             pub fn cs(v: fn() -> number) -> number { return ts(v) }\n\
+             pub fn cp(v: fn() -> number) -> number { return tp(v) }\n\
+             pub fn cu(v: fn() -> number) -> number { return tu(v) }\n\
+             pub fn cl(v: fn() -> number) -> number { return tl(v) }\n\
+             pub fn cx(v: Array<string>) -> number { return tf(v) }\n\
+             pub fn cr(v: { label: string, }) -> number { return tf(v) }\n\
+             pub fn cq(v: P) -> number { return tf(v) }\n",
+        );
+        let mut server = Server::new(root.clone());
+        let f = "fn() -> number";
+        let cells = [
+            // (entity, caller, from, to, the verdict both tools must reach, the rule named)
+            ("api::ta", "api::ca", f, "Array<string>", "WILL_FAIL", "is a function and `Array<string>` is an array"),
+            ("api::ts", "api::cs", f, "{ name: string, n: number }", "WILL_FAIL", "missing field `n`"),
+            ("api::tp", "api::cp", f, "P", "WILL_FAIL", "missing field `label`"),
+            ("api::tu", "api::cu", f, "U", "WILL_FAIL", "is a tagged union"),
+            ("api::tl", "api::cl", f, "{ length: number }", "UNDETERMINED", ""),
+            ("api::tf", "api::cx", "Array<string>", f, "WILL_FAIL", "is an array and `fn() -> number` is a function type"),
+            ("api::tf", "api::cr", "{ label: string }", f, "WILL_FAIL", "is a record and `fn() -> number` is a function type"),
+            ("api::tf", "api::cq", "P", f, "WILL_FAIL", "is a record and `fn() -> number` is a function type"),
+        ];
+        for (entity, caller, from, to, want, rule) in cells {
+            let answer = impact(
+                &mut server,
+                json!({ "entity": entity, "change": { "kind": "change_signature_type" } }),
+            );
+            let entry = answer["impact"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|e| e["entity"] == caller && e["relation"] == "CALLS")
+                .cloned()
+                .unwrap_or_else(|| panic!("no CALLS entry for `{caller}` in {answer}"));
+            let cell = entry["arguments"][0]["verdict"].as_str().unwrap_or_default().to_string();
+            assert_eq!(cell, want, "cell for `{from}` into `{to}`: {entry}");
+            let because = entry["arguments"][0]["because"].as_str().unwrap_or_default();
+            assert!(because.contains(rule), "the rule is unnamed ({rule}): {entry}");
+            assert!(!because.contains("has no rule comparing"), "{entry}");
+            let (assignable, is_error) = call_on(
+                &mut server,
+                "glyph_assignable",
+                json!({ "path": "api.glyph", "from": from, "to": to }),
+            );
+            assert!(!is_error, "{assignable}");
+            let pairing = assignable["verdict"].as_str().unwrap_or_default().to_string();
+            assert_eq!(
+                pairing, want,
+                "`glyph_impact` says {cell} and `glyph_assignable` says {pairing} about `{from}` into `{to}`"
+            );
+            let said = assignable["because"].as_str().unwrap_or_default();
+            assert!(said.contains(rule), "`glyph_assignable` names no rule ({rule}): {said}");
+        }
     }
 
     /// The false `WILL_FAIL` the call cell gave since G228. `tx(v)` passes a

@@ -37,3 +37,11 @@ pub fn ts(x: { name: string, n: number, }) -> number { return 1 }
 pub fn tl(x: { length: number, }) -> number { return 1 }
 pub fn ca(v: Array<string>) -> number { return ts(v) }
 pub fn cl(v: Array<string>) -> number { return tl(v) }
+
+pub fn tf(x: fn() -> number) -> number { return 1 }
+pub fn ta(x: Array<string>) -> number { return 1 }
+pub fn fa(v: fn() -> number) -> number { return ta(v) }
+pub fn fs(v: fn() -> number) -> number { return ts(v) }
+pub fn fl(v: fn() -> number) -> number { return tl(v) }
+pub fn af(v: Array<string>) -> number { return tf(v) }
+pub fn rf(v: { label: string, }) -> number { return tf(v) }

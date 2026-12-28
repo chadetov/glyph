@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-759 entries, 558 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+759 entries, 560 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+159 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25914,7 +25914,7 @@ and is the owner's to confirm.
   corpus unit `examples/corpus/match_nested_array.glyph` holds one example
   per shape. The probe is deleted.
 
-- **G898. A function value passes where an `Array` is declared.** With
+- **G898. [FIXED] A function value passes where an `Array` is declared.** With
   `fn one() -> int` and `fn f(xs: Array<int>)`, `f(one)` passes `check
   --no-tsc`, and so does `task.all_settled(one)`. Full `check` refuses both:
   `[TS2345] Argument of type '() => number' is not assignable to parameter
@@ -25936,6 +25936,35 @@ and is the owner's to confirm.
   *Reproduced against 0.1.284 (the dev build) with the stored probe: both
   calls exit 0 under `check --no-tsc` and 1 under full `check` with
   TS2345.*
+
+  Fixed in 0.1.285, as record 391 ruled, in the assignability relation, so
+  E0204, E0211, the binder, bound checks and the query tools all read it. A
+  function value is refused where an `Array`, `Option`, `Result` or a tagged
+  union is declared, local, imported or a stdlib one, and where a record is
+  declared, structural or by name, that requires a field no function has. A
+  function's members are TypeScript's `Function` interface plus
+  `Object.prototype`'s (`length`, `name`, `call`, `bind` and the rest), held
+  to the pinned TypeScript by `check_builtin_members.py`. A record whose
+  required fields are all among them (`{ length: number }`) is left
+  undecided, as G866 leaves an array there. Against a `Nullable` the
+  function is compared with its argument. The other direction is refused
+  too: an `Array`, `Option`, `Result`, a tagged union, or a record literal
+  or value where a function type is declared. A primitive was refused both
+  ways already. So `f(one)` is E0211 "expected `Array<int>`, found `fn() ->
+  int`", `task.all_settled(one)` is E0211 against `Array<fn() -> ?>`, `let
+  a: { name: string, n: number, } = one` is E0204 ending "missing field
+  `n`" (`name` is a member every function has), and `let a: fn() -> int =
+  xs` is E0204. `glyph_impact` names the rule and agrees with
+  `glyph_assignable` on each pairing. The probe is deleted, and G562 closes
+  with this, as does the function half of G564.
+
+  Measured alone against the published 0.1.284: no program in the binding
+  sweep moves; the fuzz verdicts at seed 236 and seed 254 do not move; the
+  corpus changes only in this fix's own cases and in the stored probes of
+  G562, G564 and G898, each of which full `check` already refused; the 32
+  apps and the frozen benchmark app give the same output, examples on.
+  Breaking under `--no-tsc` only, class (a): each new refusal is one full
+  `check` already made.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
@@ -28287,7 +28316,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.231 (the release build): `glyph query signatures --type 'fn(string) -> string'` lists `std/string::trim` and `std/string::upper` among 9 EXACT matches but no method; `not_searched` counts 105 methods of `string`, `Array` and `number`.*
 
-- **G562. A function value where a non-function type is declared passes.**
+- **G562. [FIXED] A function value where a non-function type is declared passes.**
   With `f: fn(number) -> void`, `let a: Array<number> = f` and `let o:
   Option<number> = f` pass `check --no-tsc`; full `check` reports TS2322 for
   both (`Type '(a0: number) => void' is not assignable to type 'number[]'`).
@@ -28333,6 +28362,11 @@ and is the owner's to confirm.
   *Reproduced against 0.1.275 (the stored probe): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
 
   *Reproduced against 0.1.281 (the stored probe): in `fn probe(f: fn(number) -> void)`, `let a: Array<number> = f` and `let o: Option<number> = f` pass `check --no-tsc` (exit 0, unused-variable warnings only); full `check` reports TS2322 for both.*
+
+  Fixed in 0.1.285 with G898, which gives the relation a refusal between a
+  function type and an `Array`, `Option`, `Result`, a tagged union and a
+  record that requires a field no function has. Both lines of the probe are
+  E0204 under `check --no-tsc` now. The probe is deleted.
 
 - **G563. [FIXED] A modeled stdlib type where a primitive is declared passes.** Closed in 0.1.234 (record 263): `OPAQUE_STDLIB_TYPES` names the nine stdlib types the checker names without modeling, and both scalar arms of the relation refuse them against a `string`, `number`, `bigint` or `bool`, both ways; `let s: string = t` is E0204 under `check --no-tsc`, `glyph_assignable` answers `WILL_FAIL`, and `std/timers::unref` leaves the `fn(string) -> string` answer. The primitive half of G564 closed with it. The original entry follows. With
   `t: timers.Timer`, `let s: string = t` passes `check --no-tsc`; full `check`
@@ -28381,6 +28415,11 @@ and is the owner's to confirm.
   Primitive half closed in 0.1.234 with G563; record or container against a
   function type, and record against an opaque stdlib type, reproduced on
   0.1.237 (record 280).
+
+  The function half closed in 0.1.285 with G898: `takes_fn(xs)`,
+  `takes_fn(d)` and `takes_fn(o)` are E0211 under `check --no-tsc`. What
+  remains is a record where an opaque stdlib type is declared,
+  `takes_timer(d)`, and the probe now holds only that call.
 
   *Reproduced against 0.1.183 (main at cc9eeda41 plus the signature-search
   branch): `check --no-tsc` exits 0; full `check` reports TS2345 five times.*

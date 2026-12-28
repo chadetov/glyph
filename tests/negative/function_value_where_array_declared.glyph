@@ -1,0 +1,15 @@
+module neg
+
+// A function value where an `Array` is declared reached only `tsc` (G898).
+
+fn one() -> int {
+  return 1
+}
+
+fn total(xs: Array<int>) -> int {
+  return xs.length
+}
+
+pub fn main() -> void {
+  print("${total(one)}")
+}

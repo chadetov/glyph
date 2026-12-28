@@ -291,6 +291,34 @@ const OBJECT_MEMBERS: &[&str] = &[
     "valueOf",
 ];
 
+/// A function value's members: TypeScript's `Function` interface under
+/// `esnext` (`apply`, `bind`, `call`, `length`, `name` and the rest), plus
+/// `Object`'s. `tsc` reads a function type's members off `Function`, so a
+/// record whose required fields are all among these may hold a function, and
+/// one that requires any other field never does (G898).
+const FUNCTION_MEMBERS: &[&str] = &[
+    "apply",
+    "arguments",
+    "bind",
+    "call",
+    "caller",
+    "constructor",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "length",
+    "name",
+    "propertyIsEnumerable",
+    "prototype",
+    "toLocaleString",
+    "toString",
+    "valueOf",
+];
+
+/// Whether every function value has the member `name` (G898).
+pub fn function_has(name: &str) -> bool {
+    FUNCTION_MEMBERS.binary_search(&name).is_ok()
+}
+
 /// `Array<T>`'s members: `Array.prototype` under `esnext`, plus `Object`'s.
 const ARRAY_MEMBERS: &[&str] = &[
     "at",
@@ -448,6 +476,8 @@ mod tests {
             let m = r.members();
             assert!(m.windows(2).all(|w| w[0] < w[1]), "{r:?} is not sorted and unique");
         }
+        assert!(FUNCTION_MEMBERS.windows(2).all(|w| w[0] < w[1]), "FUNCTION_MEMBERS is not sorted and unique");
+        assert!(OBJECT_MEMBERS.iter().all(|m| function_has(m)), "a function has every member an object has");
     }
 
     /// The method rows and the member lists are read from TypeScript by two

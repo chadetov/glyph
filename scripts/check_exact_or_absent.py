@@ -683,6 +683,9 @@ RECORD_DECLARED = CORPUS / "record-declared"
 #: pairing neither half reads. An array is refused against a structural record
 #: that requires a field no array has (G866); one whose required fields are all
 #: array members is the pairing neither half reads.
+#: A function is refused against an array and against a record that requires a
+#: field no function has, and an array or a record against a function type
+#: (G898); a record whose required fields are all function members is unread.
 RECORD_CELLS = (
     ("api::tp", "api::cp", "{ label: string }", "P", "WILL_FAIL"),
     ("api::tq", "api::cq", "{ label: string }", "Q", "WILL_FAIL"),
@@ -696,6 +699,11 @@ RECORD_CELLS = (
     ("api::tu", "api::cv", "{ tag: string }", "U", "UNDETERMINED"),
     ("api::ts", "api::ca", "Array<string>", "{ name: string, n: number }", "WILL_FAIL"),
     ("api::tl", "api::cl", "Array<string>", "{ length: number }", "UNDETERMINED"),
+    ("api::ta", "api::fa", "fn() -> number", "Array<string>", "WILL_FAIL"),
+    ("api::ts", "api::fs", "fn() -> number", "{ name: string, n: number }", "WILL_FAIL"),
+    ("api::tl", "api::fl", "fn() -> number", "{ length: number }", "UNDETERMINED"),
+    ("api::tf", "api::af", "Array<string>", "fn() -> number", "WILL_FAIL"),
+    ("api::tf", "api::rf", "{ label: string }", "fn() -> number", "WILL_FAIL"),
 )
 
 
@@ -748,7 +756,7 @@ def case_record_against_declared_record() -> tuple[bool, str]:
             return False, f"the width divergence is named on the wrong pairing: {src} -> {because}"
     if seen != {"COMPATIBLE", "WILL_FAIL", "UNDETERMINED"}:
         return False, f"not every direction was exercised: {sorted(seen)}"
-    return True, ("twelve pairings, accepted, refused and unread, each the same answer from "
+    return True, ("seventeen pairings, accepted, refused and unread, each the same answer from "
                   "impact and from assignable")
 
 

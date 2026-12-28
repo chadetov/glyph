@@ -1,0 +1,16 @@
+module neg
+
+// An array arm over a type parameter with no bound reached only `tsc`,
+// which refuses the emitted `.length` read (G893).
+
+fn first<T>(x: T) -> number {
+  return match x {
+    [] => 0,
+    else => 1,
+  }
+}
+
+pub fn main() -> void {
+  let xs: Array<number> = [1, 2,]
+  print("${first(xs)}")
+}

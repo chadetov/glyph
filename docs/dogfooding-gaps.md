@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-761 entries, 565 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+761 entries, 566 are fixed, 19 are partly fixed, 21 are decided or resolved, and
 155 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -25937,7 +25937,7 @@ and is the owner's to confirm.
   `Option<Loose>`) stops at the emitter's E0300, since the payload's
   storage cannot be decided there.
 
-- **G893. [HALF FIXED] A pattern that reads a value of a memberless type parameter
+- **G893. [FIXED] A pattern that reads a value of a memberless type parameter
   passes without `tsc`.** With `fn f<T>(x: T)` or `fn f<T: unknown>(x: T)`,
   `match x { Circle(k) => 0, else => 1, }`, `match x { Empty => 0, else =>
   1, }` and `match x { { name, n } => 0, else => 1, }` pass `check
@@ -25981,6 +25981,24 @@ and is the owner's to confirm.
   an array pattern (`[]`, `[a, ...rest]`) and an object pattern that tests a
   field (`{ name: "a" }`) over such a parameter: each still exits 0 under
   `check --no-tsc` and 1 under full `check` with TS2339.
+
+  *Reproduced against 0.1.287 (the published package) before the second
+  fix: `[]`, `[a, ...rest]` and `{ name: "a" }` over `x: T`, `[]` over `x:
+  T` with `T: unknown`, and `Some([])` over `Option<T>` each exit 0 under
+  `check --no-tsc` and 1 under full `check` with TS2339.*
+
+  The open half fixed in 0.1.288. An array pattern (`[]`, `[a, ...rest]`)
+  and an object pattern with a field that can fail to match (`{ name: "a"
+  }`) over such a parameter are the same E0210, at the top, through a
+  `Nullable` and nested (`Some([])` over `Option<T>`), counted with the
+  variant heads, one per match: "the arm `[]` and 1 more cannot test a value
+  of type `T`, which has no members". An object pattern that only binds
+  (`{ name, n }`) keeps E0305. The help names all three reads. A unit test
+  and one negative case go with it. Measured alone against the build
+  before it: the binding sweep, the fuzz verdicts at seed 236 and seed 254,
+  the 32 apps and `app-v1.1` with examples on do not move, and the corpus
+  changes only in the new negative case. Breaking under `--no-tsc` only,
+  class (a).
 
 - **G894. [FIXED] An array pattern over a record passes without `tsc`.** With `type
   Rec = { name: string, n: number }`, `match r { [] => 0, else => 1, }`

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-756 entries, 553 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-163 are open. G144, the D28 boundary cast that never reached the returns a
+757 entries, 553 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+164 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25405,6 +25405,27 @@ and is the owner's to confirm.
   *Reproduced against 0.1.277 (the published package) and 0.1.278 (the dev
   build): the program exits 0 under `check --no-tsc` and 1 under full
   `check` with TS2345. First reported against 0.1.274.*
+
+- **G896. A variant head nested under an `any` payload is E0300.** With
+  `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
+  Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:
+  Option<Loose>` fails in both modes:
+
+  ```
+  [E0300] Error: emit: TS emission for a nested pattern on a payload whose storage cannot be decided here is not implemented yet
+  ```
+
+  Since G892 the checker does not judge arms over `tsc`'s `any`, and `tsc`
+  accepts the lowered program (`o.value.tag === "Circle"` on an `any`), so
+  the refusal left is a false one, raised by the emitter: it cannot decide
+  whether `Circle`'s payload sits flat or under `value` when the payload's
+  type is `any`. The rule: a nested variant head over an `any` payload reads
+  its storage from the union its head names, as a top-level arm over `any`
+  does through the recovered union. Found while fixing G892.
+
+  *Reproduced against 0.1.278 (the dev build) with the stored probe: E0300
+  under `check --no-tsc` and full `check`. 0.1.277 refused the same arm
+  with E0274.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

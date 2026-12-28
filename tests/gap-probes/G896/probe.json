@@ -1,0 +1,13 @@
+{
+  "gap": "G896",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0300] Error: emit: TS emission for a nested pattern on a payload whose storage cannot be decided here is not implemented yet"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `Some(Circle(k))` over `Option<Loose>` with `type Loose = extern_ts(\"any\")` is E0300 from the emitter under `check --no-tsc`, where `tsc` accepts the lowered program."
+}

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-758 entries, 557 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-161 are open. G144, the D28 boundary cast that never reached the returns a
+758 entries, 557 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22103,7 +22103,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.281 (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways.*
 
-- **G770. Four more stdlib object types are not refused against a
+- **G770. [HALF FIXED] Four more stdlib object types are not refused against a
   primitive.** `websocket.Socket`, `http.Request`, `random.Rng` and
   `stream.Stream` are object types in `runtime/std/*.ts`, and each is TS2322
   against a primitive, while Glyph is silent and `glyph_assignable` answers
@@ -22129,6 +22129,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.275 (the stored probe): a `websocket.Socket`, `http.Request`, `random.Rng` or `stream.Stream` returned as `string`, and the reverse, pass `check --no-tsc` while `bytes.Bytes` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` for all eight pairings.*
 
   *Reproduced against 0.1.281 (the stored probe): a `websocket.Socket`, `http.Request`, `random.Rng` or `stream.Stream` returned as `string`, and the reverse, pass `check --no-tsc` while `bytes.Bytes` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` for all eight pairings.*
+
+  Half fixed in 0.1.282 with G895's network batch. `websocket.Socket` and
+  `http.Request` are named stdlib object types now, because the rows that
+  take them name them, so each is E0204 against a `string` in both
+  directions and `glyph query assignable` refuses both pairings. The stored
+  probe keeps the open half: `random.Rng` and `stream.Stream` are still
+  silent, and they get the same treatment with batch c, whose rows take
+  them.
 
 - **G771. `glyph_assignable` refuses a named-import stdlib type with an empty
   kind word.** Under `import std/timers { Timer }`, `glyph query assignable
@@ -25736,6 +25744,22 @@ and is the owner's to confirm.
   `array.map` result in the original report is an `Array<string>`. Every
   new row agrees with the runtime in both directions, and each call `tsc`
   refuses in the original report's shape is now E0211 under `--no-tsc`.
+
+  Batch b landed in 0.1.282, and 68 of its 69 entries are off the list (74
+  remain: b 1, c 73). Every `std/net`, `std/websocket` and `std/url`
+  function has a row, and the `std/http`, `std/fetch`, `std/dns` and
+  `std/tls` rows take a `string` or a `number` where the runtime declares
+  one. `http.Request` and `websocket.Socket` are named stdlib types for it,
+  as `net.Socket` already was, and the `websocket` event registrations take
+  the socket by that name. A `body: unknown` stays `unknown`. One position
+  is left: `http.listen`'s handler. The runtime declares `Handler` as a
+  function returning a `Result` or a promise of one, so it takes a sync
+  and an async handler alike, and a Glyph function type is one kind or the
+  other. Either kind as the row would refuse the other, which the runtime
+  accepts, so the handler stays `?` and its entry stays on the list with
+  that one position. Every new row agrees with the runtime in both
+  directions, and each call `tsc` refuses in these shapes is now E0211
+  under `--no-tsc`.
 
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |

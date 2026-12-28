@@ -1,0 +1,9 @@
+module neg
+
+// `url.encode_component` takes text. The checker had no row for it, so a
+// number passed every Glyph stage and only `tsc` refused it.
+import std/url
+
+pub fn main() -> void {
+  print(url.encode_component(42))
+}

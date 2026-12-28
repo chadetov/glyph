@@ -316,6 +316,157 @@ pub fn main() -> void {
     );
 }
 
+/// The network modules' rows (G895's second batch), each called the way the
+/// runtime declares it, in one module that must build clean. A row written
+/// tighter than its runtime fails here before any program meets it: an
+/// `int` port where `number` is declared, a sync and an async `http.listen`
+/// handler, and the `websocket` registrations on a socket from `connect`.
+#[test]
+fn the_network_rows_accept_the_calls_they_describe() {
+    let source = r#"module ok
+
+import std/array
+import std/bytes
+import std/dns
+import std/fetch
+import std/http
+import std/io
+import std/net
+import std/record
+import std/tls
+import std/url
+import std/websocket
+
+fn sync_handler(req: http.Request) -> Result<http.Response, string> {
+  let name = match http.header(req, "x-name") {
+    Some(v) => v,
+    None => match http.query_param(req, "name") {
+      Some(v) => v,
+      None => http.path(req) + http.raw(req),
+    },
+  }
+  let fields = record_size(http.query(req)) + record_size(http.form(req))
+  return match http.segments(req) {
+    ["json"] => Ok(http.json(200, { name: name, fields: fields })),
+    ["html"] => Ok(http.html(200, "<p>${name}</p>")),
+    ["away"] => Ok(http.redirect(302, "/")),
+    else => Ok(http.with_header(http.text(404, name), "x-why", "none")),
+  }
+}
+
+fn record_size(r: Record<string, string>) -> number {
+  return array.len(record.keys(r))
+}
+
+async fn async_handler(req: http.Request) -> Result<http.Response, string> {
+  return Ok(http.text(200, http.path(req)))
+}
+
+fn sockets(port: int) -> void {
+  let s = net.connect("127.0.0.1", port)
+  net.no_delay(s, true)
+  net.send(s, "hi")
+  let addr = match net.peer_address(s) {
+    Some(a) => a,
+    None => "",
+  }
+  let peer = match net.peer_port(s) {
+    Some(p) => p,
+    None => 0,
+  }
+  io.println(addr + "${peer}")
+  net.close(s)
+  net.destroy(s)
+  let ws = websocket.connect_with("ws://127.0.0.1:1", ["chat"])
+  websocket.on_open(ws, fn() { io.println(websocket.protocol(ws)) })
+  websocket.on_message(ws, fn(text: string) { io.println(text) })
+  websocket.on_close(ws, fn(code: number, reason: string) { io.println(reason) })
+  websocket.on_error(ws, fn() { io.println("error") })
+  let sent = websocket.send(ws, "x") && websocket.send_bytes(ws, bytes.from_text("x"))
+  io.println(match sent && websocket.is_open(ws) { true => "open", false => "closed", })
+  websocket.close(websocket.connect("ws://127.0.0.1:1"))
+}
+
+fn urls() -> string {
+  let q = url.to_query(url.query_params("a=1&b=2"))
+  let one = match url.query_param(q, "a") {
+    Some(v) => v,
+    None => "",
+  }
+  let parsed = match url.parse("https://example.com/a") {
+    Ok(u) => url.format(u),
+    Err(e) => e,
+  }
+  let joined = match url.join("https://example.com/a/", "b") {
+    Ok(u) => u.path,
+    Err(e) => e,
+  }
+  let decoded = match url.decode_component(url.encode_component("a b")) {
+    Ok(t) => t,
+    Err(e) => e,
+  }
+  return one + parsed + joined + decoded
+}
+
+async fn dial(port: int) -> string {
+  let host = match await dns.lookup("localhost") {
+    Ok(a) => a,
+    Err(e) => e,
+  }
+  let tls_ok = match await tls.connect("localhost", port, 1000) {
+    Ok(s) => {
+      net.close(s)
+      "ok"
+    },
+    Err(e) => e,
+  }
+  let got = match await fetch.post("http://127.0.0.1:1/", { a: 1 }) {
+    Ok(r) => match fetch.to_text(r) {
+      Ok(t) => t,
+      Err(e) => e,
+    },
+    Err(e) => e.message,
+  }
+  return host + tls_ok + got
+}
+
+pub async fn main() -> void {
+  let port = 0
+  match await http.listen("127.0.0.1", port, sync_handler) {
+    Ok(server) => net.stop(server),
+    Err(e) => io.println(e.message),
+  }
+  match await http.listen("127.0.0.1", port, async_handler) {
+    Ok(server) => io.println("${net.port(server)}"),
+    Err(e) => io.println(e.message),
+  }
+  match await websocket.listen("127.0.0.1", port, fn(s: websocket.Socket) { websocket.close(s) }) {
+    Ok(server) => {
+      io.println("${websocket.port(server)}")
+      websocket.stop(server)
+    },
+    Err(e) => io.println(e.message),
+  }
+  match await net.listen("127.0.0.1", port, fn(s: net.Socket) { net.send_bytes(s, bytes.from_text("x")) }) {
+    Ok(server) => net.stop(server),
+    Err(e) => io.println(e.message),
+  }
+  sockets(port)
+  let dialed = await dial(port)
+  io.println(urls() + dialed)
+}
+"#;
+    let root = unique_tmp();
+    fs::write(root.join("src").join("main.glyph"), source).expect("write module");
+    let report = build_project_inner(&root.join("src"), &root.join("out"), false)
+        .expect("build did not run");
+    assert!(
+        !report.has_errors(),
+        "a network row rejects a call the runtime accepts:\n{}",
+        report.diagnostics.join("\n")
+    );
+}
+
 /// How much of the stdlib surface carries a type, pinned.
 ///
 /// `modeled` is a signature with a type in every position, `partially_modeled`
@@ -342,7 +493,12 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `string.join`) and gives five unmodeled exports their rows
         // (`option.Some`, `option.None`, `result.Ok`, `result.Err`,
         // `result.all`).
-        (169, 52, 150),
+        // G895's network batch moves 32 partial rows to modeled and gives
+        // 30 unmodeled exports their rows in `std/http`, `std/net`,
+        // `std/url` and `std/websocket`. `http.json`'s is partial, since its
+        // body is `unknown`, as the `post`, `put` and `patch` bodies stay;
+        // `http.listen` keeps its handler `?`.
+        (230, 21, 120),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

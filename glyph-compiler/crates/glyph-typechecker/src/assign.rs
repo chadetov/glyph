@@ -19656,11 +19656,13 @@ pub(crate) const OPAQUE_STDLIB_TYPES: &[(&str, &str)] = &[
     ("fetch", "Fetch"),
     ("fetch", "Response"),
     ("fs", "LineReader"),
+    ("http", "Request"),
     ("net", "Server"),
     ("net", "Socket"),
     ("time", "Duration"),
     ("timers", "Timer"),
     ("websocket", "Server"),
+    ("websocket", "Socket"),
 ];
 
 /// The stdlib path of `ty` when it is one of `OPAQUE_STDLIB_TYPES`, applied

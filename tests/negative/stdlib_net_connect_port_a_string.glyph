@@ -1,0 +1,10 @@
+module neg
+
+// `net.connect` takes the port as a number. A string port reaches node as
+// whatever `connect` makes of it, so it is refused here, before `tsc`.
+import std/net
+
+pub fn main() -> void {
+  let socket = net.connect("127.0.0.1", "8080")
+  net.close(socket)
+}

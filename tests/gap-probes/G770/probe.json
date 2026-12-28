@@ -15,79 +15,7 @@
           "glyph check: 1 error(s) across 1 module(s)"
         ],
         "matches": [
-          "^ *34 │   return x$"
-        ]
-      }
-    },
-    {
-      "args": [
-        "query",
-        "assignable",
-        "--path",
-        "src/main.glyph",
-        "--from",
-        "websocket.Socket",
-        "--to",
-        "string"
-      ],
-      "expect": {
-        "exit": 0,
-        "contains": [
-          "\"verdict\":\"UNDETERMINED\""
-        ]
-      }
-    },
-    {
-      "args": [
-        "query",
-        "assignable",
-        "--path",
-        "src/main.glyph",
-        "--from",
-        "string",
-        "--to",
-        "websocket.Socket"
-      ],
-      "expect": {
-        "exit": 0,
-        "contains": [
-          "\"verdict\":\"UNDETERMINED\""
-        ]
-      }
-    },
-    {
-      "args": [
-        "query",
-        "assignable",
-        "--path",
-        "src/main.glyph",
-        "--from",
-        "http.Request",
-        "--to",
-        "string"
-      ],
-      "expect": {
-        "exit": 0,
-        "contains": [
-          "\"verdict\":\"UNDETERMINED\""
-        ]
-      }
-    },
-    {
-      "args": [
-        "query",
-        "assignable",
-        "--path",
-        "src/main.glyph",
-        "--from",
-        "string",
-        "--to",
-        "http.Request"
-      ],
-      "expect": {
-        "exit": 0,
-        "contains": [
-          "\"verdict\":\"UNDETERMINED\""
+          "^ *20 \u2502   return x$"
         ]
       }
     },
@@ -164,5 +92,5 @@
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): a `websocket.Socket`, `http.Request`, `random.Rng` or `stream.Stream` returned as `string`, and the reverse, pass `check --no-tsc` while `bytes.Bytes` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` for all eight pairings."
+  "stamp": "Reproduced against {version} (the stored probe): a `random.Rng` or `stream.Stream` returned as `string`, and the reverse, pass `check --no-tsc` while `bytes.Bytes` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` for all four pairings."
 }

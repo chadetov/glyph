@@ -2022,13 +2022,16 @@ pub fn explain(code: &str) -> Option<&'static str> {
             to the literal, by the rule E0270 applies to `==`, the arm never \
             runs and is refused (G729). A variant head is refused over a \
             scrutinee that is not a tagged union, since D9 reads it as a \
-            variant of the scrutinee's own union:\n\n\
+            variant of the scrutinee's own union, and an array pattern over a \
+            scrutinee that is not an array, since it tests a length the value \
+            does not have (G894):\n\n\
             type Rec = { name: string, n: number, }\n\
             type Shape = Circle(int) | Empty\n\
             fn f(r: Rec) -> int { return match r { \"a\" => 0, else => 1, } }      // E0274\n\
             fn g(s: string) -> int { return match s { 1 => 0, else => 1, } }      // E0274\n\
             fn h(n: number) -> int { return match n { true => 0, false => 1, } }  // E0274\n\
             fn v(r: Rec) -> int { return match r { Circle(k) => k, else => 0, } }  // E0274\n\
+            fn w(r: Rec) -> int { return match r { [] => 0, else => 1, } }  // E0274\n\
             fn k(s: string) -> int { return match s { \"a\" => 0, else => 1, } }  // accepted\n\n\
             The same rule applies inside an arm, to the pattern a payload or \
             a record field is matched against, and the message then names the \
@@ -2037,7 +2040,10 @@ pub fn explain(code: &str) -> Option<&'static str> {
             fn q(r: Rec) -> int { return match r { { name: 1, n } => 0, else => 1, } }   // E0274\n\n\
             `tsc` refuses the same arms (TS2678, or TS2559 for a record whose \
             fields are all optional, and TS2339 on the `.tag` read a variant \
-            arm compiles to). A record with `tag` and `value` fields matched \
+            arm compiles to, and on the `.length` read an array arm compiles \
+            to). An array arm over a `string`, a string-literal union, a \
+            record with a `length` field, a function or a `Record` map is not \
+            judged, since `tsc` reads that `.length`. A record with `tag` and `value` fields matched \
             with variant heads is refused too, though `tsc` accepts its \
             emitted read. A `Nullable<T>` is judged as `T` or \
             null (D45), and a string literal outside a string-literal union \

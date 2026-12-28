@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-759 entries, 562 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-157 are open. G144, the D28 boundary cast that never reached the returns a
+759 entries, 563 are fixed, 19 are partly fixed, 21 are decided or resolved, and
+156 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25721,7 +25721,7 @@ and is the owner's to confirm.
   The object pattern `{ name, n }` over `x` is now E0305 under both, since
   it binds every field and so already matches what the `else` would.*
 
-- **G894. An array pattern over a record passes without `tsc`.** With `type
+- **G894. [FIXED] An array pattern over a record passes without `tsc`.** With `type
   Rec = { name: string, n: number }`, `match r { [] => 0, else => 1, }`
   over `r: Rec` passes `check --no-tsc`. Full `check` refuses it: `[TS2339]
   Property 'length' does not exist on type 'Rec'`. Under G729 an arm that
@@ -25737,6 +25737,23 @@ and is the owner's to confirm.
   *Reproduced against 0.1.283 (the dev build): `match r { [] => 0, else =>
   1, }` over `r: Rec` exits 0 under `check --no-tsc` and 1 under full
   `check` with TS2339 "Property 'length' does not exist on type 'Rec'".*
+
+  *Reproduced against 0.1.285 (the published package) before the fix: the
+  match exits 0 under `check --no-tsc` and 1 under full `check` with
+  TS2339.*
+
+  Fixed in 0.1.286. An array pattern is E0274 when the scrutinee's type,
+  read through a `Nullable` and a type parameter's bound, is one whose
+  emitted `.length` read `tsc` refuses: a `number`, an `int`, a `bigint`, a
+  `bool`, a tagged union (`Option` and `Result` among them), and a record
+  or interface the program declares with no `length` field. The message
+  names the type ("the arm `[]` can never match a value of type `Rec`,
+  which is not an array"), and the same rule judges an array pattern inside
+  a payload or a field. A `string`, a string-literal union, a record with a
+  `length` field, a function type, a `Record<K, V>` map and a stdlib type
+  are not judged, since `tsc` reads the `.length` on each, and neither is
+  an undecided scrutinee. E0274 carries the kind of arm it refuses, so the
+  array arm has its own help. Unit tests and one negative case go with it.
 
 - **G895. [FIXED] `string.join` over an array of records passes without `tsc`.**
   With `type B = { name: string }` and `items: Array<B>`, `return

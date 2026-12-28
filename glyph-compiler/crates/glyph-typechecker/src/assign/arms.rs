@@ -27,6 +27,13 @@
 //! the emitted `.tag` read (TS2339), except over a record that happens to
 //! have `tag` and `value` fields, which is refused here alone (class b).
 //!
+//! An array pattern (`[]`, `[a, ...rest]`) is refused when the scrutinee's
+//! type, read through a `Nullable`, is one whose emitted `.length` read
+//! `tsc` refuses (TS2339): a `number`, a `bool`, a `bigint`, a tagged union
+//! and a declared record or interface with no `length` field (G894). A
+//! `string`, a record with a `length` field, a function and a map keep it,
+//! since `tsc` reads their `.length`.
+//!
 //! A scrutinee that is one of the body's own bounded type parameters is
 //! judged as its bound, for both rules, as `tsc` judges `case "a"` over a
 //! `T extends number` (TS2678); `==` reads it the same way (record 360).
@@ -50,9 +57,13 @@
 
 use glyph_ast::{Expr, LiteralPattern, MatchArm, ObjectPatternField, Pattern, Span};
 
-use super::{nearest_name, number_literal_primitive, split_type_app, Assigner, ImportedTypeVisibility};
+use super::{
+    nearest_name, number_literal_primitive, split_type_app, stdlib_type_fields, Assigner, ImportedTypeVisibility,
+    ReceiverRead,
+};
+use crate::builtin_members::BuiltinReceiver;
 use crate::ty::{ty_display, Primitive, Ty};
-use crate::{DiagnosticDecl, TypeError};
+use crate::{DiagnosticDecl, ImpossibleArmKind, TypeError};
 
 impl Assigner<'_> {
     /// E0274 and the `Nullable` half of G305 over `arms`, against the
@@ -87,7 +98,7 @@ impl Assigner<'_> {
                     self.errors.push(TypeError::ImpossibleArm {
                         arm: head,
                         scrutinee: shown.clone(),
-                        variant: true,
+                        kind: ImpossibleArmKind::Variant,
                         nested: false,
                         cause: self.scrutinee_decl(&scrutinee),
                         span: arm.pattern.span(),
@@ -101,6 +112,20 @@ impl Assigner<'_> {
             }
             if let Pattern::Object { fields, .. } = &arm.pattern {
                 refused |= self.judge_fields(decided, fields, &mut reads);
+                continue;
+            }
+            if let Pattern::Array { elements, rest, span } = &arm.pattern {
+                if self.not_an_array(&scrutinee) {
+                    refused = true;
+                    self.errors.push(TypeError::ImpossibleArm {
+                        arm: array_text(elements, rest),
+                        scrutinee: shown.clone(),
+                        kind: ImpossibleArmKind::Array,
+                        nested: false,
+                        cause: self.scrutinee_decl(&scrutinee),
+                        span: *span,
+                    });
+                }
                 continue;
             }
             let Pattern::Literal { value, span } = &arm.pattern else {
@@ -121,7 +146,7 @@ impl Assigner<'_> {
                 self.errors.push(TypeError::ImpossibleArm {
                     arm: literal_text(value),
                     scrutinee: shown.clone(),
-                    variant: false,
+                    kind: ImpossibleArmKind::Literal,
                     nested: false,
                     cause: self.scrutinee_decl(&scrutinee),
                     span: *span,
@@ -199,7 +224,7 @@ impl Assigner<'_> {
                 self.errors.push(TypeError::ImpossibleArm {
                     arm: head,
                     scrutinee: self.judged_display(ty, crate::display_ty(ty)),
-                    variant: true,
+                    kind: ImpossibleArmKind::Variant,
                     nested: true,
                     cause: self.scrutinee_decl(&scrutinee),
                     span: pattern.span(),
@@ -210,6 +235,20 @@ impl Assigner<'_> {
         }
         match pattern {
             Pattern::Object { fields, .. } => self.judge_fields(ty, fields, reads),
+            Pattern::Array { elements, rest, span } => {
+                if !self.not_an_array(&scrutinee) {
+                    return false;
+                }
+                self.errors.push(TypeError::ImpossibleArm {
+                    arm: array_text(elements, rest),
+                    scrutinee: self.judged_display(ty, crate::display_ty(ty)),
+                    kind: ImpossibleArmKind::Array,
+                    nested: true,
+                    cause: self.scrutinee_decl(&scrutinee),
+                    span: *span,
+                });
+                true
+            }
             Pattern::Literal { value, span } => {
                 let Some(literal) = literal_ty(value) else { return false };
                 if let LiteralPattern::String(text) = value {
@@ -236,7 +275,7 @@ impl Assigner<'_> {
                 self.errors.push(TypeError::ImpossibleArm {
                     arm: literal_text(value),
                     scrutinee: self.judged_display(ty, crate::display_ty(ty)),
-                    variant: false,
+                    kind: ImpossibleArmKind::Literal,
                     nested: true,
                     cause: self.scrutinee_decl(&scrutinee),
                     span: *span,
@@ -311,6 +350,51 @@ impl Assigner<'_> {
         )
     }
 
+    /// Whether an array pattern can never match `scrutinee` (G894): its type,
+    /// read through a `Nullable` (D45) and a type parameter's bound, is one
+    /// whose emitted `.length` read `tsc` refuses (TS2339). That is a
+    /// `number`, an `int`, a `bigint`, a `bool`, a tagged union (the prelude
+    /// `Option` and `Result` among them), and a record or interface the
+    /// program declares, structural or by name, that has no `length` field.
+    ///
+    /// Not judged: an array, a `string` and a string-literal union, whose
+    /// `.length` and elements `tsc` reads; a record with a `length` field; a
+    /// `Record<K, V>` map; a function type, which has a `length`; a stdlib
+    /// type; `tsc`'s `any`; a type from a module this compile cannot read; and
+    /// every undecided type, `unknown` included (E0265 reads it).
+    fn not_an_array(&self, scrutinee: &Ty) -> bool {
+        let scrutinee = &self.read_through_bound(scrutinee);
+        let inner = self.nullable_inner(scrutinee).unwrap_or_else(|| scrutinee.clone());
+        if !matches!(self.imported_type_visibility(&inner), ImportedTypeVisibility::Visible) {
+            return false;
+        }
+        if self.is_extern_any(&inner) {
+            return false;
+        }
+        // A type the walk cannot read to its end may still be a declared
+        // record, an interface or a prelude union, which the steps below read.
+        if let ReceiverRead::Receiver(receiver, _) = self.builtin_receiver_read(&inner) {
+            return matches!(
+                receiver,
+                BuiltinReceiver::Number | BuiltinReceiver::BigInt | BuiltinReceiver::Bool
+            );
+        }
+        let top = self.expand_transparent(&inner);
+        if self.required_variants(&inner).is_some() || self.required_variants(&top).is_some() {
+            return true;
+        }
+        if self.resolves_to_map(&inner) || stdlib_type_fields(self, &inner).is_some() {
+            return false;
+        }
+        let shape = self
+            .record_shape_of(&inner)
+            .or_else(|| self.record_shape_of(&self.canonicalize_aliases(&inner)));
+        match shape {
+            Some(shape) => !shape.fields.iter().any(|f| f.name.as_ref() == "length"),
+            None => false,
+        }
+    }
+
     /// G305 through a `Nullable`: a string literal over `Nullable<U>`, where
     /// `U` is a string-literal union that does not hold it, is E0220 as it is
     /// over `U` itself. True when that is the case and the error is written.
@@ -375,6 +459,15 @@ fn shape_head(pattern: &Pattern) -> String {
     match pattern {
         Pattern::Object { .. } => "{..}".to_string(),
         _ => variant_head(pattern).unwrap_or_else(|| "[..]".to_string()),
+    }
+}
+
+/// An array pattern as the message names it: `[]` when it is empty, and
+/// `[..]` otherwise.
+fn array_text(elements: &[Pattern], rest: &Option<Box<Pattern>>) -> String {
+    match elements.is_empty() && rest.is_none() {
+        true => "[]".to_string(),
+        false => "[..]".to_string(),
     }
 }
 
@@ -748,5 +841,52 @@ mod tests {
             let got: Vec<&str> = errs.iter().map(|e| e.code()).collect();
             assert_eq!(got, ["E0220"], "{ty} with {arms}: {errs:?}");
         }
+    }
+
+    /// G894: an array pattern over a scrutinee whose emitted `.length` read
+    /// `tsc` refuses (TS2339) is E0274 naming the type, at the top, through a
+    /// `Nullable`, a bound and a payload. One arm, one diagnostic.
+    #[test]
+    fn array_patterns_over_a_scrutinee_that_is_not_an_array_are_refused() {
+        let cases = [
+            ("Rec", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Rec`, which is not an array"),
+            ("number", "[a] => a, else => 1,", "the arm `[..]` can never match a value of type `number`, which is not an array"),
+            ("bool", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `bool`, which is not an array"),
+            ("Shape", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Shape`, which is not an array"),
+            ("Option<number>", "[...xs] => 0, else => 1,", "the arm `[..]` can never match a value of type `Option<number>`, which is not an array"),
+            ("Empty0", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Empty0`, which is not an array"),
+            ("Nullable<Rec>", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Nullable<Rec>`, which is not an array"),
+            ("Named", "Boxed([]) => 0, else => 1,", "the pattern `[]` can never match a value of type `Rec`, which is not an array"),
+        ];
+        for (ty, arms, want) in cases {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ {arms} }} }}");
+            let errs = errors_of(&body);
+            let got: Vec<(&str, String)> = errs.iter().map(|e| (e.code(), e.to_string())).collect();
+            assert_eq!(got, vec![("E0274", want.to_string())], "{ty} with {arms}");
+        }
+        let bound = codes("pub fn f<T: Rec>(x: T) -> number { return match x { [] => 0, else => 1, } }");
+        assert_eq!(bound, ["E0274"]);
+    }
+
+    /// An array pattern stays accepted where `tsc` reads the emitted
+    /// `.length`: an array, a `string`, a string-literal union, a record with
+    /// a `length` field, a function, a map, and every undecided scrutinee.
+    #[test]
+    fn array_patterns_where_tsc_reads_a_length_are_not_judged() {
+        let cases = [
+            "Array<number>",
+            "string",
+            "Mode",
+            "{ length: number, }",
+            "fn() -> void",
+            "Record<string, number>",
+            "Loose",
+        ];
+        for ty in cases {
+            let body = format!("pub fn f(x: {ty}) -> number {{ return match x {{ [] => 0, else => 1, }} }}");
+            assert!(!codes(&body).contains(&"E0274"), "{ty}: {:?}", errors_of(&body));
+        }
+        let generic = codes("pub fn f<T>(x: T) -> number { return match x { [] => 0, else => 1, } }");
+        assert!(!generic.contains(&"E0274"), "{generic:?}");
     }
 }

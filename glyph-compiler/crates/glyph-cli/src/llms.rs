@@ -1034,6 +1034,7 @@ mod tests {
         found.sort();
         let pinned: Vec<(String, String)> = [
             ("std/array", "slice"),
+            ("std/bytes", "slice"),
             ("std/collections", "deque"),
             ("std/json", "stringify"),
             ("std/set", "create"),
@@ -1041,6 +1042,7 @@ mod tests {
             ("std/string", "pad_end"),
             ("std/string", "pad_start"),
             ("std/string", "slice"),
+            ("std/test", "property"),
         ]
         .iter()
         .map(|(m, n)| (m.to_string(), n.to_string()))

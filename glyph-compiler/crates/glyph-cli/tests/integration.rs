@@ -7583,7 +7583,9 @@ fn a_qualified_arm_reads_its_payload_off_the_module_it_names() {
         .filter(|l| l.starts_with("const d = ") || l.starts_with("const n = "))
         .collect();
     // a, b, c, e and h: `Done` binds the tag object, `Hit` its `value`, over
-    // every scrutinee shape. Then the three-segment path and the nested arm.
+    // every scrutinee shape. Then the three-segment path and the nested arm,
+    // which lowers to the source-order chain since `else` takes what the
+    // nested `q.Done` leaves (G890), so `d` is the `Some` payload itself.
     assert_eq!(
         binds,
         [
@@ -7593,7 +7595,7 @@ fn a_qualified_arm_reads_its_payload_off_the_module_it_names() {
             "const d = __m3;", "const n = __m3.value;",
             "const d = __m4;", "const n = __m4.value;",
             "const d = __m5;", "const n = __m5.value;",
-            "const d = __m8;",
+            "const d = __m6.value;",
         ],
         "{ts}"
     );

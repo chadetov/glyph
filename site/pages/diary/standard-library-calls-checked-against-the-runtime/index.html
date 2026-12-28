@@ -1,0 +1,572 @@
+---
+title: Checking standard-library calls against the runtime's types · Glyph
+description: Glyph's fast check passed string.join(records, ", ") and only tsc refused it. How every stdlib signature came to match the runtime's TypeScript declarations.
+layout: article
+nav: diary
+date: 2026-12-28
+covers: 0.1.280, 0.1.281, 0.1.282, 0.1.283, 0.1.284, 0.1.285
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.281/ | file | The 0.1.281 release notes | The gate, its allowlist and the first batch.
+  /releases/0.1.283/ | file | The 0.1.283 release notes | The http.listen handler and the last full batch.
+  /releases/0.1.285/ | file | The 0.1.285 release notes | time.debounce, schema.schema and an empty allowlist.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Standard-library calls, checked against the runtime</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. Its
+        standard library is TypeScript that ships with the compiler. Glyph's checker typed calls
+        into it from signatures written by hand, and some of those had holes. Until 0.1.281,
+        <code>string.join(records, ", ")</code> passed <code>glyph check --no-tsc</code> and
+        failed only when <code>tsc</code> ran. Over six releases we compared every
+        standard-library function with the runtime's own declaration and fixed each one that
+        was looser. A CI gate now keeps them in step. This post covers where TypeScript starts,
+        the options, the sweep, the shapes Glyph could not write, what it cost and what is
+        still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          In TypeScript, a library's declarations are the truth. The runtime file for
+          <code>std/string</code> declares
+          <code>join(parts: ReadonlyArray&lt;string&gt;, separator: string): string</code>, and
+          <code>tsc</code> holds every call to it. Pass an array of records and it refuses the
+          call at the argument.
+        </p>
+        <p>
+          Glyph runs its own checker first. <code>glyph check --no-tsc</code> runs only that
+          checker, and so do the editor and the agent tools. Full <code>glyph check</code> then
+          runs <code>tsc --strict</code> over the emitted TypeScript. For a standard-library
+          call, Glyph's checker read a table of signatures kept in the compiler. Where a row had
+          a <code>?</code>, the checker took any value. Where a function had no row, it took
+          any arguments. Here is a program and what 0.1.279 said about it:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">join.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+import std/string
+
+type Note = { message: string }
+
+pub fn summary(records: Array&lt;Note&gt;) -&gt; string {
+  return string.join(records, ", ")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.279, glyph check --no-tsc (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.279, glyph check (exit 1)</span>
+<pre>[TS2345] Error: tsc: Argument of type 'Note[]' is not assignable to parameter of type 'readonly string[]'.
+   ╭─[ main:8:22 ]
+   │
+ 8 │   return string.join(records, ", ")
+   │                      ───┬───  
+   │                         ╰───── Argument of type 'Note[]' is not assignable to parameter of type 'readonly string[]'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+  Type 'Note' is not assignable to type 'string'.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The row for <code>string.join</code> said <code>fn(Array&lt;?&gt;, string) -&gt;
+          string</code>. That is what <code>glyph query exports --module std/string</code>
+          printed on 0.1.279, so an agent asking for the signature got the hole too. The same
+          went for <code>fetch.get(42)</code> and for a number passed as the handler of
+          <code>http.listen</code>. Both passed <code>--no-tsc</code>, and <code>tsc</code>
+          refused both. Here is the handler:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">listen.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+import std/http
+
+pub async fn main() -&gt; void {
+  match await http.listen("127.0.0.1", 8080, 5) {
+    Ok(server) =&gt; print("listening"),
+    Err(e) =&gt; print(e.message),
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.279, glyph check (exit 1)</span>
+<pre>[TS2345] Error: tsc: Argument of type 'number' is not assignable to parameter of type 'Handler'.
+   ╭─[ main:6:46 ]
+   │
+ 6 │   match await http.listen("127.0.0.1", 8080, 5) {
+   │                                              ┬  
+   │                                              ╰── Argument of type 'number' is not assignable to parameter of type 'Handler'.
+   │ 
+   │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+───╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph check --no-tsc</code> on 0.1.279 printed "no diagnostics" and exited
+          0. A server that starts with a number for a handler is the kind
+          of mistake the fast check is for.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Rely on the <code>tsc</code> stage</td><td>Full <code>check</code> already refuses these calls</td><td>The fast check, the editor and the agent tools keep passing calls the build will refuse</td></tr>
+              <tr><td>Fill in the hand-written rows</td><td>The fast check refuses the calls the filled rows cover</td><td>Nothing compares the table with the runtime, so the next runtime change can open a hole again</td></tr>
+              <tr><td>Gate the rows on the runtime</td><td>CI reads every runtime export under the pinned TypeScript and fails on a looser row or a missing one, with an allowlist of known mismatches that can only shrink</td><td>Every function needs a row the gate accepts, including shapes Glyph has no way to write</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first option leaves the problem where it was. The fast check exists so that an
+          answer arrives without a full build, and an answer that is wrong for a standard-library
+          call is worse than a slow one. The second fixes today's table and nothing more. The
+          rows and the runtime live in different files in different languages, and a person
+          editing one has no reason to open the other. We took the third, because it is the
+          only one where a looser row fails a build.
+        </p>
+
+        <h2 class="block-label">The sweep</h2>
+        <p>
+          0.1.280 compared every <code>std</code> function with its runtime declaration under
+          the pinned TypeScript, 6.0.3. 155 took an argument the checker did not hold to the
+          runtime's type. 55 of those were rows with a <code>?</code> at 71 positions, and 100
+          were functions with no row. None was stricter than the runtime. So the gap ran one
+          way: the fast check let through calls the runtime refuses, and it never refused a call
+          the runtime takes.
+        </p>
+        <p>
+          That was more than one release could carry, so 0.1.281 landed the gate first.
+          <code>check_stdlib_signatures.py</code> reads each runtime export's parameters with
+          the pinned TypeScript. It fails on a <code>std</code> function whose row has a
+          <code>?</code> where the runtime declares a type, or that has no row while the runtime
+          types a parameter, unless the allowlist names it. The allowlist started with the 155,
+          each with its positions and its batch. A test refuses an added entry, an added
+          position or a moved batch. The gate refuses an entry whose function now matches, so a
+          fix takes its entry off with it. A new <code>std</code> function needs a matching row
+          from the start. The rows it already accepted were held to the runtime in both
+          directions by an older check, and that check still runs.
+        </p>
+        <p>The list went down release by release:</p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Release</th><th>What was fixed</th><th>Left on the list</th></tr></thead>
+            <tbody>
+              <tr><td>0.1.280</td><td>The sweep, no fixes</td><td>155</td></tr>
+              <tr><td>0.1.281</td><td>The gate; <code>string</code>, <code>array</code>, <code>path</code>, <code>record</code>, <code>json</code>, <code>option</code>, <code>result</code></td><td>142</td></tr>
+              <tr><td>0.1.282</td><td><code>http</code>, <code>fetch</code>, <code>url</code>, <code>websocket</code>, <code>net</code>, <code>dns</code>, <code>tls</code></td><td>74</td></tr>
+              <tr><td>0.1.283</td><td><code>http.listen</code>'s handler; <code>bytes</code>, <code>crypto</code>, <code>encoding</code>, <code>intl</code>, <code>log</code>, <code>random</code>, <code>stream</code>, <code>taint</code>, <code>test</code></td><td>7</td></tr>
+              <tr><td>0.1.284</td><td>The five <code>std/task</code> joins</td><td>2</td></tr>
+              <tr><td>0.1.285</td><td><code>time.debounce</code>; <code>schema.schema</code> refused</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Every new row was checked against the runtime in both directions, and none came out
+          stricter than it. Two older gaps closed on the way. A <code>record.set</code> value
+          was not checked without <code>tsc</code> (G402), and it is now held to the map's value
+          type. <code>http.Request</code>, <code>websocket.Socket</code>,
+          <code>random.Rng</code> and <code>stream.Stream</code> became named types, so each is
+          refused against a <code>string</code> in both directions (G770). Here is
+          <code>join.glyph</code> on 0.1.285:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.285, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;string&gt;`, found `Array&lt;Note&gt;`
+   ╭─[ main:8:22 ]
+   │
+ 8 │   return string.join(records, ", ")
+   │                      ───┬───  
+   │                         ╰───── argument type mismatch: expected `Array&lt;string&gt;`, found `Array&lt;Note&gt;`
+   │ 
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>And the network call:</p>
+      </div>
+
+      <div class="code">
+        <span class="cap">fetch.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+import std/fetch
+
+pub async fn load(id: int) -&gt; void {
+  match await fetch.get(id) {
+    Ok(res) =&gt; print("ok"),
+    Err(e) =&gt; print(e.message),
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.285, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `string`, found `int`
+   ╭─[ main:6:25 ]
+   │
+ 6 │   match await fetch.get(id) {
+   │                         ─┬  
+   │                          ╰── argument type mismatch: expected `string`, found `int`
+   │ 
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">Shapes Glyph could not write</h2>
+        <p>
+          After 0.1.283, seven entries were left. Each needed a type Glyph has no way to spell.
+          We did not want to leave them on the list for good, and we did not want to make
+          Glyph's type language bigger to fit one function. Each got the narrowest fix the gate
+          could still check.
+        </p>
+        <p>
+          The first shape is a function that may be sync or async. The runtime's
+          <code>Handler</code> returns a <code>Result</code> or a promise of one, so it takes a
+          plain function and an <code>async fn</code> alike. A Glyph function type is one kind
+          or the other. Either kind as the row would refuse a handler the runtime accepts.
+          0.1.283 added an internal parameter form: one function type, accepted as a sync or an
+          <code>async</code> function with the same parameters and return. A program cannot
+          write it. A unit test and the gate's own test hold it to the positions that use it:
+          <code>http.listen</code>'s handler, and from 0.1.284 each element of the array the
+          five <code>std/task</code> joins take (<code>all</code>, <code>all_settled</code>,
+          <code>pool</code>, <code>pool_settled</code>, <code>race</code>). The gate compares
+          those positions with the runtime as returning <code>R | Promise&lt;R&gt;</code>. Both
+          of these pass on 0.1.279 and on 0.1.285, in both modes:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">handlers.glyph</span>
+<pre>module main
+
+import std/fetch
+import std/http
+
+fn plain(req: http.Request) -&gt; Result&lt;fetch.Response, string&gt; {
+  return Ok(http.text(200, http.path(req)))
+}
+
+async fn waited(req: http.Request) -&gt; Result&lt;fetch.Response, string&gt; {
+  return Ok(http.text(200, http.path(req)))
+}
+
+pub async fn main() -&gt; void {
+  match await http.listen("127.0.0.1", 8080, plain) {
+    Ok(server) =&gt; print("plain"),
+    Err(e) =&gt; print(e.message),
+  }
+  match await http.listen("127.0.0.1", 8081, waited) {
+    Ok(server) =&gt; print("waited"),
+    Err(e) =&gt; print(e.message),
+  }
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">joins.glyph</span>
+<pre>module main
+
+import std/task
+
+fn cached() -&gt; int {
+  return 1
+}
+
+async fn fresh() -&gt; int {
+  return 2
+}
+
+pub async fn main() -&gt; void {
+  let both: Array&lt;int&gt; = await task.all([cached, fresh])
+  print("${both.length}")
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          What changed is what gets refused. The number <code>5</code> as a handler is
+          now E0211 under <code>--no-tsc</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.285, glyph check --no-tsc listen.glyph (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `fn(http.Request) -&gt; Result&lt;fetch.Response, string&gt;`, found `int`
+   ╭─[ main:6:46 ]
+   │
+ 6 │   match await http.listen("127.0.0.1", 8080, 5) {
+   │                                              ┬  
+   │                                              ╰── argument type mismatch: expected `fn(http.Request) -&gt; Result&lt;fetch.Response, string&gt;`, found `int`
+   │ 
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The second is a function of any shape. The runtime declares
+          <code>debounce&lt;A extends ReadonlyArray&lt;unknown&gt;&gt;(delay: Duration, f:
+          (...args: A) =&gt; void): (...args: A) =&gt; void</code>. Glyph has no variadic
+          arguments. 0.1.285 gives it a row where the second argument takes any function, of
+          any arity and either kind. The result takes the same arguments and returns nothing,
+          which is what the runtime's debounced function does. Anything that is not a function
+          is E0211, "expected <code>a function</code>". The gate reads the row against the
+          runtime's variadic generic and fails a row that claims the result returns what
+          <code>f</code> returns. A debounced call with the wrong arguments:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">debounce.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+import std/time
+
+fn save(id: string, n: int) -&gt; void {
+  print("${id} ${n}")
+}
+
+pub fn main() -&gt; void {
+  let later = time.debounce(time.Duration.ms(50), save)
+  later(1, 1)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.285, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `string`, found `int`
+    ╭─[ main:11:9 ]
+    │
+ 11 │   later(1, 1)
+    │         ┬  
+    │         ╰── argument type mismatch: expected `string`, found `int`
+    │ 
+    │ Help: Pass a value of the expected type, or change the parameter's type.
+    │ 
+    │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          On 0.1.279 the same program passed <code>--no-tsc</code> with exit
+          0, and full <code>check</code> refused it with TS2345 at the
+          same <code>1</code>.
+        </p>
+        <p>
+          The third is a type predicate. <code>schema.schema</code> takes
+          <code>is_at: (value: unknown, depth: number) =&gt; value is T</code>. No Glyph
+          function is a type predicate, so <code>tsc</code> refused every call written in
+          Glyph:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">schema.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+import std/schema
+
+fn is_text(v: unknown, depth: number) -&gt; bool {
+  return true
+}
+
+pub fn main() -&gt; void {
+  let s = schema.schema("Text", is_text)
+  print(s.name)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.279, glyph check (exit 1)</span>
+<pre>[TS2345] Error: tsc: Argument of type '(v: unknown, depth: number) =&gt; boolean' is not assignable to parameter of type '(value: unknown, depth: number) =&gt; value is unknown'.
+    ╭─[ main:10:33 ]
+    │
+ 10 │   let s = schema.schema("Text", is_text)
+    │                                 ───┬───  
+    │                                    ╰───── Argument of type '(v: unknown, depth: number) =&gt; boolean' is not assignable to parameter of type '(value: unknown, depth: number) =&gt; value is unknown'.
+    │ 
+    │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+────╯
+  Signature '(v: unknown, depth: number): boolean' must be a type predicate.
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The emitter could have cast the argument to the predicate type, and every call would
+          have compiled. We turned that down. The cast tells <code>tsc</code> that the function
+          checks the type, and nothing checks that it does. A function that returns
+          <code>true</code> for every value would hand back a schema that accepts anything as a
+          <code>T</code>. So every call is now refused, with a pointer to <code>T.schema</code>,
+          the schema Glyph derives from a declared type:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.285, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: `schema.schema` needs a TypeScript type predicate, which Glyph cannot write; use `T.schema` (the schema derived from the type `T`)
+    ╭─[ main:10:11 ]
+    │
+ 10 │   let s = schema.schema("Text", is_text)
+    │           ───────────────┬──────────────  
+    │                          ╰──────────────── `schema.schema` needs a TypeScript type predicate, which Glyph cannot write; use `T.schema` (the schema derived from the type `T`)
+    │ 
+    │ Help: Declare the type and use its schema: `T.schema.parse(input)`, or `json.parse&lt;T&gt;(text)` for JSON text. Glyph derives the check from `T`.
+    │ 
+    │ Note: next: `glyph query exports --module std/schema --path src/main.glyph` lists what `std/schema` exports, with signatures
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+────╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>glyph query exports --module std/schema</code> gives the same reason in the
+          entry for <code>schema.schema</code>, and the stdlib reference lists it as unavailable
+          from Glyph. With that the allowlist is empty, and G895 is closed.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran each program above under the published 0.1.279 and the 0.1.285 build and
+          compared exit codes:
+        </p>
+      </div>
+
+      <div class="detail">
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.279 <code>--no-tsc</code> / full</th><th>0.1.285 <code>--no-tsc</code> / full</th></tr></thead>
+            <tbody>
+              <tr><td><code>join.glyph</code></td><td>0 / 1</td><td>1 / 1</td></tr>
+              <tr><td><code>fetch.glyph</code></td><td>0 / 1</td><td>1 / 1</td></tr>
+              <tr><td><code>listen.glyph</code></td><td>0 / 1</td><td>1 / 1</td></tr>
+              <tr><td><code>debounce.glyph</code></td><td>0 / 1</td><td>1 / 1</td></tr>
+              <tr><td><code>schema.glyph</code></td><td>0 / 1</td><td>1 / 1</td></tr>
+              <tr><td><code>handlers.glyph</code></td><td>0 / 0</td><td>0 / 0</td></tr>
+              <tr><td><code>joins.glyph</code></td><td>0 / 0</td><td>0 / 0</td></tr>
+              <tr><td><code>array.contains(ids, wanted)</code>, a <code>string</code> searched for in an <code>Array&lt;int&gt;</code></td><td>0 / 1</td><td>1 / 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Every refused program goes from 0/1 to 1/1. Only <code>--no-tsc</code> changes, and
+          each new refusal is one <code>tsc</code> already made. The two correct programs stay
+          0/0. Each release in the run was measured the same way against the one before it, and
+          its breaking changes were of this kind, calls <code>tsc</code> refuses, with one
+          exception. In 0.1.284 a join nothing awaits, <code>let pending =
+          task.all([cached])</code>, went from 0/0 to 1/1 with E0238. With no row, the checker
+          did not know <code>task.all</code> was async. With one, the join follows the rule
+          every async stdlib call already follows: a call nothing awaits is refused, since if it
+          fails nothing sees the error.
+        </p>
+        <p>
+          Each release also ran the 32 sample apps with their examples on and a 78-module
+          application with its 1,304 examples. No app was newly refused, in any of the six
+          releases. One app's emitted TypeScript changed by 13 bytes in 0.1.282, a cast to the
+          new row's <code>boolean</code>.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          Hover and <code>glyph_symbol</code> show only a stdlib function's type. Some facts
+          do not fit in the type: that <code>http.listen</code> takes an <code>async fn</code>
+          handler too, or that a debounced function runs at most once per wait. Those are in the
+          stdlib reference and <code>AGENTS.md</code>. Carrying each function's reference line
+          into hover and into a <code>glyph_symbol</code> field is filed for a later release.
+        </p>
+        <p>
+          The second item is in the messages. When a type parameter is not bound yet, a
+          diagnostic prints Glyph's undecided marker where the type would go:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">unbound.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+import std/task
+
+pub async fn main() -&gt; void {
+  let xs = await task.all([5])
+  print("${xs.length}")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.285, glyph check --no-tsc (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `fn() -&gt; ?`, found `int`
+   ╭─[ main:6:28 ]
+   │
+ 6 │   let xs = await task.all([5])
+   │                            ┬  
+   │                            ╰── argument type mismatch: expected `fn() -&gt; ?`, found `int`
+   │ 
+   │ Help: Pass a value of the expected type, or change the parameter's type.
+   │ 
+   │ Note: docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0211 (or run `glyph --explain E0211`)
+───╯
+
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The refusal is right, and the message should say <code>fn() -&gt; T</code>. Printing
+          the parameter's name in every message that would print <code>?</code> is filed for the
+          same release as the hover change.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The <a href="/releases/0.1.281/">0.1.281</a>, <a href="/releases/0.1.282/">0.1.282</a>,
+          <a href="/releases/0.1.283/">0.1.283</a>, <a href="/releases/0.1.284/">0.1.284</a> and
+          <a href="/releases/0.1.285/">0.1.285</a> release notes say what each release changed.
+          The 0.1.279 outputs above came from the published package,
+          <code>@glyphlang/glyph@0.1.279</code>, installed from npm. The 0.1.285 outputs came
+          from the release build of that version. Both ran with <code>tsc</code> 6.0.3 and
+          Node 22.
+        </p>
+      </div>

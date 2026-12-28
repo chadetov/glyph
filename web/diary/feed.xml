@@ -8,6 +8,14 @@
   <updated>2026-12-28T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Checking standard-library calls against the runtime's types</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/standard-library-calls-checked-against-the-runtime/" />
+    <id>https://glyphlang.io/diary/standard-library-calls-checked-against-the-runtime/</id>
+    <published>2026-12-28T00:00:00Z</published>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Glyph's fast check passed string.join(records, ", ") and only tsc refused it. How every stdlib signature came to match the runtime's TypeScript declarations. Covers 0.1.280, 0.1.281, 0.1.282, 0.1.283, 0.1.284 and 0.1.285.</summary>
+  </entry>
+  <entry>
     <title>Why a tagged union has no members in Glyph</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/a-tagged-union-has-no-members/" />
     <id>https://glyphlang.io/diary/a-tagged-union-has-no-members/</id>

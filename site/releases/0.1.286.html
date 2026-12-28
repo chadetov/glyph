@@ -1,0 +1,60 @@
+---
+version: 0.1.286
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: A string key a record does not declare, and an array pattern over a record, are caught without tsc
+title: Catching a string key typo on a record before tsc does
+description: Glyph 0.1.286 refuses a string-literal index read of a field a record does not declare, and an array pattern over a value that is not an array.
+related: /releases/0.1.285/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This is a small release that closes two gaps in that checker.</p>
+            <p>A field read written with a string key used to get past the checker, even when the record has no such field. Now it is refused the same way the dot form is:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+type Rec = { name: string, n: number }
+
+pub fn main() -&gt; void {
+  let r: Rec = { name: "a", n: 1, }
+  let name = r["nmae"]
+  print("${name}")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0210] Error: typecheck: type `Rec` has no field `nmae`; did you mean `name`?
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The error points at the key and carries the record's field list, as <code>r.nmae</code> does. A string key read off a tagged union is refused too, because a union has no members. Its variants are read with <code>match</code>.</p>
+            <p>The second gap was a <code>match</code> arm with an array pattern over a value that is not an array:</p>
+<pre data-check="expect-error E0274"><code>module main
+
+type Rec = { name: string, n: number }
+
+fn size(r: Rec) -&gt; number {
+  return match r {
+    [] =&gt; 0,
+    else =&gt; 1,
+  }
+}
+
+pub fn main() -&gt; void {
+  let r: Rec = { name: "a", n: 1, }
+  print("${size(r)}")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0274] Error: typecheck: the arm `[]` can never match a value of type `Rec`, which is not an array
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The same arm is refused over a <code>number</code>, a <code>bool</code>, a tagged union, an <code>Option</code>, a <code>Result</code> and an interface, and inside a variant's payload or a record field.</p>
+
+<h2 id="why">Why</h2>
+            <p>The editor, the agent tools and <code>--no-tsc</code> answer without <code>tsc</code>. Both programs above passed there and failed only at a full build. In TypeScript, <code>r["nmae"]</code> on a type with no index signature is TS7053, and an array arm compiles to a <code>.length</code> read that a record does not have, which is TS2339. A typo in a string key is as easy to make as a typo after a dot, so it should get the same answer at the same time.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G889: the string key is read through the same lookup the dot form uses, so every record the dot form judges is judged here too. That covers records declared in another module, interfaces, a second name for a record, and a type parameter bounded by a record. The error is E0210, the code the dot form already uses, so one mistake has one code whichever way it is written. On a tagged union every string key is refused, as every dot member is under G731. A <code>Record&lt;K, V&gt;</code> map keeps its own rule, and so does a key that is a variable rather than a written literal.</p>
+            <p>G894: an array arm is refused only where <code>tsc</code> refuses the <code>.length</code> read it compiles to. A <code>string</code>, a record with a <code>length</code> field, a function and a map all have a <code>.length</code> that <code>tsc</code> reads, so an array arm over them is left alone. The error is E0274, the code for an arm that can never match its scrutinee. E0274 now carries the kind of arm it refuses, so an array arm gets its own help line instead of the literal arm's.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see a new E0210 at a string key, or a new E0274 at an array arm, full <code>glyph check</code> already refused that line through <code>tsc</code>. You now see it in the editor and from the agent tools as you type. Fix the key or read the field with a dot. For an array arm, match the value's own shape, or match the array the value holds.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.285 and this build on the smallest program for each shape and compared exit codes. A string key a record does not declare, a string key on a tagged union and an array arm over a record each go from 0 to 1 under <code>--no-tsc</code>. Full <code>check</code> exits 1 on all three under both versions, because <code>tsc</code> already refused them.</p>
+            <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

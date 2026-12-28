@@ -8,6 +8,13 @@
   <updated>2026-12-28T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.286 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.286/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.286</id>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Glyph 0.1.286 refuses a string-literal index read of a field a record does not declare, and an array pattern over a value that is not an array.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.285 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.285/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.285</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.257</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <summary>Glyph 0.1.257 gives a generic call written inside an array, record or Option argument the same context TypeScript gives it, fixing false errors.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.256 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.256/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.256</id>
-    <updated>2026-12-25T00:00:00Z</updated>
-    <summary>Glyph 0.1.256 refuses a tagged union where a record type is declared unless every variant fits it, as TypeScript does, before tsc runs.</summary>
   </entry>
 </feed>

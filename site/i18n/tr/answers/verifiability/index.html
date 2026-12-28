@@ -1,7 +1,7 @@
 ---
 title: Bir ajanın kodumu sessizce bozmasını ne engelliyor? · Glyph
 description: TypeScript'te derlenip sonra bozulan değişiklikler, örneğin eksik bir durum, ele alınmamış bir hata ya da adı değiştirilmiş bir alan, Glyph'te ajanın düzeltmek zorunda olduğu derleme hatalarıdır.
-source_hash: 212244833603f42a
+source_hash: 34d5349e0c9238dc
 next: /answers/diff-stability/ | Sonraki &rarr; | Ajan düzenlemeleri temiz mi kalacak, yoksa tüm dosyamı yeniden mi biçimlendirecek?
 ---
       <p class="q-eyebrow">01 &middot; Temel vaat</p>
@@ -152,13 +152,16 @@ fn label(s: Status) -&gt; string {
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 yinelenen case etiketi</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 yinelenen case etiketi</span><span class="chip code">E0275 hiç çalışmayan bir kol</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint">0.1.93 öncesindeki ölü arm ve E0305 koruması</span></summary><div class="body">
         <p>
           <code>Err(e)</code>'nin yanındaki <code>Err(Blank)</code>, "boş bir satırı yok say, diğer her parse hatasını yazdır" diye okunur ve 0.1.93'e kadar dıştaki tag üzerinde iki <code>case "Err":</code> etiketine derleniyordu; bunlardan ilki payload'ın tamamını <code>Blank</code> adıyla bağlıyordu. Her hata ilk arm'a gidiyor, ikincisi ölü kod oluyordu ve bunu söyleyen hiçbir şey yoktu: Glyph hiçbir diagnostic bildirmiyordu ve <code>tsc --strict</code> yinelenen bir case etiketini kabul ediyor. Arm artık dıştaki variant ne olursa olsun payload'ın kendi tag'ine göre dallanıyor ve derleyici ismi typechecker'ın okuduğu gibi okuyor: karar payload union'ının kendi variant listesine aittir; yalnızca o listeye ulaşılamadığında ismin biçimi karar verir. Aynı dosyada tanımlanmış bir union için büyük/küçük harf artık önemli değil. Başka bir modülden import edilen bir union için variant listesine bugün ulaşılamıyor; bu yüzden büyük harfle başlayan bir variant dallanır, küçük harfle başlayan ise build'i durdurur.
         </p>
         <p>
           Durdurur, çünkü switch artık korunuyor. Aynı <code>case</code> etiketini yazacak iki arm <code>E0305</code>'tir. Aynı tag'e iki kez uzanan bir dönüştürme artık build'i başarısız kılar.
+        </p>
+        <p>
+          0.1.280'den beri denetleyici ölü bir kolu kendisi gösteriyor. Yukarıdaki kollar bir kolun eşleştiği her değeri, hangi derinlikte olursa olsun, zaten alıyorsa, o kol <code>E0275</code> alır. Bu, kolu ve değerlerini alan kolu adlandıran bir uyarıdır: <code>Some(m)</code> sonrasında <code>Some("x")</code>, ya da her varyant için bir koldan sonra bir <code>else</code>.
         </p>
       </div></details>
 

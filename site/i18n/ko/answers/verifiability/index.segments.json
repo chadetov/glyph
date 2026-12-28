@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "ko",
-  "source_hash": "212244833603f42a",
+  "source_hash": "34d5349e0c9238dc",
   "segments": [
     {
       "id": "title",
@@ -317,6 +317,12 @@
       "tr": "E0305 중복된 case 레이블"
     },
     {
+      "id": "h-80709045",
+      "kind": "html",
+      "en": "E0275 an arm that can never run",
+      "tr": "E0275 절대 실행되지 않는 arm"
+    },
+    {
       "id": "h-a9f4ca6a",
       "kind": "html",
       "en": "History <span class=\"hint\">the dead arm before 0.1.93, and the E0305 guard</span>",
@@ -333,6 +339,12 @@
       "kind": "html",
       "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
       "tr": "빌드가 멈추는 것은 이제 switch가 보호되기 때문입니다. 같은 <code>case</code> 레이블을 쓰게 되는 두 arm은 <code>E0305</code>입니다. 같은 태그를 두 번 사용하는 변환은 이제 빌드를 실패시킵니다."
+    },
+    {
+      "id": "h-c7c5b9d9",
+      "kind": "html",
+      "en": "Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets <code>E0275</code>, a warning that names it and the arm that takes its values: <code>Some(\"x\")</code> after <code>Some(m)</code>, or an <code>else</code> after an arm for every variant.",
+      "tr": "0.1.280부터 검사기가 죽은 arm을 직접 짚어 줍니다. 위의 arm들이 어떤 arm이 받는 모든 값을 어느 깊이에서든 이미 받으면, 그 arm에는 <code>E0275</code>가 붙습니다. 이것은 경고이며, 그 arm과 그 값을 받는 arm을 함께 알려 줍니다: <code>Some(m)</code> 뒤의 <code>Some(\"x\")</code>, 또는 모든 변형마다 arm이 있은 뒤의 <code>else</code>입니다."
     },
     {
       "id": "h-fe3ffd05",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "ru",
-  "source_hash": "212244833603f42a",
+  "source_hash": "34d5349e0c9238dc",
   "segments": [
     {
       "id": "title",
@@ -317,6 +317,12 @@
       "tr": "E0305 повторяющаяся метка case"
     },
     {
+      "id": "h-80709045",
+      "kind": "html",
+      "en": "E0275 an arm that can never run",
+      "tr": "E0275 ветка, которая никогда не выполняется"
+    },
+    {
       "id": "h-a9f4ca6a",
       "kind": "html",
       "en": "History <span class=\"hint\">the dead arm before 0.1.93, and the E0305 guard</span>",
@@ -333,6 +339,12 @@
       "kind": "html",
       "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
       "tr": "Она останавливается потому, что switch теперь защищён. Две ветки, которые записали бы одну и ту же метку <code>case</code>, дают <code>E0305</code>. Преобразование, которое дважды обращается к одному тегу, теперь роняет сборку."
+    },
+    {
+      "id": "h-c7c5b9d9",
+      "kind": "html",
+      "en": "Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets <code>E0275</code>, a warning that names it and the arm that takes its values: <code>Some(\"x\")</code> after <code>Some(m)</code>, or an <code>else</code> after an arm for every variant.",
+      "tr": "С версии 0.1.280 проверка сама указывает на мёртвую ветку. Когда ветки выше забирают каждое значение, которое принимает ветка, на любой глубине, она получает <code>E0275</code>, предупреждение, которое называет её и ветку, забирающую её значения: <code>Some(\"x\")</code> после <code>Some(m)</code> или <code>else</code> после ветки для каждого варианта."
     },
     {
       "id": "h-fe3ffd05",

@@ -1,7 +1,7 @@
 ---
 title: 什么能防止智能体悄悄改坏我的代码？ · Glyph
 description: 在 TypeScript 中能编译通过随后出错的改动，比如漏掉的分支、未处理的错误或被改名的字段，在 Glyph 中都是智能体必须修复的编译错误。
-source_hash: 212244833603f42a
+source_hash: 34d5349e0c9238dc
 next: /answers/diff-stability/ | 下一篇 &rarr; | 智能体的编辑会保持干净，还是会把整个文件重新格式化？
 ---
       <p class="q-eyebrow">01 &middot; 核心承诺</p>
@@ -152,13 +152,16 @@ fn label(s: Status) -&gt; string {
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 重复的 case 标签</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 重复的 case 标签</span><span class="chip code">E0275 永远不会运行的分支</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint">0.1.93 之前的死分支，以及 E0305 防护</span></summary><div class="body">
         <p>
           <code>Err(Blank)</code> 写在 <code>Err(e)</code> 旁边，读起来是&ldquo;忽略空行，打印其他所有解析错误&rdquo;。直到 0.1.93，它会被编译成外层标签上的两个 <code>case "Err":</code> 标签，第一个把整个负载绑定到名字 <code>Blank</code> 上。所有错误都走第一个分支，第二个成了死代码，而且没有任何提示：Glyph 不报任何诊断，<code>tsc --strict</code> 也接受重复的 case 标签。现在无论外层变体是什么，分支都按负载自身的标签分派，编译器理解这个名字的方式也与类型检查器相同：由负载联合类型自己的变体列表决定，只有拿不到这个列表时才由名字的形式决定。对同一文件中声明的联合类型，大小写已经无关紧要。对从其他模块导入的联合类型，目前拿不到变体列表，所以首字母大写的变体会分派，小写的则让构建停止。
         </p>
         <p>
           构建之所以停止，是因为 switch 现在有了防护。两个会写出相同 <code>case</code> 标签的分支是 <code>E0305</code>。两次用到同一标签的代码降级现在会让构建失败。
+        </p>
+        <p>
+          从 0.1.280 起，检查器会自己指出死分支。当上面的分支已经取走某个分支匹配的每个值时，无论在哪一层，这个分支都会得到 <code>E0275</code>。这是一个警告，会说出这个分支和取走它的值的那个分支：<code>Some(m)</code> 之后的 <code>Some("x")</code>，或者在每个变体都有分支之后的 <code>else</code>。
         </p>
       </div></details>
 

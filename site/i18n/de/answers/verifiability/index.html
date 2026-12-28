@@ -1,7 +1,7 @@
 ---
 title: Was hindert einen Agenten daran, meinen Code unbemerkt kaputtzumachen? · Glyph
 description: Änderungen, die in TypeScript kompilieren und dann kaputtgehen, wie ein fehlender Fall, ein unbehandelter Fehler oder ein umbenanntes Feld, sind in Glyph Compile-Fehler, die der Agent beheben muss.
-source_hash: 212244833603f42a
+source_hash: 34d5349e0c9238dc
 next: /answers/diff-stability/ | Weiter &rarr; | Bleiben Änderungen von Agenten sauber, oder formatieren sie meine ganze Datei um?
 ---
       <p class="q-eyebrow">01 &middot; Das Kernversprechen</p>
@@ -152,13 +152,16 @@ fn label(s: Status) -&gt; string {
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 doppeltes case-Label</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 doppeltes case-Label</span><span class="chip code">E0275 ein Arm, der nie ausgeführt wird</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">der tote Arm vor 0.1.93 und der E0305-Schutz</span></summary><div class="body">
         <p>
           <code>Err(Blank)</code> neben <code>Err(e)</code> liest sich als "eine leere Zeile ignorieren, jeden anderen Parse-Fehler ausgeben", und bis 0.1.93 wurde es zu zwei <code>case "Err":</code>-Labels auf dem äußeren Tag kompiliert, deren erstes den ganzen Payload unter dem Namen <code>Blank</code> band. Jeder Fehler nahm den ersten Arm, der zweite war toter Code, und nichts sagte das: Glyph meldete keine Diagnosen, und <code>tsc --strict</code> akzeptiert ein doppeltes case-Label. Der Arm verzweigt jetzt über den eigenen Tag des Payloads, egal welche äußere Variante es ist, und der Compiler liest den Namen so, wie es der Typchecker tut: Die eigene Variantenliste der Payload-Union entscheidet, und nur wenn diese Liste nicht erreichbar ist, entscheidet die Form des Namens. Bei einer Union, die in derselben Datei deklariert ist, spielt die Großschreibung keine Rolle mehr. Bei einer aus einem anderen Modul importierten ist die Variantenliste heute nicht erreichbar, also verzweigt eine großgeschriebene Variante, und eine kleingeschriebene stoppt den Build.
         </p>
         <p>
           Er stoppt, weil der switch jetzt geschützt ist. Zwei Arme, die dasselbe <code>case</code>-Label schreiben würden, sind <code>E0305</code>. Eine Übersetzung, die zweimal zum selben Tag greift, lässt jetzt den Build scheitern.
+        </p>
+        <p>
+          Seit 0.1.280 benennt der Checker einen toten Arm selbst. Wenn die Arme darüber jeden Wert nehmen, den ein Arm trifft, in jeder Tiefe, bekommt er <code>E0275</code>, eine Warnung, die ihn und den Arm nennt, der seine Werte nimmt: <code>Some("x")</code> nach <code>Some(m)</code>, oder ein <code>else</code> nach einem Arm für jede Variante.
         </p>
       </div></details>
 

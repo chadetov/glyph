@@ -8,6 +8,13 @@
   <updated>2026-12-29T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.288 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.288/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.288</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Glyph 0.1.288 types r["name"] as the field, refuses a string key on a record or a string, and refuses an array arm over a string.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.287 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.287/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.287</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.259</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <summary>Glyph 0.1.259 ends key errors with the exact query that lists every other affected site, and adds glyph_map, a one-call map of a project's modules.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.258</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.258/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.258</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <summary>Glyph 0.1.258 makes glyph llms print an 11 KB core guide for coding agents instead of the 182 KB reference, which moves into topics fetched on demand.</summary>
   </entry>
 </feed>

@@ -1,0 +1,76 @@
+---
+version: 0.1.288
+month: 2026-12
+date: 2026-12-29
+tags: breaking
+headline: An index on a record has the field's type, and a string key is caught without tsc
+title: TS7053 on a record index, caught before tsc runs
+description: Glyph 0.1.288 types r[&quot;name&quot;] as the field, refuses a string key on a record or a string, and refuses an array arm over a string.
+related: /releases/0.1.287/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release teaches that checker to read an index on a value whose type it knows.</p>
+            <p>A field read with brackets used to have no type, so a mistake downstream of it passed the checker:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type User = { name: string, visits: number }
+
+fn visits(u: User) -&gt; number {
+  return u["name"]
+}
+
+pub fn main() -&gt; void {
+  let u: User = { name: "ada", visits: 3, }
+  print("${visits(u)}")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0204] Error: typecheck: type mismatch: expected `number`, found `string`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p><code>u["name"]</code> now has the type of the field <code>name</code>, read or written. A key typed as a union of string literals has to name fields, and the read has their joined type. A key typed <code>string</code> on a record is refused, since a record has no string index:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+type User = { name: string, visits: number }
+
+fn read(u: User, key: string) -&gt; string {
+  return "${u[key]}"
+}
+
+pub fn main() -&gt; void {
+  let u: User = { name: "ada", visits: 3, }
+  print(read(u, "name"))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0210] Error: typecheck: type `User` cannot be indexed by a `string`: a record has no string index; read a field, or use a `Record` map
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>On a <code>string</code>, <code>s["length"]</code> is a number and any other name or a <code>string</code> key is refused. On an array, <code>xs["length"]</code> is a number too; it used to be read as the element, which refused a correct program. Any key on <code>Option</code>, <code>Result</code> or a tagged union is refused, written or read.</p>
+            <p>Two pattern rules come with it. An array arm over a <code>string</code>, or over a record with a <code>length</code> field, is E0274:</p>
+<pre data-check="expect-error E0274"><code>module main
+
+fn blank(s: string) -&gt; bool {
+  return match s {
+    [] =&gt; true,
+    else =&gt; false,
+  }
+}
+
+pub fn main() -&gt; void {
+  let none = ""
+  print("${blank(none)}")
+}</code></pre>
+            <p>An array arm, or an object arm that tests a field, over a type parameter with no bound is E0210, as a variant arm there has been since 0.1.287.</p>
+
+<h2 id="why">Why</h2>
+            <p>The editor, the agent tools and <code>--no-tsc</code> answer without <code>tsc</code>. Each refused program above, except the array arm over a string, failed only at a full build, with TS2322, TS7053, TS7015 or TS2339. A field read with brackets is the same read as one with a dot, so it should get the same type and the same checks.</p>
+            <p>The array arm over a string passed every check. The emitted test reads <code>.length</code>, which TypeScript allows on a string, so the empty string matched <code>[]</code> at run time and printed <code>true</code>.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G899: an index on a receiver whose type is decided is judged by the members that receiver has, which is the rule the dot form follows (D77, D79). A key the checker cannot name, a number key on a record, and a field declared optional on a read stay undecided. A <code>Record</code> map keeps its own key rule. Keys on <code>Option</code>, <code>Result</code> and tagged unions are refused under G731, since a tagged union has no members, although <code>tsc</code> accepts <code>o["tag"]</code>.</p>
+            <p>G900: a string and a record with a <code>length</code> field are not arrays in Glyph's types, so an array arm over one can never match. Glyph alone refuses it. None of the 32 sample apps or the 78-module application used such an arm.</p>
+            <p>G893 closes: an array pattern and an object pattern that tests a field over a parameter with no members get the variant arm's E0210, one error per match (D58). An object pattern that only binds keeps E0305. A JSX <code>&lt;case&gt;</code> already ran the same arm checks as <code>match</code>; we probed both forms side by side and they agree.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If a new E0210 or E0204 appears at an index, read the field by name, match on the key, or use a <code>Record&lt;string, V&gt;</code> map for keys you do not know ahead. A new E0274 on an array arm over a string means the arm was never testing what it looked like; split the string first with <code>string.split</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.287 and this build on the smallest program for each shape and compared exit codes. Most new refusals were already full <code>check</code> errors: a field read by index meeting the wrong type, a wrong value written to a field by index, an unknown key written to a record, a union key with a member that is not a field, a <code>string</code> key on a record or a string, and an array or object arm over a parameter with no bound. Each goes from 0 to 1 under <code>--no-tsc</code>. Three shapes are refused by Glyph alone and go from 0 to 1 in both modes: <code>o["tag"]</code> on an <code>Option</code>, and an array arm over a string or over a record with a <code>length</code> field. One program goes the other way: <code>xs["length"]</code> returned as a number now passes.</p>
+            <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

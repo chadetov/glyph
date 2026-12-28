@@ -416,7 +416,7 @@
 <span class="e">[E0211]</span> <span class="e">Error:</span> typecheck: argument type mismatch: expected <span class="q">`Array&lt;int&gt;`</span>, found <span class="q">`fn() -&gt; int`</span>
 glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</code></pre>
             <p>The same goes for a function where a record or a tagged union is declared, and the other way round: an array, a record or a tagged union where a function type is declared.</p>
-            <p><code>time.debounce</code> now has a type. It takes any function and gives back a function of exactly that type, so the debounced call is checked against the wrapped function's own parameters:</p>
+            <p><code>time.debounce</code> now has a type. It takes any function and gives back a function with the same parameters that returns nothing, so the debounced call is checked against the wrapped function's own parameters:</p>
 <pre data-check="ok"><code><span class="k">module</span> main
 
 <span class="k">import</span> std/time
@@ -429,6 +429,20 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</code></pre>
   <span class="k">let</span> later = time.debounce(time.<span class="t">Duration</span>.ms(<span class="n">50</span>), save)
   later(<span class="s">"draft"</span>, <span class="n">1</span>)
 }</code></pre>
+            <p>The debounced call runs <code>save</code> later, so it has no value to give back. Reading one is refused:</p>
+<pre data-check="expect-error E0204"><code><span class="k">module</span> main
+
+<span class="k">import</span> std/time
+
+<span class="k">fn</span> five() <span class="op">-&gt;</span> <span class="t">int</span> {
+  <span class="k">return</span> <span class="n">5</span>
+}
+
+<span class="k">pub</span> <span class="k">fn</span> main() <span class="op">-&gt;</span> <span class="k">void</span> {
+  <span class="k">let</span> later = time.debounce(time.<span class="t">Duration</span>.ms(<span class="n">10</span>), five)
+  <span class="k">let</span> x: <span class="t">int</span> = later()
+  print(<span class="s">"</span><span class="ip">${</span>x<span class="ip">}</span><span class="s">"</span>)
+}</code></pre>
             <p>Every call to <code>schema.schema</code> is now refused, with a pointer to <code>T.schema</code>. That function needs a TypeScript type predicate, and no Glyph function is one, so <code>tsc</code> already refused every call written in Glyph.</p>
             <p>With this release every standard-library signature matches its runtime declaration or is refused outright. A CI gate compares each one with the runtime under the pinned TypeScript and keeps it that way.</p>
 
@@ -438,14 +452,14 @@ glyph check: 1 <span class="e">error</span>(s) across 1 module(s)</code></pre>
 
 <h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
             <p>G898: the rule sits in the general type comparison, so every place that compares types reads it, the agent tools included. A function has the members TypeScript's <code>Function</code> gives it, such as <code>length</code> and <code>name</code>. A record type that only asks for those, like <code>{ length: number }</code>, is left to <code>tsc</code>, the same way an array against that record is left (G866). The member list is read from the pinned TypeScript and checked in CI.</p>
-            <p>The runtime declares <code>time.debounce</code> over the wrapped function's argument list, which Glyph has no way to write. We gave it an internal form instead: a type parameter that takes only a function. A test limits the form to this one function, and the CI gate compares it with the runtime's declaration. A value that is not a function is E0211.</p>
+            <p>The runtime declares <code>time.debounce</code> over the wrapped function's argument list, which Glyph has no way to write. We gave it an internal form instead: a type parameter that takes only a function, and a result with that function's parameters and a <code>void</code> return. The stdlib reference writes it as <code>-&gt; F with return void</code>. A test limits the form to this one function, and the CI gate compares it with the runtime's declaration, return included. A value that is not a function is E0211.</p>
             <p>For <code>schema.schema</code> we chose to refuse every call. Accepting it without <code>tsc</code> would pass code that full <code>check</code> always refuses. Writing the predicate as a cast would make the check something Glyph trusts instead of something it proves. <code>T.schema</code> is the schema derived from a declared type, and Glyph checks it. G895 closes with this.</p>
 
 <h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
             <p>If you see a new E0211 or E0204 that names a function type, full <code>glyph check</code> already refused that line through <code>tsc</code>. You now see it in the editor and from the agent tools too. If you called <code>time.debounce</code>, the result is now typed, so a call with the wrong arguments is caught before the build. If you called <code>schema.schema</code>, declare the type and use <code>T.schema.parse(input)</code>, or <code>json.parse&lt;T&gt;(text)</code> for JSON text.</p>
 
 <h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
-            <p>This release is breaking. We ran the published 0.1.284 and this build on the smallest program for each changed shape and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Each new refusal goes from 0/1 to 1/1, because <code>tsc</code> already refused it: a function into an array, a record, a declared record, a tagged union and an <code>Option</code>; an array, a record and a tagged union into a function type; <code>time.debounce</code> given a number; a debounced function called with the wrong arguments; and a <code>schema.schema</code> call. A correct <code>time.debounce</code> call stays 0/0.</p>
+            <p>This release is breaking. We ran the published 0.1.284 and this build on the smallest program for each changed shape and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Each new refusal goes from 0/1 to 1/1, because <code>tsc</code> already refused it: a function into an array, a record, a declared record, a tagged union and an <code>Option</code>; an array, a record and a tagged union into a function type; <code>time.debounce</code> given a number; a debounced function called with the wrong arguments; a value read from a debounced call; and a <code>schema.schema</code> call. A correct <code>time.debounce</code> call stays 0/0.</p>
             <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>
       </div>
       <section class="rel-try">

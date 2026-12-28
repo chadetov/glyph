@@ -82,7 +82,6 @@ LOOSE: dict[tuple[str, str], Loose] = {
     ("std/encoding", "base64url_encode"): Loose(None, "c", 'no row; the runtime declares `text: string`'),
     ("std/encoding", "hex_decode"): Loose(None, "c", 'no row; the runtime declares `encoded: string`'),
     ("std/encoding", "hex_encode"): Loose(None, "c", 'no row; the runtime declares `text: string`'),
-    ("std/http", "listen"): Loose((3,), "b", 'parameter 3 is `?` where the runtime declares `Handler`, a function returning a `Result` or a promise of one, which no Glyph function type spells'),
     ("std/intl", "best_locale"): Loose(None, "c", 'no row; the runtime declares `requested: string[]`'),
     ("std/intl", "compare"): Loose(None, "c", 'no row; the runtime declares `locale: string, a: string, b: string`'),
     ("std/intl", "format_currency"): Loose(None, "c", 'no row; the runtime declares `locale: string, value: number, currency: string`'),
@@ -125,4 +124,17 @@ WITHHELD: dict[tuple[str, str], str] = {
     # The parameter is a read that may be absent, `T | undefined` in the
     # runtime, which no Glyph type spells (D102). Any other argument is E0267.
     ("std/option", "from_optional"): "E0267",
+}
+
+
+# The positions whose row takes "a function of either kind": one function
+# type, accepted as a sync or an `async` function with the same parameters
+# and return (`EITHER_KIND_PARAMS` in `glyph-typechecker/src/stdlib.rs`). The
+# runtime declares each as a function returning `R | Promise<R>`. The row
+# writes the sync form, and the gate compares the position with the runtime
+# as returning `R | Promise<R>`, so it counts as matching. The gate holds this
+# list to the checker's, and `test_stdlib_loose.py` to `http.listen`'s
+# handler. Positions are 1-based, as in LOOSE.
+EITHER_KIND: dict[tuple[str, str], tuple[int, ...]] = {
+    ("std/http", "listen"): (3,),
 }

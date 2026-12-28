@@ -530,11 +530,21 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // `ServerError` exists to avoid.
         // Node's HTTP server is a TCP server, so this hands back the same
         // `net.Server` and is stopped by the same `net.stop`. The handler
-        // stays `unknown`: the runtime's `Handler` returns a `Result` or a
-        // promise of one, so it takes a sync and an async function alike,
-        // and a Glyph function type is one kind or the other (G895).
+        // is the runtime's `Handler`, which returns a `Result` or a promise
+        // of one, so it takes a sync and an async function alike. The row
+        // writes the sync form, and `EITHER_KIND_PARAMS` lets the call take
+        // the async one too (G895).
         ("std/http", "listen") => (
-            vec![string(), number(), Ty::Unknown],
+            vec![
+                string(),
+                number(),
+                Ty::Fn {
+                    params: vec![required(stdlib_named("http", "Request"))],
+                    return_ty: Arc::new(result_ty(prelude, stdlib_named("fetch", "Response"), string())?),
+                    is_async: false,
+                    type_params: None,
+                },
+            ],
             stdlib_named("net", "Server"),
             stdlib_named("net", "ServerError"),
             true,
@@ -888,6 +898,31 @@ pub(crate) fn task_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
         is_async: false,
         type_params: None,
     })
+}
+
+/// The stdlib parameters that take "a function of either kind": one
+/// function type, accepted as a sync function or as an `async` one with the
+/// same parameters and return. Each entry is `(module, export, 0-based
+/// position)`, and the row writes the sync form there.
+///
+/// The runtime declares such a parameter as a function returning `R |
+/// Promise<R>`, which no Glyph function type spells: a Glyph function is one
+/// kind or the other. The form exists only in these rows; a program cannot
+/// write it. At a call the argument's own kind decides which form it is held
+/// to: a lambda by how it is written, any other function value by its type.
+/// Anything else is held to the sync form, so a non-function, a wrong
+/// parameter and a wrong return are E0211 naming it.
+///
+/// The list is held by test to `http.listen`'s handler (G895), and
+/// `scripts/check_stdlib_signatures.py` reads it to compare that position
+/// with the runtime's `Handler`.
+pub(crate) const EITHER_KIND_PARAMS: &[(&str, &str, usize)] = &[("std/http", "listen", 2)];
+
+/// Whether parameter `index` of `module_key::field` takes a function of
+/// either kind (`EITHER_KIND_PARAMS`).
+pub(crate) fn either_kind_param(module_key: &str, field: &str, index: usize) -> bool {
+    let module_key = crate::ty::stdlib_function_module(module_key, field);
+    EITHER_KIND_PARAMS.iter().any(|(m, f, i)| *m == module_key && *f == field && *i == index)
 }
 
 /// A sync `fn(...) -> void`: a callback its caller starts and never waits
@@ -2379,6 +2414,19 @@ fn optional(ty: Ty) -> FnParam {
 mod tests {
     use super::*;
     use crate::ty::ty_display;
+
+    /// "A function of either kind" is a form for `http.listen`'s handler and
+    /// nothing else (G895, record 389). A new position needs its own ruling;
+    /// this test is what keeps the list from growing without one.
+    #[test]
+    fn either_kind_params_are_only_http_listens_handler() {
+        assert_eq!(EITHER_KIND_PARAMS, &[("std/http", "listen", 2)]);
+        let prelude = glyph_resolver::build_prelude();
+        let Some(Ty::Fn { params, .. }) = fn_ty(&prelude, "std/http", "listen") else {
+            panic!("no row for http.listen");
+        };
+        assert_eq!(ty_display(&params[2].ty), "fn(http.Request) -> Result<fetch.Response, string>");
+    }
 
     /// The prelude rows against the file `tsc` checks the same calls with.
     /// Each row is the declaration line it models, written out in TypeScript,

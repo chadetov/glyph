@@ -496,9 +496,10 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // G895's network batch moves 32 partial rows to modeled and gives
         // 30 unmodeled exports their rows in `std/http`, `std/net`,
         // `std/url` and `std/websocket`. `http.json`'s is partial, since its
-        // body is `unknown`, as the `post`, `put` and `patch` bodies stay;
-        // `http.listen` keeps its handler `?`.
-        (230, 21, 120),
+        // body is `unknown`, as the `post`, `put` and `patch` bodies stay.
+        // `http.listen`'s handler, a function of either kind (record 389),
+        // moves its row to modeled.
+        (231, 20, 120),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

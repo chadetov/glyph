@@ -10,7 +10,9 @@ taken away from a function that had one, and an entry moved to another batch.
 Taking an entry out, or naming fewer positions, always passes. The list of
 functions the checker types by a rule of its own instead of a row,
 `stdlib_loose.WITHHELD`, is held the same way: it may name only the one
-function it was written with.
+function it was written with. So is the list of positions that take a
+function of either kind, `stdlib_loose.EITHER_KIND`: only `http.listen`'s
+handler.
 
     python3 scripts/test_stdlib_loose.py
 """
@@ -205,6 +207,21 @@ def problems(loose: dict) -> list[str]:
 # The functions `stdlib_loose.WITHHELD` may name. Never add to this set.
 WITHHELD_LANDED = {("std/option", "from_optional")}
 
+# The positions `stdlib_loose.EITHER_KIND` may name: `http.listen`'s handler
+# and nothing else. Never add to this table.
+EITHER_KIND_LANDED = {("std/http", "listen"): (3,)}
+
+
+def either_kind_problems(either: dict) -> list[str]:
+    out = []
+    for key, positions in sorted(either.items()):
+        allowed = EITHER_KIND_LANDED.get(key, ())
+        extra = sorted(set(positions) - set(allowed))
+        if extra:
+            out.append(f"{key[0]}::{key[1]} takes a function of either kind at {extra}; "
+                       "the form is limited to http.listen's handler")
+    return out
+
 
 def main() -> int:
     if len(LANDED) != 155:
@@ -213,6 +230,15 @@ def main() -> int:
     found = problems(stdlib_loose.LOOSE)
     for key in sorted(set(stdlib_loose.WITHHELD) - WITHHELD_LANDED):
         found.append(f"{key[0]}::{key[1]} is withheld without a row; a new std function needs a row that matches")
+    found += either_kind_problems(stdlib_loose.EITHER_KIND)
+    for label, either, want in [
+        ("another function", {("std/task", "all"): (1,)}, 1),
+        ("another position", {("std/http", "listen"): (2, 3)}, 1),
+        ("the handler", {("std/http", "listen"): (3,)}, 0),
+    ]:
+        got = len(either_kind_problems(either))
+        if got != want:
+            found.append(f"the either-kind rule is broken: {label} gives {got} problem(s), not {want}")
     # The rule itself, on lists made to break it.
     Loose = stdlib_loose.Loose
     cases = [

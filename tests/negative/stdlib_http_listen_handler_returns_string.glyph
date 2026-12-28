@@ -1,0 +1,16 @@
+module neg
+
+// `http.listen` takes a handler that answers a `Result<Response, string>`,
+// sync or async. A handler returning a bare `string` reached only `tsc`.
+import std/http
+
+fn handle(req: http.Request) -> string {
+  return http.path(req)
+}
+
+pub async fn main() -> void {
+  match await http.listen("127.0.0.1", 8080, handle) {
+    Ok(server) => print("listening"),
+    Err(e) => print(e.message),
+  }
+}

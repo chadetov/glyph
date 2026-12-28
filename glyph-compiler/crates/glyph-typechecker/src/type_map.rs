@@ -334,13 +334,14 @@ impl TypeMap {
     }
 
     /// The type a `match` arm is judged and lowered against for the
-    /// scrutinee at `span`: its own type, or, when that is undecided, the
-    /// union the arms recovered (G735). Only a reader that classifies or
-    /// checks the arms asks this; every other reader asks `get`.
+    /// scrutinee at `span`: its own type, or, when that is undecided or
+    /// `tsc`'s `any`, the union the arms recovered (G735, G892). A union is
+    /// recovered only for those two. Only a reader that classifies or checks
+    /// the arms asks this; every other reader asks `get`.
     pub fn scrutinee_ty(&self, span: Span) -> &Ty {
-        match self.get(span) {
-            Ty::Unknown => self.recovered_scrutinees.get(&(span.start, span.end)).unwrap_or(&UNKNOWN),
-            ty => ty,
+        match self.recovered_scrutinees.get(&(span.start, span.end)) {
+            Some(recovered) => recovered,
+            None => self.get(span),
         }
     }
 

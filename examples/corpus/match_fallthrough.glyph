@@ -1,0 +1,142 @@
+// A match takes the first arm in source order whose pattern matches (D9).
+// Each function below has a nested pattern that can fail after its outer tag
+// matched, and the examples feed it a value that has to move on to a later
+// arm. Every example runs the emitted code, so an arm that throws fails here.
+module match_fallthrough
+
+type Mode = "r" | "w" | "x"
+
+type Shape =
+  | Circle(number)
+  | Square(number)
+  | Empty
+
+type Box = { k: Shape, s: string }
+
+// A literal under a payload, then `else`.
+@example lit_else(Some("a")) == 0
+@example lit_else(Some("b")) == 1
+@example lit_else(None) == 1
+fn lit_else(o: Option<string>) -> int {
+  return match o {
+    Some("a") => 0,
+    else => 1,
+  }
+}
+
+// The same without `else`: a later arm with the same tag.
+@example lit_same_tag(Some("a")) == 0
+@example lit_same_tag(Some("b")) == 1
+@example lit_same_tag(None) == 2
+fn lit_same_tag(o: Option<string>) -> int {
+  return match o {
+    Some("a") => 0,
+    Some(_) => 1,
+    None => 2,
+  }
+}
+
+// A literal under a payload, then a binding that takes everything.
+@example lit_binding(Some("r")) == "first"
+@example lit_binding(Some("w")) == "rest"
+@example lit_binding(None) == "rest"
+fn lit_binding(o: Option<Mode>) -> string {
+  return match o {
+    Some("r") => "first",
+    other => "rest",
+  }
+}
+
+// A variant head under a payload, then `else`.
+@example head_else(Ok(Circle(1))) == 0
+@example head_else(Ok(Square(2))) == 2
+@example head_else(Ok(Empty)) == 2
+@example head_else(Err("a")) == 1
+@example head_else(Err("b")) == 2
+fn head_else(r: Result<Shape, string>) -> int {
+  return match r {
+    Ok(Circle(_)) => 0,
+    Err("a") => 1,
+    else => 2,
+  }
+}
+
+// Two levels down, with a binding that takes the payload at the second level.
+@example two_levels(Some(Some("r"))) == 0
+@example two_levels(Some(Some("w"))) == 1
+@example two_levels(Some(None)) == 1
+@example two_levels(None) == 2
+fn two_levels(o: Option<Option<Mode>>) -> int {
+  return match o {
+    Some(Some("r")) => 0,
+    Some(inner) => 1,
+    None => 2,
+  }
+}
+
+// An arm after the one that takes the whole payload never runs.
+@example dead_after_whole(Some("w")) == 0
+@example dead_after_whole(Some("x")) == 1
+@example dead_after_whole(None) == 3
+fn dead_after_whole(o: Option<Mode>) -> int {
+  return match o {
+    Some("w") => 0,
+    Some(m) => 1,
+    Some("x") => 2,
+    None => 3,
+  }
+}
+
+// Record field patterns at the top.
+@example field(Circle(1), "a") == 0
+@example field(Circle(1), "b") == 2
+@example field(Empty, "a") == 1
+@example field(Square(1), "b") == 2
+fn field(k: Shape, s: string) -> int {
+  let b: Box = { k: k, s: s }
+  return match b {
+    { k: Circle(1), s: "a" } => 0,
+    { k: Empty, s: _ } => 1,
+    else => 2,
+  }
+}
+
+// Record field patterns under a payload.
+@example deep_field(Some({ k: Circle(2), s: "a" })) == 0
+@example deep_field(Some({ k: Circle(2), s: "b" })) == 1
+@example deep_field(None) == 2
+fn deep_field(o: Option<Box>) -> int {
+  return match o {
+    Some({ k: Circle(_), s: "a" }) => 0,
+    Some(_) => 1,
+    None => 2,
+  }
+}
+
+// Array patterns with literals inside.
+@example arr_lit([]) == 0
+@example arr_lit(["r"]) == 1
+@example arr_lit(["w"]) == 3
+@example arr_lit(["x", "w"]) == 2
+@example arr_lit(["w", "x"]) == 3
+fn arr_lit(xs: Array<Mode>) -> int {
+  return match xs {
+    [] => 0,
+    ["r"] => 1,
+    [_, "w"] => 2,
+    else => 3,
+  }
+}
+
+// Array patterns with variant heads inside, and a binding as the last arm.
+@example arr_head([Empty]) == 0
+@example arr_head([Circle(1)]) == 1
+@example arr_head([Circle(2)]) == 2
+@example arr_head([Square(1), Empty]) == 2
+fn arr_head(xs: Array<Shape>) -> int {
+  return match xs {
+    [Empty] => 0,
+    [Circle(1)] => 1,
+    rest => 2,
+  }
+}

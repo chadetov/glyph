@@ -1,0 +1,52 @@
+---
+version: 0.1.279
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: A match the checker accepts now covers every value at every depth, not only at the top
+title: Exhaustiveness checking for nested match patterns
+description: Glyph 0.1.279 checks match coverage at every depth: a literal under a payload, a field pattern or an array element no arm completes is refused.
+related: /releases/0.1.278/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. With this release, a match the checker accepts covers every value at every depth.</p>
+            <p>Before, coverage was counted at the top of the value. This program passed every check and threw when it ran:</p>
+<pre data-check="expect-error E0218"><code>module main
+
+pub fn pick(o: Option&lt;string&gt;) -&gt; int {
+  return match o {
+    Some("a") =&gt; 0,
+    None =&gt; 1,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0218] Error: typecheck: non-exhaustive match on `Option&lt;string&gt;`: the payload of `Some`: no arm takes the other strings; `Some("b")` is not matched</code></pre>
+            <p>The same holds for a <code>bool</code> under a payload (<code>Ok(true)</code> without <code>Ok(false)</code> is E0209), a variant head in a payload (<code>Err(Long(n))</code> without the other variants is E0200), a value of a string-literal union, a record field, and the length and elements of an array. A catch-all at any depth closes the cases below it, so <code>Some("a") =&gt; 0, Some(_) =&gt; 1, None =&gt; 2</code> passes.</p>
+            <p>Arms that cover a record between them now pass, where the checker used to ask for an <code>else</code>:</p>
+<pre><code>module main
+
+type Flag = { on: bool, n: int }
+
+pub fn read(f: Flag) -&gt; int {
+  return match f {
+    { on: true, n } =&gt; n,
+    { on: false, n: _ } =&gt; 0,
+  }
+}</code></pre>
+            <p>A variant head under a payload declared as <code>tsc</code>'s <code>any</code> (<code>Some(Circle(k))</code> over <code>Option&lt;Loose&gt;</code>, with <code>type Loose = extern_ts("any")</code>) now compiles. It was refused by the code generator.</p>
+
+<h2 id="why">Why</h2>
+            <p>The checker promises that a match it accepts gives every value an arm. The compiled code for the program above dispatches on the outer tag, then on the payload, and the inner dispatch ends in a throw. <code>tsc</code> sees nothing wrong with a throw, so the gap was invisible to both checkers until a value like <code>Some("b")</code> arrived at run time. The last release fixed a match that threw where a later arm should run. This one closes the other half: a match where no arm exists for some value.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G891: we use one algorithm for every depth instead of a rule per shape. It is the usefulness check over a matrix of the arms, from Maranget's work on pattern matching. Each position takes its constructors from its type: the variants of a union, <code>true</code> and <code>false</code>, the values of a string-literal union, array lengths, and literals over <code>number</code> and <code>string</code>, which have no end and so need a catch-all. A record has one column per field, so coverage is proved field by field (D44). A position the checker cannot judge, such as an optional field, credits no arm that tests it.</p>
+            <p>A gap gets the code the top level gives the same kind of gap: E0200 for variants, E0209 for a <code>bool</code>, E0218 for literals, E0208 for a length. The message names the path and a value no arm takes. The same algorithm finds arms that can never run; that is left for a later warning.</p>
+            <p>G896: a variant head over an <code>any</code> payload reads its union from the variant it names, as a match over a top-level <code>any</code> already did (G892).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If the checker now refuses one of your matches, that match had a value with no arm, and the message names it. Add an arm for that value, or a catch-all at that position, such as <code>Some(_)</code>. A match that tests a record's fields with no <code>else</code> may now pass where it was refused.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.278 and this build on the same programs and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Four shapes go from 0/0 to 1/1: a string literal under a payload, a <code>bool</code> under a payload, a value of a string-literal union under a payload, and a number two levels down, each with no catch-all. These refusals are Glyph's own: <code>tsc</code> accepts every one, and every program they refuse would have thrown at run time on the value the message names.</p>
+            <p>Four programs go from 1/1 to 0/0: matches that cover a record field by field, a record under a payload, or an array by its elements, and the <code>any</code> payload above. Some programs that were already refused keep exit 1 with a code that names the gap: a lone <code>{ x: 0, y: y }</code> over a record is E0218 at <code>x</code> where it was E0226.</p>
+            <p>The 32 sample apps give the same output with their examples on, so none of their matches left a value without an arm, and none needed a change. The 78-module application gives the same output and all 1,304 of its examples pass. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

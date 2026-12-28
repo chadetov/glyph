@@ -722,7 +722,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `std/stream`, `std/taint` and `std/test`.
         // The five `std/task` joins get their rows, each taking an array of
         // thunks of either kind (record 390).
-        (305, 12, 54),
+        // `time.debounce` gets its row, a type parameter that takes only a
+        // function (record 391).
+        (306, 12, 53),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -770,9 +772,8 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
         ("std/regex", &[], &[]),
         // `from` renders anything.
         ("std/string", &["from"], &[]),
-        // `debounce` is variadic over the arguments of the function it wraps,
-        // which Glyph has no type parameter to write.
-        ("std/time", &[], &["debounce"]),
+        // `debounce` takes any function and answers its type (record 391).
+        ("std/time", &[], &[]),
         // `Timer` is the opaque handle type.
         ("std/timers", &[], &["Timer"]),
         // The joins take thunks of either kind (record 390). `Settled` is
@@ -812,4 +813,53 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
             "{module}'s set of exports with no signature changed"
         );
     }
+}
+
+/// `time.debounce`'s row (record 391), called the way the runtime declares
+/// it, in one module that must build clean: a function by name taking no
+/// arguments, one taking two, an annotated lambda and an `async fn`, each
+/// result called with the wrapped function's own arguments.
+#[test]
+fn time_debounce_accepts_the_calls_it_describes() {
+    let source = r#"module ok
+
+import std/time
+
+fn tick() -> void {
+  print("tick")
+}
+
+fn save(id: string, n: int) -> void {
+  print("${id} ${n}")
+}
+
+async fn flush() -> void {
+  print("flush")
+}
+
+pub fn main() -> void {
+  let wait = time.Duration.ms(50)
+  let t = time.debounce(wait, tick)
+  let s = time.debounce(wait, save)
+  let l = time.debounce(wait, fn(x: number) -> void { print("${x}") })
+  let f = time.debounce(wait, flush)
+  t()
+  s("a", 1)
+  l(2)
+  task_free(f)
+}
+
+fn task_free(f: async fn() -> void) -> void {
+  print("kept")
+}
+"#;
+    let root = unique_tmp();
+    fs::write(root.join("src").join("main.glyph"), source).expect("write module");
+    let report = build_project_inner(&root.join("src"), &root.join("out"), false)
+        .expect("build did not run");
+    assert!(
+        !report.has_errors(),
+        "time.debounce's row rejects a call the runtime accepts:\n{}",
+        report.diagnostics.join("\n")
+    );
 }

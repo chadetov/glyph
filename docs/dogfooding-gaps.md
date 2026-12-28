@@ -25854,6 +25854,16 @@ and is the owner's to confirm.
   runtime's thunk as returning `T | Promise<T>`, so the five are off the
   allowlist (2 remain).
 
+  In 0.1.285 `time.debounce` gets a row, as record 391 ruled:
+  `fn<F>(Duration, F) -> F`, where `F` takes only a function. Any function
+  is accepted, of any arity, either kind and any return, and the result has
+  exactly its type, so the debounced function is called with the wrapped
+  function's own arguments. Anything else is E0211 "expected `a function`".
+  The position is listed in `FUNCTION_VALUE_PARAMS` in `stdlib.rs` and
+  `stdlib_loose.FUNCTION_VALUE`, and tests hold both to this one function.
+  The gate reads `F` as the runtime's variadic generic, `f: (...args: A) =>
+  void`, so `time.debounce` is off the allowlist (1 remains).
+
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
   Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:

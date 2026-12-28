@@ -742,11 +742,12 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
 /// `Duration` is not a function: it is the constant whose `ms` builds the
 /// one `sleep` takes, so it answers a record with that single method.
 ///
-/// `debounce` is the one export with no row. It is variadic over its wrapped
-/// function's arguments (`A extends ReadonlyArray<unknown>` in
-/// `runtime/std/time.ts`), and Glyph has no variadic type parameter to write
-/// that with. Naming a fixed arity here would reject the calls that do not
-/// have it, so it stays unmodeled and `tsc` checks it.
+/// `debounce` is variadic over its wrapped function's arguments (`A extends
+/// ReadonlyArray<unknown>` in `runtime/std/time.ts`), and Glyph has no
+/// variadic type parameter to write that with. The row is `fn<F>(Duration,
+/// F) -> F`, and `F` takes only a function (`FUNCTION_VALUE_PARAMS`): any
+/// function, of any arity and any return, and the result has exactly its
+/// type. Anything else is E0211 naming "a function" (G895, record 391).
 pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
     if module_key != "std/time" {
         return None;
@@ -804,6 +805,18 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
             is_async: false,
             type_params: None,
         }),
+        "debounce" => {
+            let f = Ty::Param {
+                name: Ident::from("F"),
+                owner: ParamOwner::std_callable(module_key, field),
+            };
+            Some(Ty::Fn {
+                params: vec![required(duration()), required(f.clone())],
+                return_ty: Arc::new(f),
+                is_async: false,
+                type_params: None,
+            })
+        }
         _ => None,
     }
 }
@@ -1187,6 +1200,26 @@ pub(crate) const EITHER_KIND_PARAMS: &[(&str, &str, usize)] = &[
     ("std/task", "pool_settled", 1),
     ("std/task", "race", 0),
 ];
+
+/// The stdlib parameters whose type parameter takes only a function: any
+/// function, of any arity, either kind and any return, and nothing else
+/// (record 391). The row writes a bare type parameter there (`fn<F>(Duration,
+/// F) -> F`), so the call binds it to the function's own type and the result
+/// is exactly that type, and the checker refuses an argument that is not a
+/// function with E0211 naming "a function". It stands for the runtime's
+/// variadic generic (`f: (...args: A) => void`), which Glyph cannot write.
+///
+/// The list is held by test to `time.debounce`'s function, and
+/// `scripts/check_stdlib_signatures.py` reads it to compare the position
+/// with the runtime as that variadic generic.
+pub(crate) const FUNCTION_VALUE_PARAMS: &[(&str, &str, usize)] = &[("std/time", "debounce", 1)];
+
+/// Whether parameter `index` of `module_key::field` takes only a function
+/// (`FUNCTION_VALUE_PARAMS`).
+pub(crate) fn function_value_param(module_key: &str, field: &str, index: usize) -> bool {
+    let module_key = crate::ty::stdlib_function_module(module_key, field);
+    FUNCTION_VALUE_PARAMS.iter().any(|(m, f, i)| *m == module_key && *f == field && *i == index)
+}
 
 /// Whether parameter `index` of `module_key::field` takes a function of
 /// either kind (`EITHER_KIND_PARAMS`).
@@ -2689,6 +2722,24 @@ mod tests {
     /// (G895, record 389) and the thunks of the five `std/task` joins (record
     /// 390), and nothing else. A new position needs its own ruling; this test
     /// is what keeps the list from growing without one.
+    /// A type parameter that takes only a function is a form for
+    /// `time.debounce`'s function (record 391), and nothing else. The row
+    /// writes a bare type parameter at that position, and the result is the
+    /// same parameter.
+    #[test]
+    fn function_value_params_are_only_the_ruled_positions() {
+        assert_eq!(FUNCTION_VALUE_PARAMS, &[("std/time", "debounce", 1)]);
+        let prelude = glyph_resolver::build_prelude();
+        let Some(Ty::Fn { params, return_ty, .. }) = fn_ty(&prelude, "std/time", "debounce") else {
+            panic!("no row for time.debounce");
+        };
+        assert!(matches!(&params[1].ty, Ty::Param { name, .. } if name.as_ref() == "F"), "{:?}", params[1].ty);
+        assert_eq!(params[1].ty, *return_ty);
+        assert!(function_value_param("std/time", "debounce", 1));
+        assert!(!function_value_param("std/time", "debounce", 0));
+        assert!(!function_value_param("std/timers", "after", 1));
+    }
+
     #[test]
     fn either_kind_params_are_only_the_ruled_positions() {
         assert_eq!(

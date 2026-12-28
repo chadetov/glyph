@@ -85,6 +85,15 @@ parameter there is compared as returning `R | Promise<R>`. An `Array` of the
 function type is compared the same way on its element (`ReadonlyArray<() => T
 | Promise<T>>`). The two lists must agree.
 
+A parameter whose type parameter takes only a function (`FUNCTION_VALUE_PARAMS`
+in `stdlib.rs`, `stdlib_loose.FUNCTION_VALUE` here: `time.debounce`'s
+function) is written in the row as a bare type parameter, `fn(Duration, F) ->
+F`, and the checker refuses any argument that is not a function. It stands for
+the runtime's variadic generic, `f: (...args: A) => void` with `A extends
+ReadonlyArray<unknown>`, which Glyph cannot write, so the emitted alias is read
+as that generic: the type parameter is replaced by `(...args: A) => void`
+wherever it appears. The two lists must agree.
+
 `--llms-json FILE` reads the signatures from a saved `glyph llms --json`
 instead of asking the binary. It exists to break the gate on purpose: edit one
 signature in a copy and the check has to fail.
@@ -370,6 +379,55 @@ def either_kind_params() -> dict[tuple[str, str], tuple[int, ...]] | None:
     return out
 
 
+def function_value_params() -> dict[tuple[str, str], tuple[int, ...]] | None:
+    """`FUNCTION_VALUE_PARAMS` as `stdlib.rs` writes it, 1-based, or None if absent."""
+    m = re.search(r"FUNCTION_VALUE_PARAMS: &\[\(&str, &str, usize\)\] = &\[(.*?)\];", STDLIB_RS.read_text(), re.S)
+    if m is None:
+        return None
+    out: dict[tuple[str, str], tuple[int, ...]] = {}
+    for mod, name, idx in re.findall(r'\("([\w/]+)", "(\w+)", (\d+)\)', m.group(1)):
+        out[(mod, name)] = tuple(sorted(out.get((mod, name), ()) + (int(idx) + 1,)))
+    return out
+
+
+def function_value_generic(emitted: str, alias: str, positions: tuple[int, ...]) -> str | None:
+    """The alias with the type parameter at each of `positions` read as the
+    runtime's variadic generic: `<F>(a0: Duration, a1: F) => F` becomes
+    `<A extends ReadonlyArray<unknown>>(a0: Duration, a1: (...args: A) => void)
+    => (...args: A) => void`.
+
+    `positions` are 1-based. Returns None when the alias is not one line with
+    its own type parameters, or a position does not hold a bare type
+    parameter of it.
+    """
+    m = re.search(rf"^export type {alias} = <([^>\n]*)>(\(.*)$", emitted, re.M)
+    if m is None:
+        return None
+    tparams = [t.strip() for t in m.group(1).split(",")]
+    body = m.group(2)
+    close_at = closing(body, 0)
+    if close_at < 0:
+        return None
+    params = split_top_level(body[1:close_at])
+    if params is None:
+        return None
+    replaced: list[str] = []
+    for pos in positions:
+        if pos > len(params):
+            return None
+        pm = re.fullmatch(r"\s*[A-Za-z_][A-Za-z0-9_]*\??: ([A-Z])\s*", params[pos - 1])
+        if pm is None or pm.group(1) not in tparams:
+            return None
+        replaced.append(pm.group(1))
+    out_params = [t for t in tparams if t not in replaced]
+    for i, t in enumerate(replaced):
+        rest = f"A{i}"
+        out_params.append(f"{rest} extends ReadonlyArray<unknown>")
+        body = re.sub(rf"\b{t}\b", f"(...args: {rest}) => void", body)
+    line = f"export type {alias} = <{', '.join(out_params)}>{body}"
+    return emitted[:m.start()] + line + emitted[m.end():]
+
+
 def either_kind_returns(emitted: str, alias: str, positions: tuple[int, ...]) -> str | None:
     """The alias with each function parameter at `positions` returning `R | Promise<R>`.
 
@@ -641,6 +699,15 @@ def main() -> int:
               f"stdlib_loose.EITHER_KIND names {stdlib_loose.EITHER_KIND}.")
         loose_ok = False
 
+    function_value = function_value_params()
+    if function_value is None:
+        print("found no FUNCTION_VALUE_PARAMS list in stdlib.rs, so no position is compared as a function value.")
+        return 1
+    if function_value != stdlib_loose.FUNCTION_VALUE:
+        print(f"\nFUNCTION-VALUE LISTS DISAGREE: stdlib.rs names {function_value}, "
+              f"stdlib_loose.FUNCTION_VALUE names {stdlib_loose.FUNCTION_VALUE}.")
+        loose_ok = False
+
     rows = complete_rows(doc)
     if not rows:
         print("no complete stdlib rows found; the llms document changed shape.")
@@ -753,6 +820,18 @@ def main() -> int:
                           f"({rows[i][0]}::{rows[i][1]}) in sigs.ts.")
                     return 1
                 emitted = widened
+            positions = function_value.get((rows[i][0], rows[i][1]))
+            if positions:
+                generic = function_value_generic(emitted, f"S{i}", positions)
+                if generic is None:
+                    print(f"could not find the type parameter {positions} of the emitted alias `S{i}` "
+                          f"({rows[i][0]}::{rows[i][1]}) in sigs.ts.")
+                    return 1
+                emitted = generic
+        missing_function_value = sorted(set(function_value) - {(m, n) for m, n, _, _ in rows})
+        if missing_function_value:
+            print(f"FUNCTION_VALUE_PARAMS names {missing_function_value}, which have no complete row.")
+            return 1
         missing_either = sorted(set(either) - {(m, n) for m, n, _, _ in rows})
         if missing_either:
             print(f"EITHER_KIND_PARAMS names {missing_either}, which have no complete row.")

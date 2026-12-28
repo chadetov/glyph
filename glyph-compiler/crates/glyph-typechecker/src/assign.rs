@@ -5328,6 +5328,7 @@ impl Assigner<'_> {
                     self.walk_contextual_args(callee, type_args, args, &waits, result.as_ref());
                 }
                 self.fit_either_kind_params(callee, args, true);
+                self.check_function_value_params(callee, args);
                 // `option.from_optional` takes a read that may be absent, which
                 // no Glyph type spells (D102), so it is typed here rather than
                 // from a signature row (G393a).
@@ -8240,6 +8241,49 @@ impl Assigner<'_> {
         }
         if changed {
             self.tm.insert(callee.span(), Ty::Fn { params, return_ty, is_async, type_params });
+        }
+    }
+
+    /// Record 391: a stdlib parameter whose type parameter takes only a
+    /// function (`FUNCTION_VALUE_PARAMS`, `time.debounce`'s function) refuses
+    /// an argument that is not one, with E0211 naming "a function". The row
+    /// writes a bare type parameter there, so the call binds it to whatever
+    /// is passed and the result has exactly that type; this is what keeps a
+    /// `number` from binding it. An argument whose type the checker does not
+    /// hold, and `never`, are not refused.
+    fn check_function_value_params(&mut self, callee: &Expr, args: &[Expr]) {
+        let Some((key, field)) = self.stdlib_callee(callee) else {
+            return;
+        };
+        for (i, a) in args.iter().enumerate() {
+            if !crate::stdlib::function_value_param(&key, &field, i) {
+                continue;
+            }
+            let ty = self.fn_shape(&self.canonicalize_aliases(self.tm.get(a.span())));
+            if matches!(ty, Ty::Fn { .. } | Ty::Never) || !ty_is_decidable(&ty) || self.has_opaque_body(&ty) {
+                continue;
+            }
+            let module = key.rsplit('/').next().unwrap_or(&key).to_string();
+            self.errors.push(TypeError::ArgumentTypeMismatch {
+                expected: "a function".to_string(),
+                found: ty_display_fields(&widen_literals(&ty)),
+                accepted: None,
+                missing_fields: Vec::new(),
+                no_common_field: false,
+                sql_escape: false,
+                record_key: None,
+                non_whole: None,
+                unknown_value: false,
+                interface_reason: None,
+                fn_cause: None,
+                kind_help: Some(format!(
+                    "Pass a function: `{module}.{field}` answers one of the same type that calls it at most \
+                     once per wait, with the latest arguments."
+                )),
+                bound: None,
+                declared_by: None,
+                span: a.span(),
+            });
         }
     }
 
@@ -27806,6 +27850,41 @@ fn outer() -> string {
             let messages: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
             assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), ["E0211"], "{arg}: {messages:?}");
             assert!(messages[0].contains(named), "{arg}: {messages:?}");
+        }
+    }
+
+    /// G895, record 391: `time.debounce` takes any function, of any arity,
+    /// kind and return, and its result has exactly the argument's type. A
+    /// value that is not a function is E0211 naming "a function", and the
+    /// result is held to the wrapped function's own parameters.
+    #[test]
+    fn time_debounce_takes_any_function_and_answers_its_type() {
+        let head = "module app\nimport std/time\n\
+                    fn tick() -> void {\n  print(\"t\")\n}\n\
+                    fn save(id: string, n: int) -> int {\n  return n\n}\n\
+                    async fn flush() -> void {\n  print(\"f\")\n}\n";
+        let body = |stmt: &str| {
+            format!("{head}pub fn main() -> void {{\n  let w = time.Duration.ms(5)\n  {stmt}\n  print(\"x\")\n}}\n")
+        };
+        for stmt in [
+            "let a: fn() -> void = time.debounce(w, tick)",
+            "let b: fn(string, int) -> int = time.debounce(w, save)",
+            "let c: async fn() -> void = time.debounce(w, flush)",
+            "let d = time.debounce(w, fn(x: number) -> void { print(\"${x}\") })\n  d(1)",
+        ] {
+            let errs = errors_of(&body(stmt));
+            assert!(errs.is_empty(), "{stmt}: {errs:?}");
+        }
+        for (stmt, code, named) in [
+            ("let a = time.debounce(w, 5)", "E0211", "expected `a function`, found `int`"),
+            ("let a = time.debounce(w, [tick])", "E0211", "expected `a function`, found `Array<fn() -> void>`"),
+            ("let a = time.debounce(w, save)\n  a(1, 2)", "E0211", "expected `string`, found `int`"),
+            ("let a: fn() -> void = time.debounce(w, save)", "E0204", "expected `fn() -> void`"),
+        ] {
+            let errs = errors_of(&body(stmt));
+            let messages: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+            assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), [code], "{stmt}: {messages:?}");
+            assert!(messages[0].contains(named), "{stmt}: {messages:?}");
         }
     }
 

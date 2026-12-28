@@ -12,7 +12,9 @@ functions the checker types by a rule of its own instead of a row,
 `stdlib_loose.WITHHELD`, is held the same way: it may name only the one
 function it was written with. So is the list of positions that take a
 function of either kind, `stdlib_loose.EITHER_KIND`: only `http.listen`'s
-handler and the thunks of the five `std/task` joins.
+handler and the thunks of the five `std/task` joins. So is the list of
+positions whose type parameter takes only a function,
+`stdlib_loose.FUNCTION_VALUE`: only `time.debounce`'s function.
 
     python3 scripts/test_stdlib_loose.py
 """
@@ -220,6 +222,25 @@ EITHER_KIND_LANDED = {
 }
 
 
+# The positions `stdlib_loose.FUNCTION_VALUE` may name: `time.debounce`'s
+# function (record 391), and nothing else. Never add to this table without a
+# ruling.
+FUNCTION_VALUE_LANDED = {
+    ("std/time", "debounce"): (2,),
+}
+
+
+def function_value_problems(function_value: dict) -> list[str]:
+    out = []
+    for key, positions in sorted(function_value.items()):
+        allowed = FUNCTION_VALUE_LANDED.get(key, ())
+        extra = sorted(set(positions) - set(allowed))
+        if extra:
+            out.append(f"{key[0]}::{key[1]} takes only a function at {extra}; "
+                       "the form is limited to time.debounce's function")
+    return out
+
+
 def either_kind_problems(either: dict) -> list[str]:
     out = []
     for key, positions in sorted(either.items()):
@@ -239,6 +260,15 @@ def main() -> int:
     for key in sorted(set(stdlib_loose.WITHHELD) - WITHHELD_LANDED):
         found.append(f"{key[0]}::{key[1]} is withheld without a row; a new std function needs a row that matches")
     found += either_kind_problems(stdlib_loose.EITHER_KIND)
+    found += function_value_problems(stdlib_loose.FUNCTION_VALUE)
+    for label, fv, want in [
+        ("another function", {("std/timers", "after"): (2,)}, 1),
+        ("another position", {("std/time", "debounce"): (1, 2)}, 1),
+        ("the debounced function", {("std/time", "debounce"): (2,)}, 0),
+    ]:
+        got = len(function_value_problems(fv))
+        if got != want:
+            found.append(f"the function-value rule is broken: {label} gives {got} problem(s), not {want}")
     for label, either, want in [
         ("another function", {("std/time", "debounce"): (2,)}, 1),
         ("another position", {("std/http", "listen"): (2, 3)}, 1),

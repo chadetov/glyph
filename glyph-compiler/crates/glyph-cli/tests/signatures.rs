@@ -663,8 +663,10 @@ fn the_stdlib_with_no_signature_is_split_by_kind() {
     let (f, o) = (names(&fns), names(&other));
     assert_eq!(fns["count"], f.len());
     assert_eq!(other["count"], o.len());
-    assert!(f.contains(&"std/time::debounce".to_string()), "{fns}");
-    // The `std/task` joins have rows since record 390.
+    assert!(f.contains(&"std/schema::schema".to_string()), "{fns}");
+    // The `std/task` joins have rows since record 390, and `time.debounce`
+    // since record 391.
+    assert!(!f.contains(&"std/time::debounce".to_string()), "{fns}");
     assert!(!f.contains(&"std/task::all".to_string()), "{fns}");
     for not_a_function in ["std/schema::MAX_DEPTH", "std/decimal::zero", "std/bytes::empty", "std/fs::ErrorKind"] {
         assert!(o.contains(&not_a_function.to_string()), "{not_a_function}: {other}");

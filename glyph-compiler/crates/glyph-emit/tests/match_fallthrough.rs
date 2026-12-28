@@ -18,6 +18,10 @@
 //! under a variant payload and inside an array pattern, and each of these
 //! with `else`, `_` or a binding as the last arm, or with no catch-all.
 //!
+//! The same arm lists check E0275, the warning for an arm that can never
+//! run: no value lands on an arm it names, and over `Option<Mode>`, whose
+//! values are listed in full, every arm no value lands on is named.
+//!
 //! An arm list with an array pattern below the top must emit whenever the
 //! checker accepts it: `Some([]) => .., Some([x, ...rest]) => ..` was E0300
 //! until both shapes took the chain.
@@ -319,6 +323,10 @@ fn families() -> Vec<Family> {
     ]
 }
 
+/// Families whose values are every value of their type, so an arm none of
+/// them reaches can never run.
+const COMPLETE: [&str; 1] = ["Option<Mode>"];
+
 /// Whether `p` holds an array pattern under a variant payload or inside
 /// another array pattern. Every checker-accepted arm list with one must emit.
 fn array_below_top(p: &P, below: bool) -> bool {
@@ -367,18 +375,30 @@ fn function_src(name: &str, ty: &str, arms: &[P]) -> String {
     s
 }
 
-/// Parse, resolve and type-check `src`; true when no error is
-/// reported, so the program is one the checker accepts.
-fn accepted(src: &str) -> bool {
-    let Ok(m) = glyph_parser::parse(src) else { return false };
-    let Ok(syms) = glyph_resolver::collect_module_symbols(&m) else { return false };
+/// Parse, resolve and type-check `src`, a prelude and one function. `None`
+/// when an error is reported; otherwise the arms E0275 calls unreachable, by
+/// index, read off the line each arm's pattern starts on.
+fn accepted(src: &str) -> Option<Vec<usize>> {
+    let m = glyph_parser::parse(src).ok()?;
+    let syms = glyph_resolver::collect_module_symbols(&m).ok()?;
     let prelude = glyph_resolver::build_prelude();
     let (resolved, re) = glyph_resolver::resolve_module(&m, syms, &prelude);
     if !re.is_empty() {
-        return false;
+        return None;
     }
     let (_tm, te) = glyph_typechecker::assign_types(&m, &resolved, &prelude);
-    !te.iter().any(|e| e.severity() == glyph_typechecker::Severity::Error)
+    if te.iter().any(|e| e.severity() == glyph_typechecker::Severity::Error) {
+        return None;
+    }
+    // `function_src` puts the signature and `return match v {` on the two
+    // lines after the prelude, then one arm per line.
+    let first_arm_line = PRELUDE.lines().count() + 2;
+    Some(
+        te.iter()
+            .filter(|e| e.code() == "E0275")
+            .map(|e| src[..e.span().start as usize].lines().count() - 1 - first_arm_line)
+            .collect(),
+    )
 }
 
 fn emit(src: &str) -> Result<String, String> {
@@ -448,6 +468,9 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
     let catch_alls = [P::Else, P::Wild, P::Bind("z")];
     let mut missed: Vec<String> = Vec::new();
     let mut refusals: Vec<String> = Vec::new();
+    let mut dead_but_reached: Vec<String> = Vec::new();
+    let mut dead_unnamed: Vec<String> = Vec::new();
+    let mut warned_total = 0;
     for (fi, fam) in fams.iter().enumerate() {
         for _ in 0..220 {
             let len = 1 + rng.next(4.min(fam.patterns.len()));
@@ -466,9 +489,32 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
             }
             stats[fi].0 += 1;
             let src = format!("{PRELUDE}{}", function_src("f", fam.ty, &arms));
-            if !accepted(&src) {
+            let Some(warned) = accepted(&src) else {
                 continue;
+            };
+            // E0275 names an arm no value can reach, so no value of the
+            // family lands on it. Over a family whose values are every value
+            // of its type, an arm no value lands on is named.
+            let lands: Vec<Option<usize>> = fam.values.iter().map(|v| arms.iter().position(|a| matches(a, v))).collect();
+            for &w in &warned {
+                if lands.contains(&Some(w)) {
+                    dead_but_reached.push(format!(
+                        "match v {{ {} }}: arm {w} is called unreachable",
+                        arms.iter().map(render_p).collect::<Vec<_>>().join(", ")
+                    ));
+                }
             }
+            if COMPLETE.contains(&fam.ty) {
+                for i in 0..arms.len() {
+                    if !lands.contains(&Some(i)) && !warned.contains(&i) {
+                        dead_unnamed.push(format!(
+                            "match v {{ {} }}: arm {i} takes no value and is not named",
+                            arms.iter().map(render_p).collect::<Vec<_>>().join(", ")
+                        ));
+                    }
+                }
+            }
+            warned_total += warned.len();
             stats[fi].1 += 1;
             if let Err(e) = emit(&src) {
                 // A compile-time refusal (E0300) is not a wrong answer at run
@@ -511,6 +557,20 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
         refusals.len(),
         refusals.join("\n")
     );
+    assert!(
+        dead_but_reached.is_empty(),
+        "E0275 on {} arms a value reaches:\n{}",
+        dead_but_reached.len(),
+        dead_but_reached.join("\n")
+    );
+    assert!(
+        dead_unnamed.is_empty(),
+        "{} arms no value reaches without E0275:\n{}",
+        dead_unnamed.len(),
+        dead_unnamed.join("\n")
+    );
+    eprintln!("{warned_total} arms named by E0275");
+    assert!(warned_total >= 50, "only {warned_total} arms named by E0275");
     // G891: the checker accepts no match that leaves a value without an arm.
     assert!(
         missed.is_empty(),

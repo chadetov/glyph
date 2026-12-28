@@ -1150,6 +1150,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::ComponentParamNotRecord { .. }
         | T::OwnedAliased { .. }
         | T::UnreachableMatchArm { .. }
+        | T::UselessMatchArm { .. }
         | T::UnusedResult { .. }
         | T::AwaitOutsideAsyncFn { .. }
         | T::MatchArmProducesNoValue { .. }

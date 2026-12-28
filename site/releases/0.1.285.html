@@ -1,0 +1,61 @@
+---
+version: 0.1.285
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: Function values checked against arrays and records, time.debounce typed, and every stdlib signature held to its runtime
+title: Catching a function passed where an array is expected
+description: Glyph 0.1.285 refuses a function value where an array, record or tagged union is declared, types time.debounce, and refuses every schema.schema call.
+related: /releases/0.1.284/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release closes a gap in that checker and finishes the standard library's signatures.</p>
+            <p>A function value passed where an array is declared used to get through. Now it is refused:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+fn one() -&gt; int {
+  return 1
+}
+
+fn total(xs: Array&lt;int&gt;) -&gt; int {
+  return xs.length
+}
+
+pub fn main() -&gt; void {
+  print("${total(one)}")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `Array&lt;int&gt;`, found `fn() -&gt; int`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The same goes for a function where a record or a tagged union is declared, and the other way round: an array, a record or a tagged union where a function type is declared.</p>
+            <p><code>time.debounce</code> now has a type. It takes any function and gives back a function of exactly that type, so the debounced call is checked against the wrapped function's own parameters:</p>
+<pre data-check="ok"><code>module main
+
+import std/time
+
+fn save(id: string, n: int) -&gt; void {
+  print("${id} ${n}")
+}
+
+pub fn main() -&gt; void {
+  let later = time.debounce(time.Duration.ms(50), save)
+  later("draft", 1)
+}</code></pre>
+            <p>Every call to <code>schema.schema</code> is now refused, with a pointer to <code>T.schema</code>. That function needs a TypeScript type predicate, and no Glyph function is one, so <code>tsc</code> already refused every call written in Glyph.</p>
+            <p>With this release every standard-library signature matches its runtime declaration or is refused outright. A CI gate compares each one with the runtime under the pinned TypeScript and keeps it that way.</p>
+
+<h2 id="why">Why</h2>
+            <p>The editor, the agent tools and <code>--no-tsc</code> answer without <code>tsc</code>. A call they let through looks fine until a full build. Passing a callback where its result was meant, or the other way round, is an easy slip for a person and for an agent. Before this release the checker only refused a function against a primitive such as a <code>string</code>, so these mistakes waited for <code>tsc</code>.</p>
+            <p>The standard library had the same kind of hole. A function with no signature accepted any argument. Over the last few releases each function got a signature that agrees with its runtime, and these were the last two.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G898: the rule sits in the general type comparison, so every place that compares types reads it, the agent tools included. A function has the members TypeScript's <code>Function</code> gives it, such as <code>length</code> and <code>name</code>. A record type that only asks for those, like <code>{ length: number }</code>, is left to <code>tsc</code>, the same way an array against that record is left (G866). The member list is read from the pinned TypeScript and checked in CI.</p>
+            <p>The runtime declares <code>time.debounce</code> over the wrapped function's argument list, which Glyph has no way to write. We gave it an internal form instead: a type parameter that takes only a function. A test limits the form to this one function, and the CI gate compares it with the runtime's declaration. A value that is not a function is E0211.</p>
+            <p>For <code>schema.schema</code> we chose to refuse every call. Accepting it without <code>tsc</code> would pass code that full <code>check</code> always refuses. Writing the predicate as a cast would make the check something Glyph trusts instead of something it proves. <code>T.schema</code> is the schema derived from a declared type, and Glyph checks it. G895 closes with this.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see a new E0211 or E0204 that names a function type, full <code>glyph check</code> already refused that line through <code>tsc</code>. You now see it in the editor and from the agent tools too. If you called <code>time.debounce</code>, the result is now typed, so a call with the wrong arguments is caught before the build. If you called <code>schema.schema</code>, declare the type and use <code>T.schema.parse(input)</code>, or <code>json.parse&lt;T&gt;(text)</code> for JSON text.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.284 and this build on the smallest program for each changed shape and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Each new refusal goes from 0/1 to 1/1, because <code>tsc</code> already refused it: a function into an array, a record, a declared record, a tagged union and an <code>Option</code>; an array, a record and a tagged union into a function type; <code>time.debounce</code> given a number; a debounced function called with the wrong arguments; and a <code>schema.schema</code> call. A correct <code>time.debounce</code> call stays 0/0.</p>
+            <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

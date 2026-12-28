@@ -8,6 +8,13 @@
   <updated>2026-12-28T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.285 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.285/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.285</id>
+    <updated>2026-12-28T00:00:00Z</updated>
+    <summary>Glyph 0.1.285 refuses a function value where an array, record or tagged union is declared, types time.debounce, and refuses every schema.schema call.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.284 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.284/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.284</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.256</id>
     <updated>2026-12-25T00:00:00Z</updated>
     <summary>Glyph 0.1.256 refuses a tagged union where a record type is declared unless every variant fits it, as TypeScript does, before tsc runs.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.255 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.255/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.255</id>
-    <updated>2026-12-25T00:00:00Z</updated>
-    <summary>Glyph 0.1.255 gives every variant constructor the type of the function it compiles to, so Glyph's own checker catches a wrong payload or misused variant.</summary>
   </entry>
 </feed>

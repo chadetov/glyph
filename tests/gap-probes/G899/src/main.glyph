@@ -1,0 +1,33 @@
+module main
+
+type Rec = { name: string, n: number, opt?: number }
+type Key = "name" | "n"
+
+fn number_key(r: Rec) -> void {
+  let v = r[0]
+  print("${v}")
+}
+
+fn optional(r: Rec) -> number {
+  return r["opt"]
+}
+
+fn union_write(r: Rec, k: Key) -> void {
+  mut r[k] = "x"
+}
+
+fn nullable(r: Nullable<Rec>) -> string {
+  return r["name"]
+}
+
+fn double(x: number) -> number {
+  return x * 2
+}
+
+fn method(o: Result<number, string>) -> number {
+  return o["map"](double)
+}
+
+pub fn main() -> void {
+  print("ok")
+}

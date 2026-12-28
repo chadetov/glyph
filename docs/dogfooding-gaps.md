@@ -25474,6 +25474,13 @@ and is the owner's to confirm.
   `websocket.listen`, whose callback's `?` reads as `unknown` there and is
   accepted at a call. The fix is scheduled with the list, not yet made.
 
+  The gate landed in 0.1.281. `scripts/check_stdlib_signatures.py` reads
+  every runtime export with the pinned TypeScript and fails on a function
+  the checker holds to less than the runtime declares, unless
+  `scripts/stdlib_loose.py` lists it. The list started at these 155, each
+  with its loose positions and its batch (a: 13, b: 69, c: 73), and
+  `scripts/test_stdlib_loose.py` refuses any entry added to it.
+
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
   Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:

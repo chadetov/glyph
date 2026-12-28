@@ -362,11 +362,16 @@ jobs:
       # that runs is the TypeScript under runtime/std/. Nothing else compares
       # them. For every row `glyph llms --json` calls complete, this binds the
       # runtime export to the declared type and back under the pinned tsc, and
-      # fails on any mismatch the gap ledger does not already record.
+      # fails on any mismatch the gap ledger does not already record. Every
+      # other std function is held to the runtime's parameters by position,
+      # and fails when it is looser and not on the allowlist, which only
+      # shrinks (G895).
       - name: Check the stdlib signatures against the runtime
         env:
           GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
-        run: python3 scripts/check_stdlib_signatures.py
+        run: |
+          python3 scripts/test_stdlib_loose.py
+          python3 scripts/check_stdlib_signatures.py
 
       # The evidence behind the four pillars, checked in both directions. The
       # TypeScript in each case has to keep passing `tsc --strict` or the case

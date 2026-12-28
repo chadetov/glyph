@@ -1,0 +1,47 @@
+---
+version: 0.1.287
+month: 2026-12
+date: 2026-12-29
+tags: breaking
+headline: A variant arm over a type parameter with no bound is caught without tsc
+title: Property 'tag' does not exist on type 'T', caught early
+description: Glyph 0.1.287 refuses a match arm that tests a variant on a value of a type parameter whose bound declares nothing, the read tsc refuses as TS2339.
+related: /releases/0.1.286/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This is a small release that closes one gap in that checker.</p>
+            <p>A <code>match</code> arm that names a variant, over a value whose type is a type parameter with no bound, used to pass the checker:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+type Shape = Circle(number) | Empty
+
+fn size&lt;T&gt;(x: T) -&gt; number {
+  return match x {
+    Circle(k) =&gt; k,
+    else =&gt; 0,
+  }
+}
+
+pub fn main() -&gt; void {
+  let s: Shape = Circle(2)
+  print("${size(s)}")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0210] Error: typecheck: the arm `Circle` cannot test a value of type `T`, which has no members
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The same arm is refused when the parameter is bounded by <code>unknown</code> or by another parameter with no bound, over a <code>Nullable&lt;T&gt;</code>, and where a payload or a record field has such a type, as in <code>Ok(Empty)</code> over a <code>Result&lt;T, string&gt;</code>. <code>Some</code>, <code>Ok</code> and <code>None</code> arms count as variant arms here too. A match gets one error, at the first such arm, and the message counts the rest.</p>
+
+<h2 id="why">Why</h2>
+            <p>The editor, the agent tools and <code>--no-tsc</code> answer without <code>tsc</code>. The program above passed there and failed only at a full build. A variant arm compiles to a read of the value's <code>.tag</code>, and TypeScript gives a type parameter with no constraint no members, so it reports TS2339 "Property 'tag' does not exist on type 'T'". Glyph already refused <code>x.tag</code> written out on such a value. The arm is the same read spelled as a pattern.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G893: the arm gets E0210, the code a member read on the same parameter gets under G504, so one mistake has one code whichever way it is written. The rule follows D58: inside a generic function its own parameter is whatever a caller chooses, and one whose bound declares nothing has nothing to read. A literal arm, an <code>is</code> arm, a binding and <code>else</code> read nothing off the value and stay accepted. A parameter bounded by a tagged union keeps its variant arms, and one bounded by a record or interface keeps E0274, which already said such an arm can never match.</p>
+            <p>A variant arm one level down, such as <code>Some(Circle(k))</code> over an <code>Option&lt;T&gt;</code>, used to stop at the emitter's E0300. It now gets this E0210, which names the type. The program was refused before and is refused now.</p>
+            <p>An array pattern and an object pattern that tests a field over such a parameter still reach <code>tsc</code>. They are the open half of G893.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see a new E0210 at a variant arm, full <code>glyph check</code> already refused that line through <code>tsc</code>. You now see it in the editor and from the agent tools. Give the parameter the union as its bound (<code>&lt;T: Shape&gt;</code>), or declare the value's type as the union itself.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.286 and this build on the smallest program for each shape and compared exit codes. Twelve shapes go from 0 to 1 under <code>--no-tsc</code>: a variant arm with or without a payload, a bare unit variant, <code>Some</code>, <code>Ok</code> and <code>None</code>, each over a parameter with no bound, a bound of <code>unknown</code> or of a second name for it, a bound that is another such parameter, a <code>Nullable&lt;T&gt;</code>, and the payload of a <code>Result&lt;T, string&gt;</code>. Full <code>check</code> exits 1 on all of them under both versions, because <code>tsc</code> already refused them.</p>
+            <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

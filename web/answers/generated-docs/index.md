@@ -74,8 +74,8 @@ The prelude is the 25 names the resolver resolves against, with what each one is
     "signature":
       "fn(Array<T>, A, fn(A, T) -> A) -> A" } ] }
 
-"modeled": 169, "partially_modeled": 52,
-"unmodeled": 150
+"modeled": 230, "partially_modeled": 21,
+"unmodeled": 120
 ```
 
 "prelude" and "decisions"
@@ -98,7 +98,7 @@ The prelude is the 25 names the resolver resolves against, with what each one is
 
 **Details how the exports split **
 
-The exports split three ways: 169 signatures are modeled in every position, 52 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 150 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
+The exports split three ways: 230 signatures are modeled in every position, 21 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 120 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
 
 **History why `duplicate_numbers` exists **
 
@@ -202,13 +202,13 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
   Two counts of the wrong programs appear in this document and they count different things: 62 of the 107 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
 
 - In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.
-- 150 of the 371 stdlib exports come back with no signature
+- 120 of the 371 stdlib exports come back with no signature
 
   **Details**
 
-  150 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that `tsc` checks and the compiler's own tables model nothing for it, so `glyph_symbol` on `std/crypto::sha256` or `std/bytes::concat` reports `kind: null` with that reason.
+  120 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that `tsc` checks and the compiler's own tables model nothing for it, so `glyph_symbol` on `std/crypto::sha256` or `std/bytes::concat` reports `kind: null` with that reason.
 
-- Of the 221 that do have one, 52 still carry a `?` where a parameter type belongs.
+- Of the 251 that do have one, 21 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
 Code examples on this page are checked against Glyph 0.1.282 on every build. Last changed 28 Dec 2026.

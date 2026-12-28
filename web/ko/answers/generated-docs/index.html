@@ -578,8 +578,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">169</span>, <span class="pk">"partially_modeled"</span>: <span class="n">52</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">150</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">230</span>, <span class="pk">"partially_modeled"</span>: <span class="n">21</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">120</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude"와 "decisions"</span>
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">export가 나뉘는 방식</span></summary><div class="body">
         <p>
-          export는 세 가지로 나뉩니다. 169개는 모든 위치가 모델링된 시그니처입니다. 52개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 150개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다.
+          export는 세 가지로 나뉩니다. 230개는 모든 위치가 모델링된 시그니처입니다. 21개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 120개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>이력 <span class="hint"><code>duplicate_numbers</code>가 있는 이유</span></summary><div class="body">
@@ -711,12 +711,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229에서 코드 32개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 그 코드들을 짚어 줍니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 371개 중 150개는 시그니처 없이 돌아옵니다</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 371개 중 120개는 시그니처 없이 돌아옵니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>stdlib export 371개 중 150개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/crypto::sha256</code>이나 <code>std/bytes::concat</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다.</p>
+                <p>stdlib export 371개 중 120개는 시그니처 없이 돌아옵니다. 구현이 <code>tsc</code>가 검사하는 TypeScript이고 컴파일러 자체 테이블은 이에 대해 아무것도 모델링하지 않으므로, <code>std/crypto::sha256</code>이나 <code>std/bytes::concat</code>에 대한 <code>glyph_symbol</code>은 그 이유와 함께 <code>kind: null</code>을 보고합니다.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">시그니처가 있는 221개 중 52개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">시그니처가 있는 251개 중 21개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">문서는 받아 가는 스냅숏입니다. 그 위에 검색 계층, 임베딩, 채팅 인터페이스는 없습니다.</span></span></li>
           </ul>
         </section>

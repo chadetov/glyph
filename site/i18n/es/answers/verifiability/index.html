@@ -1,7 +1,7 @@
 ---
 title: ¿Qué impide que un agente rompa mi código sin que nadie lo note? · Glyph
 description: Los cambios que en TypeScript compilan y luego fallan, como un caso que falta, un error sin manejar o un campo renombrado, son en Glyph errores de compilación que el agente tiene que corregir.
-source_hash: 212244833603f42a
+source_hash: 34d5349e0c9238dc
 next: /answers/diff-stability/ | Siguiente &rarr; | ¿Las ediciones del agente se quedarán limpias, o me reformatearán el archivo entero?
 ---
       <p class="q-eyebrow">01 &middot; La promesa central</p>
@@ -152,13 +152,16 @@ fn label(s: Status) -&gt; string {
   }
 }</pre>
       </div>
-      <div class="ak-chips"><span class="chip code">E0305 etiqueta de case duplicada</span></div>
+      <div class="ak-chips"><span class="chip code">E0305 etiqueta de case duplicada</span><span class="chip code">E0275 un brazo que nunca se ejecuta</span></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">el brazo muerto antes de la 0.1.93, y la protección E0305</span></summary><div class="body">
         <p>
           <code>Err(Blank)</code> junto a <code>Err(e)</code> se lee como "ignora una línea en blanco, imprime cualquier otro error de parseo", y hasta la 0.1.93 compilaba a dos etiquetas <code>case "Err":</code> sobre la etiqueta exterior, la primera de las cuales enlazaba todo el payload con el nombre <code>Blank</code>. Todos los errores iban al primer brazo, el segundo era código muerto y nada lo decía: Glyph no informaba de ningún diagnóstico y <code>tsc --strict</code> acepta una etiqueta de case duplicada. El brazo ahora discrimina por la etiqueta del propio payload, sea cual sea la variante exterior, y el compilador lee el nombre igual que el typechecker: decide la propia lista de variantes de la unión del payload, y solo cuando esa lista no está al alcance decide la forma del nombre. Para una unión declarada en el mismo archivo, las mayúsculas ya no importan. Para una importada de otro módulo, la lista de variantes hoy no está al alcance, así que una variante en mayúscula discrimina y una en minúscula detiene el build.
         </p>
         <p>
           Lo detiene porque ahora el switch está protegido. Dos brazos que escribirían la misma etiqueta <code>case</code> son <code>E0305</code>. Una traducción que recurre dos veces a la misma etiqueta ahora hace fallar el build.
+        </p>
+        <p>
+          Desde 0.1.280 el comprobador nombra él mismo un brazo muerto. Cuando los brazos de arriba toman cada valor que un brazo acepta, a cualquier profundidad, recibe <code>E0275</code>, una advertencia que lo nombra a él y al brazo que toma sus valores: <code>Some("x")</code> después de <code>Some(m)</code>, o un <code>else</code> después de un brazo para cada variante.
         </p>
       </div></details>
 

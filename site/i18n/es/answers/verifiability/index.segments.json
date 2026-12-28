@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/verifiability/index.html",
   "locale": "es",
-  "source_hash": "212244833603f42a",
+  "source_hash": "34d5349e0c9238dc",
   "segments": [
     {
       "id": "title",
@@ -317,6 +317,12 @@
       "tr": "E0305 etiqueta de case duplicada"
     },
     {
+      "id": "h-80709045",
+      "kind": "html",
+      "en": "E0275 an arm that can never run",
+      "tr": "E0275 un brazo que nunca se ejecuta"
+    },
+    {
       "id": "h-a9f4ca6a",
       "kind": "html",
       "en": "History <span class=\"hint\">the dead arm before 0.1.93, and the E0305 guard</span>",
@@ -333,6 +339,12 @@
       "kind": "html",
       "en": "It stops because the switch is guarded now. Two arms that would write the same <code>case</code> label are <code>E0305</code>. A lowering that reaches for the same tag twice now fails the build.",
       "tr": "Lo detiene porque ahora el switch está protegido. Dos brazos que escribirían la misma etiqueta <code>case</code> son <code>E0305</code>. Una traducción que recurre dos veces a la misma etiqueta ahora hace fallar el build."
+    },
+    {
+      "id": "h-c7c5b9d9",
+      "kind": "html",
+      "en": "Since 0.1.280 the checker names a dead arm itself. When the arms above an arm take every value it matches, at any depth, it gets <code>E0275</code>, a warning that names it and the arm that takes its values: <code>Some(\"x\")</code> after <code>Some(m)</code>, or an <code>else</code> after an arm for every variant.",
+      "tr": "Desde 0.1.280 el comprobador nombra él mismo un brazo muerto. Cuando los brazos de arriba toman cada valor que un brazo acepta, a cualquier profundidad, recibe <code>E0275</code>, una advertencia que lo nombra a él y al brazo que toma sus valores: <code>Some(\"x\")</code> después de <code>Some(m)</code>, o un <code>else</code> después de un brazo para cada variante."
     },
     {
       "id": "h-fe3ffd05",

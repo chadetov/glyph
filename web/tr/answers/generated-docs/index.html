@@ -574,8 +574,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">300</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">59</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">305</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">54</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" ve "decisions"</span>
@@ -596,7 +596,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">export'ların nasıl ayrıldığı</span></summary><div class="body">
         <p>
-          Export'lar üçe ayrılır: 300 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 59'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
+          Export'lar üçe ayrılır: 305 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 54'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint"><code>duplicate_numbers</code> neden var</span></summary><div class="body">
@@ -707,12 +707,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt onları adıyla söyler.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">371 stdlib export'unun 59'i imzasız gelir</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">371 stdlib export'unun 54'i imzasız gelir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>371 stdlib export'unun 59'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/task::all</code> ya da <code>std/time::debounce</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir.</p>
+                <p>371 stdlib export'unun 54'i imzasız gelir: gerçekleştirim <code>tsc</code>'nin kontrol ettiği TypeScript'tir ve derleyicinin kendi tabloları onun için hiçbir şey modellemez; bu yüzden <code>std/schema::schema</code> ya da <code>std/time::debounce</code> üzerinde <code>glyph_symbol</code>, bu gerekçeyle <code>kind: null</code> bildirir.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İmzası olan 312 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İmzası olan 317 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Doküman, indirdiğiniz bir anlık görüntüdür. Üzerinde bir retrieval katmanı, embedding'ler ya da bir sohbet arayüzü yoktur.</span></span></li>
           </ul>
         </section>

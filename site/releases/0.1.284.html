@@ -1,0 +1,75 @@
+---
+version: 0.1.284
+month: 2026-12
+date: 2026-12-28
+tags: breaking
+headline: task.all, race, pool and the settled joins check their thunks, sync or async, without tsc
+title: Checking task.all and task.race thunks, sync or async
+description: Glyph 0.1.284 checks the thunks given to task.all, all_settled, pool, pool_settled and race without tsc, sync and async alike, and types the joined result.
+related: /releases/0.1.283/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release gives the five <code>std/task</code> joins their signatures.</p>
+            <p><code>task.all</code>, <code>all_settled</code>, <code>pool</code>, <code>pool_settled</code> and <code>race</code> take an array of thunks. Each thunk may be a plain function or an <code>async</code> one, and one array can hold both. The result is typed from what each thunk settles to:</p>
+<pre data-check="ok"><code>module main
+
+import std/array
+import std/task
+
+fn cached() -&gt; int {
+  return 1
+}
+
+async fn fresh() -&gt; int {
+  return 2
+}
+
+pub async fn main() -&gt; void {
+  let both: Array&lt;int&gt; = await task.all([cached, fresh])
+  print("${array.len(both)}")
+}</code></pre>
+            <p>A thunk is called with no arguments, so a function that takes one is refused, and so is an element that is not a function at all:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/task
+
+async fn fetch_one(id: int) -&gt; string {
+  return "item ${id}"
+}
+
+pub async fn main() -&gt; void {
+  let items = await task.pool(2, [fetch_one])
+  print("${items.length}")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `async fn() -&gt; string`, found `async fn(int) -&gt; string`: the function takes 1 parameter and the slot passes 0
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The stdlib reference now also says that <code>http.listen</code>'s handler may be an <code>async fn</code> of the same shape, which the checker has accepted since 0.1.283.</p>
+
+<h2 id="why">Why</h2>
+            <p>The editor, the agent tools and <code>--no-tsc</code> answer without <code>tsc</code>, so a call they let through looks fine until a full build. Before this release the joins had no signature at all. Any argument passed, and the result was untyped, so a mistake in what came back surfaced only under <code>tsc</code> or at run time. Fanning work out with <code>task.all</code> or <code>task.pool</code> is common in servers and scripts, so these were worth checking first.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>The runtime declares each thunk as a function returning a value or a promise of one. 0.1.283 added an internal form for exactly that shape, one function type accepted as sync or <code>async</code>, for <code>http.listen</code>'s handler. This release applies the same form to the elements of an array. A written array is checked element by element, so a sync and an <code>async</code> thunk can sit side by side. Any other array is checked by its element type. Programs still cannot write the form, and a test limits it to the handler and these five joins.</p>
+            <p>G895: the CI gate's allowlist goes from 7 entries to 2. Every new signature agrees with the runtime in both directions under the pinned TypeScript. The two left are <code>time.debounce</code> and <code>schema.schema</code>. Both are planned for the next release.</p>
+            <p>Each join is <code>async</code>, so a join that nothing awaits is E0238, the rule every async call already follows (D51). That one is Glyph's own. <code>tsc</code> accepts a promise nobody awaits:</p>
+<pre data-check="expect-error E0238"><code>module main
+
+import std/task
+
+fn cached() -&gt; int {
+  return 1
+}
+
+pub async fn main() -&gt; void {
+  let pending = task.all([cached])
+  print("started")
+}</code></pre>
+            <p>Filed with this release: G898. A function value passes <code>--no-tsc</code> where an <code>Array</code> is declared, as in <code>task.all_settled(cached)</code>. The gap is in the general type comparison, and it is the first item of 0.1.285.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you see a new E0211 or E0204 on a join, full <code>glyph check</code> already refused it through <code>tsc</code>. You now see it in the editor and from the agent tools too. If you see a new E0238, add the <code>await</code>. The result of a join now has a type, so <code>let n: int = await task.race([a, b])</code> is checked against what <code>a</code> and <code>b</code> return.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.283 and this build on the smallest program for each changed shape and compared exit codes under <code>--no-tsc</code> and full <code>check</code>. Five go from 0/1 to 1/1, because <code>tsc</code> already refused them: an element that is not a function, a thunk that takes a parameter, a <code>race</code> result held as the wrong type, a <code>string</code> limit for <code>pool_settled</code>, and a <code>task.Settled</code> value returned as an <code>int</code>. One goes from 0/0 to 1/1 and is refused only by Glyph: a join that nothing awaits.</p>
+            <p>The 32 sample apps give the same output with their examples on, the resilient app's <code>race</code> and <code>pool</code> and the linkcheck app's <code>pool_settled</code> among them. The 78-module application gives the same output with all 1,304 of its examples passing. The inference fuzzer does not move over 5,000 programs at each of two seeds.</p>

@@ -574,8 +574,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">300</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">59</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">305</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">54</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" und "decisions"</span>
@@ -596,7 +596,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">wie sich die Exports aufteilen</span></summary><div class="body">
         <p>
-          Die Exports teilen sich in drei Gruppen: 300 Signaturen sind an jeder Position modelliert, 12 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 59 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht.
+          Die Exports teilen sich in drei Gruppen: 305 Signaturen sind an jeder Position modelliert, 12 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 54 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">warum es <code>duplicate_numbers</code> gibt</span></summary><div class="body">
@@ -707,12 +707,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">In 0.1.229 haben 32 Codes in keinem der beiden Korpora ein fehlerhaftes Programm, und die Antwort nennt sie.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 der 371 Stdlib-Exports kommen ohne Signatur zurück</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">54 der 371 Stdlib-Exports kommen ohne Signatur zurück</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>59 der 371 Stdlib-Exports kommen ohne Signatur zurück: Die Implementierung ist TypeScript, das <code>tsc</code> prüft, und die eigenen Tabellen des Compilers modellieren nichts dafür, also meldet <code>glyph_symbol</code> auf <code>std/task::all</code> oder <code>std/time::debounce</code> <code>kind: null</code> mit diesem Grund.</p>
+                <p>54 der 371 Stdlib-Exports kommen ohne Signatur zurück: Die Implementierung ist TypeScript, das <code>tsc</code> prüft, und die eigenen Tabellen des Compilers modellieren nichts dafür, also meldet <code>glyph_symbol</code> auf <code>std/schema::schema</code> oder <code>std/time::debounce</code> <code>kind: null</code> mit diesem Grund.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Von den 312, die eine haben, tragen 12 noch ein <code>?</code>, wo ein Parametertyp hingehört.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Von den 317, die eine haben, tragen 12 noch ein <code>?</code>, wo ein Parametertyp hingehört.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Das Dokument ist ein Schnappschuss, den du abrufst. Es gibt keine Retrieval-Schicht, keine Embeddings und keine Chat-Oberfläche darüber.</span></span></li>
           </ul>
         </section>

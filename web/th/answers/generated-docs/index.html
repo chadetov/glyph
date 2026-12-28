@@ -578,8 +578,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">300</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">59</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">305</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">54</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" และ "decisions"</span>
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">export แบ่งกลุ่มอย่างไร</span></summary><div class="body">
         <p>
-          export แบ่งเป็นสามกลุ่ม: 300 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 59 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
+          export แบ่งเป็นสามกลุ่ม: 305 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 54 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">ทำไมจึงมี <code>duplicate_numbers</code></span></summary><div class="body">
@@ -711,12 +711,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 0.1.229 มี 32 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมัน</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">54 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>59 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/task::all</code> หรือ <code>std/time::debounce</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น</p>
+                <p>54 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/schema::schema</code> หรือ <code>std/time::debounce</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 312 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 317 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">เอกสารเป็น snapshot ที่คุณดึงมา ไม่มีชั้น retrieval, embedding หรือช่องทางแชทครอบมัน</span></span></li>
           </ul>
         </section>

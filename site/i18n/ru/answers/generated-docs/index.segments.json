@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ru",
-  "source_hash": "de6d6f24acc600c6",
+  "source_hash": "4dc4737455dc43f1",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "Подробнее <span class=\"hint\">как делятся экспорты</span>"
     },
     {
-      "id": "h-65a7d255",
+      "id": "h-9a4653a2",
       "kind": "html",
-      "en": "The exports split three ways: 300 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Экспорты делятся на три группы. 300 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 59 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
+      "en": "The exports split three ways: 305 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 54 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Экспорты делятся на три группы. 305 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 54 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их."
     },
     {
-      "id": "h-31842c13",
+      "id": "h-48bbb1b3",
       "kind": "html",
-      "en": "59 of the 371 stdlib exports come back with no signature",
-      "tr": "59 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры"
+      "en": "54 of the 371 stdlib exports come back with no signature",
+      "tr": "54 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры"
     },
     {
-      "id": "h-2492461f",
+      "id": "h-7b10fe61",
       "kind": "html",
-      "en": "59 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/task::all</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
-      "tr": "59 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры: реализация написана на TypeScript, который проверяет <code>tsc</code>, а собственные таблицы компилятора для неё ничего не моделируют, поэтому <code>glyph_symbol</code> для <code>std/task::all</code> или <code>std/time::debounce</code> сообщает <code>kind: null</code> с этой причиной."
+      "en": "54 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/schema::schema</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
+      "tr": "54 из 371 экспортов стандартной библиотеки возвращаются без сигнатуры: реализация написана на TypeScript, который проверяет <code>tsc</code>, а собственные таблицы компилятора для неё ничего не моделируют, поэтому <code>glyph_symbol</code> для <code>std/schema::schema</code> или <code>std/time::debounce</code> сообщает <code>kind: null</code> с этой причиной."
     },
     {
-      "id": "h-1c5652a4",
+      "id": "h-87660f7d",
       "kind": "html",
-      "en": "Of the 312 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Из 312, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>."
+      "en": "Of the 317 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Из 317, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>."
     },
     {
       "id": "h-8ba5c2ac",

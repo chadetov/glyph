@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "th",
-  "source_hash": "de6d6f24acc600c6",
+  "source_hash": "4dc4737455dc43f1",
   "segments": [
     {
       "id": "title",
@@ -227,10 +227,10 @@
       "tr": "รายละเอียด <span class=\"hint\">export แบ่งกลุ่มอย่างไร</span>"
     },
     {
-      "id": "h-65a7d255",
+      "id": "h-9a4653a2",
       "kind": "html",
-      "en": "The exports split three ways: 300 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "export แบ่งเป็นสามกลุ่ม: 300 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 59 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์"
+      "en": "The exports split three ways: 305 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 54 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "export แบ่งเป็นสามกลุ่ม: 305 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 54 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์"
     },
     {
       "id": "h-0f3031bc",
@@ -467,22 +467,22 @@
       "tr": "ใน 0.1.229 มี 32 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมัน"
     },
     {
-      "id": "h-31842c13",
+      "id": "h-48bbb1b3",
       "kind": "html",
-      "en": "59 of the 371 stdlib exports come back with no signature",
-      "tr": "59 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature"
+      "en": "54 of the 371 stdlib exports come back with no signature",
+      "tr": "54 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature"
     },
     {
-      "id": "h-2492461f",
+      "id": "h-7b10fe61",
       "kind": "html",
-      "en": "59 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/task::all</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
-      "tr": "59 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/task::all</code> หรือ <code>std/time::debounce</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น"
+      "en": "54 of the 371 stdlib exports come back with no signature: the implementation is TypeScript that <code>tsc</code> checks and the compiler's own tables model nothing for it, so <code>glyph_symbol</code> on <code>std/schema::schema</code> or <code>std/time::debounce</code> reports <code>kind: null</code> with that reason.",
+      "tr": "54 จาก 371 export ของ stdlib กลับมาโดยไม่มี signature: implementation เป็น TypeScript ที่ <code>tsc</code> ตรวจ และตารางของคอมไพเลอร์เองไม่ได้ model อะไรให้มัน <code>glyph_symbol</code> บน <code>std/schema::schema</code> หรือ <code>std/time::debounce</code> จึงรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น"
     },
     {
-      "id": "h-1c5652a4",
+      "id": "h-87660f7d",
       "kind": "html",
-      "en": "Of the 312 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "ใน 312 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter"
+      "en": "Of the 317 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "ใน 317 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter"
     },
     {
       "id": "h-8ba5c2ac",

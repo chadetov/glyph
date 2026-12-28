@@ -25435,6 +25435,29 @@ and is the owner's to confirm.
   build): the program exits 0 under `check --no-tsc` and 1 under full
   `check` with TS2345. First reported against 0.1.274.*
 
+  Swept in 0.1.280, every std function against its runtime declaration,
+  read with the pinned TypeScript. 155 functions take an argument the
+  checker does not hold to the type the runtime declares, so `check
+  --no-tsc` passes a call full `check` refuses. They fall in two classes:
+
+  - 55 rows carry a `?` where the runtime declares a type, at 71
+    positions. Most are a `string` or a `number` (`url.parse`, `dns.lookup`,
+    `fetch.get`, `http.redirect`, `tls.connect`), some a stdlib handle
+    (`websocket.on_message`'s socket, `http.header`'s request), three a
+    type parameter (`array.contains`, `array.index_of`, `array.push`), and
+    two an `Array` of anything where the runtime takes `readonly string[]`
+    (`string.join`, `path.join`).
+  - 100 functions have no row at all, so no argument is checked: 15 in
+    `std/crypto`, 14 in `std/bytes`, 10 each in `std/intl` and `std/net`,
+    9 in `std/websocket`, and the rest of `std/encoding`, `std/http`,
+    `std/log`, `std/taint`, `std/task`, `std/url` and seven other modules.
+
+  No row is stricter than its runtime: the complete rows pass
+  `check_stdlib_signatures.py` both ways, and the partial rows, with each
+  `?` read as `unknown`, pass the declared-to-runtime direction except
+  `websocket.listen`, whose callback's `?` reads as `unknown` there and is
+  accepted at a call. The fix is scheduled with the list, not yet made.
+
 - **G896. [FIXED] A variant head nested under an `any` payload is E0300.** With
   `type Loose = extern_ts("any")` and `type Shape = Circle(number) |
   Empty`, `match o { Some(Circle(k)) => k, else => 0, }` over `o:

@@ -1,0 +1,12 @@
+module neg
+
+// An array where a function type is declared reached only `tsc` (G898).
+
+fn run(f: fn() -> int) -> int {
+  return f()
+}
+
+pub fn main() -> void {
+  let xs = [1, 2]
+  print("${run(xs)}")
+}

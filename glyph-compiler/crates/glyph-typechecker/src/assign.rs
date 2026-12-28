@@ -669,6 +669,15 @@ pub enum RecordMisfit {
     /// that requires this field. A tagged union has no members (D18, D49), so
     /// it fits no record with a required field (G888).
     NoMembers(String),
+    /// The value is a function and the declared type is this kind of value,
+    /// an array or a tagged union, which no function is (G898).
+    FunctionAgainst(&'static str),
+    /// The value is a function and the declared type a record, structural or
+    /// declared, that requires this field, which no function has (G898).
+    FunctionLacks(String),
+    /// The value is this kind of value, an array, a record or a tagged union,
+    /// and the declared type a function type, which none of them is (G898).
+    NotAFunction(&'static str),
     /// The value is a tagged union and the declared type a structural record,
     /// and the object this variant emits (D8) is refused there (G854).
     Variant {
@@ -715,6 +724,19 @@ impl RecordMisfit {
                 "`{found}` is an array and `{expected}` is a structural record, and the checker \
                  refuses an array where a record requires a field that is not a member of every \
                  array (G866): missing field `{f}`"
+            ),
+            RecordMisfit::FunctionAgainst(what) => format!(
+                "`{found}` is a function and `{expected}` is {what}, and the checker refuses a \
+                 function where {what} is declared (G898)"
+            ),
+            RecordMisfit::FunctionLacks(f) => format!(
+                "`{found}` is a function and `{expected}` is a record, and the checker refuses a \
+                 function where a record requires a field that is not a member of every \
+                 function (G898): missing field `{f}`"
+            ),
+            RecordMisfit::NotAFunction(what) => format!(
+                "`{found}` is {what} and `{expected}` is a function type, and the checker refuses \
+                 {what} where a function is declared (G898)"
             ),
             RecordMisfit::NoMembers(f) => format!(
                 "`{found}` is a tagged union and `{expected}` is a structural record, and a \
@@ -773,12 +795,13 @@ pub fn record_misfit(
         sql_query::SqlFacts::default(),
     );
     let expected = assigner.fn_shape(expected);
-    match found {
+    let misfit = match found {
         Ty::Record { fields } => assigner.structural_record_misfit(fields, &expected),
         _ => assigner
             .array_record_misfit(&assigner.canonicalize_aliases(found), &expected)
             .or_else(|| assigner.union_record_misfit(found, &expected)),
-    }
+    };
+    misfit.or_else(|| assigner.function_misfit(&assigner.fn_shape(found), &expected))
 }
 
 /// G854. Whether the relation reads `ty` as a tagged union whose variants'
@@ -11559,6 +11582,85 @@ impl Assigner<'_> {
             .map(|f| RecordMisfit::ArrayLacks(f.name.to_string()))
     }
 
+    /// G898. Why a function value can never stand where `expected` is
+    /// declared, or a value of another shape where a function type is, as
+    /// `tsc` refuses each (TS2322, TS2345, TS2353, TS2740):
+    ///
+    /// - a function where an `Array`, `Option`, `Result` or a tagged union is
+    ///   declared, local, imported or a stdlib one;
+    /// - a function where a record is declared, structural or declared by
+    ///   name, that requires a field no function has. A function's members
+    ///   are `Function`'s and `Object`'s (`function_has`), so a record whose
+    ///   required fields are all among them (`{ length: number }`) is left to
+    ///   the rest of the relation, as G866 leaves an array against `{ length:
+    ///   number }`;
+    /// - an `Array`, `Option`, `Result`, a tagged union, or a record,
+    ///   structural or declared by name, where a function type is declared.
+    ///   None of them has a call signature.
+    ///
+    /// A primitive against a function, either way, is refused by
+    /// `definitely_incompatible` already. An interface, an `extern_ts` or
+    /// `typeof` body and a `Record<K, V>` map are not read here. `None` for
+    /// every other pairing.
+    fn function_misfit(&self, found: &Ty, expected: &Ty) -> Option<RecordMisfit> {
+        let found = self.fn_shape(found);
+        let expected = self.fn_shape(expected);
+        if !matches!(found, Ty::Fn { .. }) && !matches!(expected, Ty::Fn { .. }) {
+            return None;
+        }
+        let found = self.canonicalize_aliases(&found);
+        let expected = self.canonicalize_aliases(&expected);
+        if self.has_opaque_body(&found) || self.has_opaque_body(&expected) {
+            return None;
+        }
+        let interface = |t: &Ty| self.interface_member_fields(t).is_some();
+        let container = |t: &Ty| self.prelude_container(t).map(|(name, _)| name);
+        match (&found, &expected) {
+            (Ty::Fn { .. }, Ty::Fn { .. }) => None,
+            (Ty::Fn { .. }, _) => {
+                if interface(&expected) {
+                    return None;
+                }
+                match self.prelude_container(&expected) {
+                    // A function is never the null half, so against a
+                    // `Nullable` it is the pairing against the argument.
+                    Some(("Nullable", [inner])) => return self.function_misfit(&found, inner),
+                    _ => {}
+                }
+                match container(&expected) {
+                    Some("Array") => return Some(RecordMisfit::FunctionAgainst("an array")),
+                    Some("Option" | "Result") => return Some(RecordMisfit::FunctionAgainst("a tagged union")),
+                    Some(_) => return None,
+                    None => {}
+                }
+                if self.is_tagged_union(&expected) {
+                    return Some(RecordMisfit::FunctionAgainst("a tagged union"));
+                }
+                let declared = self.record_fields_of(&expected)?;
+                declared
+                    .iter()
+                    .find(|f| !f.optional && !crate::builtin_members::function_has(f.name.as_ref()))
+                    .map(|f| RecordMisfit::FunctionLacks(f.name.to_string()))
+            }
+            (_, Ty::Fn { .. }) => {
+                if interface(&found) {
+                    return None;
+                }
+                match container(&found) {
+                    Some("Array") => return Some(RecordMisfit::NotAFunction("an array")),
+                    Some("Option" | "Result") => return Some(RecordMisfit::NotAFunction("a tagged union")),
+                    Some(_) => return None,
+                    None => {}
+                }
+                if self.is_tagged_union(&found) {
+                    return Some(RecordMisfit::NotAFunction("a tagged union"));
+                }
+                self.record_fields_of(&found).map(|_| RecordMisfit::NotAFunction("a record"))
+            }
+            _ => None,
+        }
+    }
+
     /// G854. Why a tagged union `found` can never stand where
     /// the structural record `expected` is declared: the first variant whose
     /// emitted object the record refuses, and why. A union's value is any one
@@ -14854,6 +14956,11 @@ impl Assigner<'_> {
         {
             return vec![f];
         }
+        // G898: a function where a record is declared names the first field
+        // the record requires that no function has.
+        if let Some(RecordMisfit::FunctionLacks(f)) = self.function_misfit(found, expected) {
+            return vec![f];
+        }
         let Ty::Record { fields: have } = found else {
             return Vec::new();
         };
@@ -17037,6 +17144,21 @@ impl Assigner<'_> {
         // answered those pairings in opposite ways.
         if let Some(verdict) = self.interface_value_verdict(found, expected) {
             return verdict;
+        }
+        // G898. A function value where an array, a tagged union or a record
+        // that requires a field no function has is declared, and an array, a
+        // tagged union or a record where a function type is declared, refused
+        // where `tsc` refuses them (TS2322, TS2345, TS2353). A function is
+        // never the null half of a `Nullable`, so against one it is the
+        // pairing against its argument.
+        if matches!(found, Ty::Fn { .. }) {
+            if let Some(("Nullable", [inner])) = self.prelude_container(expected) {
+                let inner = inner.clone();
+                return self.assign_incompatible_at(found, &inner, position);
+            }
+        }
+        if self.function_misfit(found, expected).is_some() {
+            return true;
         }
         // G775. A structural record (an object literal or an inline `{ … }`
         // type) where a `Record<K, V>` map, or a `Nullable` of one, is
@@ -40087,6 +40209,55 @@ pub fn f(v: Loose) -> Array<"a"> {
             "{:?}",
             r251_diags(&src)
         );
+    }
+
+    /// G898 (record 391). A function value where an `Array`, a tagged union,
+    /// `Option`, a `Nullable` of an array, or a record that requires a field
+    /// no function has is declared, structural or declared by name, is
+    /// refused, and so is an array, a record literal, a record value or a
+    /// tagged union where a function type is declared, as `tsc` refuses each
+    /// (TS2322, TS2345, TS2353). A record whose required fields are all
+    /// members every function has (`{ length: number }`) is left undecided,
+    /// and a function where a function type is declared is compared as before.
+    #[test]
+    fn a_function_is_refused_where_another_shape_is_declared() {
+        let src = format!(
+            "{G843_DECLS}\
+             type LenRec = {{ length: number, }}\n\
+             fn one() -> int {{\n  return 1\n}}\n\
+             pub fn f1() -> number {{\n  return takes_arr(one)\n}}\n\
+             pub fn f2() -> number {{\n  let a: {{ name: string, n: number, }} = one\n  return 1\n}}\n\
+             pub fn f3() -> number {{\n  let a: Rec = one\n  return 1\n}}\n\
+             pub fn f4() -> number {{\n  let a: Shape = one\n  return 1\n}}\n\
+             pub fn f5() -> number {{\n  let a: Option<int> = one\n  return 1\n}}\n\
+             pub fn f6() -> number {{\n  let a: Nullable<Array<int>> = one\n  return 1\n}}\n\
+             pub fn r1(xs: Array<string>) -> number {{\n  let a: fn() -> int = xs\n  return 1\n}}\n\
+             pub fn r2() -> number {{\n  let a: fn() -> int = {{ name: \"x\", n: 2, }}\n  return 1\n}}\n\
+             pub fn r3(r: Rec) -> number {{\n  let a: fn() -> int = r\n  return 1\n}}\n\
+             pub fn r4(s: Shape) -> number {{\n  let a: fn() -> int = s\n  return 1\n}}\n\
+             pub fn ok() -> number {{\n  let a: {{ length: number, }} = one\n  let b: LenRec = one\n  let c: fn() -> int = one\n  return 1\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "return takes_arr(one)"), "E0211"),
+                (line_of(&src, "let a: { name: string, n: number, } = one"), "E0204"),
+                (line_of(&src, "let a: Rec = one"), "E0204"),
+                (line_of(&src, "let a: Shape = one"), "E0204"),
+                (line_of(&src, "let a: Option<int> = one"), "E0204"),
+                (line_of(&src, "let a: Nullable<Array<int>> = one"), "E0204"),
+                (line_of(&src, "let a: fn() -> int = xs"), "E0204"),
+                (line_of(&src, "let a: fn() -> int = { name"), "E0204"),
+                (line_of(&src, "let a: fn() -> int = r"), "E0204"),
+                (line_of(&src, "let a: fn() -> int = s"), "E0204"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+        let diags = r251_diags(&src);
+        assert!(diags[0].2.ends_with("expected `Array<string>`, found `fn() -> int`"), "{diags:?}");
+        assert!(diags[1].2.ends_with("found `fn() -> int`: missing field `n`"), "{diags:?}");
+        assert!(diags[6].2.ends_with("expected `fn() -> int`, found `Array<string>`"), "{diags:?}");
     }
 
     /// G866 (record 345), the other reverse of G843. An `Array` where a

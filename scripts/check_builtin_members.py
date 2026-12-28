@@ -23,6 +23,10 @@ It also checks the version the table's header names is the version it ran
 against, so a TypeScript bump fails here first and the header cannot go on
 naming a release nobody re-read.
 
+It also checks `FUNCTION_MEMBERS`, the members every function value has
+(TypeScript's `Function` plus `Object`'s), which the relation reads to decide
+which records a function can stand for (G898), against the same TypeScript.
+
 It also generates the method rows (G312). `builtin_methods.rs` holds one row
 per method of the three receivers, with the signature the same TypeScript
 declares for it mapped to the shapes the checker can spell, by the rules
@@ -93,6 +97,9 @@ ARRAY_RE = re.compile(r"const (ARRAY|STRING|NUMBER|BOOLEAN|BIGINT)_MEMBERS: &\[&
 # `Object.prototype`'s members, which the relation subtracts from the array
 # list to decide which members a record must hold to be an array (G843).
 OBJECT_RE = re.compile(r"const OBJECT_MEMBERS: &\[&str\] = &\[(.*?)\];", re.S)
+# A function value's members, `Function`'s plus `Object`'s, which the relation
+# reads to decide which records a function can stand for (G898).
+FUNCTION_RE = re.compile(r"const FUNCTION_MEMBERS: &\[&str\] = &\[(.*?)\];", re.S)
 
 PROBE = r"""
 const ts = require(process.argv[1]);
@@ -122,6 +129,16 @@ const p2 = ts.createProgram([objFile], options, host);
 const c2 = p2.getTypeChecker();
 const od = p2.getSourceFile(objFile).statements[0].declarationList.declarations[0];
 out.object = c2.getPropertiesOfType(c2.getTypeAtLocation(od.name)).map((p) => p.getName());
+// `Function`'s own members, read the same way. A function type's members are
+// `Function`'s (`getPropertiesOfType` on `() => void` lists none of them).
+const fnFile = "fn.ts";
+const fnText = "declare const f: Function;\n";
+host.getSourceFile = (name, lang) =>
+  name === fnFile ? ts.createSourceFile(fnFile, fnText, ts.ScriptTarget.ESNext) : read(name, lang);
+const p3 = ts.createProgram([fnFile], options, host);
+const c3 = p3.getTypeChecker();
+const fd = p3.getSourceFile(fnFile).statements[0].declarationList.declarations[0];
+out.function = c3.getPropertiesOfType(c3.getTypeAtLocation(fd.name)).map((p) => p.getName()).filter((n) => !n.startsWith("__@"));
 console.log(JSON.stringify(out));
 """
 
@@ -1114,6 +1131,29 @@ def main() -> int:
                 f"through against an array): {', '.join(sorted(have - want))}"
             )
 
+    # G898. A name every function has, missing here, would refuse a function
+    # where a record requiring it is declared, which `tsc` accepts; a name here
+    # that `Function` and `Object` lack would let such a record take one.
+    function_table = FUNCTION_RE.search(src)
+    if not function_table:
+        failures.append(f"{TABLE.relative_to(ROOT)}: could not find FUNCTION_MEMBERS.")
+    else:
+        have_list = re.findall(r'"([^"]+)"', function_table.group(1))
+        have = set(have_list)
+        want = set(got["function"]) | set(got["object"])
+        if want - have:
+            failures.append(
+                "function: TypeScript's `Function` has, FUNCTION_MEMBERS lacks (a false refusal "
+                f"against a record): {', '.join(sorted(want - have))}"
+            )
+        if have - want:
+            failures.append(
+                "function: FUNCTION_MEMBERS has, TypeScript's `Function` lacks (a function let "
+                f"through against a record): {', '.join(sorted(have - want))}"
+            )
+        if have_list != sorted(have_list):
+            failures.append("function: FUNCTION_MEMBERS is not sorted, and `function_has` binary-searches it.")
+
     r = subprocess.run(
         ["node", "-e", METHOD_PROBE, str(ts_dir)], capture_output=True, text=True, timeout=120
     )
@@ -1194,7 +1234,7 @@ def main() -> int:
     print(
         f"builtin members OK: {len(table['array'])} array, {len(table['string'])} string, "
         f"{len(table['number'])} number, {len(table['boolean'])} boolean and {len(table['bigint'])} bigint members match TypeScript {got['version']} "
-        f"(esnext + dom, with Object's), OBJECT_MEMBERS matches `Object`, every method is classified mutating or not and node "
+        f"(esnext + dom, with Object's), OBJECT_MEMBERS matches `Object`, FUNCTION_MEMBERS matches `Function`, every method is classified mutating or not and node "
         f"agrees on the array split, every absent-returning method has an `Option` spelling, "
         f"every deprecated method has a replacement that node confirms, "
         f"every member of a classified stdlib type is Mutating, NonMutating or Outside and node "

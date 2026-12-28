@@ -1,6 +1,0 @@
-module main
-
-pub fn probe(f: fn(number) -> void) -> void {
-  let a: Array<number> = f
-  let o: Option<number> = f
-}

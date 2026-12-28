@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-760 entries, 564 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+761 entries, 565 are fixed, 20 are partly fixed, 21 are decided or resolved, and
 155 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -26355,6 +26355,39 @@ and is the owner's to confirm.
   output and exit codes with their examples on. Breaking under `--no-tsc`,
   class (a) apart from the `Option`, `Result` and union rows, which are
   class (b).
+
+- **G900. [FIXED] An array arm over a `string` or a record with `length` passes.**
+  With `type Sized = { length: number, name: string }`, `match s { [] =>
+  true, else => false, }` over `s: string` and the same over `z: Sized`
+  pass `check --no-tsc` and full `check`, and `glyph run` prints `true` for
+  `""` and for `{ length: 0, name: "a" }`. Under Glyph's types neither is an
+  array: Glyph reads nothing through a value's apparent type, so a string
+  is not a sequence of strings and a record with a `length` field is a
+  record. The emitted test reads `.length`, which `tsc` accepts on both,
+  so an empty string matches `[]` at run time by an accident of the
+  lowering. G894 left both unjudged for that reason. The rule: an array
+  pattern over a `string`, a string-literal union or a record with a
+  `length` field is E0274 ("..., which is not an array"), class (b), Glyph
+  alone. Found by review after 0.1.286.
+
+  *Reproduced against 0.1.287 (the stored probe): `match s { [] => true, else => false, }` over `s: string` and the same over a record with a `length` field pass `check --no-tsc` and full `check`, and `glyph run` prints `true` for `""` and for `{ length: 0, name: "a" }`.*
+
+  Fixed in 0.1.288. An array pattern over a `string`, a string-literal
+  union, a refinement of `string`, or a record or interface with a
+  `length` field, read through a `Nullable` and a type parameter's bound,
+  is E0274 "the arm `[]` can never match a value of type `string`, which
+  is not an array", at the top and one level down (`Some([])` over
+  `Option<string>`). The note says a `string` and a record with a `length`
+  field are not arrays although the emitted test would read their
+  `length`. A function and a `Record<K, V>` map stay unjudged. Before
+  refusing, none of the 32 apps or `app-v1.1` had such an arm: each array
+  arm there is over an array. Unit tests and one negative case go with it,
+  and the probe is deleted.
+
+  Measured alone against the build before it: the binding sweep, the
+  fuzz verdicts at seed 236 and seed 254, the 32 apps and `app-v1.1` with
+  examples on do not move. Breaking under both modes, class (b): `tsc`
+  accepts every program this refuses.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

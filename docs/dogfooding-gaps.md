@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-759 entries, 563 are fixed, 19 are partly fixed, 21 are decided or resolved, and
-156 are open. G144, the D28 boundary cast that never reached the returns a
+759 entries, 563 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+155 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25713,7 +25713,7 @@ and is the owner's to confirm.
   `Option<Loose>`) stops at the emitter's E0300, since the payload's
   storage cannot be decided there.
 
-- **G893. A pattern that reads a value of a memberless type parameter
+- **G893. [HALF FIXED] A pattern that reads a value of a memberless type parameter
   passes without `tsc`.** With `fn f<T>(x: T)` or `fn f<T: unknown>(x: T)`,
   `match x { Circle(k) => 0, else => 1, }`, `match x { Empty => 0, else =>
   1, }` and `match x { { name, n } => 0, else => 1, }` pass `check
@@ -25736,6 +25736,27 @@ and is the owner's to confirm.
   each exit 0 under `check --no-tsc` and 1 under full `check` with TS2339.
   The object pattern `{ name, n }` over `x` is now E0305 under both, since
   it binds every field and so already matches what the `else` would.*
+
+  *Reproduced against 0.1.286 (the published package): `Circle(k)`,
+  `Empty`, `Some(v)`, `Ok(v)` and `None` over `x: T` with no bound, with
+  `T: unknown`, with `T: U2` for `type U2 = unknown` and with `<U, T: U>`,
+  over `Nullable<T>`, and `Ok(Empty)` over `Result<T, string>`, each exit 0
+  under `check --no-tsc` and 1 under full `check` with TS2339. `[]` and
+  `[a, ...rest]` over `x: T`, and `{ name: "a" }` over `x: T`, do the same.*
+
+  The variant-head part fixed in 0.1.287. A variant head over one of the
+  body's own type parameters whose bound declares nothing (no bound,
+  `unknown` directly or through a second name, or another such parameter)
+  is E0210: at the top, through a `Nullable`, and where a payload or a field
+  is such a parameter. One per match, at the first such arm, with the count
+  of the others: "the arm `Circle` and 1 more cannot test a value of type
+  `T`, which has no members". A literal arm, an `is` arm, a binding and
+  `else` stay accepted, and a bound that declares members keeps E0274.
+  `Some(Circle(k))` over `Option<T>` and `{ v: Circle(k) }` over `{ v: T }`,
+  which stopped at the emitter's E0300, are now this E0210. The open half is
+  an array pattern (`[]`, `[a, ...rest]`) and an object pattern that tests a
+  field (`{ name: "a" }`) over such a parameter: each still exits 0 under
+  `check --no-tsc` and 1 under full `check` with TS2339.
 
 - **G894. [FIXED] An array pattern over a record passes without `tsc`.** With `type
   Rec = { name: string, n: number }`, `match r { [] => 0, else => 1, }`

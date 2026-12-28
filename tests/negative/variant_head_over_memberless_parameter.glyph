@@ -1,0 +1,17 @@
+module neg
+
+// A variant head over a type parameter with no bound reached only `tsc` (G893).
+
+type Shape = Circle(number) | Empty
+
+fn size<T>(x: T) -> number {
+  return match x {
+    Circle(k) => k,
+    else => 0,
+  }
+}
+
+pub fn main() -> void {
+  let s: Shape = Circle(2)
+  print("${size(s)}")
+}

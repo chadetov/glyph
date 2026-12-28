@@ -5204,6 +5204,96 @@ impl<'a> Emitter<'a> {
         }
     }
 
+    /// Whether grouping `arms` by outer tag would run some value through an
+    /// arm other than the first one in source order that matches it (D9).
+    ///
+    /// The rewrite puts every arm of one outer tag into that tag's group, in
+    /// source order, and the group's inner `switch` cannot leave a `case` it
+    /// has entered. That is faithful only when each group is a run of nested
+    /// arms (`Some("a")`, `Ok(Circle(_))`) closed, at most, by one arm that
+    /// takes the whole payload (`Some(_)`, `Some(x)`) as the group's last arm,
+    /// and when, if the match has a catch-all, every group is closed that way.
+    /// Otherwise:
+    ///
+    /// - a group with no arm for the whole payload, under a match with a
+    ///   catch-all, threw for the values it missed instead of reaching the
+    ///   catch-all (`Some("a") => 0, else => 1` given `Some("b")`);
+    /// - an arm of the group after the one that takes the whole payload ran
+    ///   ahead of it, because a JavaScript `switch` tries every `case` before
+    ///   its `default`;
+    /// - an arm that takes the payload ahead of the nested ones, or one with an
+    ///   object payload pattern, opened a second `case` for the same tag.
+    ///
+    /// Each of those lowers to the if-chain instead (G890). With no catch-all
+    /// and well-formed groups the checker has proved the match exhaustive, so
+    /// each inner throw is unreachable.
+    fn nested_group_falls_through(&self, arms: &[MatchArm]) -> Result<bool, EmitError> {
+        let mut has_catch_all = false;
+        for arm in arms {
+            if self.takes_every_value(&arm.pattern)? {
+                has_catch_all = true;
+                break;
+            }
+        }
+        // Every outer tag that has a nested arm, by its last path segment.
+        let mut tags: Vec<&str> = Vec::new();
+        for arm in arms {
+            if !self.arm_has_nested_constructor(arm)? {
+                continue;
+            }
+            if let Pattern::Constructor { path, .. } = &arm.pattern {
+                let t = path.last().map(|s| s.as_ref()).unwrap_or("");
+                if !tags.contains(&t) {
+                    tags.push(t);
+                }
+            }
+        }
+        for t in tags {
+            let mut spelling: Option<&[Ident]> = None;
+            let same: Vec<&MatchArm> = arms
+                .iter()
+                .filter(|a| match &a.pattern {
+                    Pattern::Constructor { path, .. } => {
+                        path.last().map(|s| s.as_ref()) == Some(t)
+                    }
+                    _ => false,
+                })
+                .collect();
+            let mut closed = false;
+            for (i, arm) in same.iter().enumerate() {
+                let Pattern::Constructor { path, args, .. } = &arm.pattern else {
+                    unreachable!("filtered to constructor arms above")
+                };
+                // Two spellings of one tag (`Circle`, `Shape.Circle`) group
+                // apart in the rewrite.
+                match spelling {
+                    Some(sp) if sp != path.as_slice() => return Ok(true),
+                    _ => spelling = Some(path.as_slice()),
+                }
+                let last = i + 1 == same.len();
+                match args.as_slice() {
+                    [arg] if self.is_nested_variant_arg(arg)? => {}
+                    [arg] if last && self.takes_every_value(arg)? => closed = true,
+                    _ => return Ok(true),
+                }
+            }
+            if has_catch_all && !closed {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether `p` matches every value at its position: `_`, `else`, or a bare
+    /// name the checker classified as a binding.
+    fn takes_every_value(&self, p: &Pattern) -> Result<bool, EmitError> {
+        match p {
+            Pattern::Wildcard { .. } | Pattern::Else { .. } => Ok(true),
+            Pattern::Ident { name, span } => Ok(!self.ident_pattern_is_variant(name, *span)?),
+            _ => Ok(false),
+        }
+    }
+
     fn degroup_nested_arms(
         &mut self,
         scrutinee: &Expr,
@@ -5369,8 +5459,11 @@ impl<'a> Emitter<'a> {
                     // arm the element looked untested and the whole match fell
                     // through to `emit_array_chain`, whose own condition/bind
                     // helpers bind every `Pattern::Ident` element (G138).
+                    // A constructor element (`[Circle(_)]`) tests a tag, which
+                    // the array chain's literal-only conditions cannot say.
                     let structured = match el {
                         Pattern::Ident { name, span } => self.ident_pattern_is_variant(name, *span)?,
+                        Pattern::Constructor { .. } => true,
                         other => self.has_structured_field(other)?,
                     };
                     if structured {
@@ -5461,7 +5554,19 @@ impl<'a> Emitter<'a> {
         // An array pattern arm makes this an array match, lowered to a length-
         // and element-check `if`/`else if` chain (a primitive array has no tag
         // to switch on).
+        //
+        // The array chain closes on `_` or `else` only. A binding as the last
+        // arm (`[] => 0, xs => 1`) takes the general chain, which binds it.
         if arms.iter().any(|a| matches!(a.pattern, Pattern::Array { .. })) {
+            let mut binds_rest = false;
+            for arm in arms {
+                if let Pattern::Ident { name, span } = &arm.pattern {
+                    binds_rest |= !self.ident_pattern_is_variant(name, *span)?;
+                }
+            }
+            if binds_rest {
+                return self.emit_pattern_chain(scrutinee, arms, term);
+            }
             return self.emit_array_chain(scrutinee, arms, term);
         }
 
@@ -5470,8 +5575,16 @@ impl<'a> Emitter<'a> {
         // nested arms into one arm whose payload is dispatched by an inner
         // `match`, then re-emit: the inner match lowers through the tail-match
         // path, and deeper nesting recurses through this same rewrite.
+        //
+        // The rewrite keeps source order only for some arm lists (see
+        // `nested_group_falls_through`). The rest lower to the if-chain, which
+        // is source order by construction (D9). Without it, `Some("a") => 0,
+        // else => 1` threw "non-exhaustive match" for `Some("b")` (G890).
         for arm in arms {
             if self.arm_has_nested_constructor(arm)? {
+                if self.nested_group_falls_through(arms)? {
+                    return self.emit_pattern_chain(scrutinee, arms, term);
+                }
                 let rewritten = self.degroup_nested_arms(scrutinee, arms)?;
                 return self.emit_match_dispatch(scrutinee, &rewritten, term);
             }
@@ -5964,6 +6077,7 @@ impl<'a> Emitter<'a> {
 
         let mut first = true;
         let mut else_arm: Option<&MatchArm> = None;
+        let mut earlier: Vec<Vec<String>> = Vec::new();
         for arm in arms {
             // A catch-all closes the chain: `_`, `else`, or a bare identifier
             // the checker classified as a binding. Anything else contributes
@@ -5980,6 +6094,15 @@ impl<'a> Emitter<'a> {
             }
             let mut conds = Vec::new();
             self.pattern_conditions(&m, &arm.pattern, &scrut_ty, &mut conds, arm.span)?;
+            // An arm whose tests include every test of an earlier arm can
+            // never run: the earlier one takes each value it would (D9). It is
+            // left out, since `tsc` narrows the temporary to `never` there and
+            // refuses the dead test (TS2367), as in `Some(m) => .., Some("x")
+            // => ..`.
+            if earlier.iter().any(|e: &Vec<String>| e.iter().all(|c| conds.contains(c))) {
+                continue;
+            }
+            earlier.push(conds.clone());
             let cond = if conds.is_empty() {
                 "true".to_string()
             } else {
@@ -14310,6 +14433,32 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
             "the trailing Some(_) must be absorbed, not a second case:\n{ts}"
         );
         assert!(ts.contains("case 0:"), "inner value switch on 0:\n{ts}");
+    }
+
+    #[test]
+    fn a_nested_literal_before_else_falls_through_to_it() {
+        // G890: the inner dispatch of `Some("a")` threw for `Some("b")` where
+        // control belongs to `else`. The match lowers to the source-order
+        // chain, whose only fallback is the `else` arm.
+        let ts = emit(
+            "module x\npub fn f(o: Option<string>) -> number {\n  return match o {\n    Some(\"a\") => 0,\n    else => 1,\n  }\n}\n",
+        );
+        assert!(!ts.contains("non-exhaustive match"), "{ts}");
+        assert!(ts.contains("if (__m0.tag === \"Some\" && __m0.value === \"a\") {"), "{ts}");
+        assert!(ts.contains("} else {\n    return 1;"), "{ts}");
+    }
+
+    #[test]
+    fn an_arm_after_the_whole_payload_arm_stays_behind_it() {
+        // G890: grouped into one `switch`, `Some("x")` became a `case` after
+        // the `default` that `Some(m)` lowered to, and a JavaScript `switch`
+        // tries every `case` first, so the dead arm ran. In the chain it can
+        // never run, and it is left out.
+        let ts = emit(
+            "module x\npub fn f(o: Option<string>) -> number {\n  return match o {\n    Some(\"w\") => 0,\n    Some(m) => 1,\n    Some(\"x\") => 2,\n    None => 3,\n  }\n}\n",
+        );
+        assert!(ts.contains("} else if (__m0.tag === \"Some\") {\n    const m = __m0.value;\n    return 1;"), "{ts}");
+        assert!(!ts.contains("=== \"x\""), "{ts}");
     }
 
     #[test]

@@ -10,7 +10,11 @@ run src`, `glyph check` and `glyph build` all passed on the same project.
 This runs `glyph init`, adds a module `a` with an `@example`, gives `main` an
 `@example` that reaches `a`, then runs bare `glyph run` and `npm start` in the
 project folder. Both must exit 0, pass both examples and print the program's
-line. `npm start` finds the binary under test first on `PATH`, since the
+line.
+
+The line also carries a `match` whose value falls past a nested pattern to
+`else`. From 0.1.34 to 0.1.277 that program built clean and threw
+"non-exhaustive match" when it ran (G890), so the run itself has to reach it. `npm start` finds the binary under test first on `PATH`, since the
 project has no `npm install`.
 
 It fails rather than skips when `tsx`, `tsc` or `npm` is missing, because a
@@ -49,13 +53,21 @@ pub fn two() -> number {
   return a.one() + 1
 }
 
+fn pick(o: Option<string>) -> string {
+  return match o {
+    Some("a") => "first",
+    else => "other",
+  }
+}
+
 fn main(argv: Array<string>) -> number {
-  io.println("one is ${a.one()}, two is ${two()}")
+  let picked = pick(Some("b"))
+  io.println("one is ${a.one()}, two is ${two()}, b is ${picked}")
   return 0
 }
 """
 
-PRINTED = "one is 1, two is 2"
+PRINTED = "one is 1, two is 2, b is other"
 PASSED = "2 example(s) passed."
 
 

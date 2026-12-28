@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-750 entries, 550 are fixed, 20 are partly fixed, 21 are decided or resolved, and
-159 are open. G144, the D28 boundary cast that never reached the returns a
+752 entries, 551 are fixed, 20 are partly fixed, 21 are decided or resolved, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25268,6 +25268,62 @@ and is the owner's to confirm.
   *Reproduced against 0.1.275 (the published package) and 0.1.276 (the dev
   build): the program in `tests/gap-probes/G889` exits 0 under `check
   --no-tsc` and 1 under full `check` with the two TS7053.*
+
+- **G890. [FIXED] A `match` the checker accepts throws "non-exhaustive
+  match" at run time where control belongs to a later arm.** With `o:
+  Option<string>`, `match o { Some("a") => 0, else => 1, }` passes full
+  `check`, and given `Some("b")` the program throws:
+
+  ```
+  Error: non-exhaustive match
+  ```
+
+  The emitter grouped the arms by outer tag and dispatched the payload of
+  `Some` through an inner `switch` on its value, whose `default` threw. The
+  value belonged to `else`, which an inner `switch` cannot reach. The same
+  grouping ran an arm after one that takes the whole payload ahead of it:
+  `Some("w") => 0, Some(m) => 1, Some("x") => 2, None => 3` gave 2 for
+  `Some("x")`, because a JavaScript `switch` tries every `case` before its
+  `default`. A literal or a variant head under a payload, at any depth,
+  followed by `else`, `_` or a binding, takes the throw. Found while
+  building a large application.
+
+  *Reproduced against 0.1.250, 0.1.260 and 0.1.276 (the published
+  packages): the program above builds clean and throws for `Some("b")`.
+  0.1.32 refused the nested literal with E0300, 0.1.33 was never
+  published, and 0.1.34 is the first published version that compiles it
+  and throws.*
+
+  Fixed in 0.1.278. When the arms of one outer tag do not form a run of
+  nested arms closed by one arm that takes the whole payload, or when a
+  match with a catch-all has a group without that closing arm, the match
+  lowers to the if-chain, which tries the arms in source order (D9) and
+  throws only when no arm is left. An arm the chain shows can never run is
+  left out. An array match with a variant head inside (`[Circle(1)]`) or a
+  binding as its last arm takes the same chain, where both were E0300. The
+  program above gives 1. A fixed-seed property test generates checker-
+  accepted arm lists over seven small scrutinee types, runs each on every
+  value, and requires the source-order arm; a corpus unit
+  (`examples/corpus/match_fallthrough.glyph`) holds one example per path.
+
+- **G891. The checker does not judge a nested pattern for coverage.** A
+  literal under a payload counts as covering the whole payload: with `o:
+  Option<string>`, `match o { Some("a") => 0, None => 1, }` passes full
+  `check` and throws "non-exhaustive match" for `Some("b")`, and so does
+  `match r { Ok(true) => 0, Err(_) => 1, }` with `r: Result<bool, string>`
+  for `Ok(false)`. A top-level literal arm is judged: `match m { "w" => 1,
+  }` over `type Mode = "r" | "w" | "x"` is E0200. The other half is the
+  unreachable arm: an arm after one with the same tag that takes the whole
+  payload (`Some(m) => 1, Some("x") => 2`) is not E0216, where a top-level
+  arm after a catch-all is. `tsc` accepts every one of these. The rule:
+  coverage reads nested patterns, so the first two are E0200 naming the
+  missing values and the dead arm is E0216. Found while fixing G890, by its
+  property test, which leaves the values no arm takes out of its
+  comparison until this is fixed.
+
+  *Reproduced against 0.1.277 (the published package), and against
+  0.1.276, 0.1.260, 0.1.250 and 0.1.100: the `Some("a")` and `Ok(true)`
+  programs pass full `check`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

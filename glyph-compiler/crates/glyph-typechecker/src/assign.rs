@@ -1792,6 +1792,10 @@ struct Assigner<'a> {
     /// value, by span: E0238 refuses the tail, and nothing else refuses the
     /// lambda for the same mistake.
     refused_lambdas: HashSet<Span>,
+    /// Written arrays given where a stdlib row takes an array of functions
+    /// of either kind (`EITHER_KIND_PARAMS`, record 390), by span: each
+    /// element is held to the form of its own kind.
+    either_kind_literals: HashSet<Span>,
     /// Whether the function type the position declares for a sync lambda
     /// with no written return type keeps the literals it returns, by the
     /// lambda's span start (D98). Filled by `register_lambda_context`, and by
@@ -2033,6 +2037,7 @@ impl<'a> Assigner<'a> {
             awaited_calls: HashSet::new(),
             written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
+            either_kind_literals: HashSet::new(),
             lambda_return_contexts: HashMap::new(),
             call_result_contexts: HashMap::new(),
             fresh_result_contexts: HashSet::new(),
@@ -8148,6 +8153,14 @@ impl Assigner<'_> {
     /// it will be held to; once they are walked (`walked`), any function
     /// value's is, from its type. An argument that is not a function keeps
     /// the sync form the row writes, and is refused against it.
+    ///
+    /// Where the row writes an `Array` of the function type (the `std/task`
+    /// joins, record 390), the form is on the elements. An array that is not
+    /// written out is held by its element type's kind. A written one is
+    /// held element by element (`either_kind_literals`): elements all of one
+    /// kind set the slot's kind, and elements of both kinds keep the sync
+    /// form while the array is typed as its elements' settled thunks, so `T`
+    /// binds from each thunk's settled return through the binder as usual.
     fn fit_either_kind_params(&mut self, callee: &Expr, args: &[Expr], walked: bool) {
         let Some((key, field)) = self.stdlib_callee(callee) else {
             return;
@@ -8160,17 +8173,44 @@ impl Assigner<'_> {
             if !crate::stdlib::either_kind_param(&key, &field, i) {
                 continue;
             }
-            let kind = match a {
-                Expr::Lambda { is_async, .. } => Some(*is_async),
-                _ if walked => match self.tm.get(a.span()) {
-                    Ty::Fn { is_async, .. } => Some(*is_async),
+            let Some(slot) = params.get_mut(i) else {
+                continue;
+            };
+            if let Ty::Fn { is_async: slot_kind, .. } = &mut slot.ty {
+                let kind = match a {
+                    Expr::Lambda { is_async, .. } => Some(*is_async),
+                    _ if walked => match self.tm.get(a.span()) {
+                        Ty::Fn { is_async, .. } => Some(*is_async),
+                        _ => None,
+                    },
                     _ => None,
-                },
+                };
+                if let Some(kind) = kind {
+                    if *slot_kind != kind {
+                        *slot_kind = kind;
+                        changed = true;
+                    }
+                }
+                continue;
+            }
+            let elem = match self.prelude_container(&slot.ty) {
+                Some(("Array", [elem @ Ty::Fn { .. }])) => elem.clone(),
+                _ => continue,
+            };
+            let kind = match a {
+                Expr::Array { elements, span } => self.either_kind_of_elements(elements, *span, walked),
+                _ if walked => {
+                    let found = self.canonicalize_aliases(self.tm.get(a.span()));
+                    match self.prelude_container(&found) {
+                        Some(("Array", [Ty::Fn { is_async, .. }])) => Some(*is_async),
+                        _ => None,
+                    }
+                }
                 _ => None,
             };
-            if let (Some(kind), Some(FnParam { ty: Ty::Fn { is_async: slot, .. }, .. })) = (kind, params.get_mut(i)) {
-                if *slot != kind {
-                    *slot = kind;
+            if let (Some(kind), Ty::Fn { is_async: slot_kind, .. }) = (kind, &elem) {
+                if *slot_kind != kind {
+                    slot.ty = self.array_ty(with_fn_kind(&elem, kind));
                     changed = true;
                 }
             }
@@ -8178,6 +8218,64 @@ impl Assigner<'_> {
         if changed {
             self.tm.insert(callee.span(), Ty::Fn { params, return_ty, is_async, type_params });
         }
+    }
+
+    /// The kind a written array given for an array of functions of either
+    /// kind holds its slot to: the one kind its elements share, else `None`
+    /// for the sync form the row writes. Before the walk only lambdas have a
+    /// kind. Once walked, the array is marked so each element is held to the
+    /// form of its own kind, and an array of thunks of both kinds is typed
+    /// as its elements with each read as sync, the settled thunk, joined as
+    /// any written array's elements are. An element that is not a function
+    /// leaves the array's type alone and is refused where it stands.
+    fn either_kind_of_elements(&mut self, elements: &[ArrayElem], span: Span, walked: bool) -> Option<bool> {
+        if walked {
+            self.either_kind_literals.insert(span);
+        }
+        let mut kinds: Vec<bool> = Vec::new();
+        for el in elements {
+            let ArrayElem::Expr(e) = el else {
+                return None;
+            };
+            match e {
+                Expr::Lambda { is_async, .. } => kinds.push(*is_async),
+                _ if walked => match self.tm.get(e.span()) {
+                    Ty::Fn { is_async, .. } => kinds.push(*is_async),
+                    _ => return None,
+                },
+                _ => return None,
+            }
+        }
+        match kinds.first() {
+            Some(first) if kinds.iter().all(|k| k == first) => return Some(*first),
+            None => return None,
+            Some(_) => {}
+        }
+        if walked {
+            let mut joined: Option<Ty> = None;
+            for el in elements {
+                let ArrayElem::Expr(e) = el else {
+                    return None;
+                };
+                let ty = with_fn_kind(self.tm.get(e.span()), false);
+                if !ty_is_decidable(&ty) {
+                    return None;
+                }
+                joined = match joined {
+                    None => Some(ty),
+                    Some(prev) if prev == ty => Some(prev),
+                    Some(prev) => match join_ty(&prev, &ty) {
+                        Ty::Unknown => return None,
+                        j => Some(j),
+                    },
+                };
+            }
+            if let Some(j) = joined {
+                let ty = self.array_ty(j);
+                self.tm.insert(span, ty);
+            }
+        }
+        None
     }
 
     /// The free [`stdlib_callee`] on this module's resolution, so a stdlib
@@ -14840,14 +14938,20 @@ impl Assigner<'_> {
             return self.written_literal_refusal(value, inner);
         }
         match value {
-            Expr::Array { elements, .. } => {
+            Expr::Array { elements, span } => {
                 let (_, args) = self.prelude_container(&canonical)?;
                 let elem = args.first()?.clone();
+                // An element of an array of functions of either kind is held
+                // to the form of its own kind (G895, record 390).
+                let either = self.either_kind_literals.contains(span);
                 elements.iter().find_map(|el| {
                     let ArrayElem::Expr(e) = el else { return None };
-                    self.in_nested_fn_slot(FnSlotKind::Element, || {
-                        self.value_refusal(e, &self.tm.get(e.span()).clone(), &elem)
-                    })
+                    let found = self.tm.get(e.span()).clone();
+                    let elem = match (&found, either) {
+                        (Ty::Fn { is_async, .. }, true) => with_fn_kind(&elem, *is_async),
+                        _ => elem.clone(),
+                    };
+                    self.in_nested_fn_slot(FnSlotKind::Element, || self.value_refusal(e, &found, &elem))
                 })
             }
             Expr::Object { fields, .. } => {
@@ -19703,6 +19807,7 @@ pub(crate) const OPAQUE_STDLIB_TYPES: &[(&str, &str)] = &[
     ("net", "Socket"),
     ("random", "Rng"),
     ("stream", "Stream"),
+    ("task", "Settled"),
     ("time", "Duration"),
     ("timers", "Timer"),
     ("websocket", "Server"),
@@ -20982,6 +21087,20 @@ fn ty_requires_value(ty: &Ty) -> bool {
 /// head, which is the only part of the result the emitter's lowering choice
 /// reads. Nothing here promotes an entirely-`Unknown` arm: that case is
 /// rejected by the caller before this runs.
+/// `ty` with its kind set to `is_async` when it is a function type, and
+/// unchanged otherwise (the either-kind form, G895).
+fn with_fn_kind(ty: &Ty, is_async: bool) -> Ty {
+    match ty {
+        Ty::Fn { params, return_ty, type_params, .. } => Ty::Fn {
+            params: params.clone(),
+            return_ty: return_ty.clone(),
+            is_async,
+            type_params: type_params.clone(),
+        },
+        other => other.clone(),
+    }
+}
+
 fn join_ty(a: &Ty, b: &Ty) -> Ty {
     if a == b {
         return a.clone();
@@ -27568,6 +27687,50 @@ fn outer() -> string {
         }
     }
 
+    /// G895, record 390: the five `std/task` joins take an array of thunks
+    /// of either kind. Thunks written as lambdas or named, sync, `async` or
+    /// both in one array, and an array value of either kind are accepted, and
+    /// `T` binds from each thunk's settled return. A non-function element, a
+    /// thunk that takes a parameter and a settled return that does not fit
+    /// are refused.
+    #[test]
+    fn task_joins_take_thunks_of_either_kind() {
+        let head = "module app\nimport std/task\n\
+                    fn one() -> int {\n  return 1\n}\n\
+                    async fn two() -> int {\n  return 2\n}\n\
+                    fn takes(n: int) -> int {\n  return n\n}\n";
+        let body = |stmt: &str| format!("{head}pub async fn main() -> void {{\n  {stmt}\n  print(\"x\")\n}}\n");
+        for stmt in [
+            "let a: Array<int> = await task.all([one, two])",
+            "let a: Array<int> = await task.all([fn() { return 1 }, async fn() { return 2 }])",
+            "let a: Array<int> = await task.all([async fn() -> int { return await two() }])",
+            "let a: int = await task.race([two, one])",
+            "let xs = [one, one]\n  let a: Array<int> = await task.pool(2, xs)",
+            "let xs = [two, two]\n  let a: Array<int> = await task.pool(2, xs)",
+            "let a: Array<task.Settled<int>> = await task.all_settled([one, two])",
+            "let a: Array<task.Settled<int>> = await task.pool_settled(2, [two])",
+        ] {
+            let errs = errors_of(&body(stmt));
+            assert!(errs.is_empty(), "{stmt}: {errs:?}");
+        }
+        for (stmt, code, named) in [
+            ("let a: Array<string> = await task.all([one, two])", "E0204", "found `Array<int>`"),
+            ("let a: Array<string> = await task.all([async fn() -> int { return 2 }])", "E0204", "found `Array<int>`"),
+            ("let a: string = await task.race([two])", "E0204", "found `int`"),
+            ("let xs = [two]\n  let a: Array<string> = await task.pool(2, xs)", "E0204", "found `Array<int>`"),
+            ("let a = await task.all([5])", "E0211", "expected `fn() -> ?`, found `int`"),
+            ("let a = await task.all([one, 5])", "E0211", "found `int`"),
+            ("let a = await task.all([takes])", "E0211", "expected `fn() -> int`, found `fn(int) -> int`"),
+            ("let a = await task.all_settled(5)", "E0211", "expected `Array<fn() -> ?>`, found `int`"),
+            ("let a = await task.pool_settled(\"2\", [one])", "E0211", "expected `number`, found `string`"),
+        ] {
+            let errs = errors_of(&body(stmt));
+            let messages: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+            assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), [code], "{stmt}: {messages:?}");
+            assert!(messages[0].contains(named), "{stmt}: {messages:?}");
+        }
+    }
+
     #[test]
     fn a_stdlib_error_kind_field_is_named_by_its_union() {
         let src = "module app\nimport std/http\nimport std/net\n\
@@ -30458,6 +30621,7 @@ component View(props: { s: Status }) -> Component {
             awaited_calls: HashSet::new(),
             written_literal_calls: HashMap::new(),
             refused_lambdas: HashSet::new(),
+            either_kind_literals: HashSet::new(),
             lambda_return_contexts: HashMap::new(),
             call_result_contexts: HashMap::new(),
             fresh_result_contexts: HashSet::new(),

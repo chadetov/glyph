@@ -968,6 +968,10 @@ still sends all 500. `pool_settled` is the same bound with `all_settled`'s
 behaviour: a task that throws costs one result, and you get the other 499. Read
 the `unknown` in a failed outcome with `string.from(e)`.
 
+A thunk may be a `fn` or an `async fn`, and one array can hold both. `T` is
+what each thunk settles to, so `[load_cached, load_fresh]` with an `int` from
+each joins to an `Array<int>`.
+
 Each of the joins is `async`, so `await` the result. JavaScript can't
 force-cancel a running task, so a failure in `all` abandons its siblings'
 results rather than halting their work; thread an AbortSignal into your task

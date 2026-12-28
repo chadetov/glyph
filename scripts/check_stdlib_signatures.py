@@ -77,11 +77,13 @@ list only shrinks (`test_stdlib_loose.py`), and an entry whose function now
 matches, or whose positions changed, fails here until the entry follows it.
 
 A parameter that takes "a function of either kind" (`EITHER_KIND_PARAMS` in
-`stdlib.rs`, `stdlib_loose.EITHER_KIND` here, only `http.listen`'s handler)
-is written in the row as the sync form, `fn(A) -> R`, and accepted at a call
-as that or as `async fn(A) -> R`. The runtime declares it as `(a: A) => R |
-Promise<R>`, so the emitted alias's parameter there is compared as returning
-`R | Promise<R>`. The two lists must agree.
+`stdlib.rs`, `stdlib_loose.EITHER_KIND` here: `http.listen`'s handler and the
+thunks of the five `std/task` joins) is written in the row as the sync form,
+`fn(A) -> R`, and accepted at a call as that or as `async fn(A) -> R`. The
+runtime declares it as `(a: A) => R | Promise<R>`, so the emitted alias's
+parameter there is compared as returning `R | Promise<R>`. An `Array` of the
+function type is compared the same way on its element (`ReadonlyArray<() => T
+| Promise<T>>`). The two lists must agree.
 
 `--llms-json FILE` reads the signatures from a saved `glyph llms --json`
 instead of asking the binary. It exists to break the gate on purpose: edit one
@@ -387,15 +389,20 @@ def either_kind_returns(emitted: str, alias: str, positions: tuple[int, ...]) ->
     out = []
     for i, p in enumerate(params):
         if i + 1 in positions:
-            pm = re.fullmatch(r"(\s*[A-Za-z_][A-Za-z0-9_]*\??: )(\(.*)", p, re.S)
+            # An array of the function type (`ReadonlyArray<() => T>`, as
+            # `readonly_params` wrote it) widens its element's return.
+            pm = re.fullmatch(r"(\s*[A-Za-z_][A-Za-z0-9_]*\??: )(ReadonlyArray<)(\(.*)>", p.rstrip(), re.S)
+            if pm is None:
+                pm = re.fullmatch(r"(\s*[A-Za-z_][A-Za-z0-9_]*\??: )()(\(.*)", p.rstrip(), re.S)
             if pm is None:
                 return None
-            ty = pm.group(2).rstrip()
+            ty = pm.group(3)
             end = closing(ty, 0)
             if end < 0 or not ty.startswith(" => ", end + 1):
                 return None
             ret = ty[end + len(" => ") + 1:]
-            p = f"{pm.group(1)}{ty[:end + 1]} => {ret} | Promise<{ret}>"
+            widened = f"{ty[:end + 1]} => {ret} | Promise<{ret}>"
+            p = f"{pm.group(1)}ReadonlyArray<{widened}>" if pm.group(2) else f"{pm.group(1)}{widened}"
         out.append(p)
     return emitted[:open_at + 1] + ",".join(out) + emitted[close_at:]
 

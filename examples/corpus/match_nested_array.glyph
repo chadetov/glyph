@@ -1,0 +1,77 @@
+// An array pattern below the top of a match: under a variant payload, and as
+// an element of an array pattern. Its length test sits below the outer tag, so
+// two arms can share that tag and the later one has to run when the earlier
+// one's length test fails. Every example runs the emitted code.
+module match_nested_array
+
+type Mode = "r" | "w" | "x"
+
+type Shape =
+  | Circle(number)
+  | Many(Array<number>)
+
+// An empty array and one with a head, under `Some`.
+@example head_or_zero(Some([])) == 0
+@example head_or_zero(Some([4, 5])) == 4
+@example head_or_zero(None) == -1
+fn head_or_zero(o: Option<Array<number>>) -> number {
+  return match o {
+    Some([]) => 0,
+    Some([x, ...rest]) => x,
+    None => -1,
+  }
+}
+
+// A literal inside the array, then the whole payload.
+@example first_r(Some(["r", "w"])) == 1
+@example first_r(Some(["w"])) == 2
+@example first_r(Some([])) == 2
+@example first_r(None) == 0
+fn first_r(o: Option<Array<Mode>>) -> int {
+  return match o {
+    Some(["r", ...rest]) => 1,
+    Some(xs) => 2,
+    None => 0,
+  }
+}
+
+// Two levels of variant above the array.
+@example deep(Ok(Some([]))) == "empty"
+@example deep(Ok(Some(["a", "b"]))) == "a"
+@example deep(Ok(None)) == "none"
+@example deep(Err("e")) == "e"
+fn deep(r: Result<Option<Array<string>>, string>) -> string {
+  return match r {
+    Ok(Some([])) => "empty",
+    Ok(Some([s, ...t])) => s,
+    Ok(None) => "none",
+    Err(e) => e,
+  }
+}
+
+// A union's own variant with an array payload, closed by `_`.
+@example many(Many([])) == 0
+@example many(Many([7])) == 7
+@example many(Many([1, 2])) == 2
+@example many(Circle(3)) == 3
+fn many(s: Shape) -> number {
+  return match s {
+    Many([]) => 0,
+    Many([a]) => a,
+    Many(_) => 2,
+    Circle(r) => r,
+  }
+}
+
+// An array pattern inside an array pattern.
+@example rows([]) == 0
+@example rows([[]]) == 1
+@example rows([[], [9]]) == 1
+@example rows([[3, 4]]) == 3
+fn rows(xs: Array<Array<number>>) -> number {
+  return match xs {
+    [] => 0,
+    [[], ...rest] => 1,
+    [[a, ...r], ...rest] => a,
+  }
+}

@@ -47,6 +47,9 @@ pub struct BuildReport {
     /// reads it to name the arm that takes a match's remaining values, which
     /// no diagnostic says (G327, record 89).
     pub coverage: Vec<ModuleCoverage>,
+    /// Files in the output directory the build left alone and the user should
+    /// know about: a `tsconfig.json` of their own, a stale module they edited.
+    pub notices: Vec<String>,
 }
 
 /// One module's match-coverage relation, keyed by the source file it is
@@ -99,6 +102,10 @@ pub enum BuildError {
     SrcNotDir(PathBuf),
     #[error("output path exists but is not a directory: {0}")]
     OutNotDir(PathBuf),
+    #[error(
+        "{0} already exists and Glyph did not write it, and this build would write over it. Move or delete that file, or build into another directory."
+    )]
+    OutOccupied(PathBuf),
     #[error("io error reading {path}: {source}")]
     Io {
         path: PathBuf,
@@ -442,7 +449,7 @@ pub fn build_tree(target: &Path, out: &Path, with_color: bool) -> Result<TreeRep
                     .replace(std::path::MAIN_SEPARATOR, "/")
             })
             .collect();
-        let report = build_project_inner_with(
+        let mut report = build_project_inner_with(
             &project.src,
             &out.join(&project.out_rel),
             with_color,
@@ -451,6 +458,7 @@ pub fn build_tree(target: &Path, out: &Path, with_color: bool) -> Result<TreeRep
             &project.src,
             false,
         )?;
+        tree.notices.append(&mut report.notices);
         tree.projects.push(ProjectReport {
             project: project.clone(),
             report,
@@ -605,6 +613,23 @@ fn build_project_inner_with(
             path: out.to_path_buf(),
             source: e,
         })?;
+    }
+
+    // A hand-written file where a module's output goes stops the build before
+    // anything is written.
+    let targets: Vec<String> = files
+        .iter()
+        .map(|f| format!("{}.ts", derive_module_path(src, f)))
+        .collect();
+    let occupied = match crate::outputs::occupied_target(out, &targets) {
+        Some(path) => Some(path),
+        None => crate::runtime::occupied_shim(out, src).map_err(|e| BuildError::Io {
+            path: src.join("extern"),
+            source: e,
+        })?,
+    };
+    if let Some(path) = occupied {
+        return Err(BuildError::OutOccupied(path));
     }
 
     // Build the db and register every file. The installed `@types/react` is
@@ -990,13 +1015,11 @@ fn build_project_inner_with(
     // `tsc -p <out>/tsconfig.json` can type-check the result. Skip it when
     // nothing emitted — there is no output to check.
     if !report.emitted.is_empty() {
-        // Prune project `.ts` left from a previous build of the same out dir: a
-        // module renamed or removed from the source would otherwise leave a
-        // stale `.ts` that `tsc` and sibling imports still pick up (G17). Only
-        // emitted module files are pruned — the bundled `.glyph-runtime/` tree,
-        // any `.d.ts`, and the `glyph run` entrypoint are left untouched.
-        prune_stale_outputs(out, &report.emitted)?;
-        crate::runtime::write_build_support(
+        // This also removes what a previous build of the same out dir wrote and
+        // this one did not: a module renamed or removed from the source would
+        // otherwise leave a stale `.ts` that `tsc` and sibling imports still
+        // pick up (G17).
+        report.notices = crate::runtime::write_build_support(
             out,
             src,
             resolve_from,
@@ -1056,74 +1079,6 @@ fn react_resolves_jsx_runtime(react: &Path, manifest: &serde_json::Value) -> boo
         Some(_) => false,
         None => react.join("jsx-runtime.js").is_file() || react.join("jsx-runtime").join("index.js").is_file(),
     }
-}
-
-/// Delete emitted-module `.ts` files (and their `.ts.map` source-map sidecars)
-/// in `out` that are not in `kept` (the set of rel paths emitted by this build),
-/// so a removed/renamed module does not leave a stale file behind. Recurses the
-/// out tree but skips dot-directories (the bundled `.glyph-runtime/`,
-/// `.types/`); never touches `.d.ts`, the `glyph run` entrypoint, or any
-/// non-emitted file the user placed alongside the output.
-fn prune_stale_outputs(out: &Path, kept: &[String]) -> Result<(), BuildError> {
-    let kept: indexmap::IndexSet<&str> = kept.iter().map(String::as_str).collect();
-    let mut found = Vec::new();
-    collect_ts_outputs(out, out, &mut found)?;
-    for (abs, rel) in found {
-        // A `.ts` is kept iff this build emitted it; a `.ts.map` sidecar is kept
-        // iff its `.ts` is (a removed module must not orphan its source map).
-        let stale = match rel.strip_suffix(".map") {
-            Some(ts_rel) => !kept.contains(ts_rel),
-            None => !kept.contains(rel.as_str()),
-        };
-        if stale {
-            let _ = std::fs::remove_file(&abs);
-        }
-    }
-    Ok(())
-}
-
-fn collect_ts_outputs(
-    root: &Path,
-    dir: &Path,
-    out: &mut Vec<(PathBuf, String)>,
-) -> Result<(), BuildError> {
-    let entries = std::fs::read_dir(dir).map_err(|e| BuildError::Io {
-        path: dir.to_path_buf(),
-        source: e,
-    })?;
-    for entry in entries {
-        let entry = entry.map_err(|e| BuildError::Io {
-            path: dir.to_path_buf(),
-            source: e,
-        })?;
-        let path = entry.path();
-        let meta = entry.metadata().map_err(|e| BuildError::Io {
-            path: path.clone(),
-            source: e,
-        })?;
-        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        if meta.is_dir() {
-            // Skip dot-dirs (the runtime, `.types`) and `extern/`: the latter
-            // holds hand-written `.ts` the build staged, which it must never
-            // prune (F16). A Glyph module never emits into `extern/`.
-            if name.starts_with('.') || name == "extern" {
-                continue;
-            }
-            collect_ts_outputs(root, &path, out)?;
-        } else if meta.is_file()
-            && (name.ends_with(".ts") || name.ends_with(".ts.map"))
-            && !name.ends_with(".d.ts")
-            && !(name.starts_with("__glyph_run") && name.ends_with(".ts"))
-        {
-            let rel = path
-                .strip_prefix(root)
-                .unwrap_or(&path)
-                .to_string_lossy()
-                .replace('\\', "/");
-            out.push((path.clone(), rel));
-        }
-    }
-    Ok(())
 }
 
 /// Recursive walker for `.glyph` files. Skips directories whose names
@@ -1189,9 +1144,9 @@ pub fn source_fingerprint(src: &Path) -> Result<String, BuildError> {
     // `<src>/extern/**` is a build input for the same reason: `runtime.rs` stages
     // it verbatim into `<out>/extern` and the generated tsconfig type-checks it,
     // so a change to a hand-written shim must bust the cache. This one is easy to
-    // miss because `collect_ts_outputs` deliberately excludes `extern/` from the
-    // output prune (F16): a stale staged copy survives a cache hit, and the run
-    // then executes the previous version of the shim under a green build.
+    // miss because a staged copy stays until its source goes (F16): a stale one
+    // survives a cache hit, and the run then executes the previous version of
+    // the shim under a green build.
     // Hashing the relative path as well as the contents is what makes a deletion
     // or a rename bust the fingerprint.
     let extern_dir = src.join("extern");

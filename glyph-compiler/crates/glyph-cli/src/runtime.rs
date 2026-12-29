@@ -261,6 +261,14 @@ pub(crate) const JSX_RUNTIME_IMPORT: &str = ".glyph-runtime/internal/react\"";
 /// `{node_modules_paths}` is filled with a `"*"` entry pointing at the
 /// project's `node_modules` when one is found, so installed packages resolve;
 /// it is empty otherwise (behavior identical to a project with no dependencies).
+///
+/// `{own}` is what `include` says of the emitted modules: `**/*.ts` when every
+/// `.ts` in the output directory is Glyph's, and the files by name when it also
+/// holds hand-written TypeScript, which has a type check of its own.
+///
+/// `{base}` leads from the config to the output directory. It is empty for a
+/// config in the output directory, and `../` for one in `.glyph-runtime/`; see
+/// `write_tsconfig`.
 const TSCONFIG_TEMPLATE: &str = r#"{
   "compilerOptions": {
     "strict": true,
@@ -272,14 +280,14 @@ const TSCONFIG_TEMPLATE: &str = r#"{
     "skipLibCheck": true,
     "types": [{node_types}]{type_roots},
     "paths": {
-      "std/*": ["./.glyph-runtime/std/*"]{node_modules_paths}
+      "std/*": ["./{base}.glyph-runtime/std/*"]{node_modules_paths}
     }
   },
   "include": [
-    "**/*.ts",
-    ".glyph-runtime/**/*.ts",
-    ".glyph-runtime/**/*.d.ts",
-    ".types/**/*.d.ts"
+{own}
+    "{base}.glyph-runtime/**/*.ts",
+    "{base}.glyph-runtime/**/*.d.ts",
+    "{base}.types/**/*.d.ts"
   ]{excludes}
 }
 "#;
@@ -298,7 +306,20 @@ fn tsconfig_json(
     node_modules: Option<&Path>,
     has_types_node: bool,
     nested_out_dirs: &[String],
+    only: Option<&[String]>,
+    base: &str,
 ) -> String {
+    let own = match only {
+        None => format!("    \"{base}**/*.ts\","),
+        Some(files) => files
+            .iter()
+            .filter(|f| f.ends_with(".ts") && !f.ends_with(".d.ts"))
+            .map(String::as_str)
+            .chain(["**/*.d.ts"])
+            .map(|f| format!("    \"{base}{f}\","))
+            .collect::<Vec<_>>()
+            .join("\n"),
+    };
     // Both the directory itself and everything under it: TypeScript's `exclude`
     // does not imply the subtree, and the emitted modules sit inside it.
     let excludes = if nested_out_dirs.is_empty() {
@@ -308,7 +329,7 @@ fn tsconfig_json(
             .iter()
             .flat_map(|d| {
                 let d = d.trim_end_matches('/').replace('\\', "/");
-                [format!("    \"{d}\""), format!("    \"{d}/**/*\"")]
+                [format!("    \"{base}{d}\""), format!("    \"{base}{d}/**/*\"")]
             })
             .collect();
         format!(",\n  \"exclude\": [\n{}\n  ]", entries.join(",\n"))
@@ -347,6 +368,59 @@ fn tsconfig_json(
         .replace("{node_types}", &node_types)
         .replace("{type_roots}", &type_roots)
         .replace("{excludes}", &excludes)
+        .replace("{own}", &own)
+        .replace("{base}", base)
+}
+
+/// Where the config goes when the output directory's `tsconfig.json` is the
+/// user's own.
+const OWN_TSCONFIG: &str = ".glyph-runtime/tsconfig.json";
+
+/// Write the generated config into `out`, and say so when it could not go in
+/// `tsconfig.json`: a build into the project's own folder, or into a folder of
+/// hand-written TypeScript, finds the user's config there. That one is left as
+/// it is, and Glyph's goes in `.glyph-runtime/`, where `check_with_tsc` looks
+/// first, so the type check runs with the settings Glyph needs either way.
+fn write_tsconfig(out: &Path, text_at: impl Fn(&str) -> String) -> std::io::Result<Option<String>> {
+    let shared = out.join("tsconfig.json");
+    let own = out.join(OWN_TSCONFIG);
+    let users = match std::fs::read_to_string(&shared) {
+        Ok(text) => !text.trim().is_empty() && !is_generated_tsconfig(&text),
+        Err(e) => e.kind() != std::io::ErrorKind::NotFound,
+    };
+    if users {
+        crate::outfile::write_if_changed(&own, text_at("../"))?;
+        return Ok(Some(format!(
+            "{} is not a file Glyph generated, so it is left as it is. The type check uses {}.",
+            shared.display(),
+            own.display()
+        )));
+    }
+    let _ = std::fs::remove_file(&own);
+    crate::outfile::write_if_changed(&shared, text_at(""))?;
+    Ok(None)
+}
+
+/// True when `text` is a `tsconfig.json` some version of `glyph build` wrote:
+/// the options `TSCONFIG_TEMPLATE` has and no other, mapping `std/*` onto the
+/// runtime beside it. `baseUrl` is one the first versions wrote.
+fn is_generated_tsconfig(text: &str) -> bool {
+    const OPTIONS: [&str; 11] = [
+        "strict", "noEmit", "target", "lib", "module", "moduleResolution", "skipLibCheck",
+        "types", "typeRoots", "baseUrl", "paths",
+    ];
+    let Ok(config) = serde_json::from_str::<serde_json::Value>(text) else {
+        return false;
+    };
+    let only = |value: &serde_json::Value, known: &[&str]| {
+        value
+            .as_object()
+            .is_some_and(|map| map.keys().all(|k| known.contains(&k.as_str())))
+    };
+    let options = &config["compilerOptions"];
+    only(&config, &["compilerOptions", "include", "exclude"])
+        && only(options, &OPTIONS)
+        && options["paths"]["std/*"] == serde_json::json!(["./.glyph-runtime/std/*"])
 }
 
 /// Whether the project has `@types/node` installed (so its full Node typings can
@@ -615,13 +689,18 @@ pub(crate) fn emits_jsx(out: &Path, emitted: &[String]) -> bool {
 /// its mtime and a dev server watching `out` sees no change (D87). `resolve_from` is where the project's
 /// `node_modules` is looked up from: `src` for a real build, the original
 /// source root for the `@example` gate's staged copy.
+///
+/// What an earlier build left in `out` and this one did not write is removed
+/// here (`outputs::settle`), before the config is written, since the config
+/// depends on what else is in `out`. Returns what the user should be told about
+/// files that were left alone.
 pub fn write_build_support(
     out: &Path,
     src: &Path,
     resolve_from: &Path,
     nested_out_dirs: &[String],
     emitted: &[String],
-) -> std::io::Result<()> {
+) -> std::io::Result<Vec<String>> {
     let reachable = reachable_std_modules(out, src, emitted);
     for (rel, contents) in RUNTIME_FILES {
         let path = out.join(rel);
@@ -673,11 +752,6 @@ pub fn write_build_support(
         crate::outfile::write_if_changed(&shim_path, NODE_SHIMS.1)?;
     }
 
-    crate::outfile::write_if_changed(
-        &out.join("tsconfig.json"),
-        tsconfig_json(node_modules.as_deref(), types_node, nested_out_dirs),
-    )?;
-
     // A project may supply ambient declarations for its external dependencies
     // (npm packages, sibling app modules) in `<src>/.types/`; copy them so the
     // generated config picks them up.
@@ -688,54 +762,57 @@ pub fn write_build_support(
 
     // Hand-written TypeScript a Glyph module reaches through an `import extern/*`
     // lives in `<src>/extern/`. Stage it verbatim into `<out>/extern/` so the
-    // emitted relative specifier resolves and the tsconfig type-checks it; the
-    // prune pass skips `extern/`, so it survives a rebuild.
+    // emitted relative specifier resolves and the tsconfig type-checks it. A
+    // staged copy survives a rebuild and goes when its source does: left behind
+    // it would still be type-checked, importing a std module that only it
+    // reached and that is now pruned, and every build after that would fail on
+    // a path `src` no longer has.
+    let mut staged = Vec::new();
     let src_extern = src.join("extern");
+    let out_extern = out.join("extern");
     if src_extern.is_dir() {
-        mirror_dir(&src_extern, &out.join("extern"))?;
+        copy_dir(&src_extern, &out_extern)?;
+        list_files(&src_extern, "extern", &mut staged)?;
     }
-    Ok(())
+    let written = [emitted, &staged].concat();
+    // A build into the source folder itself stages nothing: the shims there are
+    // the originals, and must never be recorded as Glyph's to remove.
+    if let (Ok(from), Ok(to)) = (src_extern.canonicalize(), out_extern.canonicalize()) {
+        if from == to {
+            staged.clear();
+        }
+    }
+
+    let mut notices = crate::outputs::settle(out, emitted, &staged, nested_out_dirs)?;
+    let only = crate::outputs::holds_other_ts(out, &written, nested_out_dirs)
+        .then_some(written.as_slice());
+    notices.extend(write_tsconfig(out, |base| {
+        tsconfig_json(node_modules.as_deref(), types_node, nested_out_dirs, only, base)
+    })?);
+    Ok(notices)
 }
 
-/// Copy `from` into `to`, and delete anything in `to` that `from` no longer has.
-///
-/// `copy_dir` only ever adds, which was harmless while every std module was
-/// written unconditionally: a shim left behind after its source was deleted
-/// still resolved its imports. Pruning changed that. The stale copy is still
-/// inside the generated tsconfig's `include`, so it is still type-checked, and
-/// the std module only it imported has just been pruned away. The build then
-/// fails on a path that no longer exists in `src`, keeps failing on every
-/// subsequent build, and only `rm -rf <out>` clears it. Under `--watch` the
-/// session stays red for good.
-///
-/// Deleting is confined to this one call site rather than folded into
-/// `copy_dir`, which also stages `.types` and backs the examples runner; making
-/// that one prune would reach further than the problem.
-fn mirror_dir(from: &Path, to: &Path) -> std::io::Result<()> {
-    copy_dir(from, to)?;
-    prune_absent(from, to)
+/// The first shim under `<src>/extern/` whose place in `out` is taken by a file
+/// Glyph did not write.
+pub fn occupied_shim(out: &Path, src: &Path) -> std::io::Result<Option<PathBuf>> {
+    let src_extern = src.join("extern");
+    let mut shims = Vec::new();
+    if src_extern.is_dir() {
+        list_files(&src_extern, "extern", &mut shims)?;
+    }
+    Ok(crate::outputs::occupied_copy(out, src, &shims))
 }
 
-/// Remove every entry under `to` with no counterpart under `from`.
-fn prune_absent(from: &Path, to: &Path) -> std::io::Result<()> {
-    let entries = match std::fs::read_dir(to) {
-        Ok(e) => e,
-        // Nothing staged yet, so nothing can be stale.
-        Err(ref e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(e) => return Err(e),
-    };
-    for entry in entries {
+/// Every file under `dir`, each spelled under `prefix` with `/`, by the same
+/// walk `copy_dir` makes.
+fn list_files(dir: &Path, prefix: &str, out: &mut Vec<String>) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
-        let mirror = from.join(entry.file_name());
-        let is_dir = entry.file_type()?.is_dir();
-        if is_dir {
-            if mirror.is_dir() {
-                prune_absent(&mirror, &entry.path())?;
-            } else {
-                std::fs::remove_dir_all(entry.path())?;
-            }
-        } else if !mirror.is_file() {
-            std::fs::remove_file(entry.path())?;
+        let rel = format!("{prefix}/{}", entry.file_name().to_string_lossy());
+        if entry.file_type()?.is_dir() {
+            list_files(&entry.path(), &rel, out)?;
+        } else {
+            out.push(rel);
         }
     }
     Ok(())
@@ -752,7 +829,8 @@ pub enum TscOutcome {
     NotFound,
 }
 
-/// Type-check `<out>` by running `tsc -p <out>/tsconfig.json`. Looks up `tsc`
+/// Type-check `<out>` by running `tsc -p` on the config Glyph generated for it,
+/// `<out>/tsconfig.json` unless that one is the user's own. Looks up `tsc`
 /// on `PATH`; a project that installs TypeScript locally can instead run that
 /// command itself against the generated config.
 ///
@@ -764,8 +842,10 @@ pub fn check_with_tsc(
     out: &Path,
     read: Option<&mut Vec<PathBuf>>,
 ) -> std::io::Result<TscOutcome> {
+    let own = out.join(OWN_TSCONFIG);
+    let tsconfig = if own.is_file() { own } else { out.join("tsconfig.json") };
     let mut cmd = std::process::Command::new("tsc");
-    cmd.arg("-p").arg(out.join("tsconfig.json"));
+    cmd.arg("-p").arg(&tsconfig);
     if read.is_some() {
         cmd.arg("--listFiles");
     }
@@ -980,7 +1060,7 @@ mod tests {
     /// resolution emitted, so a dependency-free project is unaffected.
     #[test]
     fn tsconfig_without_node_modules_only_maps_std() {
-        let ts = tsconfig_json(None, false, &[]);
+        let ts = tsconfig_json(None, false, &[], None, "");
         assert!(ts.contains(r#""std/*": ["./.glyph-runtime/std/*"]"#));
         assert!(!ts.contains(r#""*""#), "no wildcard mapping without node_modules");
         assert!(ts.contains(r#""types": [],"#), "no @types/node: empty types array");
@@ -994,7 +1074,7 @@ mod tests {
     #[test]
     fn tsconfig_with_types_node_loads_it() {
         let nm = Path::new("/proj/node_modules");
-        let ts = tsconfig_json(Some(nm), true, &[]);
+        let ts = tsconfig_json(Some(nm), true, &[], None, "");
         assert!(ts.contains(r#""types": ["node"],"#), "got: {ts}");
         assert!(ts.contains(r#""typeRoots": ["/proj/node_modules/@types"]"#), "got: {ts}");
     }
@@ -1008,7 +1088,7 @@ mod tests {
     #[test]
     fn tsconfig_with_node_modules_wires_the_wildcard() {
         let nm = Path::new("/proj/node_modules");
-        let ts = tsconfig_json(Some(nm), false, &[]);
+        let ts = tsconfig_json(Some(nm), false, &[], None, "");
         assert!(ts.contains(r#""std/*": ["./.glyph-runtime/std/*"]"#));
         assert!(ts.contains(
             r#""*": ["/proj/node_modules/@types/*", "/proj/node_modules/*"]"#
@@ -1020,7 +1100,7 @@ mod tests {
     #[test]
     fn tsconfig_escapes_backslashes_in_the_path() {
         let nm = Path::new(r"C:\proj\node_modules");
-        let ts = tsconfig_json(Some(nm), false, &[]);
+        let ts = tsconfig_json(Some(nm), false, &[], None, "");
         assert!(ts.contains(r#""C:\\proj\\node_modules/*""#), "got: {ts}");
     }
 

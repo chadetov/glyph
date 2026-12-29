@@ -37,6 +37,8 @@ CRATES = ROOT / "glyph-compiler" / "crates"
 
 # (file relative to CRATES, a fragment of the statement, why it may stay)
 ALLOWED = [
+    ("glyph-cli/src/outputs.rs", "{RECORD}.{}-{n}.tmp",
+     "the compiler's record of what a build wrote; unique per call by the process id and COUNTER, written and renamed into place"),
     ("glyph-cli/src/check.rs", "glyph-check-scratch-",
      "the compiler's check output; unique per call by the process id and SCRATCH_COUNTER, cleared before use and removed after"),
     ("glyph-cli/src/run.rs", "glyph-run-{stem}-",

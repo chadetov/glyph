@@ -215,7 +215,7 @@ fn line_of(line_starts: &[usize], offset: usize) -> usize {
 /// FNV-1a/64. A fixed, version-independent content hash (unlike
 /// `std::hash::DefaultHasher`, whose algorithm is explicitly unstable across
 /// releases) so a fingerprint an agent records stays valid forever.
-fn fnv1a_64(bytes: &[u8]) -> u64 {
+pub fn fnv1a_64(bytes: &[u8]) -> u64 {
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
     for &b in bytes {
         hash ^= b as u64;

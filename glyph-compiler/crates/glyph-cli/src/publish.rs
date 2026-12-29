@@ -89,7 +89,7 @@ pub fn prepare(dir: &Path, with_color: bool) -> Result<PublishReport, PublishErr
         warnings: stale,
         modules_checked: report.modules.len(),
         emitted: report.emitted.len(),
-        diagnostics: report.diagnostics,
+        diagnostics: [report.diagnostics, report.notices].concat(),
         has_build_errors: false,
         tsc,
     })

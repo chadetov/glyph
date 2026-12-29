@@ -23,13 +23,18 @@ prose, which is why two of these went stale unnoticed.
 A `G` entry carries its status in brackets after the number. No bracket means
 open.
 
-- **`[FIXED]`** — closed, with a note saying what closed it.
-- **`[HALF FIXED]`** / **`[IMPROVED]`** — part of the claim is closed; the note
-  says what remains.
-- **`[DECIDED]`** / **`[RESOLVED]`** — not a defect. Either a documented v1 stance
-  or an accepted won't-fix.
-- **`[DUPLICATE of GNNN]`** closes an entry filed twice; its reproductions move
-  into the canonical entry, and it counts with the decided and resolved entries.
+- **`[FIXED]`**: closed, with a note saying what closed it.
+- **`[HALF FIXED]`**: part of the claim is closed; the note says what remains.
+- **`[DECIDED]`**: not a defect. A documented stance, an accepted won't-fix, a
+  premise that turned out wrong, or a duplicate.
+- **`[DECIDED - duplicate of GNNN]`** closes an entry filed twice; its
+  reproductions, probe and known rows move into the canonical entry.
+
+Each marker may carry a short note after a dash, `[DECIDED - not planned]`,
+which is read as its word. These four statuses are the whole vocabulary:
+`scripts/check_gaps.py` refuses any other marker. The older spellings
+(`[RESOLVED]`, `[IMPROVED]`, `[DUPLICATE of GNNN]`, `[HALF]`) were mapped to
+them in 0.1.296 by reading each entry.
 
 A number is an identity, and `scripts/check_gaps.py` fails on two entries
 claiming one. A round that runs into a gap already recorded writes its heading
@@ -57,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-773 entries, 578 are fixed, 20 are partly fixed, 23 are decided or resolved, and
-152 are open. G144, the D28 boundary cast that never reached the returns a
+773 entries, 579 are fixed, 20 are partly fixed, 23 are decided, and
+151 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -321,7 +326,7 @@ class is that "verified through `glyph build`" is not the same as verified.
   switches on the tag and validates each variant's payload (record fields, a
   single-value `value`, or nothing for a no-payload variant), so unions are no
   longer tag-only.*
-- **G5. [FIXED — no longer crashes; lenient form deferred] Hand-edited Option
+- **G5. [FIXED - no longer crashes; lenient form deferred] Hand-edited Option
   JSON.** An `Option` field serializes as `{"tag":"None"}` /
   `{"tag":"Some","value":n}`. A human writing `"quantity": null` or
   `"quantity": 2` used to slip past the cast and crash at the `match` on `.tag`.
@@ -409,7 +414,7 @@ class is that "verified through `glyph build`" is not the same as verified.
   forms. Verified: `mut bag.items[0].qty = 99` updates the nested element in
   place. The immutable-rebuild idiom remains available and is still the
   value-oriented default; the in-place aliasing question is G14.*
-- **G14. [DECIDED — documented v1 stance] `mut r.field` mutates the caller's
+- **G14. [DECIDED - documented v1 stance] `mut r.field` mutates the caller's
   record (aliasing footgun).** Records lower to TS objects held by reference, so
   `mut x.field` is an in-place assignment that can mutate a caller's value. *v1
   decision: records have TS reference semantics — `mut` mutates in place, and the
@@ -423,7 +428,7 @@ class is that "verified through `glyph build`" is not the same as verified.
   against `const N` passes the Glyph typechecker; only `tsc` catches it (TS2588,
   no E-code). *Fixed: the typechecker raises `MutateConst` (E0212) with a test, so
   the rule is enforced in Glyph rather than left to `tsc`.*
-- **G16. [DECIDED — v1.1 design item] D25 `owned` is unexercised and fights
+- **G16. [DECIDED - v1.1 design item] D25 `owned` is unexercised and fights
   `?`.** No stdlib resource type or `open`/`close` exists; `owned`/`resource`
   appear only in negative tests. The natural open→fallible-work→close shape
   fights `?` (a consumption checkpoint) because there is no scoped disposal. *The
@@ -500,11 +505,11 @@ class is that "verified through `glyph build`" is not the same as verified.
 
 ## Low — expected / cosmetic
 
-- **G19. [IMPROVED] No `T?` sugar over `Option<T>`** (a forward-compatible v1.1
+- **G19. [HALF FIXED - the parse error names `Option<T>`; the `T?` sugar is open, deferred past v1] No `T?` sugar over `Option<T>`** (a forward-compatible v1.1
   deferral — adding it later won't change existing parse trees). *The parse error
   now names the fix: `T?` in type position reports "use `Option<T>`" instead of a
   confusing token error.*
-- **G20. [IMPROVED] Nested string literal inside `${...}` interpolation** breaks
+- **G20. [HALF FIXED - the error names the `let` hoist; a nested string literal inside `${...}` is open] Nested string literal inside `${...}` interpolation** breaks
   the template parser — the lexer ends the outer string at the first inner quote
   (it has no template-literal mode; that mode is the v1.1 fix). *The error now
   explains the cause and names the workaround (hoist the interpolation into a
@@ -624,7 +629,7 @@ correct output with no friction beyond the already-known G20. Extending to a
 recursive tagged-union tree formatter (a `Json` value plus a `render`, mirroring
 `json.stringify` logic) surfaced one new gap.
 
-- **G21. [RESOLVED — accepted, won't fix] A bare tail expression that starts a line
+- **G21. [DECIDED - accepted, won't fix] A bare tail expression that starts a line
   with `[` or `(` glues onto the previous statement.** **Decision:** this is
   consistent with JavaScript's ASI (in JS, `foo()\n[1,2]` is `foo()[1,2]`, and a
   leading `;`/`return` is the standard fix), so it is expected behavior, not a
@@ -698,7 +703,7 @@ under `tsc --strict`, and ran with correct output across the full 0..2^32-1 rang
 Writing a *driver in another module* that matched the module's error union
 directly surfaced one new gap.
 
-- **G22. [RESOLVED] Matching an imported
+- **G22. [FIXED - an imported union's variant set reaches the checker] Matching an imported
   tagged union's no-payload (nullary) variants is rejected.** A second module
   that does `match e { WrongOctetCount(w) => .., EmptyOctet => .., .. }` on an
   `e: ParseError` imported from another module is rejected: every arm after the
@@ -2070,7 +2075,7 @@ several rounds that the backlog grew.
   and forcing an explicit comparison). Not this release's scope, but it should
   not sit long.
 
-- **G66. [RESOLVED] An optional record field is declarable but cannot be read.** `field?:
+- **G66. [DECIDED - an optional field is read where its absence is handled] An optional record field is declarable but cannot be read.** `field?:
   T` parses, and `RecordTypeField::optional` reaches the emitter, which writes
   `field?: T` into the TypeScript. The two checkers then disagree about what a
   read of it produces. Glyph's member-access path
@@ -2746,7 +2751,7 @@ once are each announced under the right name.
   "the exit code" in four guide pages, and that is now only true of programs
   that finish inside `main`.
 
-- **G87. [RESOLVED] `owned` (D25) is unusable for sockets, the case it was specced for.**
+- **G87. [DECIDED - premise wrong: `resource type Conn = Socket` reaches a socket] `owned` (D25) is unusable for sockets, the case it was specced for.**
   The manifesto grants exactly one carve-out from "no linear types" and names
   its justification: files, sockets, database connections, locks, the forgotten
   `.close()`. This round wrote the canonical version of that workload, a server
@@ -3147,7 +3152,7 @@ the same state.
   diagnostic is genuinely good (it names the limitation and the fix), but three
   hoists in one app is friction rather than a papercut.
 
-- **G98. [IMPROVED] An `is` pattern narrows the scrutinee's *binding*, and using it any
+- **G98. [HALF FIXED - Glyph refuses the arm itself (E0204); its help does not say to bind the scrutinee first] An `is` pattern narrows the scrutinee's *binding*, and using it any
   other way fails as a `tsc` error rather than a Glyph one.** Writing
   `match row[col] { is string => Some(row[col]), else => None }` reports
   `Type 'Option<unknown>' is not assignable to type 'Option<string>'` pointing
@@ -3882,7 +3887,7 @@ was fixed in 0.1.80. Two were not, and are here.
   and the server survives, an interrupted upload leaves it healthy, and removing
   the cap makes the test fail.
 
-- **G121. [RESOLVED] Network `Bytes` are zero-copy views, but they do not pin a pool.**
+- **G121. [DECIDED - premise wrong: a read's buffer is sized to the read] Network `Bytes` are zero-copy views, but they do not pin a pool.**
   `net.on_data` and `websocket.on_binary` both build
   `new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)`, and the
   reference calls `Bytes` "an immutable sequence of octets" without saying that
@@ -20431,7 +20436,7 @@ and is the owner's to confirm.
   `not_indexed`. `glyph_dependencies` reads the same view. The probe now lists
   three entries, the third at line 3 with `context: "example"` and E0103.
 
-- **G507. [DUPLICATE of G431] A member read on a `bool` is not checked.**
+- **G507. [DECIDED - duplicate of G431] A member read on a `bool` is not checked.**
   `b.nope` on a `bool` passed `check --no-tsc`, while `n.nope` on a `number`
   is E0210. Filed by decision record 196 for the problem G431 had filed.
   Record 216 makes G431 the canonical number; this entry's reproductions are
@@ -20659,7 +20664,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`.*
 
-- **G527. [HALF] A prelude container and an interface are not compared.** With
+- **G527. [HALF FIXED] A prelude container and an interface are not compared.** With
   `interface HasName { name: string }`, an `Option<number>`, a `Result<number,
   string>` and a `Record<string, string>` returned where `HasName` is
   declared pass `check --no-tsc`, and so does a `HasName` returned where
@@ -21290,19 +21295,19 @@ and is the owner's to confirm.
   --no-tsc`, the refusal `tsc` makes as TS2769. `useRef(null)` is still
   E0103, since Glyph has no `null`.
 
-- **G631. [DUPLICATE of G603] Children written between the tags do not fill a
+- **G631. [DECIDED - duplicate of G603] Children written between the tags do not fill a
   required `children` field.** Filed for the "React: not yet" answer page from
   decision record 208, for the problem R5 filed as G603. Decision record 212
   makes G603 the canonical number; this entry's reproductions are in G603, and
   the page's row went with the fix in 0.1.209.
 
-- **G632. [DUPLICATE of G596] A hook call inside a `match` arm or a loop is
+- **G632. [DECIDED - duplicate of G596] A hook call inside a `match` arm or a loop is
   not refused.** Filed for the "React: not yet" answer page from decision
   record 208, for the problem R3 filed as G596. Decision record 212 makes
   G596 the canonical number; this entry's reproductions are in G596, and the
   page's row went with the fix in 0.1.208.
 
-- **G633. [DUPLICATE of G594] An effect lambda that returns its last
+- **G633. [DECIDED - duplicate of G594] An effect lambda that returns its last
   expression passes Glyph's checker.** Filed for the "React: not yet" answer
   page from decision record 208, for the problem R2 filed as G594. Decision
   record 212 makes G594 the canonical number; this entry's reproductions are
@@ -23235,12 +23240,26 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `ENGINES[s]` with `s: string` on a `Record<Engine, FeeEngine>` is E0204 at the key (13:18) and E0224 at the read (13:10), two reports for one mistake.*
 
-- **G793. Forwarding an optional prop to an optional prop is E0235.** With
+- **G793. [DECIDED - refused under D102] Forwarding an optional prop to an optional prop is E0235.** With
   `t?: string` on the caller's props and `text?: string` on the child's,
   `<L text={props.t} />` is E0235 under D102, because a key holding
   `undefined` is not an absent key (D45). The spellings left are a default
   and a spread. A design question for React use, for the owner. Filed by
   record 276.
+
+  **Decided at 0.1.296: the refusal stays.** It is one only Glyph makes:
+  `tsc` accepts the attribute because the generated tsconfig leaves
+  `exactOptionalPropertyTypes` off, while the child's own record check
+  refuses a key holding `undefined` (D45). Letting the attribute through
+  would carve an exception out of D102 for one syntax, and the record check
+  or an `is` would then refuse at run time a value the checker accepted.
+  Emitting the attribute only when the value is present would make what a
+  construct emits depend on its type, which D45 and D102 have both turned
+  down; that design is kept as a proposal for after v2. The spellings that
+  work today, under `check --no-tsc` and full `check` alike:
+  `<L text={props.t ?? ""} />` where a default makes sense, and passing the
+  prop only when it is present, `match option.from_optional(props.t) {
+  Some(t) => <L text={t} />, None => <L />, }`. The stored probe is deleted.
 
   *Reproduced against 0.1.236 (the dev build): E0235 at the attribute.*
 
@@ -23863,7 +23882,7 @@ and is the owner's to confirm.
   under D46 and keeps its reason (G828). The exact-or-absent case
   `variants-through-alias` pins the site sets.
 
-- **G819. [DUPLICATE of G773] A function value bound under a function-type
+- **G819. [DECIDED - duplicate of G773] A function value bound under a function-type
   alias is not compared.** G773 filed the same reproduction at 0.1.233, with
   a `Nullable<fn(...)>` face as well. G773 is the canonical number; this
   entry's reproductions are in G773, which closed in 0.1.243.
@@ -30641,7 +30660,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): with `type Meta = { b: Box<Hole>, }` (and again with `b: BA`, `type BA = Box<Hole>`) held as `Doc`'s `meta`, `json.parse<Doc>` gives E0304 naming `meta.b.h`, not `meta.b.v.h`, under `check --no-tsc` (exit 1); written with an inline `meta: { b: Box<Hole>, }` the path prints as `meta.h`.*
 
-- **G717. [RESOLVED - premise wrong] Hover answers nothing on a namespaced type in a component parameter.** With `import ui` and `pub component App(p: ui.Props)`, `glyph query hover` and the editor's `textDocument/hover` answer `null` on every character of `ui.Props`, the `Props` segment included, while in `fn take(p: ui.Props)` the same positions answer `Props` (G260 covers the `ui` segment alone). Found while re-checking G260 at 0.1.209. Polish.
+- **G717. [DECIDED - premise wrong] Hover answers nothing on a namespaced type in a component parameter.** With `import ui` and `pub component App(p: ui.Props)`, `glyph query hover` and the editor's `textDocument/hover` answer `null` on every character of `ui.Props`, the `Props` segment included, while in `fn take(p: ui.Props)` the same positions answer `Props` (G260 covers the `ui` segment alone). Found while re-checking G260 at 0.1.209. Polish.
 
   *Reproduced against 0.1.209 (the release build): hover on `ui` and on `Props` in `pub component App(p: ui.Props)` answers `null` through both surfaces; the published 0.1.208 answers the same.*
 

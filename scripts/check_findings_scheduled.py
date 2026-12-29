@@ -13,9 +13,8 @@ the roadmap. Mentioning it is a low bar on purpose: the point is that somebody
 decided where it goes, not that it is scheduled for the next release. Parking it
 in the rolling lane with a sentence about why counts.
 
-"Not finished" means the marker is absent (open) or partial (`[HALF FIXED]`,
-`[IMPROVED]`). `[FIXED]`, `[DECIDED]` and `[RESOLVED]` are done and need no
-forward plan. The marker vocabulary and the entry regex are imported from
+"Not finished" means the marker is absent (open) or `[HALF FIXED]`. `[FIXED]`
+and `[DECIDED]` are done and need no forward plan. The marker vocabulary and the entry regex are imported from
 `check_gaps.py` rather than restated, so the two gates cannot disagree about what
 an entry's status is.
 

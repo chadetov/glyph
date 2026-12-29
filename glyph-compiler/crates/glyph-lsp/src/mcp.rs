@@ -19556,13 +19556,14 @@ pub fn f() -> number {
     }
 
     /// G251: an element that spreads an object into its props is not
-    /// decided, and neither is the call written with that record: the checker
-    /// does not ask which props a spread supplies, and a `{ ...p }` argument
-    /// has no type in the map. Held to the checker: with the props retyped,
-    /// Glyph reports nothing at the element, which is what `UNDETERMINED`
-    /// says (`tsc` is what refuses it, TS2769).
+    /// decided: the checker does not ask which props a JSX spread supplies.
+    /// Held to the checker: with the props retyped, Glyph reports nothing at
+    /// the element, which is what `UNDETERMINED` says (`tsc` is what refuses
+    /// it, TS2769). The call written with that record is decided since
+    /// 0.1.291, because a `{ ...p }` argument is typed by its merged fields
+    /// (G783), so its cell reads the pairing as any written literal's does.
     #[test]
-    fn an_element_with_a_spread_is_undetermined_as_its_call_is() {
+    fn an_element_with_a_spread_is_undetermined_and_its_call_is_decided() {
         let main = "pub component App() {\n  let p = { label: \"x\", }\n  \
                     let a = takes({ ...p, })\n  \
                     return <div>\n    <Inline {...p} />\n    <i>{a}</i>\n  </div>\n}\n";
@@ -19572,7 +19573,8 @@ pub fn f() -> number {
         let el = entry_at(&impact(&mut server, json!({ "entity": "ui::Inline", "change": sig })), 6);
         let site = entry_at(&impact(&mut server, json!({ "entity": "ui::takes", "change": sig })), 4);
         assert_eq!(el["verdict"], "UNDETERMINED", "{el}");
-        assert_eq!(site["verdict"], "UNDETERMINED", "{site}");
+        assert_eq!(site["verdict"], "WILL_FAIL", "{site}");
+        assert_eq!(site["arguments"][0]["type"], "{ label: string }", "{site}");
         assert!(el["because"].as_str().unwrap().contains("spread"), "{el}");
 
         write(&root, "ui.glyph", &edited(

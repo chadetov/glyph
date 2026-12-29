@@ -29,7 +29,12 @@ import { type Server, type ServerError, adopt, type HostListenable } from "./net
 import { type Option, Some, None } from "./option";
 import { type Html } from "./html";
 import * as F from "./fetch";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import {
+  createServer,
+  validateHeaderName,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 
 export type Request = {
   url: string;
@@ -308,10 +313,42 @@ async function respond(
     console.error("std/http: the handler for %s %s threw:", req.method, path(req), e);
     result = Err("internal server error");
   }
-  const resp: Response = result.tag === "Ok" ? result.value : json(500, { error: result.value });
+  try {
+    write_response(
+      nres,
+      result.tag === "Ok" ? result.value : json(500, { error: result.value }),
+    );
+  } catch (e: unknown) {
+    // The handler answered with something no HTTP response can carry: a status
+    // of 0 (what `HttpError.status` holds when no answer came), a header name
+    // with a space in it, a body JSON cannot encode. Nothing awaits `respond`,
+    // so a throw that leaves it takes the process down.
+    console.error("std/http: the response to %s %s could not be sent:", req.method, path(req), e);
+    if (nres.headersSent) {
+      nres.destroy();
+      return;
+    }
+    // The failed attempt may have left its own length and connection state
+    // behind, so both are stated here.
+    const body = JSON.stringify({ error: "internal server error" });
+    nres.writeHead(500, {
+      "content-type": "application/json",
+      "content-length": String(body.length),
+      connection: "close",
+    });
+    nres.end(body);
+  }
+}
+
+/// Put one response on the wire. Everything that can throw comes before
+/// `writeHead` takes effect, so the caller can still send a 500 instead.
+function write_response(nres: ServerResponse, resp: Response): void {
   const is_text = typeof resp.body === "string";
   const headers: Record<string, string> = {};
   for (const [key, value] of Object.entries(resp.headers)) {
+    // `writeHead` checks the name too, but only after a 204 or a 304 has
+    // switched the body off, which the 500 sent in its place would inherit.
+    validateHeaderName(key);
     headers[key] = sanitize_header_value(value);
   }
   // The content type is inferred (string body -> text/plain, anything else ->
@@ -323,8 +360,9 @@ async function respond(
   if (!has_content_type) {
     headers["content-type"] = is_text ? "text/plain; charset=utf-8" : "application/json";
   }
+  const payload = is_text ? (resp.body as string) : JSON.stringify(resp.body);
   nres.writeHead(resp.status, headers);
-  nres.end(is_text ? (resp.body as string) : JSON.stringify(resp.body));
+  nres.end(payload);
 }
 
 /// Drop every character Node refuses to write in a header value, keeping tab
@@ -334,9 +372,9 @@ async function respond(
 /// or a second response. Anything above U+00FF is rejected too, so a redirect to
 /// a URL containing an emoji would throw. Node's check is
 /// `/[^\t\x20-\x7e\x80-\xff]/`, and it throws `ERR_INVALID_CHAR` from
-/// `writeHead`, where `respond` has no `Result` to put the error in and the
-/// throw would take the process down. The characters are removed instead, so no
-/// header value the server writes can ever be one Node rejects.
+/// `writeHead`, where `respond` has no `Result` to put the error in and could
+/// only answer 500. The characters are removed instead, so no header value the
+/// server writes can ever be one Node rejects.
 function sanitize_header_value(value: string): string {
   return value.replace(/[^\t\x20-\x7e\x80-\xff]/g, "");
 }

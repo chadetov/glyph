@@ -1,59 +1,86 @@
 #!/usr/bin/env python3
-"""Condition 3: `check --no-tsc` agrees with full `check` on every valid program.
+"""Condition 3: `check --no-tsc` misses nothing full `check` refuses.
 
-The method is fixed by record 407 section 1 and this script implements it as
-written. It was committed before its first run.
+The method below was decided before the first run, and this script was
+committed before it ran. Run it on a published binary.
 
-Population. Every program the project treats as valid Glyph:
-  * the corpus: every unit `measure_corpus.py` reads (the 32 apps among them,
-    each checked with its own directory as root);
-  * `app-v1.1`, the frozen application, from `--app-v1 PATH`;
-  * the documentation snippets `check_docs_compile.py` compiles: every compiled
-    fence in docs/, AGENTS.md (whose cuts are the guide's topics), llms.txt,
-    the generated site (the diary pages and their markers included) and the
-    newest release page, with `glyph @run` fences as they stand in those
-    documents. Fences the docs check skips (fragments, `needs-deps`,
-    `fragment-of=`) are skipped here too.
-The enumeration is the one those two scripts use; this script imports it.
+What it measures
+----------------
+Two things, on every program in the population:
 
-Negative cases are checked on their own: the corpus's `tests/negative/` entries
-(code from `expected_error`), the catches whose `kind` is `refused` (code from
-`case.toml`), and the docs' `expect-error CODE` fences. Each must be refused by
-`check --no-tsc` with its code. One refused only by full check is a finding,
-and the line says so.
+1. Missed refusals. Every error full `check` reports must also be reported by
+   `check --no-tsc`: the same Glyph diagnostic, or for a `tsc` error a Glyph
+   error on the same line of the same file, or one an S1 pairing matches to it
+   (`S1_PAIRINGS`). A `tsc` error in the opaque class is allowed and named.
+2. No Glyph refusal on a valid program. Every Glyph error `check --no-tsc`
+   reports on a program that is not a negative case is a finding by itself,
+   unless it matches an entry of the Glyph-only list
+   (scripts/glyph_only_refusals.json) and the program declares the rule it is
+   written against: a docs marker or a gap probe naming that entry's D or G
+   number.
+
+False refusals in general are not measured here. The inference fuzzer's
+false-refusal class and the sweep's S1 check measure them. This run only sees
+the Glyph errors that land on programs the project already treats as valid.
+
+Population
+----------
+  * the corpus units `measure_corpus.py` reads: the 32 apps, the catches, the
+    exact-or-absent projects, `tests/negative/`;
+  * of its single-file units, only those with a declared outcome: the files
+    under examples/ (the CI examples build checks them with `tsc` and their
+    examples) and benchmarks/glyph/ (`check_benchmark_fixtures.py`). Gap
+    probes are taken from their probe.json instead (below). Every other file is
+    excluded and listed by name in the output: parser and emitter fixtures with
+    no recorded code, fuzz seeds with no recorded verdict, and the rest;
+  * the gap probes under tests/gap-probes/: each folder a `check` command of its
+    probe.json runs in, with the outcome that command expects. A probe that
+    installs npm packages or carries a malformed manifest is excluded;
+  * app-v1.1, the frozen application, from `--app-v1 PATH`;
+  * the documentation fences `check_docs_compile.py` would compile, from the
+    English sources only: docs/, site/pages/ and AGENTS.md (whose cuts are the
+    guide's topics), deduplicated by content. Translated pages are left out.
+
+Negative cases (refused on purpose) are checked on their own: each must be
+refused by `check --no-tsc` with its own code. They are the `tests/negative/`
+entries, the catches of kind `refused`, the docs' `expect-error E....` fences
+and the probes that expect a Glyph code.
 
 Both modes run with `@example` tests on: `glyph check --json` (F) and
-`glyph check --no-tsc --json` (N), never `--no-test`. Only errors count; a
-failed `@example` or `@doc @run` test is an error.
+`glyph check --no-tsc --json` (N). Only errors count. A failed example is an
+error; when the same program already has a missed `tsc` error, N's example
+failures are listed inside that finding, because full check skips examples
+once `tsc` fails.
 
-Agreement, per program:
-  * every error in F is covered. A Glyph diagnostic is covered when the same
-    diagnostic (code, file, line, column, message) is in N. A `tsc` error is
-    covered when N has a Glyph error on the same line of the same file, or one
-    an S1 pairing (`S1_PAIRINGS`) matches to it;
-  * every error in N is explained: it is in F as well, or it matches an entry
-    of the class (b) list, scripts/glyph_only_refusals.json.
+Rules decided before the first run
+----------------------------------
+  * No third run: condition 3 is the two measures above.
+  * Example failures are folded into a missed-refusal finding, as above.
+  * An `expect-error TS....` fence documents a program Glyph accepts and `tsc`
+    refuses. Its marker must name the gap it shows (`expect-error TS2322 G901`);
+    a marker naming none is a finding. A gap that is DECIDED, RESOLVED or ruled
+    out of scope, G901, G735, or one the Glyph-only list names, is allowed. An
+    open gap gives a finding marked as a duplicate of that gap, not a new one.
+  * A single file counts only with a declared outcome; a probe of an open gap
+    that disagrees is a duplicate of that gap.
+  * The opaque class (G901, and G735 for a `match` scrutinee) is allowed only
+    when the line names an opaque type or value and `tsc`'s message names that
+    alias, the `typeof` expression, or the alias's body. See `opaque_reason`.
+  * Documentation comes from the English sources, deduplicated by content.
 
-Allowed exceptions, each printed with its reason:
-  * the opaque class (G901, G735 for a `match` scrutinee): a `tsc` error whose
-    line rests on a type Glyph does not read, an `extern_ts` body other than
-    exactly `any` (D29) or a `typeof` type (D32). See `opaque_reason` for the
-    rule, which reads the program's own source;
-  * a class (b) entry, for an error in N.
-The fuzzer's out-of-scope rows apply only to generated programs; none are in
-this population, so that class is not implemented.
-
-Output: one line per program that does not agree, then the allowed exceptions,
-then a summary and PASS or FAIL. Inputs are sorted and nothing is timed, so two
-runs on the same binary print the same bytes; `--self-check` runs twice and
-compares them.
+Output
+------
+One line per program that does not agree (`DISAGREE`, `DUPLICATE`,
+`NEGATIVE`), then the allowed exceptions with their reasons, the excluded
+files, a summary and PASS or FAIL. Inputs are sorted and nothing is timed;
+`--self-check` runs twice and compares the bytes.
 
     python3 scripts/check_no_tsc_agreement.py --binary PATH --app-v1 PATH [--out FILE] [--jobs N]
     python3 scripts/check_no_tsc_agreement.py --binary PATH --app-v1 PATH --self-check
-    python3 scripts/check_no_tsc_agreement.py --list [--app-v1 PATH]
+    python3 scripts/check_no_tsc_agreement.py --list
 
 Exit status: 0 on PASS, 1 on FAIL, 2 when the run could not be made (no `tsc`,
-a missing fixture, an unreadable class (b) list).
+a missing fixture, an unreadable Glyph-only list).
 """
 
 from __future__ import annotations
@@ -75,6 +102,8 @@ from typing import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLASS_B = ROOT / "scripts" / "glyph_only_refusals.json"
+LEDGER = ROOT / "docs" / "dogfooding-gaps.md"
+PROBES = ROOT / "tests" / "gap-probes"
 TIMEOUT = 600
 
 
@@ -185,7 +214,7 @@ def parse_report(stdout: str, scratch: list[str], cwd: str | None = None) -> tup
 
 # ------------------------------------------------------------ S1 pairings
 #
-# Ported from the S1 line check (records 399 section 2 and 405 section 1). A
+# The pairings the S1 line check uses, decided before the first run. A
 # pairing matches a Glyph error in N to a `tsc` error in F that sits on another
 # line, because `tsc` reports the emitted code's position there.
 
@@ -274,7 +303,6 @@ def _pair_variant_tag(g: Diag, t: Diag, src_lines: list[str]) -> bool:
 @dataclass(frozen=True)
 class Pairing:
     id: str
-    records: str
     glyph_codes: frozenset
     tsc_code: str
     what: str
@@ -282,11 +310,11 @@ class Pairing:
 
 
 S1_PAIRINGS: tuple[Pairing, ...] = (
-    Pairing("S1-TS2678", "399 s2", frozenset(ARM_CODES), "TS2678",
+    Pairing("S1-TS2678", frozenset(ARM_CODES), "TS2678",
             "an arm diagnostic on an arm line and TS2678 on its match's line, naming the arm's value "
             "(or its base type) and the scrutinee type (bool as boolean, Array<T> as T[], Nullable<T> "
             "with and without null)", _pair_ts2678),
-    Pairing("S1-tag", "405 s1", frozenset(ARM_CODES), "TS2339",
+    Pairing("S1-tag", frozenset(ARM_CODES), "TS2339",
             "a variant arm over a type that is not a tagged union and TS2339 on `tag` at the match "
             "line, naming the same scrutinee type", _pair_variant_tag),
 )
@@ -302,56 +330,77 @@ def s1_pairing(g: Diag, t: Diag, sources: dict[str, str]) -> str | None:
     return None
 
 
+
+
 # ------------------------------------------------------------ opaque class
 #
 # G901: Glyph does not read an `extern_ts` body other than exactly `any` (D29),
 # nor a `typeof` type (D32), so it has no type to compare there and `tsc` does.
 # Recognised from the program's own source, without the compiler:
-#   1. an opaque type is a `type` whose body is `extern_ts("X")` with X not
-#      `any`, or `typeof ...`;
+#   1. an opaque type is a `type` whose body is `extern_ts("B")` with B not
+#      `any`, or `typeof X`;
 #   2. an opaque value is a `const`, `let`, function, parameter or record field
-#      whose written type mentions an opaque type, an inline `extern_ts("X")`
-#      with X not `any`, or `typeof`;
-#   3. a `tsc` error is in the class when the source line it was mapped to
-#      holds an inline opaque body (`extern_ts("X")`, X not `any`, or
-#      `typeof`), or names an opaque type or value (a field by `.name` or
-#      `name:`). On a `match` line that is G735, the scrutinee case.
+#      whose written type names an opaque type, or is an inline
+#      `extern_ts("B")` (B not `any`) or `typeof X`;
+#   3. a `tsc` error is in the class only when its mapped source line names an
+#      opaque type or value (a field by `.name` or `name:`), or holds an inline
+#      opaque body, AND `tsc`'s message names that alias, the `typeof`
+#      expression, or a type equal to the body. On a `match` line it is G735,
+#      the scrutinee case; elsewhere G901.
 # An error left on the emitted `.ts` (not mapped to Glyph) is never opaque.
 
 EXTERN = re.compile(r'extern_ts\(\s*"((?:[^"\\]|\\.)*)"\s*\)')
-TYPEOF = re.compile(r"\btypeof\b")
+TYPEOF = re.compile(r"\btypeof\s+[A-Za-z_][\w.]*")
 TYPE_DECL = re.compile(r"^\s*(?:pub\s+)?type\s+([A-Za-z_]\w*)\s*(?:<[^=\n]*>)?\s*=\s*(.*)$", re.M)
 VALUE_DECL = re.compile(r"^\s*(?:pub\s+)?(?:const|let)\s+(?:mut\s+)?([A-Za-z_]\w*)\s*:\s*([^=\n]+)", re.M)
 FN_DECL = re.compile(r"\bfn\s+([A-Za-z_]\w*)\s*(?:<[^>(]*>)?\s*\((.*?)\)\s*(?:->\s*([^{\n]+))?", re.S)
 PARAM = re.compile(r"([A-Za-z_]\w*)\s*:\s*([^,]+)")
 FIELD = re.compile(r"([A-Za-z_]\w*)\s*\??\s*:\s*([^,}\n]+)")
+QUOTED = re.compile(r"'([^']*)'")
 
 
-def inline_opaque(text: str) -> str | None:
-    for m in EXTERN.finditer(text):
-        if m.group(1).strip() != "any":
-            return f'extern_ts("{m.group(1)}")'
-    if TYPEOF.search(text):
-        return "typeof"
-    return None
+@dataclass(frozen=True)
+class Opaque:
+    """What makes a name opaque: the alias it is typed by (None for an inline
+    body) and the body, `any[]` for `extern_ts("any[]")` or `typeof SEED`."""
+
+    alias: str | None
+    body: str
+
+    @property
+    def rule(self) -> str:
+        return "D32" if self.body.startswith("typeof") else "D29"
+
+    def shown(self) -> str:
+        inner = f"typeof {self.body[7:]}" if self.body.startswith("typeof") else f'extern_ts("{self.body}")'
+        return f"`{self.alias}` = {inner}" if self.alias else inner
+
+    def named_in(self, message: str) -> bool:
+        """Whether `tsc`'s message names the alias, the `typeof` expression,
+        or a type equal to the body."""
+        if self.alias and re.search(rf"(?<![\w$]){re.escape(self.alias)}(?![\w$])", message):
+            return True
+        if self.body.startswith("typeof"):
+            return self.body in message
+        return any(q.strip() == self.body.strip() for q in QUOTED.findall(message))
+
+
+def inline_bodies(text: str) -> list[Opaque]:
+    out = [Opaque(None, m.group(1)) for m in EXTERN.finditer(text) if m.group(1).strip() != "any"]
+    out += [Opaque(None, " ".join(m.group(0).split())) for m in TYPEOF.finditer(text)]
+    return out
 
 
 @dataclass
 class OpaqueFacts:
-    types: dict[str, str] = field(default_factory=dict)   # name -> body shown
-    values: dict[str, str] = field(default_factory=dict)  # name -> why
-    fields: dict[str, str] = field(default_factory=dict)  # name -> why
+    types: dict[str, Opaque] = field(default_factory=dict)
+    values: dict[str, list[Opaque]] = field(default_factory=dict)
+    fields: dict[str, list[Opaque]] = field(default_factory=dict)
 
 
-def _mentions(text: str, names: dict[str, str], qualified: bool = False) -> str | None:
-    """The first of `names` written as a whole word in `text`. A value name
-    after a `.` is a field read of the same spelling, so it does not count;
-    a type name may be qualified by its module (`lib.LooseArr`)."""
+def _word(name: str, text: str, qualified: bool) -> bool:
     before = r"(?<!\w)" if qualified else r"(?<![\w.])"
-    for n in sorted(names):
-        if re.search(rf"{before}{re.escape(n)}\b", text):
-            return n
-    return None
+    return re.search(rf"{before}{re.escape(name)}\b", text) is not None
 
 
 def opaque_facts(sources: dict[str, str]) -> OpaqueFacts:
@@ -359,44 +408,39 @@ def opaque_facts(sources: dict[str, str]) -> OpaqueFacts:
     texts = [sources[k] for k in sorted(sources)]
     for text in texts:
         for m in TYPE_DECL.finditer(text):
-            body = m.group(2).strip()
-            if body.startswith("extern_ts"):
-                b = EXTERN.match(body)
-                if b and b.group(1).strip() != "any":
-                    facts.types[m.group(1)] = f'extern_ts("{b.group(1)}")'
-            elif body.startswith("typeof"):
-                facts.types[m.group(1)] = body.split("//")[0].strip()
+            body = m.group(2).split("//")[0].strip()
+            b = EXTERN.match(body)
+            if b and b.group(1).strip() != "any":
+                facts.types[m.group(1)] = Opaque(m.group(1), b.group(1))
+            elif TYPEOF.match(body):
+                facts.types[m.group(1)] = Opaque(m.group(1), " ".join(TYPEOF.match(body).group(0).split()))
 
-    def opaque_type_text(t: str) -> str | None:
-        inl = inline_opaque(t)
-        if inl:
-            return inl
-        n = _mentions(t, facts.types, qualified=True)
-        return f"`{n}` = {facts.types[n]}" if n else None
+    def of_type(t: str) -> list[Opaque]:
+        found = inline_bodies(t)
+        found += [facts.types[n] for n in sorted(facts.types) if _word(n, t, True)]
+        return found
+
+    def add(table: dict[str, list[Opaque]], name: str, t: str) -> None:
+        for o in of_type(t):
+            if o not in table.setdefault(name, []):
+                table[name].append(o)
+        if not table.get(name):
+            table.pop(name, None)
 
     for text in texts:
         for m in VALUE_DECL.finditer(text):
-            why = opaque_type_text(m.group(2))
-            if why:
-                facts.values.setdefault(m.group(1), why)
+            add(facts.values, m.group(1), m.group(2))
         for m in FN_DECL.finditer(text):
             if m.group(3):
-                why = opaque_type_text(m.group(3))
-                if why:
-                    facts.values.setdefault(m.group(1), why)
+                add(facts.values, m.group(1), m.group(3))
             for p in PARAM.finditer(m.group(2) or ""):
-                why = opaque_type_text(p.group(2))
-                if why:
-                    facts.values.setdefault(p.group(1), why)
+                add(facts.values, p.group(1), p.group(2))
         for m in TYPE_DECL.finditer(text):
-            body = m.group(2)
-            if "{" in body:
+            if "{" in m.group(2):
                 start = text.find("{", m.start(2))
                 end = text.find("}", start)
                 for f in FIELD.finditer(text[start + 1:end if end > 0 else None]):
-                    why = opaque_type_text(f.group(2))
-                    if why:
-                        facts.fields.setdefault(f.group(1), why)
+                    add(facts.fields, f.group(1), f.group(2))
     return facts
 
 
@@ -410,28 +454,19 @@ def opaque_reason(t: Diag, sources: dict[str, str], facts: OpaqueFacts | None = 
     text = lines[t.line - 1].split("//")[0]
     facts = facts or opaque_facts(sources)
     gap = "G735" if re.search(r"\bmatch\b", text) else "G901"
-    inl = inline_opaque(text)
-    if inl:
-        rule = "D32" if inl == "typeof" else "D29"
-        return f"opaque: {inl} on the line ({rule}; {gap})"
-    n = _mentions(text, facts.types, qualified=True)
-    if n:
-        rule = "D32" if facts.types[n].startswith("typeof") else "D29"
-        return f"opaque: type `{n}` = {facts.types[n]} ({rule}; {gap})"
-    n = _mentions(text, facts.values)
-    if n:
-        why = facts.values[n]
-        rule = "D32" if "typeof" in why else "D29"
-        return f"opaque: `{n}` is typed {why} ({rule}; {gap})"
-    for name in sorted(facts.fields):
-        if re.search(rf"\.{re.escape(name)}\b|(?<![\w.]){re.escape(name)}\s*:", text):
-            why = facts.fields[name]
-            rule = "D32" if "typeof" in why else "D29"
-            return f"opaque: field `{name}` is typed {why} ({rule}; {gap})"
+    candidates: list[tuple[str, Opaque]] = [("on the line", o) for o in inline_bodies(text)]
+    candidates += [(f"type `{n}`", facts.types[n]) for n in sorted(facts.types) if _word(n, text, True)]
+    candidates += [(f"`{n}`", o) for n in sorted(facts.values) if _word(n, text, False) for o in facts.values[n]]
+    candidates += [(f"field `{n}`", o) for n in sorted(facts.fields)
+                   if re.search(rf"\.{re.escape(n)}\b|(?<![\w.]){re.escape(n)}\s*:", text)
+                   for o in facts.fields[n]]
+    for where, o in candidates:
+        if o.named_in(t.message):
+            return f"opaque: {where} is {o.shown()}, and tsc names it ({o.rule}; {gap})"
     return None
 
 
-# ------------------------------------------------------------ class (b)
+# ------------------------------------------------------------ Glyph-only list
 
 
 @dataclass(frozen=True)
@@ -450,35 +485,84 @@ class Entry:
         text = d.message + ("\n" + d.note if d.note else "")
         return bool(self.pattern.search(text))
 
+    def traces(self) -> set[str]:
+        return {self.decision, *self.also}
+
     def show(self) -> str:
         extra = f", {', '.join(self.also)}" if self.also else ""
-        return f"class (b) {self.id} ({self.decision}{extra})"
+        return f"Glyph-only {self.id} ({self.decision}{extra})"
 
 
-def load_class_b(path: pathlib.Path = CLASS_B) -> list[Entry]:
+@dataclass
+class ClassB:
+    entries: list[Entry]
+    noted: frozenset  # every D and G number the list names, notes included
+
+
+def load_class_b(path: pathlib.Path = CLASS_B) -> ClassB:
     try:
         data = json.loads(path.read_text())
     except (OSError, ValueError) as e:
-        raise RunError(f"cannot read the class (b) list {path}: {e}")
+        raise RunError(f"cannot read the Glyph-only list {path}: {e}")
     out = []
     seen = set()
+    noted: set[str] = set()
     for e in data.get("entries", []):
         eid = e.get("id")
         if not eid or eid in seen:
-            raise RunError(f"class (b) list: missing or repeated id {eid!r}")
+            raise RunError(f"Glyph-only list: missing or repeated id {eid!r}")
         seen.add(eid)
         if not re.fullmatch(r"[GD]\d+", str(e.get("decision", ""))):
-            raise RunError(f"class (b) {eid}: decision must be a G or D number")
+            raise RunError(f"Glyph-only {eid}: decision must be a G or D number")
         codes = e.get("codes") or []
         if not codes or not all(re.fullmatch(r"E\d{4}", c) for c in codes):
-            raise RunError(f"class (b) {eid}: codes must be Glyph E-codes")
+            raise RunError(f"Glyph-only {eid}: codes must be Glyph E-codes")
         pat = e.get("pattern")
         try:
             rx = re.compile(pat) if pat is not None else None
         except re.error as err:
-            raise RunError(f"class (b) {eid}: bad pattern: {err}")
-        out.append(Entry(eid, frozenset(codes), rx, e["decision"], tuple(e.get("also") or ())))
+            raise RunError(f"Glyph-only {eid}: bad pattern: {err}")
+        entry = Entry(eid, frozenset(codes), rx, e["decision"], tuple(e.get("also") or ()))
+        out.append(entry)
+        noted |= entry.traces()
+    for n in data.get("without_matcher", []):
+        if n.get("decision"):
+            noted.add(n["decision"])
+    return ClassB(out, frozenset(noted))
+
+
+# ------------------------------------------------------------ gap ledger
+
+ENTRY = re.compile(r"^- \*\*G(\d+)\.\s*(\[[^\]]*\])?", re.M)
+
+
+def load_ledger(path: pathlib.Path = LEDGER) -> dict[str, tuple[str, str]]:
+    """G-number -> (marker word, entry text). An open entry's word is ``."""
+    text = path.read_text()
+    out: dict[str, tuple[str, str]] = {}
+    hits = list(ENTRY.finditer(text))
+    for i, m in enumerate(hits):
+        body = text[m.start():hits[i + 1].start() if i + 1 < len(hits) else len(text)]
+        marker = (m.group(2) or "").strip("[]").split()
+        out.setdefault(f"G{m.group(1)}", (marker[0].upper() if marker else "", body))
     return out
+
+
+ALWAYS_ALLOWED = frozenset({"G901", "G735"})
+
+
+def gap_state(gap: str, ledger: dict[str, tuple[str, str]], class_b: ClassB) -> str:
+    """`allowed`, `open`, `fixed` or `unknown` for the gap a program shows."""
+    if gap in ALWAYS_ALLOWED or gap in class_b.noted:
+        return "allowed"
+    if gap not in ledger:
+        return "unknown"
+    word, body = ledger[gap]
+    if word in ("DECIDED", "RESOLVED") or re.search(r"out of scope", body, re.I):
+        return "allowed"
+    if word == "FIXED":
+        return "fixed"
+    return "open"
 
 
 # ------------------------------------------------------------ judging
@@ -500,63 +584,79 @@ class Verdict:
     problems: list[str] = field(default_factory=list)
     allowed: list[str] = field(default_factory=list)
     negative: bool = False
+    duplicate_of: str | None = None
 
 
-def judge(pid: str, full: Mode, notsc: Mode, sources: dict[str, str],
-          class_b: list[Entry], expected: str | None = None) -> Verdict:
-    """Agreement for one program (record 407 s1)."""
-    if expected is not None:
-        return judge_negative(pid, full, notsc, expected)
-    v = Verdict(pid, True)
+@dataclass
+class Program:
+    id: str
+    kind: str
+    stage: Callable[[pathlib.Path], tuple[pathlib.Path, str]]
+    expected: str | None = None        # the Glyph code a negative case must draw
+    tsc_fence: str | None = None       # an `expect-error TS....` fence's code
+    gap: str | None = None             # the gap a probe or a fence shows
+    declares: frozenset = frozenset()  # D and G numbers the program is written against
+    copies: int = 1
+
+
+def findings(full: Mode, notsc: Mode, sources: dict[str, str], class_b: ClassB,
+             declares: frozenset) -> tuple[list[str], list[str]]:
+    """(problems, allowed) for a program that is not a negative case."""
+    problems: list[str] = []
+    allowed: list[str] = []
     for name, m in (("F", full), ("N", notsc)):
         if m.unreadable:
-            v.agrees = False
-            v.problems.append(f"[{name}] no report: {m.unreadable}")
-    if not v.agrees:
-        return v
+            problems.append(f"[{name}] no report: {m.unreadable}")
+    if problems:
+        return problems, allowed
 
     n_counts = collections.Counter(d.key() for d in notsc.errors)
-    f_counts = collections.Counter(d.key() for d in full.errors)
     n_glyph = [d for d in notsc.errors if d.origin != "tsc" and d.line]
     facts: OpaqueFacts | None = None
-
-    used = collections.Counter()
+    missed: list[str] = []
+    missed_tsc = False
+    used: collections.Counter = collections.Counter()
     for d in full.errors:
         if d.origin != "tsc":
             if used[d.key()] < n_counts[d.key()]:
                 used[d.key()] += 1
                 continue
-            v.problems.append(f"uncovered [F] {d.show()}")
+            missed.append(f"missed refusal [F] {d.show()}")
             continue
         if any(g.file == d.file and g.line == d.line for g in n_glyph):
             continue
-        pair = next((p for g in n_glyph if (p := s1_pairing(g, d, sources))), None)
-        if pair:
+        if any(s1_pairing(g, d, sources) for g in n_glyph):
             continue
         if facts is None:
             facts = opaque_facts(sources)
         why = opaque_reason(d, sources, facts)
         if why:
-            v.allowed.append(f"[F] {d.show()} -- {why}")
+            allowed.append(f"[F] {d.show()} -- {why}")
             continue
-        v.problems.append(f"uncovered [F] {d.show()}")
+        missed.append(f"missed refusal [F] {d.show()}")
+        missed_tsc = True
 
-    used = collections.Counter()
+    examples: list[str] = []
+    refusals: list[str] = []
     for d in notsc.errors:
-        if used[d.key()] < f_counts[d.key()]:
-            used[d.key()] += 1
+        entry = next((e for e in class_b.entries if e.matches(d)), None)
+        if entry and entry.traces() & declares:
+            allowed.append(f"[N] {d.show()} -- {entry.show()}, declared by the program")
             continue
-        entry = next((e for e in class_b if e.matches(d)), None)
-        if entry:
-            v.allowed.append(f"[N] {d.show()} -- {entry.show()}")
+        if d.origin == "example" and missed_tsc:
+            examples.append(d.show())
             continue
-        v.problems.append(f"unexplained [N] {d.show()}")
-    v.agrees = not v.problems
-    return v
+        tail = f" (matches {entry.show()}, which the program does not declare)" if entry else ""
+        refusals.append(f"Glyph refusal [N] {d.show()}{tail}")
+    if examples:
+        i = next(i for i, m in enumerate(missed) if "[F] TS" in m)
+        missed[i] += f" (N's example failures, skipped by full check: {'; '.join(examples)})"
+    return missed + refusals, allowed
 
 
-def judge_negative(pid: str, full: Mode, notsc: Mode, expected: str) -> Verdict:
-    v = Verdict(pid, True, negative=True)
+def judge_negative(prog: Program, full: Mode, notsc: Mode) -> Verdict:
+    v = Verdict(prog.id, True, negative=True)
+    expected = prog.expected or "?"
     if notsc.unreadable:
         v.agrees = False
         v.problems.append(f"[N] no report: {notsc.unreadable}")
@@ -570,7 +670,7 @@ def judge_negative(pid: str, full: Mode, notsc: Mode, expected: str) -> Verdict:
     if not full.unreadable:
         f_codes = sorted({d.code for d in full.errors})
         f_tsc = sorted({d.code for d in full.errors if d.origin == "tsc"})
-        if expected in f_codes and expected in f_tsc:
+        if f_tsc and not (set(f_codes) - set(f_tsc)):
             line += f"; refused only by tsc in F ({', '.join(f_tsc)})"
         elif f_codes:
             line += f"; F refuses with {', '.join(f_codes)}"
@@ -580,19 +680,39 @@ def judge_negative(pid: str, full: Mode, notsc: Mode, expected: str) -> Verdict:
     return v
 
 
+def judge(prog: Program, full: Mode, notsc: Mode, sources: dict[str, str], class_b: ClassB,
+          ledger: dict[str, tuple[str, str]]) -> Verdict:
+    """Agreement for one program, with the gap it shows applied."""
+    if prog.expected is not None:
+        v = judge_negative(prog, full, notsc)
+    else:
+        problems, allowed = findings(full, notsc, sources, class_b, prog.declares)
+        v = Verdict(prog.id, not problems, problems, allowed)
+    if v.agrees or (prog.tsc_fence is None and prog.kind != "probe"):
+        return v
+    if prog.tsc_fence is not None and not prog.gap:
+        v.problems.append(f"the `expect-error {prog.tsc_fence}` marker names no gap")
+        return v
+    state = gap_state(prog.gap or "", ledger, class_b)
+    if state == "allowed":
+        v.allowed += [f"{p} -- shows {prog.gap}, decided or out of scope" for p in v.problems]
+        v.problems = []
+        v.agrees = True
+    elif state == "open":
+        v.duplicate_of = prog.gap
+    elif state == "fixed":
+        v.problems.append(f"names {prog.gap}, which the ledger marks fixed")
+    else:
+        v.problems.append(f"names {prog.gap}, which the ledger does not define")
+    return v
+
+
 # ------------------------------------------------------------ population
 
 
-@dataclass
-class Program:
-    id: str
-    kind: str                      # corpus kind, `app-v1.1` or `doc`
-    stage: Callable[[pathlib.Path], tuple[pathlib.Path, str]]
-    expected: str | None = None    # set for a negative case
-
-
 def _import(name: str):
-    sys.path.insert(0, str(ROOT / "scripts"))
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
     return __import__(name)
 
 
@@ -603,26 +723,114 @@ def _copy_dir(src: pathlib.Path, dest: pathlib.Path) -> None:
         os.symlink(nm, dest / "node_modules")
 
 
-def corpus_programs() -> list[Program]:
+# Single files whose outcome a gate declares: the CI examples build checks the
+# examples tree with `tsc` and its examples, and check_benchmark_fixtures.py
+# checks each benchmark fixture.
+DECLARED_FILES = (
+    ("examples/", "the CI examples build"),
+    ("benchmarks/glyph/", "check_benchmark_fixtures.py"),
+)
+REACT_IMPORT = re.compile(r"^\s*import\s+react(-dom)?\b", re.M)
+
+
+def corpus_programs(excluded: list[tuple[str, str]]) -> list[Program]:
     mc = _import("measure_corpus")
     mc.ROOT = ROOT
+    dc = _import("check_docs_compile")
     out = []
     for u in mc.units():
         expected = None
-        if u["kind"] == "negative":
+        declares: set[str] = set()
+        kind = u["kind"]
+        stage = (lambda scratch, u=u, mc=mc: mc.stage(u, scratch))
+        if kind == "negative":
             expected = (ROOT / u["copy"] / "expected_error").read_text().strip()
-        elif u["kind"] == "negative-file":
+        elif kind == "negative-file":
             expected = (ROOT / u["copy"]).with_suffix(".expected_error").read_text().strip()
-        elif u["kind"] == "catch":
+        elif kind == "catch":
             meta = tomllib.loads((ROOT / u["copy"] / "case.toml").read_text())
             if meta.get("kind", "refused") == "refused":
-                expected = str(meta.get("code") or "")
-        out.append(Program(
-            id=f'{u["kind"]} {u["id"]}',
-            kind=u["kind"],
-            stage=lambda scratch, u=u, mc=mc: mc.stage(u, scratch),
-            expected=expected or (None if expected is None else "?"),
-        ))
+                expected = str(meta.get("code") or "?")
+            if meta.get("gap_id"):
+                declares.add(str(meta["gap_id"]))
+        elif kind == "file":
+            rel = u["id"]
+            if rel.startswith("tests/gap-probes/"):
+                continue  # taken from probe.json below
+            gate = next((g for prefix, g in DECLARED_FILES if rel.startswith(prefix)), None)
+            if gate is None:
+                excluded.append((rel, "single file with no declared outcome"))
+                continue
+            src = ROOT / rel
+            if REACT_IMPORT.search(src.read_text()):
+                stage = _react_file_stage(src, dc)
+        out.append(Program(f'{kind} {u["id"]}', kind, stage, expected, declares=frozenset(declares)))
+    return out
+
+
+def _react_file_stage(src: pathlib.Path, dc):
+    def stage(scratch: pathlib.Path):
+        d = scratch / "u"
+        d.mkdir()
+        (d / "package.json").write_text('{ "name": "react-file", "private": true, "type": "module", "glyph": {} }\n')
+        (d / "node_modules").symlink_to(dc.REACT_MODULES, target_is_directory=True)
+        shutil.copy2(src, d / src.name)
+        return d, "."
+    return stage
+
+
+CODE_IN_EXPECT = re.compile(r"\\?\[(E\d{4}|TS\d{4,5})\\?\]")
+
+
+def probe_programs(excluded: list[tuple[str, str]], root: pathlib.Path = PROBES) -> list[Program]:
+    """One program per folder a probe's `check` commands run in, with the
+    outcome those commands declare."""
+    out = []
+    if not root.is_dir():
+        return out
+    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+        name = f"tests/gap-probes/{folder.name}"
+        try:
+            probe = json.loads((folder / "probe.json").read_text())
+        except (OSError, ValueError):
+            excluded.append((name, "no readable probe.json"))
+            continue
+        if probe.get("npm"):
+            excluded.append((name, "installs npm packages, which this run does not"))
+            continue
+        if probe.get("malformed_manifest"):
+            excluded.append((name, "a malformed manifest is the point of the probe"))
+            continue
+        gap = str(probe.get("gap") or folder.name)
+        targets: dict[tuple[str, str], list[dict]] = {}
+        for c in probe.get("commands", []):
+            args = c.get("args") or []
+            if not args or args[0] != "check":
+                continue
+            target = next((a for a in reversed(args[1:]) if not a.startswith("-")), ".")
+            targets.setdefault((c.get("cwd") or ".", target), []).append(c)
+        if not targets:
+            excluded.append((name, "no `check` command"))
+            continue
+        for (cwd, target), cmds in sorted(targets.items()):
+            pid = f"probe {gap}" + ("" if cwd == "." else f"/{cwd}") + ("" if target == "." else f" {target}")
+            refusing = [c for c in cmds if (c.get("expect") or {}).get("exit", 0) != 0]
+            codes = []
+            for c in refusing:
+                exp = c.get("expect") or {}
+                for s in list(exp.get("contains", [])) + list(exp.get("matches", [])):
+                    codes += CODE_IN_EXPECT.findall(s)
+            glyph_codes = [x for x in codes if x.startswith("E")]
+            if refusing and not codes:
+                excluded.append((pid, "expects a refusal and names no code"))
+                continue
+            expected = glyph_codes[0] if glyph_codes else None
+
+            def stage(scratch: pathlib.Path, folder=folder, cwd=cwd, target=target):
+                dest = scratch / "u"
+                _copy_dir(folder, dest)
+                return dest / cwd, target
+            out.append(Program(pid, "probe", stage, expected, gap=gap, declares=frozenset({gap})))
     return out
 
 
@@ -634,14 +842,43 @@ def app_v1_program(path: pathlib.Path) -> Program:
     return Program(id="app-v1.1", kind="app-v1.1", stage=stage)
 
 
+GAP_NAME = re.compile(r"\bG\d+\b")
+DECISION_NAME = re.compile(r"\b[GD]\d+\b")
+
+
+def doc_sources() -> list[pathlib.Path]:
+    out = sorted((ROOT / "docs").rglob("*.md"))
+    out += sorted((ROOT / "site" / "pages").rglob("*.html"))
+    out.append(ROOT / "AGENTS.md")
+    return [p for p in out if p.exists()]
+
+
+def fences(path: pathlib.Path, dc) -> list[tuple[int, str, str, str, str]]:
+    """[(line, body, marker kind, marker argument, info)] for the fences
+    `check_docs_compile.py` reads in one document: its own parsing, with the
+    info string kept so a marker can name a gap."""
+    text = path.read_text()
+    pattern = dc.MD_BLOCK if path.suffix in (".md", ".txt") else dc.HTML_BLOCK
+    out = []
+    for m in pattern.finditer(text):
+        info, raw = m.group(1), m.group(2)
+        body = raw if path.suffix in (".md", ".txt") else dc.html_text(raw)
+        kind, arg = dc.marker(info)
+        if not kind and not dc.self_contained(body):
+            continue
+        out.append((dc.line_of(text, m.start()), body, kind, arg, info))
+    return out
+
+
 def doc_programs(require_fixtures: bool = True) -> list[Program]:
-    """The fences `check_docs_compile.py` compiles, staged as it stages them."""
+    """The fences `check_docs_compile.py` would compile, from the English
+    sources, staged as it stages them and deduplicated by content."""
     dc = _import("check_docs_compile")
     react_ready = (dc.REACT_MODULES / "@types" / "react").is_dir() and (dc.REACT_MODULES / "react").is_dir()
     npm_ready = dc.NPM_MODULES.is_dir()
     packages = dc.npm_packages()
     builtins = dc.node_builtins()
-    out: list[Program] = []
+    found: dict[tuple, Program] = {}
 
     def body_text(body: str) -> str:
         return body if body.endswith("\n") else body + "\n"
@@ -691,12 +928,23 @@ def doc_programs(require_fixtures: bool = True) -> list[Program]:
         if require_fixtures and not ready:
             raise RunError(f"{where} needs {what}, which is not installed (the docs check fails the same way)")
 
-    for path in sorted(dc.sources()):
+    def add(pid: str, key: tuple, stage, arg: str, info: str) -> None:
+        tsc_fence = arg if arg.startswith("TS") else None
+        expected = arg if arg.startswith("E") else None
+        gaps = GAP_NAME.findall(info)
+        prog = Program(pid, "doc", stage, expected, tsc_fence, gaps[0] if gaps else None,
+                       frozenset(DECISION_NAME.findall(info)))
+        k = key + (arg, info.strip())
+        if k in found:
+            found[k].copies += 1
+        else:
+            found[k] = prog
+
+    for path in doc_sources():
         rel = str(path.relative_to(ROOT))
-        blocks, _unmarked = dc.snippets(path)
         react_siblings: dict[str, str] = {}
         declared = dc.ambient_blocks(path)
-        for line, body, mark, arg in blocks:
+        for line, body, mark, arg, info in fences(path, dc):
             pid = f"doc {rel}:{line}"
             shown = [(b, names) for at, b, names in declared if at < line]
             ambient = set().union(*(names for _, names in shown)) if shown else set()
@@ -709,7 +957,7 @@ def doc_programs(require_fixtures: bool = True) -> list[Program]:
                     continue
                 need(npm_ready, str(dc.NPM_MODULES.relative_to(ROOT)), pid)
                 used = [b for b, names in shown if names & set(supplied)]
-                out.append(Program(pid, "doc", npm(body, used), arg or None))
+                add(pid, ("npm", body, tuple(used)), npm(body, used), arg, info)
                 continue
             if mark == "needs-react":
                 own = dc.MODULE_NAME.match(body)
@@ -719,23 +967,22 @@ def doc_programs(require_fixtures: bool = True) -> list[Program]:
                 if not dc.self_contained(body) or not dc.needs_only_react(body, siblings):
                     continue
                 need(react_ready, str(dc.REACT_MODULES.relative_to(ROOT)), pid)
-                out.append(Program(pid, "doc", react(body, dict(siblings)), arg or None))
+                add(pid, ("react", body, tuple(sorted(siblings.items()))), react(body, dict(siblings)), arg, info)
                 continue
-            if mark == "expect-error":
-                if not arg:
-                    continue
-                out.append(Program(pid, "doc", plain(body), arg))
+            if mark == "expect-error" and not arg:
                 continue
-            out.append(Program(pid, "doc", plain(body), None))
-    return out
+            add(pid, ("plain", body), plain(body), arg if mark == "expect-error" else "", info)
+    return list(found.values())
 
 
-def population(app_v1: pathlib.Path | None, require_fixtures: bool = True) -> list[Program]:
-    progs = corpus_programs()
+def population(app_v1: pathlib.Path | None, require_fixtures: bool = True) -> tuple[list[Program], list[tuple[str, str]]]:
+    excluded: list[tuple[str, str]] = []
+    progs = corpus_programs(excluded)
+    progs += probe_programs(excluded)
     if app_v1 is not None:
         progs.append(app_v1_program(app_v1))
     progs += doc_programs(require_fixtures)
-    return sorted(progs, key=lambda p: p.id)
+    return sorted(progs, key=lambda p: p.id), sorted(excluded)
 
 
 # ------------------------------------------------------------ running
@@ -770,52 +1017,61 @@ def glyph_sources(root: pathlib.Path, scratch: list[str]) -> dict[str, str]:
     return out
 
 
-def evaluate_program(binary: str, prog: Program, class_b: list[Entry]) -> Verdict:
+def evaluate_program(binary: str, prog: Program, class_b: ClassB, ledger: dict) -> Verdict:
     with tempfile.TemporaryDirectory(prefix="no-tsc-agree-") as tmp:
-        scratch_dir = pathlib.Path(tmp)
-        cwd, target = prog.stage(scratch_dir)
+        cwd, target = prog.stage(pathlib.Path(tmp))
         unit = cwd.resolve()
         scratch = sorted({str(cwd), str(unit), os.path.realpath(str(cwd))}, key=len, reverse=True)
         full = run_mode(binary, cwd, target, False, scratch)
         notsc = run_mode(binary, cwd, target, True, scratch)
         sources = glyph_sources(unit, scratch)
-    return judge(prog.id, full, notsc, sources, class_b, prog.expected)
+    return judge(prog, full, notsc, sources, class_b, ledger)
 
 
-def render(verdicts: list[Verdict], counts: dict[str, int], binary_label: str) -> str:
+def render(verdicts: list[Verdict], counts: dict[str, int], excluded: list[tuple[str, str]],
+           binary_label: str) -> str:
     verdicts = sorted(verdicts, key=lambda v: v.id)
     lines = []
-    bad = [v for v in verdicts if not v.agrees and not v.negative]
-    neg_bad = [v for v in verdicts if not v.agrees and v.negative]
+    bad = [v for v in verdicts if not v.agrees and not v.negative and not v.duplicate_of]
+    dup = [v for v in verdicts if not v.agrees and v.duplicate_of]
+    neg_bad = [v for v in verdicts if not v.agrees and v.negative and not v.duplicate_of]
     for v in bad:
         lines.append(f"DISAGREE {v.id}: " + " | ".join(v.problems))
+    for v in dup:
+        lines.append(f"DUPLICATE {v.id} (duplicates {v.duplicate_of}, open): " + " | ".join(v.problems))
     for v in neg_bad:
         lines.append(f"NEGATIVE {v.id}: " + " | ".join(v.problems))
     allowed = [(v.id, a) for v in verdicts for a in sorted(v.allowed)]
     for pid, a in allowed:
         lines.append(f"ALLOWED {pid}: {a}")
+    for name, why in sorted(excluded):
+        lines.append(f"EXCLUDED {name}: {why}")
     positives = [v for v in verdicts if not v.negative]
     negatives = [v for v in verdicts if v.negative]
     n_opaque = sum(1 for _, a in allowed if " -- opaque:" in a)
-    n_b = sum(1 for _, a in allowed if " -- class (b)" in a)
+    n_b = sum(1 for _, a in allowed if " -- Glyph-only" in a)
+    n_gap = sum(1 for _, a in allowed if "decided or out of scope" in a)
     kinds = ", ".join(f"{k} {counts[k]}" for k in sorted(counts))
     lines.append("")
     lines.append(f"binary: {binary_label}")
-    lines.append(f"programs: {len(verdicts)} ({kinds})")
-    lines.append(f"valid programs: {len(positives)}; agree {len(positives) - len(bad)}; do not agree {len(bad)}")
-    lines.append(f"negative cases: {len(negatives)}; refused in N with their code {len(negatives) - len(neg_bad)}; "
-                 f"not {len(neg_bad)}")
-    lines.append(f"allowed exceptions: {len(allowed)} (opaque {n_opaque}, class (b) {n_b})")
-    lines.append("condition 3: " + ("PASS" if not bad and not neg_bad else "FAIL"))
+    lines.append(f"programs: {len(verdicts)} ({kinds}); excluded files: {len(excluded)}")
+    lines.append(f"valid programs: {len(positives)}; agree {sum(1 for v in positives if v.agrees)}; "
+                 f"do not agree {sum(1 for v in positives if not v.agrees)}")
+    lines.append(f"negative cases: {len(negatives)}; refused in N with their code "
+                 f"{sum(1 for v in negatives if v.agrees)}; not {sum(1 for v in negatives if not v.agrees)}")
+    lines.append(f"duplicates of open gaps: {len(dup)}")
+    lines.append(f"allowed exceptions: {len(allowed)} (opaque {n_opaque}, Glyph-only {n_b}, decided gaps {n_gap})")
+    lines.append("condition 3: " + ("PASS" if not bad and not dup and not neg_bad else "FAIL"))
     return "\n".join(lines) + "\n"
 
 
-def run_all(binary: str, progs: list[Program], class_b: list[Entry], jobs: int) -> str:
+def run_all(binary: str, progs: list[Program], excluded: list[tuple[str, str]], class_b: ClassB,
+            ledger: dict, jobs: int) -> str:
     counts = collections.Counter(p.kind for p in progs)
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        verdicts = list(pool.map(lambda p: evaluate_program(binary, p, class_b), progs))
+        verdicts = list(pool.map(lambda p: evaluate_program(binary, p, class_b, ledger), progs))
     version = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout.strip()
-    return render(verdicts, dict(counts), version or "glyph")
+    return render(verdicts, dict(counts), excluded, version or "glyph")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -831,11 +1087,25 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         class_b = load_class_b(a.class_b)
+        ledger = load_ledger()
         if a.list:
-            progs = population(a.app_v1, require_fixtures=False)
+            progs, excluded = population(a.app_v1, require_fixtures=False)
             for p in progs:
-                print(f"{p.id}" + (f"  [negative {p.expected}]" if p.expected else ""))
-            print(f"{len(progs)} programs", file=sys.stderr)
+                tags = []
+                if p.expected:
+                    tags.append(f"negative {p.expected}")
+                if p.tsc_fence:
+                    tags.append(f"tsc fence {p.tsc_fence}" + (f" {p.gap}" if p.gap else ", no gap named"))
+                elif p.gap:
+                    tags.append(f"gap {p.gap} ({gap_state(p.gap, ledger, class_b)})")
+                if p.copies > 1:
+                    tags.append(f"{p.copies} copies")
+                print(p.id + (f"  [{'; '.join(tags)}]" if tags else ""))
+            for name, why in excluded:
+                print(f"EXCLUDED {name}: {why}")
+            counts = collections.Counter(p.kind for p in progs)
+            print(f"{len(progs)} programs ({', '.join(f'{k} {counts[k]}' for k in sorted(counts))}); "
+                  f"{sum(1 for p in progs if p.expected)} negative; {len(excluded)} excluded", file=sys.stderr)
             return 0
         if not a.binary:
             ap.error("--binary is required")
@@ -844,10 +1114,10 @@ def main(argv: list[str] | None = None) -> int:
         if not a.app_v1.is_dir():
             raise RunError(f"--app-v1 {a.app_v1} is not a directory")
         binary = str(pathlib.Path(a.binary).resolve())
-        progs = population(a.app_v1.resolve())
-        report = run_all(binary, progs, class_b, a.jobs)
+        progs, excluded = population(a.app_v1.resolve())
+        report = run_all(binary, progs, excluded, class_b, ledger, a.jobs)
         if a.self_check:
-            again = run_all(binary, progs, class_b, a.jobs)
+            again = run_all(binary, progs, excluded, class_b, ledger, a.jobs)
             if again != report:
                 sys.stdout.write(report)
                 print("self-check: the two runs differ; the report is not deterministic")

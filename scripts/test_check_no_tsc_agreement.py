@@ -2,19 +2,28 @@
 """Tests for check_no_tsc_agreement.py on synthetic pairs of reports.
 
 No compiler runs here: each case is two canned `glyph check --json` reports
-(full and `--no-tsc`) and the program source they are about.
+(full and `--no-tsc`) and the program source they are about. The gap ledger is
+a small one written here, so the cases do not move with docs/.
 
     python3 scripts/test_check_no_tsc_agreement.py
 """
 import json
 import pathlib
 import sys
+import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_no_tsc_agreement as c  # noqa: E402
 
 CLASS_B = c.load_class_b()
 SCRATCH = ["/tmp/agree-x/u"]
+LEDGER = {
+    "G901": ("DECIDED", "- **G901. [DECIDED] An argument of opaque type ..."),
+    "G950": ("", "- **G950. A tsc-only refusal, still open."),
+    "G951": ("FIXED", "- **G951. [FIXED] Closed."),
+    "G952": ("HALF", "- **G952. [HALF FIXED] Ruled out of scope for 1.0."),
+    "G953": ("DECIDED", "- **G953. [DECIDED] Kept as tsc's."),
+}
 
 
 def diag(code, line, message, col=1, file="main.glyph", stage=None, severity="error", note=None):
@@ -42,8 +51,12 @@ def mode(text):
     return c.Mode(errors, tsc=meta["tsc"])
 
 
-def judge(full, notsc, src, expected=None):
-    return c.judge("p", mode(full), mode(notsc), {"main.glyph": src}, CLASS_B, expected)
+def prog(kind="corpus", expected=None, tsc_fence=None, gap=None, declares=()):
+    return c.Program("p", kind, lambda s: (s, "."), expected, tsc_fence, gap, frozenset(declares))
+
+
+def judge(full, notsc, src, **kw):
+    return c.judge(prog(**kw), mode(full), mode(notsc), {"main.glyph": src}, CLASS_B, LEDGER)
 
 
 MATCH_SRC = "\n".join([
@@ -73,25 +86,30 @@ OPAQUE_SRC = "\n".join([
     "}",
 ])
 
+TS_ON_LINE_11 = diag("TS2322", 11, "Type 'number' is not assignable to type 'string'.", col=7)
 
-def case_covered_same_line():
-    # A tsc error in F, and a Glyph error on the same line in N. F has no
-    # Glyph error because full check stops before tsc on one, so the Glyph
-    # error in N is unexplained unless it is in F; here F holds both.
+
+def case_clean_program_agrees():
+    assert judge(report(), report(), MATCH_SRC).agrees
+
+
+def case_missed_refusal_covered_on_the_same_line():
+    # The tsc error is covered by the Glyph error on its line, and that Glyph
+    # error is itself a finding: a Glyph refusal on a valid program.
     g = diag("E0204", 11, "type mismatch: expected `string`, found `int`", col=3)
-    t = diag("TS2322", 11, "Type 'number' is not assignable to type 'string'.", col=7)
-    v = judge(report(g, t), report(g), OPAQUE_SRC)
-    assert v.agrees, v.problems
+    v = judge(report(TS_ON_LINE_11, tsc="failed"), report(g), OPAQUE_SRC)
+    assert not any(p.startswith("missed refusal") for p in v.problems), v.problems
+    assert v.problems == ["Glyph refusal [N] E0204 main.glyph:11:3 type mismatch: expected `string`, found `int`"], v.problems
 
 
-def case_s1_pairing():
+def case_s1_pairing_covers():
     g = diag("E0274", 6, "the arm `1` can never match a value of type `Mode`", col=5)
     t = diag("TS2678", 4, "Type '1' is not comparable to type 'Mode'.", col=10)
-    v = judge(report(g, t), report(g), MATCH_SRC)
-    assert v.agrees, v.problems
+    v = judge(report(t, tsc="failed"), report(g), MATCH_SRC)
+    assert not any("missed refusal" in p for p in v.problems), v.problems
     wrong = diag("TS2678", 4, "Type '2' is not comparable to type 'Mode'.", col=10)
-    v = judge(report(g, wrong), report(g), MATCH_SRC)
-    assert not v.agrees and "uncovered [F] TS2678" in v.problems[0], v.problems
+    v = judge(report(wrong, tsc="failed"), report(g), MATCH_SRC)
+    assert v.problems[0].startswith("missed refusal [F] TS2678"), v.problems
 
 
 def case_s1_bool_and_tag():
@@ -99,96 +117,125 @@ def case_s1_bool_and_tag():
                      "    1 => 0,", "    else => 1,", "  }", "}"])
     g = diag("E0274", 4, "the arm `1` can never match a value of type `bool`")
     t = diag("TS2678", 3, "Type 'number' is not comparable to type 'boolean'.")
-    assert judge(report(g, t), report(g), src).agrees
+    assert not any("missed" in p for p in judge(report(t), report(g), src).problems)
     g2 = diag("E0274", 4, "the arm `Circle(k)` can never match a value of type `Box`, which is not a tagged union")
     t2 = diag("TS2339", 3, "Property 'tag' does not exist on type 'Box'.")
-    assert judge(report(g2, t2), report(g2), src).agrees
+    assert not any("missed" in p for p in judge(report(t2), report(g2), src).problems)
 
 
-def case_uncovered_tsc():
-    t = diag("TS2322", 11, "Type 'number' is not assignable to type 'string'.")
-    v = judge(report(t, tsc="failed"), report(), OPAQUE_SRC)
-    assert not v.agrees
-    assert v.problems == ["uncovered [F] TS2322 main.glyph:11:1 Type 'number' is not assignable to type 'string'."], v.problems
+def case_uncovered_tsc_error_fails():
+    v = judge(report(TS_ON_LINE_11, tsc="failed"), report(), OPAQUE_SRC)
+    assert v.problems == ["missed refusal [F] TS2322 main.glyph:11:7 Type 'number' is not assignable to type 'string'."], v.problems
 
 
-def case_opaque():
-    t = diag("TS2345", 10, "Argument of type 'any[]' is not assignable to parameter of type 'Other'.")
-    v = judge(report(t, tsc="failed"), report(), OPAQUE_SRC)
-    assert v.agrees, v.problems
-    assert len(v.allowed) == 1 and "opaque: `loose_arr` is typed `LooseArr`" in v.allowed[0] and "G901" in v.allowed[0], v.allowed
-    seed = "\n".join(["module main", "const SEED: string = \"x\"", "type Seed = typeof SEED",
-                      "fn s() -> Seed { return SEED }", "fn take(m: \"a\" | \"c\") -> void { }",
-                      "pub fn main() -> void {", "  take(s())", "}"])
-    t2 = diag("TS2345", 7, "Argument of type 'string' is not assignable to parameter of type '\"a\" | \"c\"'.")
-    v = c.judge("p", mode(report(t2, tsc="failed")), mode(report()), {"main.glyph": seed}, CLASS_B)
-    assert v.agrees and "D32" in v.allowed[0], v.allowed
-    # extern_ts("any") is read by Glyph, so it is not opaque.
+def case_opaque_needs_the_alias_in_the_message():
+    named = diag("TS2345", 10, "Argument of type 'LooseArr' is not assignable to parameter of type 'Other'.")
+    v = judge(report(named, tsc="failed"), report(), OPAQUE_SRC)
+    assert v.agrees and "opaque: `loose_arr` is `LooseArr` = extern_ts(\"any[]\")" in v.allowed[0] and "G901" in v.allowed[0], v.allowed
+    body = diag("TS2345", 10, "Argument of type 'any[]' is not assignable to parameter of type 'Other'.")
+    assert judge(report(body, tsc="failed"), report(), OPAQUE_SRC).agrees
+    # On the opaque line, but tsc names neither the alias nor its body.
+    other = diag("TS2345", 10, "Argument of type 'Other' is not assignable to parameter of type 'string'.")
+    v = judge(report(other, tsc="failed"), report(), OPAQUE_SRC)
+    assert not v.agrees and v.problems[0].startswith("missed refusal"), v.problems
+    # extern_ts("any") is read by Glyph, so it is never opaque.
     plain = OPAQUE_SRC.replace('extern_ts("any[]")', 'extern_ts("any")')
-    v = judge(report(t, tsc="failed"), report(), plain)
-    assert not v.agrees, v.allowed
-
-
-def case_glyph_only_listed():
-    # An error only N makes, matching class (b) b15 (G731).
-    g = diag("E0210", 5, "type `Shape` has no field `tag`: a tagged union has no members")
-    v = judge(report(), report(g), MATCH_SRC)
-    assert v.agrees, v.problems
-    assert "class (b) b15 (G731" in v.allowed[0], v.allowed
-
-
-def case_glyph_only_unlisted():
-    g = diag("E0204", 5, "type mismatch: expected `string`, found `int`")
-    v = judge(report(), report(g), MATCH_SRC)
+    v = judge(report(named, tsc="failed"), report(), plain)
     assert not v.agrees
-    assert v.problems == ["unexplained [N] E0204 main.glyph:5:1 type mismatch: expected `string`, found `int`"], v.problems
+
+
+def case_opaque_typeof_and_match():
+    seed = "\n".join(["module main", "const SEED: string = \"x\"", "type Seed = typeof SEED",
+                      "fn s() -> Seed { return SEED }", "pub fn main() -> int {",
+                      "  return match s() {", "    \"a\" => 1,", "    else => 0,", "  }", "}"])
+    t = diag("TS2678", 6, "Type '\"a\"' is not comparable to type 'Seed'.")
+    v = judge(report(t, tsc="failed"), report(), seed)
+    assert v.agrees and "D32" in v.allowed[0] and "G735" in v.allowed[0], v.allowed
+    t2 = diag("TS2678", 6, "Type '\"a\"' is not comparable to type 'string'.")
+    assert not judge(report(t2, tsc="failed"), report(), seed).agrees
+
+
+def case_glyph_refusal_on_a_valid_program_is_a_finding():
+    g = diag("E0204", 5, "type mismatch: expected `string`, found `int`")
+    v = judge(report(g), report(g), MATCH_SRC)
+    assert v.problems == ["Glyph refusal [N] E0204 main.glyph:5:1 type mismatch: expected `string`, found `int`"], v.problems
+
+
+def case_listed_refusal_needs_a_declaration():
+    g = diag("E0210", 5, "type `Shape` has no field `tag`: a tagged union has no members")
+    v = judge(report(g), report(g), MATCH_SRC)
+    assert not v.agrees and "matches Glyph-only b15 (G731" in v.problems[0] and "does not declare" in v.problems[0], v.problems
+    v = judge(report(g), report(g), MATCH_SRC, declares={"G731"})
+    assert v.agrees and "Glyph-only b15 (G731" in v.allowed[0], v.allowed
+    v = judge(report(g), report(g), MATCH_SRC, declares={"D49"})
+    assert v.agrees  # D49 is one of the numbers b15 traces to
 
 
 def case_note_matcher():
     g = diag("E0204", 5, "type mismatch: expected `int`, found `2.5`",
              note="`2.5` is not a whole number, and an `int` holds only whole numbers (D31)")
-    v = judge(report(), report(g), MATCH_SRC)
+    v = judge(report(g), report(g), MATCH_SRC, declares={"G752"})
     assert v.agrees and "b24 (G752" in v.allowed[0], v.allowed
 
 
 def case_negative():
     refused = diag("E0211", 3, "argument type mismatch: expected `Mode`, found `string`")
     assert judge(report(refused), report(refused), MATCH_SRC, expected="E0211").agrees
-    # Refused only by tsc: a finding.
     t = diag("TS2345", 3, "Argument of type 'string' is not assignable to parameter of type 'Mode'.")
-    v = judge(report(t, tsc="failed"), report(), MATCH_SRC, expected="TS2345")
+    v = judge(report(t, tsc="failed"), report(), MATCH_SRC, expected="E0211")
     assert not v.agrees and v.negative
-    assert v.problems == ["expected TS2345; N accepts it; refused only by tsc in F (TS2345)"], v.problems
-    # Refused in N with another code.
+    assert v.problems == ["expected E0211; N accepts it; refused only by tsc in F (TS2345)"], v.problems
     v = judge(report(refused), report(refused), MATCH_SRC, expected="E0204")
     assert not v.agrees and "N refuses with E0211" in v.problems[0], v.problems
 
 
 def case_warnings_ignored():
     w = diag("E0275", 5, "an arm that can never run", severity="warning")
-    v = judge(report(w), report(), MATCH_SRC)
+    v = judge(report(w), report(w), MATCH_SRC)
     assert v.agrees and not v.allowed, (v.problems, v.allowed)
-    v = judge(report(), report(w), MATCH_SRC)
-    assert v.agrees and not v.allowed
 
 
-def case_identical_glyph_errors_agree():
-    g = diag("E0200", 4, "non-exhaustive match on `Shape`: missing variants `Square`")
-    assert judge(report(g), report(g), MATCH_SRC).agrees
-    v = judge(report(g, g), report(g), MATCH_SRC)
-    assert not v.agrees and v.problems[0].startswith("uncovered [F] E0200"), v.problems
+def case_examples_fold_into_a_missed_refusal():
+    f = {"code": "E0400", "kind": "example", "entity": "main::f", "nth": 1,
+         "detail": "(f()) != (2)", "message": "main::f example #1: (f()) != (2)"}
+    v = judge(report(TS_ON_LINE_11, tsc="failed"), report(failures=[f]), OPAQUE_SRC)
+    assert len(v.problems) == 1, v.problems
+    assert v.problems[0].startswith("missed refusal [F] TS2322") and "N's example failures" in v.problems[0] \
+        and "E0400" in v.problems[0], v.problems
+    # With no missed tsc error, an example failure is a finding of its own.
+    v = judge(report(failures=[f]), report(failures=[f]), MATCH_SRC)
+    assert v.problems and v.problems[0].startswith("Glyph refusal [N] E0400"), v.problems
 
 
-def case_example_failures():
-    f = {"code": "E0402", "kind": "example", "entity": "main::f", "nth": 1,
-         "detail": "expected 1, got 2", "message": "main::f example 1: expected 1, got 2"}
-    assert judge(report(failures=[f]), report(failures=[f]), MATCH_SRC).agrees
-    v = judge(report(), report(failures=[f]), MATCH_SRC)
-    assert not v.agrees and "unexplained [N] E0402" in v.problems[0], v.problems
+def case_tsc_fence():
+    ts = diag("TS2322", 11, "Type 'number' is not assignable to type 'string'.")
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322")
+    assert not v.agrees and v.problems[-1] == "the `expect-error TS2322` marker names no gap", v.problems
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G953")
+    assert v.agrees and "shows G953, decided or out of scope" in v.allowed[0], v.allowed
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G952")
+    assert v.agrees  # open marker, but the entry rules it out of scope
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G950")
+    assert not v.agrees and v.duplicate_of == "G950", v
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G951")
+    assert not v.agrees and v.duplicate_of is None and "marks fixed" in v.problems[-1], v.problems
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G9999")
+    assert "does not define" in v.problems[-1]
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G735")
+    assert v.agrees
+
+
+def case_probe_of_an_open_gap_is_a_duplicate():
+    ts = diag("TS2345", 10, "Argument of type 'Other' is not assignable to parameter of type 'string'.")
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, kind="probe", gap="G950", declares={"G950"})
+    assert not v.agrees and v.duplicate_of == "G950"
+    assert c.render([v], {"probe": 1}, [], "glyph 0").startswith("DUPLICATE p (duplicates G950, open): missed refusal")
+    neg = judge(report(), report(), OPAQUE_SRC, kind="probe", gap="G950", expected="E0204")
+    assert neg.negative and neg.duplicate_of == "G950"
 
 
 def case_unreadable():
-    v = c.judge("p", c.Mode([], unreadable="exit 2: boom"), mode(report()), {}, CLASS_B)
+    v = c.judge(prog(), c.Mode([], unreadable="exit 2: boom"), mode(report()), {}, CLASS_B, LEDGER)
     assert not v.agrees and v.problems == ["[F] no report: exit 2: boom"]
 
 
@@ -196,24 +243,57 @@ def case_paths_normalised():
     d = diag("TS2322", 2, "Type 'x' in /tmp/agree-x/u/src/main.glyph", file="/tmp/agree-x/u/src/main.glyph")
     errors, _ = c.parse_report(report(d), SCRATCH)
     assert errors[0].file == "src/main.glyph" and "<unit>/src/main.glyph" in errors[0].message, errors
+    rel = json.dumps({"project_root": ".", "diagnostics": [diag("E0204", 1, "m", file="main.glyph")]})
+    errors, _ = c.parse_report(rel, SCRATCH, cwd=SCRATCH[0])
+    assert errors[0].file == "main.glyph", errors
 
 
 def case_render_deterministic():
     ok = c.Verdict("b", True)
-    bad = c.Verdict("a", False, ["unexplained [N] E0204 main.glyph:5:1 x"])
+    bad = c.Verdict("a", False, ["Glyph refusal [N] E0204 main.glyph:5:1 x"])
     neg = c.Verdict("c", False, ["expected E0211; N accepts it; F accepts it"], negative=True)
     allowed = c.Verdict("d", True, [], ["[F] TS2345 main.glyph:1:1 m -- opaque: x (D29; G901)"])
-    one = c.render([ok, bad, neg, allowed], {"doc": 2, "app": 2}, "glyph 0")
-    two = c.render([allowed, neg, bad, ok], {"app": 2, "doc": 2}, "glyph 0")
+    excl = [("z.glyph", "single file with no declared outcome"), ("a.glyph", "single file with no declared outcome")]
+    one = c.render([ok, bad, neg, allowed], {"doc": 2, "app": 2}, excl, "glyph 0")
+    two = c.render([allowed, neg, bad, ok], {"app": 2, "doc": 2}, list(reversed(excl)), "glyph 0")
     assert one == two
-    assert one.splitlines()[0] == "DISAGREE a: unexplained [N] E0204 main.glyph:5:1 x"
-    assert one.splitlines()[1].startswith("NEGATIVE c:")
+    lines = one.splitlines()
+    assert lines[0] == "DISAGREE a: Glyph refusal [N] E0204 main.glyph:5:1 x"
+    assert lines[1].startswith("NEGATIVE c:")
+    assert "EXCLUDED a.glyph: single file with no declared outcome" in lines
     assert one.rstrip().endswith("condition 3: FAIL")
-    assert c.render([ok], {"app": 1}, "glyph 0").rstrip().endswith("condition 3: PASS")
+    assert c.render([ok], {"app": 1}, [], "glyph 0").rstrip().endswith("condition 3: PASS")
+
+
+def case_probe_population():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        probes = {
+            "G950": {"gap": "G950", "commands": [
+                {"args": ["check", "--no-tsc", "--no-test", "."], "expect": {"exit": 0, "contains": ["no diagnostics"]}},
+                {"args": ["check", "--no-test", "."], "expect": {"exit": 1, "contains": ["[TS2345]"]}}]},
+            "G960": {"gap": "G960", "commands": [
+                {"args": ["check", "--no-tsc", "."], "cwd": "bad", "expect": {"exit": 1, "matches": ["^\\[E0300\\] Error"]}}]},
+            "G961": {"gap": "G961", "commands": [{"args": ["check", "."], "expect": {"exit": 1, "contains": ["1 error"]}}]},
+            "G962": {"gap": "G962", "npm": {".": {"react": "18.3.1"}}, "commands": []},
+            "G963": {"gap": "G963", "commands": [{"args": ["query", "hover"], "expect": {"exit": 0, "contains": ["x"]}}]},
+        }
+        for name, data in probes.items():
+            (root / name).mkdir()
+            (root / name / "probe.json").write_text(json.dumps(data))
+        excluded = []
+        progs = c.probe_programs(excluded, root)
+        got = {(p.id, p.expected, p.gap) for p in progs}
+        assert got == {("probe G950", None, "G950"), ("probe G960/bad", "E0300", "G960")}, got
+        assert sorted(excluded) == [
+            ("probe G961", "expects a refusal and names no code"),
+            ("tests/gap-probes/G962", "installs npm packages, which this run does not"),
+            ("tests/gap-probes/G963", "no `check` command"),
+        ], excluded
 
 
 def case_class_b_list():
-    ids = [e.id for e in CLASS_B]
+    ids = [e.id for e in CLASS_B.entries]
     assert len(ids) == len(set(ids)) and ids == sorted(ids)
     samples = {
         "b04": ("E0234", "method `push` of `Array<int>` is called by index"),
@@ -225,14 +305,13 @@ def case_class_b_list():
     }
     for eid, (code, msg) in samples.items():
         d = c.Diag("main.glyph", 1, 1, code, msg)
-        hit = next((e.id for e in CLASS_B if e.matches(d)), None)
+        hit = next((e.id for e in CLASS_B.entries if e.matches(d)), None)
         assert hit == eid, (eid, hit)
-    # A component spread is refused by tsc too, so b06 does not take it.
     d = c.Diag("main.glyph", 1, 1, "E0211", "the spread into `<Row>` carries `key`: its type")
-    assert not any(e.matches(d) for e in CLASS_B)
-    # `<a>` writes an HTMLAnchorElement: tsc refuses that ref as well.
+    assert not any(e.matches(d) for e in CLASS_B.entries)
     d = c.Diag("main.glyph", 1, 1, "E0211", "`<a>` writes an `HTMLAnchorElement`; this ref holds an `HTMLInputElement`")
-    assert not any(e.matches(d) for e in CLASS_B)
+    assert not any(e.matches(d) for e in CLASS_B.entries)
+    assert "G892" in CLASS_B.noted and "G731" in CLASS_B.noted
 
 
 def main() -> int:

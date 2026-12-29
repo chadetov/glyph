@@ -397,10 +397,11 @@ def case_probe_population():
         progs = c.probe_programs(excluded, ambiguous, root, entries={})
         got = {(p.id, p.expected, p.gap, p.probe_kind) for p in progs}
         assert got == {("probe G950", None, "G950", "missed-refusal"),
-                       ("probe G961", None, "G961", "missed-refusal")}, got
+                       ("probe G961", None, "G961", "missed-refusal"),
+                       ("probe G962", None, "G962", "missed-refusal")}, got
+        assert next(p for p in progs if p.gap == "G962").npm == {".": {"react": "18.3.1"}}
         assert sorted(excluded) == [
             ("tests/gap-probes/G960", "not condition 3's subject: an emit check (E03xx)"),
-            ("tests/gap-probes/G962", "a missed-refusal probe that installs npm packages, which this run does not"),
             ("tests/gap-probes/G963", "not condition 3's subject: runs query and no `check`"),
         ], excluded
         assert ambiguous == []
@@ -422,6 +423,97 @@ def case_probe_population():
                 assert "tests/gap-probes/G964: mixes `check` with query" in str(e), e
         finally:
             c.PROBES, c.corpus_programs, c.doc_programs = saved
+
+
+class FakeNpm:
+    """Stands in for npm: `install` writes a lockfile and the packages at the
+    versions asked for (or at `drift` instead); `ci` installs from the
+    lockfile only when `--offline` is passed and the set was prepared."""
+
+    def __init__(self, drift=None):
+        self.calls = []
+        self.drift = drift or {}
+
+    def __call__(self, cwd, args):
+        self.calls.append((args[0], "--offline" in args))
+        deps = json.loads((cwd / "package.json").read_text())["dependencies"]
+        if args[0] == "install":
+            (cwd / "package-lock.json").write_text(json.dumps({"lockfileVersion": 3, "packages": deps}))
+        elif args[0] == "ci":
+            if "--offline" not in args or not (cwd / "package-lock.json").exists():
+                return 1, "ENOTCACHED"
+            deps = json.loads((cwd / "package-lock.json").read_text())["packages"]
+        for name, version in deps.items():
+            d = cwd / "node_modules" / name
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "package.json").write_text(json.dumps({"name": name, "version": self.drift.get(name, version)}))
+        return 0, ""
+
+
+def npm_prog(versions):
+    def stage(scratch):
+        d = scratch / "u"
+        (d / "r18").mkdir(parents=True)
+        (d / "r18" / "main.glyph").write_text("module main\n")
+        return d / "r18", "."
+    return c.Program("probe G990/r18", "probe", stage, None, gap="G990", probe_kind="missed-refusal",
+                     npm={"r18": versions})
+
+
+def case_npm_prepare_then_install_offline():
+    prog = npm_prog({"react": "18.3.1", "@types/react": "18.3.32"})
+    fake = FakeNpm()
+    with tempfile.TemporaryDirectory() as tmp:
+        cache, run = pathlib.Path(tmp) / "cache", pathlib.Path(tmp) / "run"
+        lines = c.prepare_npm_cache(cache, [prog], fake)
+        assert len(lines) == 1 and fake.calls == [("install", False)], (lines, fake.calls)
+        key = c.npm_key(prog.npm["r18"])
+        assert (cache / "sets" / key / "package-lock.json").exists()
+        assert not (cache / "sets" / key / "node_modules").exists()
+        modules = c.install_npm_sets(cache, [prog], run, fake)
+        assert fake.calls[-1] == ("ci", True), fake.calls
+        seen = []
+
+        def runner(binary, cwd, target, no_tsc):
+            nm = cwd / "node_modules"
+            seen.append(nm.is_symlink() and (nm / "react" / "package.json").exists())
+            return c.Raw(0, report(), "")
+        v = c.evaluate_program("glyph", prog, CLASS_B, LEDGER, runner, modules)
+        assert seen == [True, True, True, True] and v.duplicate_of is None, (seen, v)
+
+
+def case_npm_refuses_what_it_cannot_pin():
+    fake = FakeNpm()
+    with tempfile.TemporaryDirectory() as tmp:
+        cache = pathlib.Path(tmp)
+        for bad in ({"react": "^18.3.1"}, {"react": "latest"}, {"react": "18"}):
+            try:
+                c.prepare_npm_cache(cache, [npm_prog(bad)], fake)
+                raise AssertionError(f"prepared {bad}")
+            except c.RunError as e:
+                assert "cannot be pinned" in str(e) and "probe G990/r18 (r18)" in str(e), e
+        assert fake.calls == []
+        # An installed version other than the pinned one stops the prepare.
+        try:
+            c.prepare_npm_cache(cache, [npm_prog({"react": "18.3.1"})], FakeNpm(drift={"react": "18.3.2"}))
+            raise AssertionError("accepted a drifted version")
+        except c.RunError as e:
+            assert "react@18.3.1 installed as 18.3.2" in str(e), e
+
+
+def case_npm_run_needs_the_cache():
+    prog = npm_prog({"react": "18.3.1"})
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            c.install_npm_sets(pathlib.Path(tmp) / "empty", [prog], pathlib.Path(tmp) / "run", FakeNpm())
+            raise AssertionError("installed without a prepared cache")
+        except c.RunError as e:
+            assert "run --prepare-npm-cache first" in str(e), e
+    try:
+        c.run_all("glyph", [prog], [], CLASS_B, LEDGER, 1, None, FakeNpm())
+        raise AssertionError("ran npm probes without --npm-cache")
+    except c.RunError as e:
+        assert "--npm-cache" in str(e), e
 
 
 def case_class_b_list():

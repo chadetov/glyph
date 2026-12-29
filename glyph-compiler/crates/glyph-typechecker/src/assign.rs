@@ -5771,7 +5771,14 @@ impl Assigner<'_> {
                         }
                     }
                     let refused_bounds =
-                        self.check_call_bounds(callee, &keys, &subst, &bound_by, &written_args, params, args);
+                        self.check_call_bounds(callee, &keys, &subst, &bound_by, &written_args, args);
+                    // G728: a bound held to every value where the call
+                    // chose no binding for its parameter.
+                    for k in &keys {
+                        if subst.get(k).is_none_or(Ty::is_unknown) && !written_args.iter().any(|(w, _)| w == k) {
+                            self.check_undecided_bound(callee, k, &keys, params, args);
+                        }
+                    }
                     // G851: a call the fixed binding refuses reports the
                     // binding of the inference that skipped the
                     // context-sensitive arguments, where that binding refuses
@@ -14630,7 +14637,6 @@ impl Assigner<'_> {
         subst: &Subst,
         bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
         written: &[(ParamKey, &TypeExpr)],
-        params: &[FnParam],
         args: &[Expr],
     ) -> Vec<Ident> {
         let mut refused = Vec::new();
@@ -14680,9 +14686,6 @@ impl Assigner<'_> {
             // relation decides everything else, an imported type and the
             // body's own parameter included.
             let Some(arg_ty) = subst.get(key).filter(|t| !t.is_unknown()) else {
-                if named[i].is_empty() && !written.iter().any(|(k, _)| k == key) {
-                    self.check_undecided_bound(callee, key, params, args);
-                }
                 continue;
             };
             let Some((bound, applied)) = self.instantiated_bound(key, subst) else {
@@ -14773,11 +14776,15 @@ impl Assigner<'_> {
     /// parameter is not judged; a contravariant candidate puts no limit on
     /// the binding, so it is not compared. The parameter stays undecided in
     /// the result, as it was.
-    fn check_undecided_bound(&mut self, callee: &Expr, key: &ParamKey, params: &[FnParam], args: &[Expr]) {
+    fn check_undecided_bound(&mut self, callee: &Expr, key: &ParamKey, call_keys: &[ParamKey], params: &[FnParam], args: &[Expr]) {
         let Some((bound, applied)) = self.instantiated_bound(key, &HashMap::new()) else {
             return;
         };
-        if ty_has_param(&applied) || applied.is_unknown() {
+        // A bound that names another parameter (`U: T`) rests on that
+        // parameter's binding, which this rule does not choose.
+        let mut named = HashSet::new();
+        param_names_into(&bound, &mut named);
+        if call_keys.iter().any(|k| k.0 == key.0 && named.contains(&k.1)) || ty_has_param(&applied) || applied.is_unknown() {
             return;
         }
         let keys = std::slice::from_ref(key);

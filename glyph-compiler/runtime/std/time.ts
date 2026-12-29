@@ -5,6 +5,7 @@
 // the host timezone. `Duration` is both a type and its constructor factory.
 
 import { None, type Option, Some } from "./option";
+import { type Timer, after, cancel, sleep as sleep_ms } from "./timers";
 
 export type Duration = { readonly ms: number };
 
@@ -19,7 +20,7 @@ export function now(): number {
 }
 
 export function sleep(duration: Duration): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, duration.ms));
+  return sleep_ms(duration.ms);
 }
 
 // An epoch-milliseconds instant as an ISO-8601 UTC string, e.g.
@@ -97,11 +98,11 @@ export function debounce<A extends ReadonlyArray<unknown>>(
   delay: Duration,
   f: (...args: A) => void,
 ): (...args: A) => void {
-  let handle: ReturnType<typeof setTimeout> | null = null;
+  let handle: Timer | null = null;
   return (...args: A): void => {
     if (handle !== null) {
-      clearTimeout(handle);
+      cancel(handle);
     }
-    handle = setTimeout(() => f(...args), delay.ms);
+    handle = after(delay.ms, () => f(...args));
   };
 }

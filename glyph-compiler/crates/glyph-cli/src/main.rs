@@ -533,15 +533,18 @@ fn run_examples_for(
     Ok(merged)
 }
 
-/// Run the `@example` / `@doc @run` gate for each project root and report.
-/// Returns true when something failed.
+/// Report what the `@example` / `@doc @run` gate did before `check` or `run`
+/// goes on. Returns true when something failed.
 ///
 /// `build` has always run these; `check` and `run` did not, so a failing
 /// colocated test turned `glyph build` red and left the other two green on the
 /// same source, and the fast edit-run loop reported success on code whose own
 /// examples were failing. The guide says the three never disagree.
-fn report_examples_for(srcs: &[std::path::PathBuf], command: &str) -> bool {
-    let report = match run_examples_for(srcs) {
+fn report_examples_for(
+    outcome: Result<glyph_cli::examples::ExampleReport, glyph_cli::examples::ExampleError>,
+    command: &str,
+) -> bool {
+    let report = match outcome {
         Ok(r) => r,
         Err(e) => {
             eprintln!("glyph {command}: could not run examples: {e}");
@@ -587,6 +590,13 @@ fn report_examples_for(srcs: &[std::path::PathBuf], command: &str) -> bool {
     }
     if report.total > 0 {
         eprintln!("glyph {command}: {} example(s) passed.", report.total);
+    }
+    if report.unreachable > 0 {
+        eprintln!(
+            "glyph {command}: {} example(s) not run: their module, or one it imports, does not \
+             compile. This program does not use it.",
+            report.unreachable
+        );
     }
     false
 }
@@ -721,7 +731,7 @@ fn main() {
                     // whose own tests fail is exactly the disagreement between
                     // `check` and `build` that this command is supposed not to
                     // have.
-                    if !no_test && report_examples_for(&report.project_srcs, "check") {
+                    if !no_test && report_examples_for(run_examples_for(&report.project_srcs), "check") {
                         std::process::exit(1);
                     }
                     // Green lines come last here for the same reason they do in
@@ -785,8 +795,9 @@ fn main() {
             // The gate builds from the root the program is compiled from, so a
             // bare `glyph run` resolves imports the way `glyph run src` does.
             if !no_test {
-                if let Some(project) = glyph_cli::run::run_project_src(&file) {
-                    if report_examples_for(&[project], "run") {
+                if let Some((src, entry)) = glyph_cli::run::run_project_entry(&file) {
+                    let outcome = glyph_cli::examples::run_examples_for_program(&src, &entry);
+                    if report_examples_for(outcome, "run") {
                         std::process::exit(1);
                     }
                 }

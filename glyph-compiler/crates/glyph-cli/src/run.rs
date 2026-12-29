@@ -249,17 +249,18 @@ pub fn run_target(file: &Path) -> Result<PathBuf, RunError> {
     Ok(target)
 }
 
-/// The project resolution root of the program `glyph run <path>` runs (D41).
+/// The project resolution root of the program `glyph run <path>` runs (D41),
+/// and the module path of its entry.
 ///
 /// The `@example` gate builds its copy from this root, so it has to be the root
 /// `run_file` compiles from. Placing the path itself goes wrong for a bare
 /// `glyph run`: `.` is the project folder, not a file under its `src`, so the
 /// gate copied the whole folder one level too deep and no import resolved.
 /// `None` when there is no program to run; `run_file` reports why.
-pub fn run_project_src(file: &Path) -> Option<PathBuf> {
-    run_target(file)
-        .ok()
-        .map(|target| crate::config::project_for_file(&target).src)
+pub fn run_project_entry(file: &Path) -> Option<(PathBuf, String)> {
+    let placed = crate::config::project_for_file(&run_target(file).ok()?);
+    let entry = crate::build::derive_module_path(&placed.src, &placed.file);
+    Some((placed.src, entry))
 }
 
 /// The directory in `temp` that holds this user's cached runs.

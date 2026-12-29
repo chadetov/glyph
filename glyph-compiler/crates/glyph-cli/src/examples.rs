@@ -14,6 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use glyph_ast::{Decl, Expr};
 use glyph_formatter::format_expr;
+use indexmap::{IndexMap, IndexSet};
 
 use crate::build::{build_project_copy, BuildError};
 
@@ -172,6 +173,11 @@ pub struct ExampleReport {
     /// module importing an npm package the copy could not resolve reported its
     /// failing `@example` as passed (G280).
     pub incomplete: Option<String>,
+    /// How many tests were left out of `total` because their module cannot be
+    /// loaded: it does not compile, or it imports one that does not. Only for a
+    /// program that reaches none of those modules (`run_examples_for_program`);
+    /// everywhere else such a module fails the gate.
+    pub unreachable: usize,
 }
 
 impl ExampleReport {
@@ -343,7 +349,22 @@ pub fn count_examples(src: &Path) -> Result<usize, ExampleError> {
 
 /// Run every `@example` in the project rooted at `src`.
 pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
-    let (per_file, total, malformed_total) = collect_project(src)?;
+    run_examples_from(src, None)
+}
+
+/// Run the `@example`s of the project rooted at `src` before running the
+/// program whose entry is the module `entry`.
+///
+/// A module that does not compile does not stop a program that never imports
+/// it, so it does not stop this gate either: its diagnostics are the run's to
+/// report, and only the tests that need it are left out. An example that is
+/// wrong in itself, in any module, still fails.
+pub fn run_examples_for_program(src: &Path, entry: &str) -> Result<ExampleReport, ExampleError> {
+    run_examples_from(src, Some(entry))
+}
+
+fn run_examples_from(src: &Path, entry: Option<&str>) -> Result<ExampleReport, ExampleError> {
+    let (mut per_file, total, malformed_total) = collect_project(src)?;
 
     let mut report = ExampleReport {
         total,
@@ -469,9 +490,19 @@ pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
     let build = build_project_copy(&tsrc, &tout, false, src)?;
     if build.has_errors() {
         let (rendered, compile) = carry_back(&build, &written);
-        report.build_failed = Some(rendered);
-        report.compile = compile;
-        return Ok(report);
+        let imports = module_imports(src)?;
+        let broken = entry.and_then(|entry| broken_neighbours(entry, &imports, &build, &compile));
+        let Some(broken) = broken else {
+            report.build_failed = Some(rendered);
+            report.compile = compile;
+            return Ok(report);
+        };
+        per_file.retain(|fe| reached_from(&fe.module_path, &imports).is_disjoint(&broken));
+        report.total = per_file.iter().map(|fe| fe.cases.len() + fe.runs.len()).sum();
+        report.unreachable = total - report.total;
+        if report.total == 0 {
+            return Ok(report);
+        }
     }
 
     // Generate and run the harness. `ids` is how a `FAIL` line maps back to
@@ -527,6 +558,65 @@ pub fn run_examples(src: &Path) -> Result<ExampleReport, ExampleError> {
             source: e,
         }),
     }
+}
+
+/// What each module under `src` imports, by module path. A module that does not
+/// parse is left out; the build reports it.
+fn module_imports(src: &Path) -> Result<IndexMap<String, Vec<String>>, ExampleError> {
+    let mut files = Vec::new();
+    collect_glyph_files(src, src, &mut files)?;
+    let mut imports = IndexMap::new();
+    for file in &files {
+        let Ok(module) = glyph_parser::parse(&read(file)?) else {
+            continue;
+        };
+        let paths = module
+            .items
+            .iter()
+            .filter_map(|d| match d {
+                Decl::Import(i) => Some(&i.path.segments),
+                _ => None,
+            })
+            .map(|segments| segments.iter().map(|s| s.as_ref()).collect::<Vec<_>>().join("/"))
+            .collect();
+        imports.insert(module_path_of(file.strip_prefix(src).unwrap_or(file)), paths);
+    }
+    Ok(imports)
+}
+
+/// `entry` and every module it reaches through imports.
+fn reached_from(entry: &str, imports: &IndexMap<String, Vec<String>>) -> IndexSet<String> {
+    let mut reached = IndexSet::new();
+    let mut next = vec![entry.to_string()];
+    while let Some(module) = next.pop() {
+        if let Some(paths) = imports.get(&module) {
+            next.extend(paths.iter().filter(|p| !reached.contains(*p)).cloned());
+        }
+        reached.insert(module);
+    }
+    reached
+}
+
+/// The modules that failed the gate's build, when every error is in the code of
+/// a module the program at `entry` does not reach. `None` when any is not: in
+/// the program, in an example or `@run` block, or in no module at all.
+fn broken_neighbours(
+    entry: &str,
+    imports: &IndexMap<String, Vec<String>>,
+    build: &crate::build::BuildReport,
+    compile: &[ExampleFailure],
+) -> Option<IndexSet<String>> {
+    let program = reached_from(entry, imports);
+    build
+        .structured
+        .iter()
+        .zip(compile)
+        .filter(|(d, _)| d.severity == "error")
+        .map(|(d, failure)| {
+            let module = d.module.clone()?;
+            (failure.context.is_none() && !program.contains(&module)).then_some(module)
+        })
+        .collect()
 }
 
 /// A file of the copy the gate appended tests to, with what it needs to carry

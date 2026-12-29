@@ -124,4 +124,43 @@ fn a_failing_example_still_stops_a_bare_glyph_run() {
         "a failing example should stop the run with its own message, got {:?}:\n{stdout}\n{stderr}",
         out.status.code()
     );
+
+    // A neighbour that does not compile does not stop a program that never
+    // imports it, with passing examples as without any. It is still reported,
+    // and so are the examples that could not run for it.
+    let dir = scaffolded("glyph_run_examples_neighbour", MAIN_PLAIN, MODULE_A);
+    let broken = "module broken\n\n@example two() == 2\npub fn two() -> number {\n  return \"2\"\n}\n";
+    let on_broken = "module user\n\nimport broken\n\n@example four() == 4\npub fn four() -> number {\n  return broken.two() * 2\n}\n";
+    std::fs::write(dir.join("src/broken.glyph"), broken).expect("write broken.glyph");
+    let out = glyph(&dir, &["run"]);
+    assert_runs("with a broken neighbour", &out, 1);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("glyph run: 1 example(s) not run") && stderr.contains("[E0204]"),
+        "the neighbour is reported:\n{stderr}"
+    );
+    std::fs::write(dir.join("src/user.glyph"), on_broken).expect("write user.glyph");
+    let out = glyph(&dir, &["run", "--no-tsc"]);
+    assert_runs("with a module on the broken one", &out, 1);
+    assert!(String::from_utf8_lossy(&out.stderr).contains("glyph run: 2 example(s) not run"));
+    std::fs::remove_file(dir.join("src/user.glyph")).expect("remove user.glyph");
+    assert_eq!(glyph(&dir, &["check", "--no-tsc"]).status.code(), Some(1), "`check` still fails");
+
+    // What the program imports does stop it, and so does an example that is
+    // wrong or does not compile, in any module.
+    let sound = broken.replace("\"2\"", "2");
+    for (name, module) in [
+        ("a false example", sound.replace("== 2", "== 3")),
+        ("an example that does not compile", sound.replace("two() ==", "tow() ==")),
+    ] {
+        std::fs::write(dir.join("src/broken.glyph"), module).expect("write broken.glyph");
+        let out = glyph(&dir, &["run"]);
+        assert_eq!(out.status.code(), Some(1), "{name}: {}", String::from_utf8_lossy(&out.stderr));
+        assert!(!String::from_utf8_lossy(&out.stdout).contains("one is 1"), "{name}");
+    }
+    std::fs::write(dir.join("src/broken.glyph"), broken).expect("write broken.glyph");
+    let main = MAIN_PLAIN.replace("import a\n", "import a\nimport broken\n").replace("a.one()", "a.one() + broken.two()");
+    std::fs::write(dir.join("src/main.glyph"), main).expect("write main.glyph");
+    let out = glyph(&dir, &["run"]);
+    assert_eq!(out.status.code(), Some(1), "{}", String::from_utf8_lossy(&out.stderr));
 }

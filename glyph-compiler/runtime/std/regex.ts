@@ -39,12 +39,32 @@ export function captures_all(pattern: string, text: string): Array<Array<string>
   );
 }
 
+// Every match replaced by `replacement`, which JavaScript reads as a template:
+// `$&` is the match, `$1` a group and `$$` one dollar sign. Text that is not a
+// template, such as user input, goes through `replace_all_literal`.
 export function replace_all(
   pattern: string,
   text: string,
   replacement: string,
 ): string {
   return text.replace(new RegExp(pattern, "g"), replacement);
+}
+
+// Every match replaced by `replacement` exactly as written: a `$` in it is a
+// dollar sign. A replacer function's return value is not read as a template.
+export function replace_all_literal(
+  pattern: string,
+  text: string,
+  replacement: string,
+): string {
+  return text.replace(new RegExp(pattern, "g"), () => replacement);
+}
+
+// `text` as a pattern that matches exactly that text: every character a
+// pattern gives a meaning to is escaped with a backslash, so
+// `regex.matches(regex.escape(s), t)` asks whether `t` contains `s`.
+export function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&");
 }
 
 export function split(pattern: string, text: string): Array<string> {

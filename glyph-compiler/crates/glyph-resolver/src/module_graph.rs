@@ -196,9 +196,11 @@ impl StdlibStubs {
             "std/regex",
             &[
                 "matches", "find_all", "find_first", "captures", "captures_all", "replace_all",
-                "split",
+                "replace_all_literal", "split", "escape",
             ],
         );
+        // Text that goes into HTML, escaped.
+        s.add("std/html", &["escape"]);
         // A hash set with value semantics for primitives; maps use `Record<K, V>`.
         s.add("std/set", &["Set", "create", "unique"]);
         // Cross-platform filesystem paths over node's `path`.

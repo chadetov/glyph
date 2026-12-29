@@ -832,9 +832,9 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
     }
 }
 
-/// The signature of a `std/regex` function.
+/// The signature of a `std/regex` function, and of `std/html`'s `escape`.
 ///
-/// Every one of them is `(pattern, text)`, in that order, and both are
+/// Every regex function but `escape` is `(pattern, text)`, in that order, and both are
 /// strings. That order is the whole reason these are worth a row: the
 /// receiver-first order the rest of the standard library uses would put the
 /// text first, the arguments are the same type, and swapping them silently
@@ -843,6 +843,14 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
 /// way a caller has to know: `find_first` answers `""` and not an `Option`,
 /// while `captures_all` answers an array of arrays.
 pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    if module_key == "std/html" && field == "escape" {
+        return Some(Ty::Fn {
+            params: vec![required(Ty::Prim(Primitive::String))],
+            return_ty: Arc::new(Ty::Prim(Primitive::String)),
+            is_async: false,
+            type_params: None,
+        });
+    }
     if module_key != "std/regex" {
         return None;
     }
@@ -861,10 +869,12 @@ pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
             vec![required(string()), required(string())],
             array_ty(prelude, array_ty(prelude, string())?)?,
         ),
-        "replace_all" => (
+        "replace_all" | "replace_all_literal" => (
             vec![required(string()), required(string()), required(string())],
             string(),
         ),
+        // `escape(text)` takes the text alone: it makes a pattern of it.
+        "escape" => (vec![required(string())], string()),
         _ => return None,
     };
     Some(Ty::Fn {

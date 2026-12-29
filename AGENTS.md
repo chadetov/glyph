@@ -1062,9 +1062,15 @@ regex.find_first(pattern: string, text: string) -> string        // "" when noth
 regex.find_all(pattern: string, text: string) -> Array<string>   // every match
 regex.captures(pattern: string, text: string) -> Array<string>   // groups of the first match, from group 1
 regex.captures_all(pattern: string, text: string) -> Array<Array<string>>
-regex.replace_all(pattern: string, text: string, replacement: string) -> string
+regex.replace_all(pattern: string, text: string, replacement: string) -> string  // expands $&, $1
+regex.replace_all_literal(pattern: string, text: string, replacement: string) -> string  // as written
 regex.split(pattern: string, text: string) -> Array<string>
+regex.escape(text: string) -> string                             // a pattern matching exactly text
 ```
+
+A pattern that does not compile throws. Never pass user text as a pattern:
+`regex.escape(word)` is one, and `replace_all_literal` takes a replacement with
+no `$` templates. See the `untrusted-text` topic.
 
 ### std/array
 
@@ -2127,6 +2133,51 @@ renderer) and a `Tainted<string>` cannot reach it without going through
 `sanitize` first: `tsc` rejects the call. This is discipline enforced by types
 (you opt in per sink), not automatic flow analysis. SQL injection becomes a
 compile error.
+
+### std/html
+
+```
+html.escape(text: string) -> string   // & < > " ' as entities
+```
+
+`http.html` serves its body as given: escape every piece of text the program
+did not write, `"<p>${html.escape(name)}</p>"`.
+
+### Untrusted text: patterns, replacements and pages
+
+Text from a user, a file or a request is data. Three places read text as
+something else, and each has a spelling that keeps it data:
+
+```glyph
+module page
+
+import std/html
+import std/regex
+
+pub fn mentions(line: string, word: string) -> bool {
+  return regex.matches(regex.escape(word), line)
+}
+
+pub fn fill(template: string, amount: string) -> string {
+  return regex.replace_all_literal("PRICE", template, amount)
+}
+
+pub fn greeting(name: string) -> string {
+  return "<p>Hello, ${html.escape(name)}</p>"
+}
+```
+
+- A `std/regex` pattern is compiled as written: `"("` throws a `SyntaxError`,
+  and `".*"` matches everything. `regex.escape(text)` is a pattern that matches
+  exactly `text`.
+- `regex.replace_all` expands `$&`, `$1` and `$$` in its replacement.
+  `regex.replace_all_literal` inserts the replacement as written.
+- `http.html` serves its body unchanged, so `<script>` in a name runs in the
+  reader's browser. `html.escape` writes `& < > " '` as entities, which is safe
+  inside an element and a quoted attribute.
+
+`std/taint` makes the rule a type when a sink should only take checked text:
+give the sink a `Trusted<string>` parameter and reach it through `sanitize`.
 
 ## Importing external code (npm packages and Node builtins)
 

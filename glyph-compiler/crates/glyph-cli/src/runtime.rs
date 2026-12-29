@@ -131,6 +131,10 @@ const RUNTIME_FILES: &[(&str, &str)] = &[
         include_str!("../../../runtime/std/regex.ts"),
     ),
     (
+        ".glyph-runtime/std/html.ts",
+        include_str!("../../../runtime/std/html.ts"),
+    ),
+    (
         ".glyph-runtime/std/set.ts",
         include_str!("../../../runtime/std/set.ts"),
     ),

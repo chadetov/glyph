@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-774 entries, 580 are fixed, 20 are partly fixed, 23 are decided, and
-151 are open. G144, the D28 boundary cast that never reached the returns a
+774 entries, 580 are fixed, 22 are partly fixed, 23 are decided, and
+149 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -17429,7 +17429,7 @@ and is the owner's to confirm.
   `run_num(ext)` are each E0211 under `check --no-tsc`, exit 1; the
   published 0.1.154 exits 0 on all four.*
 
-- **G409. A `regex` pattern built from a run-time value is accepted.** Every
+- **G409. [HALF FIXED - `regex.escape` and `replace_all_literal` landed; a run-time pattern is still accepted] A `regex` pattern built from a run-time value is accepted.** Every
   `std/regex` function takes its pattern as a plain `string`, so
   `regex.matches(term, text)` with `term` from a user treats `.`, `*`, `(`
   and the rest as pattern syntax: `regex.matches("a.c", "abc")` is `true`,
@@ -17495,7 +17495,9 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `regex.matches("a.c", "abc")` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints `matches true`.*
 
-- **G410. `http.html` sends its body unescaped.** `http.html(200, "<p>Hello,
+  Half fixed in 0.1.296: `regex.escape(text)` builds a pattern that matches exactly `text`, and `regex.replace_all_literal` inserts a replacement with no `$` templates. The reference and the guide's `untrusted-text` topic say plainly that a pattern is compiled as written and that one that does not compile throws. Still open: `regex.matches(term, text)` accepts a run-time `term`, and an invalid one throws an uncaught `SyntaxError`. Patterns that are constants by default, with a constructor that returns a `Result` for a dynamic one, is the design put to the owner.
+
+- **G410. [HALF FIXED - `html.escape` landed; `http.html` still sends its body unescaped] `http.html` sends its body unescaped.** `http.html(200, "<p>Hello,
   ${name}</p>")` with `name` from a request is an XSS: the body goes out as
   `text/html` exactly as built. A constant rule is wrong here, because an
   HTML body is dynamic by nature (`examples/apps/webhook_ingress/api.glyph`
@@ -17558,6 +17560,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): `http.html(200, ...)` with a body that interpolates `name = "<script>alert(1)</script>"` into `<p>Hello, ...</p>` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body (`raw`) `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`.*
 
   *Reproduced against 0.1.293 (the stored probe): `http.html(200, ...)` with a body that interpolates `name = "<script>alert(1)</script>"` into `<p>Hello, ...</p>` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body (`raw`) `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`.*
+
+  Half fixed in 0.1.296: `std/html` exports `escape(text)`, which writes `& < > " '` as entities, and the reference and the guide's `untrusted-text` topic say that `http.html` serves its body as given. Still open: `http.html` takes any string, so an unescaped interpolation is accepted. An escaping builder by default, with a raw spelling that takes a `Trusted<string>`, is the design put to the owner.
 
 - **G411. E0239 gives prose, not a rewrite, for a quoted literal holding more
   than a value.** `db.query("SELECT * FROM users WHERE name LIKE '%${name}%'", [])`

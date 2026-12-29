@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-774 entries, 580 are fixed, 22 are partly fixed, 24 are decided, and
-148 are open. G144, the D28 boundary cast that never reached the returns a
+776 entries, 580 are fixed, 22 are partly fixed, 24 are decided, and
+150 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -26854,6 +26854,17 @@ and is the owner's to confirm.
   refuses the emitted `.tag` and `.value` reads on `LooseArr` (G735,
   decided at 0.1.292).
 
+  The same position covers an `extern_ts` expression, whose text Glyph does
+  not read either (D29). The exact-or-absent fixture
+  `tests/exact-or-absent/field-entity` writes `let handle =
+  extern_ts("globalThis.user")`, which `check --no-tsc` accepts and full
+  `check` refuses with TS7017 ("Element implicitly has an 'any' type because
+  type 'typeof globalThis' has no index signature"), an error in the
+  TypeScript text itself. The fixture `boundary` has the type form: `type Row
+  = extern_ts("z.infer<typeof row_schema>")` names nothing in scope, and full
+  `check` gives TS2304 and TS2503. Both were found by the agreement check's
+  first run on the published 0.1.296.
+
 - **G902. [FIXED] A contravariant candidate outside the bound refuses the argument.**
   With `type Mode = "a" | "b"` and `fn g<T: Mode>(a: fn(T) -> void)`,
   `g(fn(x: string) { })` is E0211 "expected `Mode`, found `string`", and
@@ -27275,6 +27286,62 @@ and is the owner's to confirm.
   *Reproduced against 0.1.296 (the dev build): the `path.join` program
   above exits 0 under `check --no-tsc` and 1 under full `check` with
   TS2322.*
+
+  The exact-or-absent fixture `tests/exact-or-absent/boundary` shows this
+  seam. Its `import wirestat { Status, Live, Dead }` reads a module that a
+  hand-written `.types/ambient.d.ts` declares, with no `Live` or `Dead`
+  export. `check --no-tsc` accepts the import and the `match` on `Status`;
+  full `check` gives TS2305 for each missing name and TS2339 for the
+  emitted `.tag` read on `Status`. Glyph does not read that declaration, so
+  both are this entry's position, found by the agreement check's first run
+  on the published 0.1.296.
+
+- **G914. `glyph check` writes its per-process scratch directory into
+  diagnostics.** A `tsc` error that lands in the runtime's internal files
+  names the file by the scratch directory full `check` builds in, which
+  holds the process id: `glyph check --json generic_component.glyph`, on
+  `examples/corpus/generic_component.glyph` with no `react` installed, gives
+  TS2307 with `"file":
+  "../../../../var/folders/.../T/glyph-check-scratch-86340-0/.glyph-runtime/internal/react.ts"`,
+  and the text output prints the same path. A message can carry it too: G267's
+  program gives TS1192 "Module '\"/var/folders/.../glyph-check-scratch-86433-0/ui\"'
+  has no default export." Two runs of one program give different bytes, so the
+  output is not stable for a diff and no two outputs compare. The agreement
+  check's first run on the published 0.1.296 reported five programs as
+  nondeterministic for this alone. The rule to come: a path in a diagnostic
+  is written relative to the project, or under a stable name for the runtime
+  such as `<glyph-runtime>/internal/react.ts`, and no path holding a process
+  id appears in any output. G912's determinism test, which runs five
+  processes, extends to programs whose `tsc` errors land in the runtime's
+  internal files. Until the fix, `scripts/check_no_tsc_agreement.py`
+  normalises paths that match `glyph-check-scratch-<pid>-<n>`, and only
+  those.
+
+  *Reproduced against 0.1.296 (the published package): the two programs above
+  print `glyph-check-scratch-<pid>-0` paths in the JSON `file` field, the JSON
+  message and the text output, with a new pid on each run.*
+
+- **G915. An object pattern under a variant whose payload is a named record
+  reads the tag object.** With `type Receipt = { transaction_id: string,
+  amount: int }` and `type Payment = | Pending | Paid(Receipt)`, the arm
+  `Paid({ transaction_id }) => "paid ${transaction_id}"` passes `check
+  --no-tsc`. The constructor stores the record under `value`, as `tsc`'s
+  type `{ tag: "Paid"; value: Receipt; }` says, but the arm is emitted as
+  `const transaction_id = __m0.transaction_id`, the read for a variant
+  whose payload is written inline and spread flat into the tag object. Full
+  `check` gives TS2339 on the `match` line, and `run --no-tsc` prints `paid
+  undefined`. A missed refusal under `--no-tsc` and a wrong value at run
+  time. `Paid(r) => r.transaction_id` reads `value` and is correct, so the
+  two spellings of one read disagree. Found by triaging the exact-or-absent
+  fixture `tests/exact-or-absent/refactor-sites` (`describe` in `pay.glyph`)
+  after the agreement check's first run on the published 0.1.296. The read
+  is on a payload the `match` has already narrowed, so G731's doctrine is
+  not involved: the emitter picks the wrong storage.
+
+  *Reproduced against 0.1.296 (the published package): the program above
+  passes `check --no-tsc`, full `check` gives TS2339 "Property
+  'transaction_id' does not exist on type '{ tag: "Paid"; value: Receipt;
+  }'", and `run --no-tsc` prints `paid undefined`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

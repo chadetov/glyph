@@ -71,7 +71,7 @@ def findings(text: str, cur: tuple[int, int, int]) -> tuple[list, list]:
             if m and not NAMES_OPEN_HALF.search(body):
                 half.append(n)
             continue
-        if marker:                      # already carries [FIXED], [IMPROVED], ...
+        if marker:                      # already carries [FIXED], [HALF FIXED], ...
             continue
         if not m:
             continue

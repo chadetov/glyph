@@ -18,11 +18,13 @@ recent:
     *Reproduced against 0.1.68.*
 
 Hard-fails (exit 1) when:
-  - a `G` entry carries a marker that is not one of the documented set,
+  - a `G` entry carries a marker other than `[FIXED]`, `[HALF FIXED]` or
+    `[DECIDED]`, each optionally followed by a note after a dash
+    (`[DECIDED - not planned]`); no marker means open,
   - the same `G` number is defined twice with different markers,
-  - a `[DUPLICATE of GNNN]` names a number the ledger does not define, or one
-    that is itself a duplicate (the canonical entry is one step away, never a
-    chain),
+  - a `[DECIDED - duplicate of GNNN]` names a number the ledger does not
+    define, or one that is itself a duplicate (the canonical entry is one step
+    away, never a chain),
   - the header's reconciled counts disagree with the entries,
   - an open entry has no `Reproduced against <version>` stamp,
   - that stamp is more than STALE_AFTER patch releases behind the current one.
@@ -39,16 +41,20 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAPS = ROOT / "docs" / "dogfooding-gaps.md"
 
-# The documented vocabulary, from the file's own "Reading the markers" section.
-# A marker may carry a trailing note ("[DECIDED - documented v1 stance]"), so the
-# check is on the first word.
+# The documented vocabulary, from the file's own "Reading the markers" section:
+# four statuses, the fourth being no marker (open). A marker may carry a note
+# after a dash ("[DECIDED - documented v1 stance]"), which is read as its word.
+# Older spellings (RESOLVED, IMPROVED, DUPLICATE, a bare HALF) were mapped to
+# these in 0.1.296 and are refused, so every reader of the ledger, this gate and
+# the agreement check alike, reads one vocabulary.
 FIXED = {"FIXED"}
-PARTIAL = {"HALF", "IMPROVED"}
-# An entry filed twice is closed as `[DUPLICATE of G594]`: its reproductions
-# move into the canonical entry, and it counts with the settled ones.
-SETTLED = {"DECIDED", "RESOLVED", "DUPLICATE"}
-DUPLICATE_OF = re.compile(r"^\[DUPLICATE of G(\d+)\]$")
+PARTIAL = {"HALF"}
+SETTLED = {"DECIDED"}
 KNOWN = FIXED | PARTIAL | SETTLED
+MARKER = re.compile(r"^\[(FIXED|HALF FIXED|DECIDED)(?: - [^\]]+)?\]$")
+# An entry filed twice is closed as `[DECIDED - duplicate of G594]`: its
+# reproductions, probe and known rows move into the canonical entry.
+DUPLICATE_OF = re.compile(r"^\[DECIDED - duplicate of G(\d+)\]$")
 
 ENTRY = re.compile(r"\*\*G(\d+)\.\s*(\[[^\]]*\])?")
 
@@ -65,7 +71,7 @@ PACKAGE = ROOT / "npm" / "glyph" / "package.json"
 QUOTED_MARKER = re.compile(r"\*\*G(\d+)\.\s*`\[")
 COUNTS = re.compile(
     r"of (\d+) entries, (\d+) are fixed, (\d+) are partly fixed, "
-    r"(\d+) are decided or resolved, and (\d+) (?:are|is) open",
+    r"(\d+) are decided, and (\d+) (?:are|is) open",
 )
 
 
@@ -147,8 +153,11 @@ def main() -> int:
     for num, marker in ENTRY.findall(text):
         n = int(num)
         word = marker_word(marker or "")
-        if word and word not in KNOWN:
-            bad.append(f"G{n} has unknown marker {marker}")
+        if marker and not MARKER.match(marker):
+            bad.append(
+                f"G{n} has marker {marker}; write [FIXED], [HALF FIXED] or [DECIDED], "
+                f"with any note after a dash: [DECIDED - duplicate of G431]"
+            )
             continue
         # Two definitions of one number is an ambiguity whatever the markers
         # say. The spec carried a D43 collision for four releases and
@@ -156,11 +165,8 @@ def main() -> int:
         # far longer and nothing looked. A round that finds a gap already
         # recorded writes `**G65 again. [FIXED] ...`, which reads as the same
         # entry and is not a second definition.
-        if word == "DUPLICATE" and n not in status:
-            dm = DUPLICATE_OF.match(marker)
-            if not dm:
-                bad.append(f"G{n} has marker {marker}; write it as [DUPLICATE of GNNN]")
-                continue
+        dm = DUPLICATE_OF.match(marker or "")
+        if dm and n not in status:
             duplicate_of[n] = int(dm.group(1))
         if n in status:
             bad.append(
@@ -178,7 +184,7 @@ def main() -> int:
                 f"G{n} is a duplicate of G{target}, which the ledger does not define. "
                 f"Point it at the canonical entry."
             )
-        elif status[target] == "DUPLICATE":
+        elif target in duplicate_of:
             bad.append(
                 f"G{n} is a duplicate of G{target}, which is itself a duplicate of "
                 f"G{duplicate_of.get(target)}. Point it at the canonical entry directly."
@@ -188,7 +194,7 @@ def main() -> int:
         print("gap marker problems:")
         for b in bad:
             print(f"  {b}")
-        print(f"allowed markers: {', '.join('[' + m + ' ...]' for m in sorted(KNOWN))}, or none for open.")
+        print("allowed markers: [FIXED], [HALF FIXED], [DECIDED], each with an optional ' - note', or none for open.")
         return 1
 
     total = len(status)
@@ -202,13 +208,13 @@ def main() -> int:
     m = COUNTS.search(" ".join(text.split()))
     if not m:
         print("no reconciled-count sentence found in the header.")
-        print("add one reading: of N entries, N are fixed, N are partly fixed, N are decided or resolved, and N are open")
+        print("add one reading: of N entries, N are fixed, N are partly fixed, N are decided, and N are open")
         return 1
 
     claimed = tuple(int(g) for g in m.groups())
     actual = (total, fixed, partly, settled, openn)
     if claimed != actual:
-        labels = ("entries", "fixed", "partly fixed", "decided/resolved", "open")
+        labels = ("entries", "fixed", "partly fixed", "decided", "open")
         print("the header's counts no longer match the entries:")
         for label, c, a in zip(labels, claimed, actual):
             flag = "" if c == a else "   <-- "
@@ -229,7 +235,7 @@ def main() -> int:
 
     print(
         f"gap list OK: {total} entries, {fixed} fixed, {partly} partly fixed, "
-        f"{settled} decided/resolved, {openn} open (each reproduced recently)."
+        f"{settled} decided, {openn} open (each reproduced recently)."
     )
     return 0
 

@@ -62,7 +62,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-776 entries, 580 are fixed, 22 are partly fixed, 24 are decided, and
+777 entries, 581 are fixed, 22 are partly fixed, 24 are decided, and
 150 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -17921,7 +17921,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `glyph query hover` on the scrutinee `q` of `fn(q) -> string { return match q { is string => q, else => "?", } }` (bound by a `let` inside `fn main`) answers `"string"`; with `q: unknown` declared it answers `"unknown"`.*
 
-- **G419. `__glyph_pairs` hands `tsc` `any` bindings for an untyped iterand.**
+- **G419. [FIXED] `__glyph_pairs` hands `tsc` `any` bindings for an untyped iterand.**
   A two-binding `for` over a value Glyph's checker does not type (an
   `extern_ts` value, an npm value with no materialized types) emits
   `__glyph_pairs(v)`, which the prelude declares `Iterable<[any, any]>`. Both
@@ -17983,6 +17983,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.293 (the stored probe): `let v = extern_ts("[10, 20] as number[]")`, then `for i, x in v` with `let s: string = i` and `io.println(s.toUpperCase())` in the body, passes `check` with `tsc --strict passed.`, and `glyph run` throws `TypeError: s.toUpperCase is not a function`.*
+
+  Fixed in 0.1.297. A two-binding `for` over a value Glyph's checker does
+  not type binds both names as the declared `unknown`, as a declared
+  `unknown` iterand has since 0.1.158, and the loop hands `tsc` the pair
+  `(__glyph_pairs(v) as Iterable<[unknown, unknown]>)`. The program above is
+  E0204 at `let s: string = i` under `check --no-tsc`, and `tsc` refuses the
+  same line with TS2322 once the pair is no longer `any`. A binding read
+  through `string.from` or checked with an `is` arm first is accepted and
+  runs. A single-binding loop is unchanged: it emits a plain `for...of`, so
+  `tsc` reads the value's own type. An iterand whose type comes from another
+  module, or a `type` with an `extern_ts` body, is a different route through
+  the emitter and is filed as G916. The stored probe is deleted.
 
 - **G420. Hover on a `for` binding inside a `match` arm answers the arm's
   type.** In `match v { is Array<unknown> => { for i, x in v { .. } } }`,
@@ -27343,6 +27355,31 @@ and is the owner's to confirm.
   'transaction_id' does not exist on type '{ tag: "Paid"; value: Receipt;
   }'", and `run --no-tsc` prints `paid undefined`.*
 
+
+- **G916. A two-binding `for` over an iterand typed in another module, or by
+  an `extern_ts` body, picks its pairs without reading the type.** The
+  emitter decides between `.entries()`, `Object.entries` and the run-time
+  helper from the iterand's type as this module sees it. A `Ty::Imported`
+  (`rows: Rows` with `pub type Rows = Array<string>` in a sibling module, or
+  `cfg: Cfg` with an imported record) takes `__glyph_pairs(rows)`, whose
+  declared `[any, any]` pair leaves both bindings unchecked by `tsc`, while
+  Glyph's checker does not type the index or a record's pair either: `let s:
+  string = i` then `s.toUpperCase()` passes full `check` and throws
+  `TypeError: s.toUpperCase is not a function`. A parameter typed `type Raw =
+  extern_ts("number[]")` takes the record form, `Object.entries(v)`, so an
+  array's index arrives as the string `"0"`, and `tsc` agrees because
+  `Object.entries` on a `number[]` is typed `[string, number][]`. A missed
+  refusal and a crash in the first case, a wrong value (`i + 1` gives `"01"`)
+  in the second. Fixing the first so `tsc` sees the real pair leaves `let s:
+  string = i` refused by `tsc` alone until Glyph types the index (G451), so
+  the two go together. Found while fixing G419.
+
+  *Reproduced against 0.1.297 (the dev build): `for i, r in rows` over an
+  imported `Rows` with `let s: string = i` and `io.println(s.toUpperCase())`
+  passes `check` with `tsc --strict passed.` and `glyph run` throws
+  `TypeError: s.toUpperCase is not a function`; over `v: Raw` with `type Raw
+  = extern_ts("number[]")`, the same body passes `check` and prints `0` and
+  `1`.*
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

@@ -4680,7 +4680,11 @@ impl<'a> Emitter<'a> {
             return IterShape::Array;
         }
         match &ty {
-            Ty::Unknown => IterShape::Unknown,
+            // A value the checker does not type is decided at run time the same
+            // way, and its two bindings are the declared `unknown` the checker
+            // gives them (G419). The helper's own declaration says `any`, which
+            // let `let s: string = i` through `tsc` and crash at run time.
+            Ty::Unknown => IterShape::DeclaredUnknown,
             // A declared `unknown` says nothing about the value's shape either:
             // it may hold an array, so the record form would bind a string
             // index (`i + 1` gave `"01"` inside an `is Array<unknown>` arm,
@@ -13723,7 +13727,7 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
     /// Record 146: the pair a declared `unknown` loop hands `tsc` is
     /// `[unknown, unknown]`, never the helper's declared `any`, so a binding
     /// used as a `string` or a `number` is refused there as the checker reads
-    /// it. An untyped iterand keeps the bare helper (G419).
+    /// it. An untyped iterand gets the same pair (G419).
     #[test]
     fn a_declared_unknown_loop_hands_tsc_unknown_bindings_not_any() {
         let ts = emit(
@@ -13739,6 +13743,46 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
             "got:\n{ts}"
         );
         assert!(!ts.contains("[any, any]"), "got:\n{ts}");
+    }
+
+    /// G419: a two-binding loop over a value the checker does not type hands
+    /// `tsc` the pair `[unknown, unknown]`, the type the checker gives both
+    /// bindings. The helper's declared `any` let `let s: string = i` through
+    /// `tsc` and `s.toUpperCase()` threw at run time.
+    #[test]
+    fn an_untyped_loop_hands_tsc_unknown_bindings_not_any() {
+        let ts = emit(
+            "module m\n\
+             fn walk() -> number {\n\
+             \x20 let v = extern_ts(\"[10, 20] as number[]\")\n\
+             \x20 let n = 0\n\
+             \x20 for i, x in v { mut n = n + 1 }\n\
+             \x20 return n\n\
+             }\n",
+        );
+        assert!(
+            ts.contains("of (__glyph_pairs(v) as Iterable<[unknown, unknown]>))"),
+            "got:\n{ts}"
+        );
+        assert!(!ts.contains("of __glyph_pairs(v))"), "got:\n{ts}");
+    }
+
+    /// A single-binding loop over the same value is unchanged: it emits a
+    /// plain `for...of`, so `tsc` reads the value's own type, and no helper is
+    /// involved.
+    #[test]
+    fn an_untyped_single_binding_loop_emits_a_plain_for_of() {
+        let ts = emit(
+            "module m\n\
+             fn walk() -> number {\n\
+             \x20 let v = extern_ts(\"[10, 20] as number[]\")\n\
+             \x20 let n = 0\n\
+             \x20 for x in v { mut n = n + 1 }\n\
+             \x20 return n\n\
+             }\n",
+        );
+        assert!(ts.contains("for (const x of v)"), "got:\n{ts}");
+        assert!(!ts.contains("__glyph_pairs"), "got:\n{ts}");
     }
 
     #[test]

@@ -4279,7 +4279,16 @@ impl Assigner<'_> {
                 // included, and the emitter hands `tsc` the same pair type
                 // (record 146). Leaving them open let `let s: string = i`
                 // through both checkers while `i` held a number.
-                if matches!(self.canonicalize_aliases(self.tm.get(f.iter.span())), Ty::UnknownTop) {
+                //
+                // A two-binding loop over a value the checker does not type (an
+                // `extern_ts` value, an npm value with no materialized types)
+                // binds the same declared `unknown` pair, and the emitter hands
+                // `tsc` the same pair type (G419). The helper the loop runs
+                // through decides the shape at run time, so neither checker can
+                // say more about either binding than that it holds a value.
+                let iter_canon = self.canonicalize_aliases(self.tm.get(f.iter.span()));
+                let untyped_pairs = matches!(iter_canon, Ty::Unknown) && f.bindings.len() == 2;
+                if matches!(iter_canon, Ty::UnknownTop) || untyped_pairs {
                     for b in &f.bindings {
                         self.local_tys.insert(b.span.start, Ty::UnknownTop);
                     }

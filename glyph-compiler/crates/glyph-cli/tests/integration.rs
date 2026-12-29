@@ -23023,6 +23023,85 @@ fn walk(v: unknown) -> string {
     );
 }
 
+/// G419: the bindings of a two-binding `for` over a value Glyph's checker
+/// does not type (an `extern_ts` value here) are the declared `unknown` to
+/// both checkers. The loop's helper is declared `[any, any]`, so through
+/// 0.1.296 `let s: string = i` passed full `check` and `s.toUpperCase()`
+/// threw `TypeError: s.toUpperCase is not a function`. Glyph's checker now
+/// refuses the line as E0204 without `tsc`, and a method read off a binding
+/// is E0265.
+#[test]
+fn an_untyped_loop_binding_is_unknown_to_both_checkers() {
+    let text = r#"module main
+
+import std/io
+
+fn main(argv: Array<string>) -> number {
+  let v = extern_ts("[10, 20] as number[]")
+  for i, x in v {
+    let s: string = i
+    io.println(s.toUpperCase())
+    io.println(x.toFixed(1))
+  }
+  return 0
+}
+"#;
+    let root = unique_tmp("g419-untyped-pairs");
+    let src = root.join("src");
+    write_file(&src, "main.glyph", text);
+    let main = src.join("main.glyph");
+    let (code, stdout, stderr, _) =
+        spawn_glyph(&[std::ffi::OsStr::new("check"), std::ffi::OsStr::new("--no-tsc"), main.as_os_str()]);
+    assert_eq!(code, 1, "{stdout}\n{stderr}");
+    let all = format!("{stdout}\n{stderr}");
+    assert!(all.contains("[E0204] Error: typecheck: type mismatch: expected `string`, found `unknown`"), "{all}");
+    assert!(
+        all.contains("[E0265] Error: typecheck: `x` is `unknown`, so `.toFixed` cannot be read off it"),
+        "{all}"
+    );
+}
+
+/// G419, the accepted side: a two-binding loop over an untyped value whose
+/// bindings are read only where `unknown` is declared, or checked with an
+/// `is` arm first, passes full `check` with `tsc` and runs.
+#[test]
+fn an_untyped_loop_read_through_string_from_and_is_passes_and_runs() {
+    if !tsc_available() || !js_toolchain_available() {
+        eprintln!("skipping the G419 run: tsc or node/tsx not available");
+        return;
+    }
+    let text = r#"module main
+
+import std/io
+import std/string
+
+fn main(argv: Array<string>) -> number {
+  let v = extern_ts("[10, 20] as number[]")
+  let total = 0
+  for i, x in v {
+    io.println(string.from(i))
+    match x {
+      is number => {
+        mut total = total + x
+      },
+      else => io.println("not a number"),
+    }
+  }
+  io.println(string.from(total))
+  return 0
+}
+"#;
+    let root = unique_tmp("g419-untyped-ok");
+    write_file(&root.join("src"), "main.glyph", text);
+    let (code, stdout, stderr) = glyph_in(&root, &["check", "--no-test", "{src}"]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    assert!(stderr.contains("tsc --strict passed") || stdout.contains("tsc --strict passed"), "{stdout}\n{stderr}");
+    let (code, stdout, stderr) = glyph_in(&root, &["run", "{src}"]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    let lines: Vec<&str> = stdout.lines().collect();
+    assert_eq!(lines, vec!["0", "1", "30"], "{stderr}");
+}
+
 /// `examples/01_validator.glyph` passes full `check`, `tsc` included, now that
 /// its array loop's index is `unknown` to both checkers: it reads the index
 /// only through `string.from`, which takes a declared `unknown` (record 146).

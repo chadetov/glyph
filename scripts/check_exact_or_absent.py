@@ -3229,6 +3229,43 @@ def case_a_literal_key_read_hovers_as_its_value() -> tuple[bool, str]:
     return True, "two accepted reads hover `Fee`, two E0224 reads hover no value"
 
 
+SPREAD_LITERAL = pathlib.Path("spread-literal")
+
+#: (0-based line of a `let` bound to a literal with a spread, the hover its
+#: name gives, the line of the read below it, the code check gives there).
+SPREAD_ROWS = [
+    (11, "{ n: int, a: string, z: bool }", 12, None),  # { ...r, z: true, }
+    (16, "{ n: string, a: string }", 17, None),        # { ...r, n: "s", }
+    (21, None, 22, None),                              # { ...e, z: 1, }, e opaque
+    (26, "{ n: int, a: string }", 27, "E0210"),        # { ...r, } then v.zz
+]
+
+
+def case_a_spread_literal_hovers_as_its_merge() -> tuple[bool, str]:
+    """A binding of an object literal with a spread hovers as the merge of
+    its sources, and a read of a field the merge lacks is E0210 (G783). A
+    spread the checker does not read hovers as no type, and nothing is
+    refused through it.
+
+    The merge is typed in one place, the checker, so the hover and the
+    verdict on the read below it come from the same answer.
+    """
+    sites = error_sites(CORPUS / SPREAD_LITERAL)
+    for line, want, read, code in SPREAD_ROWS:
+        h = call(CORPUS / SPREAD_LITERAL, "glyph_hover", {"path": "src/main.glyph", "line": line, "character": 6})
+        if isinstance(h, dict) and "error" in h:
+            return False, f"line {line + 1}: hover refused: {h['error'][:120]}"
+        if h != want:
+            return False, f"line {line + 1}: the binding hovers as {h!r}, expected {want!r}"
+        drawn = {s[2] for s in sites if s[0] == "main.glyph" and s[1] == read}
+        if drawn != ({code} if code else set()):
+            return False, f"line {read + 1}: check draws {sorted(drawn)}, expected {code or 'nothing'}"
+    others = {s for s in sites if s[1] not in {r[2] for r in SPREAD_ROWS}}
+    if others:
+        return False, f"the corpus drew other errors: {sorted(others)}"
+    return True, "three merged bindings hover their merge, one opaque spread hovers no type, one E0210"
+
+
 ABSENT_READ = pathlib.Path("absent-read")
 
 #: The reads in the absent-read corpus, as (1-based line, the read as
@@ -4394,6 +4431,7 @@ HARD = [
     ("a read that may be absent never hovers bare", case_a_read_that_may_be_absent_never_hovers_bare),
     ("check, --agent and fix agree on E0235", case_e0235_check_agent_and_fix_agree),
     ("a literal-keyed map read hovers as its value", case_a_literal_key_read_hovers_as_its_value),
+    ("a literal with a spread hovers as its merge", case_a_spread_literal_hovers_as_its_merge),
     ("one declaration has one identity", case_one_declaration_has_one_identity),
     ("an accepted `??` hovers as its type", case_an_accepted_coalesce_hovers_as_its_type),
     ("check and --agent agree on a `??` default", case_e0204_at_a_coalesce_default_check_and_agent_agree),

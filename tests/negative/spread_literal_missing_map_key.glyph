@@ -1,0 +1,13 @@
+module neg
+
+// An object literal with a spread is typed by merging its sources, so a
+// literal-keyed `Record` built from one is held to every member (G783).
+
+type Currency = "EUR" | "USD"
+
+pub fn main() -> void {
+  let base = { EUR: 1, }
+  let t: Record<Currency, int> = { ...base, }
+  let eur = t["EUR"]
+  print("${eur}")
+}

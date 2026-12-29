@@ -1,0 +1,29 @@
+module main
+
+// An object literal with a spread is typed by merging its sources, left to
+// right (G783). A binding of one hovers as the merged type, and a read of a
+// field the merge lacks is E0210. A spread whose fields the checker does not
+// read leaves the binding with no type, and nothing is refused through it.
+pub type Rec = { n: int, a: string }
+
+pub type Ext = extern_ts("{ a: number, n: number }")
+
+pub fn merged(r: Rec) -> int {
+  let x = { ...r, z: true, }
+  return x.n
+}
+
+pub fn replaced(r: Rec) -> string {
+  let y = { ...r, n: "s", }
+  return y.n
+}
+
+pub fn opaque(e: Ext) -> number {
+  let w = { ...e, z: 1, }
+  return w.n
+}
+
+pub fn lacking(r: Rec) -> int {
+  let v = { ...r, }
+  return v.zz
+}

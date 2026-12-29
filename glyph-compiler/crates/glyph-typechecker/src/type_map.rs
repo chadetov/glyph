@@ -103,6 +103,15 @@ pub struct TypeMap {
     /// exactly where the checker held that value to that type. Read by
     /// `glyph_implementations`.
     value_slots: HashMap<(u32, u32), Vec<ValueSlot>>,
+    /// G783: for an object literal with a spread whose type the checker
+    /// merged, keyed by the literal's span, the span of the written value
+    /// each field of the merged record takes its value from, in the record's
+    /// field order: a `key: value` of the literal, or of an object literal
+    /// written as one of its spreads. `None` for a field any other spread
+    /// supplies, or one an optional later source may replace. The widening of
+    /// written fields reads it to pair a merged field with the value written
+    /// for it.
+    spread_origins: HashMap<(u32, u32), Vec<Option<Span>>>,
 }
 
 /// A declaration named by its module key and its name: the identity D49
@@ -343,6 +352,19 @@ impl TypeMap {
             Some(recovered) => recovered,
             None => self.get(span),
         }
+    }
+
+    /// Record where each field of the merged type of the object literal with
+    /// a spread at `span` takes its value from (G783).
+    pub fn insert_spread_origins(&mut self, span: Span, origins: Vec<Option<Span>>) {
+        self.spread_origins.insert((span.start, span.end), origins);
+    }
+
+    /// Where each field of the merged type of the object literal with a
+    /// spread at `span` takes its value from (G783), when the checker merged
+    /// one.
+    pub fn spread_origins(&self, span: Span) -> Option<&[Option<Span>]> {
+        self.spread_origins.get(&(span.start, span.end)).map(Vec::as_slice)
     }
 
     /// Record the field-by-field join of the rows of the `match` or array

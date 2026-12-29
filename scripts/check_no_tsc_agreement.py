@@ -25,8 +25,9 @@ the Glyph errors that land on programs the project already treats as valid.
 
 Population
 ----------
-  * the corpus units `measure_corpus.py` reads: the 32 apps, the catches, the
-    exact-or-absent projects, `tests/negative/`;
+  * the corpus units `measure_corpus.py` reads: the 32 apps, the catches,
+    `tests/negative/`. Its exact-or-absent projects are excluded (see
+    "Corrected after the first run");
   * of its single-file units, only those with a declared outcome: the files
     under examples/ (the CI examples build checks them with `tsc` and their
     examples) and benchmarks/glyph/ (`check_benchmark_fixtures.py`). Gap
@@ -93,6 +94,28 @@ Rules decided before the first run
     alias, the `typeof` expression, or the alias's body. See `opaque_reason`.
   * Documentation comes from the English sources, deduplicated by content.
 
+Corrected after the first run
+-----------------------------
+Four corrections to how this script implemented the method above. The method
+itself is unchanged.
+
+  * Glyph's scratch directory. `glyph check` writes its per-process scratch
+    directory (`.../glyph-check-scratch-<pid>-<n>/...`) into the `file` field
+    and the message of `tsc`'s diagnostics, so two runs of one program differ.
+    That is a known defect in Glyph, filed as G914. Until it is fixed, a path
+    that matches that pattern, and only such a path, reads as
+    `<glyph-check-scratch>/...` in files, in messages and in the comparison of
+    two runs (`GLYPH_SCRATCH`).
+  * The exact-or-absent projects have no declared validity: many are invalid
+    on purpose, so that queries can be tested on malformed or ill-typed
+    programs. Each is excluded and listed by name.
+  * An app that declares npm dependencies gets them from its own lockfile,
+    installed offline from the cache `--prepare-npm-cache` fills, as a probe
+    gets its packages. An app whose lockfile does not pin its dependencies (no
+    lockfile, or a dependency with no exact version in it) stops the run.
+  * A negative case whose expected code is a warning (its row in
+    docs/error-codes.md says so) is checked for that warning in N.
+
 Output
 ------
 One line per program that does not agree (`NONDETERMINISTIC`, `DISAGREE`,
@@ -105,11 +128,12 @@ files, a summary and PASS or FAIL. Inputs are sorted and nothing is timed;
     python3 scripts/check_no_tsc_agreement.py --list
     python3 scripts/check_no_tsc_agreement.py --prepare-npm-cache DIR      # once, with the network
 
-The npm probes need `--npm-cache DIR`. `--prepare-npm-cache DIR` resolves each
-pinned set once (with the network) and keeps its lockfile; the run installs
-each set with `npm ci --offline` from that lockfile into a scratch folder.
-A version that is not exact, or a set the cache does not hold, stops the run
-before any compiler runs. A probe whose result changes with what the network
+The npm probes and the apps with npm dependencies need `--npm-cache DIR`.
+`--prepare-npm-cache DIR` resolves each probe's pinned set once (with the
+network) and keeps its lockfile, and fills the cache from each app's own
+lockfile; the run installs each set with `npm ci --offline` from its lockfile
+into a scratch folder. A version that is not exact, or a set the cache does
+not hold, stops the run before any compiler runs. A probe whose result changes with what the network
 returns shows up as nondeterministic, a finding about the probe.
 
 Exit status: 0 on PASS, 1 on FAIL, 2 when the run could not be made (no `tsc`,
@@ -136,6 +160,7 @@ from typing import Callable
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLASS_B = ROOT / "scripts" / "glyph_only_refusals.json"
 LEDGER = ROOT / "docs" / "dogfooding-gaps.md"
+ERROR_CODES = ROOT / "docs" / "error-codes.md"
 PROBES = ROOT / "tests" / "gap-probes"
 TIMEOUT = 600
 
@@ -177,11 +202,25 @@ def _pos(d: dict) -> tuple[int, int]:
     return int(start.get("line") or 0), int(start.get("col") or 0)
 
 
+# `glyph check` writes its own per-process scratch directory into `tsc`'s
+# diagnostics, in the `file` field and in the message (G914, a known defect in
+# Glyph, filed). A path that matches the pattern, and only such a path, reads
+# as `<glyph-check-scratch>/...`, with whatever led to the directory dropped.
+GLYPH_SCRATCH = re.compile(r"(?:[^\s'\"`\\]*/|(?<![\w.-]))glyph-check-scratch-\d+-\d+(?![\w-])")
+
+
+def unscratch(text: str) -> str:
+    return GLYPH_SCRATCH.sub("<glyph-check-scratch>", text)
+
+
 def normalise_path(path: str, roots: list[str], scratch: list[str]) -> str:
     """A diagnostic's file as a path under the staged program, `<unit>/...`
-    free, so two runs and two modes spell it alike."""
+    free, so two runs and two modes spell it alike. A path inside Glyph's own
+    scratch directory reads as `<glyph-check-scratch>/...` (G914)."""
     if not path:
         return ""
+    if GLYPH_SCRATCH.search(path):
+        return unscratch(path)
     p = path
     if not os.path.isabs(p):
         for r in roots:
@@ -198,7 +237,7 @@ def normalise_path(path: str, roots: list[str], scratch: list[str]) -> str:
 def scrub(text: str, scratch: list[str]) -> str:
     for s in sorted({x for x in scratch if x}, key=len, reverse=True):
         text = text.replace(s, "<unit>")
-    return one_line(text)
+    return one_line(unscratch(text))
 
 
 def parse_report(stdout: str, scratch: list[str], cwd: str | None = None) -> tuple[list[Diag], dict]:
@@ -217,7 +256,10 @@ def parse_report(stdout: str, scratch: list[str], cwd: str | None = None) -> tup
     if cwd:
         roots = [os.path.normpath(os.path.join(cwd, r)) for r in roots]
     out: list[Diag] = []
+    warnings: set[str] = set()
     for d in data.get("diagnostics") or []:
+        if isinstance(d, dict) and d.get("severity") == "warning":
+            warnings.add(str(d.get("code") or "?"))
         if not isinstance(d, dict) or d.get("severity") != "error":
             continue
         line, col = _pos(d)
@@ -241,7 +283,7 @@ def parse_report(stdout: str, scratch: list[str], cwd: str | None = None) -> tup
         msg = scrub(str(inner.get("message") or f.get("message") or ""), scratch)
         out.append(Diag(file=file, line=line, col=col, code=str(f.get("code") or "?"),
                         message=f"[{label}] {msg}" if label else msg, origin="example"))
-    meta = {"tsc": data.get("tsc"), "roots": roots}
+    meta = {"tsc": data.get("tsc"), "roots": roots, "warnings": sorted(warnings)}
     return sorted(out), meta
 
 
@@ -638,6 +680,7 @@ class Mode:
     errors: list[Diag]
     tsc: str | None = None
     unreadable: str | None = None
+    warnings: list[str] = field(default_factory=list)  # the codes of its warnings
 
 
 @dataclass
@@ -663,6 +706,7 @@ class Program:
     copies: int = 1
     probe_kind: str | None = None      # `missed-refusal` or `false-refusal` for a probe
     npm: dict = field(default_factory=dict)  # probe folder -> {package: exact version}
+    lockset: "LockSet | None" = None         # an app's npm dependencies, pinned by its lockfile
 
 
 def findings(full: Mode, notsc: Mode, sources: dict[str, str], class_b: ClassB,
@@ -720,7 +764,34 @@ def findings(full: Mode, notsc: Mode, sources: dict[str, str], class_b: ClassB,
     return missed + refusals, allowed
 
 
+# A code whose row in docs/error-codes.md calls it a warning: "(warning)",
+# "(warning; D14)", "(warning, D9)", or "A warning rather than an error".
+WARNING_ROW = re.compile(r"^\|\s*`(E\d{4})`\s*\|(.*)$", re.M)
+WARNING_WORD = re.compile(r"\(warning[;,)]|\bA warning rather than an error\b")
+
+
+def load_warning_codes(path: pathlib.Path = ERROR_CODES) -> frozenset:
+    """The codes docs/error-codes.md describes as warnings. Only a code's
+    first row counts: later tables (the fixes) describe something else."""
+    seen: dict[str, str] = {}
+    for m in WARNING_ROW.finditer(path.read_text()):
+        seen.setdefault(m.group(1), m.group(2))
+    return frozenset(c for c, row in seen.items() if WARNING_WORD.search(row))
+
+
+WARNING_CODES: frozenset | None = None
+
+
+def warning_codes() -> frozenset:
+    global WARNING_CODES
+    if WARNING_CODES is None:
+        WARNING_CODES = load_warning_codes() if ERROR_CODES.exists() else frozenset()
+    return WARNING_CODES
+
+
 def judge_negative(prog: Program, full: Mode, notsc: Mode) -> Verdict:
+    """A negative case is refused by N with its expected code. When that code
+    is a warning, N must report that warning."""
     v = Verdict(prog.id, True, negative=True)
     expected = prog.expected or "?"
     if notsc.unreadable:
@@ -728,11 +799,19 @@ def judge_negative(prog: Program, full: Mode, notsc: Mode) -> Verdict:
         v.problems.append(f"[N] no report: {notsc.unreadable}")
         return v
     codes = sorted({d.code for d in notsc.errors})
-    if expected in codes:
+    is_warning = expected in warning_codes()
+    if (expected in notsc.warnings) if is_warning else (expected in codes):
         return v
     v.agrees = False
-    said = f"refuses with {', '.join(codes)}" if codes else "accepts it"
-    line = f"expected {expected}; N {said}"
+    if is_warning:
+        warned = sorted(notsc.warnings)
+        said = f"warns {', '.join(warned)}" if warned else "gives no warning"
+        line = f"expected the warning {expected}; N {said}"
+        if codes:
+            line += f" and refuses with {', '.join(codes)}"
+    else:
+        said = f"refuses with {', '.join(codes)}" if codes else "accepts it"
+        line = f"expected {expected}; N {said}"
     if not full.unreadable:
         f_codes = sorted({d.code for d in full.errors})
         f_tsc = sorted({d.code for d in full.errors if d.origin == "tsc"})
@@ -827,11 +906,22 @@ def corpus_programs(excluded: list[tuple[str, str]]) -> list[Program]:
     mc.ROOT = ROOT
     dc = _import("check_docs_compile")
     out = []
+    unpinned_apps: list[str] = []
     for u in mc.units():
         expected = None
         declares: set[str] = set()
         kind = u["kind"]
         stage = (lambda scratch, u=u, mc=mc: mc.stage(u, scratch))
+        lockset = None
+        if kind == "exact-or-absent":
+            excluded.append((u["id"], "exact-or-absent fixture: no declared validity"))
+            continue
+        if kind == "app":
+            try:
+                lockset = app_lockset(ROOT / u["copy"], u["id"])
+            except Unpinned as e:
+                unpinned_apps.append(str(e))
+                continue
         if kind == "negative":
             expected = (ROOT / u["copy"] / "expected_error").read_text().strip()
         elif kind == "negative-file":
@@ -853,7 +943,11 @@ def corpus_programs(excluded: list[tuple[str, str]]) -> list[Program]:
             src = ROOT / rel
             if REACT_IMPORT.search(src.read_text()):
                 stage = _react_file_stage(src, dc)
-        out.append(Program(f'{kind} {u["id"]}', kind, stage, expected, declares=frozenset(declares)))
+        out.append(Program(f'{kind} {u["id"]}', kind, stage, expected, declares=frozenset(declares),
+                           lockset=lockset))
+    if unpinned_apps:
+        raise RunError("these apps' npm dependencies cannot be pinned:\n"
+                       + "\n".join(f"  {b}" for b in sorted(unpinned_apps)))
     return out
 
 
@@ -1235,13 +1329,96 @@ def _installed_mismatches(modules: pathlib.Path, deps: dict[str, str]) -> list[s
     return bad
 
 
+# An app that declares npm dependencies gets them from its own lockfile, the
+# same way: `--prepare-npm-cache` runs `npm ci` on a copy of the app's
+# package.json and lockfile with the network, which fills the cache, and the
+# run installs that copy with `npm ci --offline`. The set is keyed by the two
+# files' bytes, so an app whose lockfile changed after the cache was made is
+# not in the cache and stops the run.
+
+
+class Unpinned(Exception):
+    """An app's npm dependencies are not pinned by a lockfile."""
+
+
+@dataclass(frozen=True)
+class LockSet:
+    """An app's npm dependencies: its package.json and lockfile, and the exact
+    version the lockfile gives each dependency it declares."""
+
+    key: str
+    app: str
+    package_json: str
+    lock: str
+    pins: tuple  # ((name, version), ...)
+
+
+def app_lockset(app: pathlib.Path, rel: str) -> LockSet | None:
+    """The app's lockset, None when it declares no npm dependency. Raises
+    Unpinned when its lockfile is missing or does not pin a dependency to an
+    exact version."""
+    try:
+        pkg_text = (app / "package.json").read_text()
+    except OSError:
+        return None
+    pkg = json.loads(pkg_text)
+    declared = sorted({n for sec in ("dependencies", "devDependencies", "optionalDependencies")
+                       for n in (pkg.get(sec) or {})})
+    if not declared:
+        return None
+    lock_path = app / "package-lock.json"
+    if not lock_path.exists():
+        raise Unpinned(f"{rel}: declares {', '.join(declared)} and has no package-lock.json")
+    lock_text = lock_path.read_text()
+    try:
+        packages = json.loads(lock_text).get("packages") or {}
+    except ValueError as e:
+        raise Unpinned(f"{rel}: package-lock.json does not parse: {e}")
+    pins, bad = [], []
+    for name in declared:
+        version = str((packages.get(f"node_modules/{name}") or {}).get("version") or "")
+        if EXACT.fullmatch(version):
+            pins.append((name, version))
+        else:
+            bad.append(f"{name} ({version or 'not in the lockfile'})")
+    if bad:
+        raise Unpinned(f"{rel}: package-lock.json does not pin {', '.join(bad)}")
+    import hashlib
+    key = hashlib.sha256((pkg_text + "\0" + lock_text).encode()).hexdigest()[:16]
+    return LockSet(key, rel, pkg_text, lock_text, tuple(pins))
+
+
+def lock_sets(progs: list[Program]) -> dict[str, LockSet]:
+    return {p.lockset.key: p.lockset for p in progs if p.lockset}
+
+
+def _write_lockset(d: pathlib.Path, ls: LockSet) -> None:
+    d.mkdir(parents=True)
+    (d / "package.json").write_text(ls.package_json)
+    (d / "package-lock.json").write_text(ls.lock)
+
+
 def prepare_npm_cache(cache: pathlib.Path, progs: list[Program], installer: Installer = npm_installer) -> list[str]:
-    """Resolve and cache every dependency set the probes declare. Returns one
-    line per set; raises RunError when a version cannot be pinned."""
+    """Resolve and cache every dependency set the probes declare, and every
+    app's lockfile. Returns one line per set; raises RunError when a version
+    cannot be pinned."""
     bad = unpinned(progs)
     if bad:
         raise RunError("these npm versions cannot be pinned:\n" + "\n".join(f"  {b}" for b in bad))
     lines = []
+    for key, ls in sorted(lock_sets(progs).items()):
+        d = cache / "locks" / key
+        if d.exists():
+            shutil.rmtree(d)
+        _write_lockset(d, ls)
+        code, out = installer(d, ["ci", "--no-audit", "--no-fund", "--loglevel=error", "--cache", str(cache / "npm")])
+        if code != 0:
+            raise RunError(f"npm ci of {ls.app}'s lockfile failed:\n{out}")
+        wrong = _installed_mismatches(d / "node_modules", dict(ls.pins))
+        if wrong:
+            raise RunError(f"npm did not install {ls.app}'s locked versions: {', '.join(wrong)}")
+        shutil.rmtree(d / "node_modules")
+        lines.append(f"lock {key} {ls.app}")
     for key, deps in sorted(npm_sets(progs).items()):
         d = cache / "sets" / key
         if d.exists():
@@ -1264,7 +1441,8 @@ def prepare_npm_cache(cache: pathlib.Path, progs: list[Program], installer: Inst
 def install_npm_sets(cache: pathlib.Path, progs: list[Program], into: pathlib.Path,
                      installer: Installer = npm_installer) -> dict[str, pathlib.Path]:
     """Install every set the population needs, offline, from the prepared
-    cache, into `into`. Returns set key -> its node_modules."""
+    cache, into `into`. Returns set key -> its node_modules; an app's set is
+    keyed `lock-<key>`."""
     bad = unpinned(progs)
     if bad:
         raise RunError("these npm versions cannot be pinned:\n" + "\n".join(f"  {b}" for b in bad))
@@ -1286,6 +1464,21 @@ def install_npm_sets(cache: pathlib.Path, progs: list[Program], into: pathlib.Pa
         if wrong:
             raise RunError(f"the cached set does not hold the pinned versions: {', '.join(wrong)}")
         out[key] = d / "node_modules"
+    for key, ls in sorted(lock_sets(progs).items()):
+        src = cache / "locks" / key
+        if not (src / "package-lock.json").exists():
+            raise RunError(f"{ls.app}'s lockfile is not in {cache} (or changed since); "
+                           f"run --prepare-npm-cache first")
+        d = into / f"lock-{key}"
+        _write_lockset(d, ls)
+        code, text = installer(d, ["ci", "--offline", "--no-audit", "--no-fund", "--loglevel=error",
+                                   "--cache", str(cache / "npm")])
+        if code != 0:
+            raise RunError(f"offline npm ci of {ls.app}'s lockfile failed (the cache is incomplete):\n{text}")
+        wrong = _installed_mismatches(d / "node_modules", dict(ls.pins))
+        if wrong:
+            raise RunError(f"the cache does not hold {ls.app}'s locked versions: {', '.join(wrong)}")
+        out[f"lock-{key}"] = d / "node_modules"
     return out
 
 
@@ -1320,7 +1513,7 @@ def to_mode(raw: Raw, cwd: pathlib.Path, no_tsc: bool, scratch: list[str]) -> Mo
         return Mode([], unreadable=f"exit {raw.code}: {first}")
     if not no_tsc and meta.get("tsc") == "not-found":
         raise RunError("tsc is not on PATH, so full check cannot run")
-    return Mode(errors, tsc=meta.get("tsc"))
+    return Mode(errors, tsc=meta.get("tsc"), warnings=list(meta.get("warnings") or []))
 
 
 def first_difference(a: Raw, b: Raw, scratch: list[str]) -> str | None:
@@ -1363,6 +1556,14 @@ def evaluate_program(binary: str, prog: Program, class_b: ClassB, ledger: dict,
             if nm is None:
                 raise RunError(f"{prog.id} needs npm packages and none were installed (pass --npm-cache)")
             link = pathlib.Path(tmp) / "u" / where / "node_modules"
+            if link.is_symlink() or link.exists():
+                link.unlink() if link.is_symlink() else shutil.rmtree(link)
+            link.symlink_to(nm, target_is_directory=True)
+        if prog.lockset:
+            nm = (modules or {}).get(f"lock-{prog.lockset.key}")
+            if nm is None:
+                raise RunError(f"{prog.id} needs its npm dependencies and none were installed (pass --npm-cache)")
+            link = cwd / "node_modules"
             if link.is_symlink() or link.exists():
                 link.unlink() if link.is_symlink() else shutil.rmtree(link)
             link.symlink_to(nm, target_is_directory=True)
@@ -1432,9 +1633,9 @@ def run_all(binary: str, progs: list[Program], excluded: list[tuple[str, str]], 
     counts = collections.Counter(p.kind for p in progs)
     with tempfile.TemporaryDirectory(prefix="no-tsc-agree-npm-") as npm_tmp:
         modules: dict[str, pathlib.Path] = {}
-        if any(p.npm for p in progs):
+        if any(p.npm or p.lockset for p in progs):
             if npm_cache is None:
-                raise RunError("some probes declare npm packages; pass --npm-cache DIR "
+                raise RunError("some probes or apps declare npm packages; pass --npm-cache DIR "
                                "(made by --prepare-npm-cache DIR)")
             modules = install_npm_sets(npm_cache, progs, pathlib.Path(npm_tmp), installer)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
@@ -1463,7 +1664,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.prepare_npm_cache:
             progs, _ = population(None, require_fixtures=False)
             a.prepare_npm_cache.mkdir(parents=True, exist_ok=True)
-            for line in prepare_npm_cache(a.prepare_npm_cache.resolve(), [p for p in progs if p.npm]):
+            for line in prepare_npm_cache(a.prepare_npm_cache.resolve(), [p for p in progs if p.npm or p.lockset]):
                 print(line)
             return 0
         if a.list:
@@ -1478,6 +1679,8 @@ def main(argv: list[str] | None = None) -> int:
                 elif p.gap:
                     kind = f"{p.probe_kind}, " if p.probe_kind else ""
                     tags.append(f"{kind}gap {p.gap} ({gap_state(p.gap, ledger)})")
+                if p.lockset:
+                    tags.append("npm from its lockfile: " + " ".join(f"{n}@{v}" for n, v in p.lockset.pins))
                 if p.npm:
                     tags.append("npm " + ", ".join(f"{w}: " + " ".join(f"{n}@{v}" for n, v in sorted(d.items()))
                                                    for w, d in sorted(p.npm.items())))

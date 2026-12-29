@@ -8,6 +8,13 @@
   <updated>2026-12-29T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.292</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.292/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.292</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Glyph 0.1.292 adds option.ok_or, so a missing value becomes an Err you can return with ?, and shows how a generic function validates JSON.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.291 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.291/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.291</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.263</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.263 adds glyph refactor: rename and add a variant across a project, writing only planned edits, with todo() where you must decide.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.262</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.262/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.262</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.262 adds glyph_plan, which lists every site a change to a declaration needs, in order, with the compiler query behind each one.</summary>
   </entry>
 </feed>

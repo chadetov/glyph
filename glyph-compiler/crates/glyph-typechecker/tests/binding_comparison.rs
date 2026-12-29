@@ -324,3 +324,108 @@ fn a_dependent_bound_that_takes_the_covariant_choice_keeps_it() {
     let found: Vec<_> = diags(&src).into_iter().map(|(c, _)| c).collect();
     assert_eq!(found, vec!["E0204"]);
 }
+
+// ----- G908: a bounded parameter nothing binds takes its bound -----
+
+const HEAD908: &str = r#"module main
+
+type Rec = { name: string, n: number }
+
+type Shape = Circle(number) | Empty
+
+const SEED: string = "q"
+
+type Seed = typeof SEED
+
+const SD: Seed = SEED
+
+fn g1<T, U: T>(p0: T, p1: fn(U) -> void) -> U {
+  return extern_ts("p0")
+}
+
+fn g2<T: Rec>(p0: fn(T) -> void) -> T {
+  return extern_ts("1")
+}
+
+fn g3<T>(p0: fn(T) -> void) -> T {
+  return extern_ts("1")
+}
+
+fn g4<T: unknown, U: T>(p0: fn(T) -> void, p1: U) -> T {
+  return extern_ts("1")
+}
+
+fn g5<T, U: T>(p0: fn(T) -> void, p1: U) -> U {
+  return p1
+}
+
+fn g6<T, U: T>(p0: T, p1: U) -> U {
+  return p1
+}
+
+"#;
+
+fn site908(ret: &str, call: &str) -> String {
+    format!("{HEAD908}pub fn site() -> {ret} {{\n  return {call}\n}}\n")
+}
+
+fn codes_and_heads(src: &str) -> Vec<(&'static str, String)> {
+    diags(src)
+        .into_iter()
+        .map(|(c, m)| (c, m.split(':').take(2).collect::<Vec<_>>().join(":")))
+        .collect()
+}
+
+/// An omitted lambda parameter gives `U` no candidate (D55), so `U` binds
+/// its bound instantiated with `T`'s `bool`, as `tsc`'s `getInferredType`
+/// does with no candidates, and the return is refused (TS2322).
+#[test]
+fn a_bounded_parameter_nothing_binds_takes_the_instantiated_bound() {
+    let src = site908("number", "g1(true, fn(x) { })");
+    assert_eq!(codes_and_heads(&src), vec![("E0204", "type mismatch: expected `number`, found `bool`".to_string())]);
+}
+
+/// A bound written as a type binds the same way.
+#[test]
+fn a_bound_written_as_a_type_is_the_binding_when_nothing_binds() {
+    let src = site908("string", "g2(fn(x) { })");
+    assert_eq!(codes_and_heads(&src), vec![("E0204", "type mismatch: expected `string`, found `Rec`".to_string())]);
+}
+
+/// With no bound the parameter stays undecided (G816), and nothing is
+/// judged.
+#[test]
+fn an_unbounded_parameter_nothing_binds_stays_undecided() {
+    assert_eq!(diags(&site908("number", "g3(fn(x) { })")), vec![]);
+}
+
+/// `T` binds the result context's `Shape`, which its bound takes; `U`,
+/// left undecided while `T` was open, is resolved again: its widened
+/// `string` falls back to `Shape`, and `"c"` is refused there, as `tsc`
+/// refuses it (TS2345).
+#[test]
+fn a_parameter_bounded_by_a_decided_one_is_resolved_again() {
+    let src = site908("Shape", "g4(fn(x) { }, \"c\")");
+    assert_eq!(
+        codes_and_heads(&src),
+        vec![("E0211", "argument type mismatch: expected `Shape`, found `string`".to_string())]
+    );
+}
+
+/// G909: `T` is open and has no bound, which `tsc` reads as `unknown`, so
+/// `U` binds from its own candidate and the return is refused (TS2322).
+#[test]
+fn a_parameter_bounded_by_an_open_unbounded_one_binds_its_own_candidates() {
+    let src = site908("number", "g5(fn(x) { }, [\"a\", \"c\"])");
+    assert_eq!(
+        codes_and_heads(&src),
+        vec![("E0204", "type mismatch: expected `number`, found `Array<string>`".to_string())]
+    );
+}
+
+/// `T` is open because its argument is a `typeof` type the checker does not
+/// read, so `U` stays undecided (G724), and nothing is judged.
+#[test]
+fn a_parameter_bounded_by_an_opaque_one_stays_undecided() {
+    assert_eq!(diags(&site908("string", "g6(SD, 1)")), vec![]);
+}

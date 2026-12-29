@@ -27033,7 +27033,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.292 (the stored probe): `takes(g([u], ["c"]))` with `fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U` and `takes(x: "c")` passes `check --no-tsc`, and full `check` gives TS2345; seed 254 program 4636 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 4636`).*
 
-- **G908. A bounded parameter nothing binds stays undecided where `tsc` falls
+- **G908. [FIXED] A bounded parameter nothing binds stays undecided where `tsc` falls
   back to the bound.** With `fn g<T, U: T>(p0: T, p1: fn(U) -> void) -> U`,
   `let j = g(true, fn(x) { })` returned as `number` passes `check
   --no-tsc`: the only candidate for `U` is an omitted lambda parameter, which
@@ -27051,7 +27051,28 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.292 (the stored probe): `let j = g(true, fn(x) { })` with `fn g<T, U: T>(p0: T, p1: fn(U) -> void) -> U`, returned as `number`, passes `check --no-tsc`, and full `check` gives TS2322 "Type 'boolean' is not assignable to type 'number'"; seed 254 program 2850 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 2850`).*
 
-- **G909. A parameter bounded by an undecided parameter ignores its own
+  Fixed in 0.1.295, with G909 in one change. A parameter no argument gives
+  a candidate binds its bound, instantiated with the other bindings, as
+  `getInferredType` does with no candidates; a binding the result context
+  gives it comes first where the bound takes it, and an unbounded one stays
+  undecided (G816). After a parameter is decided so, or by the result
+  context, a parameter whose bound names it, which G724 left undecided, binds
+  from its own candidates again, and a widened binding its bound refuses
+  binds the bound (G721): seed 236 program 1233, `await g(fn(x) { }, "c")`
+  with `fn g<T: unknown, U: T>(p0: fn(T) -> void, p1: U) -> T` returned as a
+  `Shape`, is E0211 at `"c"` against `Shape`, where `tsc` gives TS2345. In
+  the binding sweep over seed 236's 5000 programs, 29 move from undecided
+  to equal to `tsc`'s type and 2 stay equal with the union printed in
+  another order, none into a differing class. At seed 236, 10 programs move
+  from a missed refusal to agreement (1233 at `tsc`'s site, and 2338 with
+  G739) and 3837 from the allowlist to agreement; at seed 254 the seven
+  programs above, 1114, 2880 and G909's 4214 move to agreement. The corpus
+  changes only in the two probes, and the 32 apps and `app-v1.1` give the
+  same output and exit codes with their examples on. D92 and the inference
+  guide say so, unit tests go with it, and the probe is deleted. Breaking
+  under `check --no-tsc`: refusals `tsc` makes.
+
+- **G909. [FIXED] A parameter bounded by an undecided parameter ignores its own
   candidate.** With `fn g<T, U: T>(p0: fn(T) -> void, p1: U) -> U`, `let j =
   g(fn(x) { }, ["a", "c"])` returned as `number` passes `check --no-tsc`:
   `T` is undecided, and `U` is left undecided with it. `tsc` binds `T =
@@ -27062,6 +27083,14 @@ and is the owner's to confirm.
   decided. Seed 254 program 4214 (record 404).
 
   *Reproduced against 0.1.292 (the stored probe): `let j = g(fn(x) { }, ["a", "c"])` with `fn g<T, U: T>(p0: fn(T) -> void, p1: U) -> U`, returned as `number`, passes `check --no-tsc`, and full `check` gives TS2322 "Type 'string[]' is not assignable to type 'number'"; seed 254 program 4214 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 4214`).*
+
+  Fixed in 0.1.295, with G908. A parameter whose bound names a parameter
+  that is open and has no bound binds from its own candidates, since `tsc`
+  reads that one as `unknown`; so does one whose bound names a parameter
+  decided afterwards by the result context or its bound. A parameter whose
+  bound names one left open by a value the checker does not read (a
+  `typeof` or `extern_ts` body, G901) stays undecided, as G724 says. Seed
+  254 program 4214 moves to agreement. The probe is deleted.
 
 - **G910. An object literal at an unannotated `let` prints a written `int`
   field as `number`.** With `type Rec = { name: string, n: int }` and `r:

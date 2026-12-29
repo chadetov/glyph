@@ -464,6 +464,37 @@ Glyph: exit 0. `tsc`: accepts. Before 0.1.246 the element was `empty`'s own
 `V`, and the interpolation was a false E0237. A written type argument binds
 the parameter as before, so `empty<Row>()` is an `Array<Row>`.
 
+A parameter nothing binds that has a bound binds the bound, instantiated
+with the other bindings, as `tsc`'s `getInferredType` does with no
+candidates (G908, 0.1.295). A binding the call's result context gives it
+comes first where the bound takes it. An omitted lambda parameter gives no
+candidate (D55), so `U` below binds `bool`:
+
+```glyph expect-error E0204
+module main
+
+fn pick<T, U: T>(p0: T, p1: fn(U) -> void) -> U {
+  return extern_ts("p0")
+}
+
+pub fn site() -> number {
+  return pick(true, fn(x) { })
+}
+```
+
+Glyph: E0204 "expected `number`, found `bool`". `tsc`: TS2322. Before
+0.1.295 Glyph passed it.
+
+Once a parameter is decided this way, or by the result context, a
+parameter whose bound names it binds from its own candidates again, and
+its bound is judged: with `fn g<T: unknown, U: T>(p0: fn(T) -> void, p1: U)
+-> T`, `g(fn(x) { }, "c")` returned as a `Shape` binds `T = Shape`, and
+`"c"` is E0211 against `Shape`, as `tsc` gives TS2345. A parameter bounded
+by one that is open and has no bound binds from its own candidates too,
+since `tsc` reads the open one as `unknown` (G909). One bounded by a
+parameter left open by a value the checker does not read, such as a
+`typeof` type, stays undecided (G724).
+
 ## 2. The literal join
 
 A string-literal candidate joins a string-literal binding made earlier, as

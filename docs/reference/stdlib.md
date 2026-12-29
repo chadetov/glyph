@@ -2040,10 +2040,13 @@ type Fetch = fetch.Fetch
 type Handler  = fn(Request) -> Result<Response, string>         // may be async
 ```
 
-`body` is the parsed body; `raw` is the unparsed bytes exactly as received (read
-it with `http.raw(req)`, below), which is what a signature check (HMAC over the
-payload) must run over, since re-serializing a parsed body changes whitespace and
-key order.
+`body` is the parsed body; `raw` is the unparsed text it came from (read it with
+`http.raw(req)`, below), which is what a signature check (HMAC over the payload)
+must run over, since re-serializing a parsed body changes whitespace and key
+order. The text is the body decoded as UTF-8, so for a UTF-8 body, which JSON
+always is, encoding it again gives exactly the bytes the client sent. In a body
+that is not UTF-8 every invalid byte sequence becomes U+FFFD, and a signature
+computed over `raw` does not match.
 
 `Response.headers` is a required field on both halves of the module: a
 constructor always fills it in, so a program never has to check whether the
@@ -2112,7 +2115,7 @@ and cannot take the server down either (a character above U+00FF makes Node thro
 from inside the response writer, where there is no `Result` to catch it in).
 
 `form` reads `req.raw`, so it does not change what `req.body` holds: a handler
-that wants the raw bytes or a JSON body still gets exactly those. It decodes `+`
+that wants the raw text or a JSON body still gets exactly those. It decodes `+`
 as a space and percent-escapes as their bytes, and a key repeated in the body
 keeps the last value.
 

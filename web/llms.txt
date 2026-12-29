@@ -2025,9 +2025,10 @@ http.raw(req) -> string                               // unparsed request body, 
 `http.Response` is a `fetch.Response`, so a value passes between the two
 modules with no conversion.
 
-`req.body` is the parsed body; `http.raw(req)` is the unparsed bytes as received,
+`req.body` is the parsed body; `http.raw(req)` is the unparsed text it came from,
 what an HMAC signature must be verified over (re-serializing the parsed body
-changes whitespace and key order, so a recomputed signature would not match).
+changes whitespace and key order, so a recomputed signature would not match). It
+is decoded as UTF-8, so a body in another encoding does not match either.
 `http.form(req)` parses that raw body as `x-www-form-urlencoded` (`+` is a space,
 percent escapes decode, a repeated key keeps the last value) without touching
 `req.body`.

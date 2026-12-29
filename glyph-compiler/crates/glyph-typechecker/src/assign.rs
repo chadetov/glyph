@@ -16961,12 +16961,26 @@ impl Assigner<'_> {
     /// gives the field `Mode`, not `string`, and its `"a"` stays a literal,
     /// as it does without the outer call. A bound that names a parameter
     /// the context leaves open is not read, and the binding stands.
+    ///
+    /// G907: a bound that is another parameter the context leaves open
+    /// takes the binding's place, as `tsc`'s return mapper falls back to
+    /// that parameter when the binding is not assignable to it. A literal
+    /// under it is then kept only when that parameter's own bound admits a
+    /// primitive: with `fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U`,
+    /// `takes(g([u], ["c"]))` widens the `"c"`, as `tsc` widens it.
     fn literal_context_of_slot(&self, slot: &Ty, keys: &[ParamKey], from_result: &Subst) -> Option<Ty> {
         let ctx: Subst = keys
             .iter()
             .filter_map(|k| {
                 let t = from_result.get(k)?;
-                let t = self.result_binding_refused(k, from_result).unwrap_or_else(|| t.clone());
+                let open_bound = self
+                    .instantiated_bound(k, from_result)
+                    .map(|(_, applied)| applied)
+                    .filter(|applied| matches!(applied, Ty::Param { .. }) && applied != t);
+                let t = match open_bound {
+                    Some(param) => param,
+                    None => self.result_binding_refused(k, from_result).unwrap_or_else(|| t.clone()),
+                };
                 Some((k.clone(), t))
             })
             .collect();

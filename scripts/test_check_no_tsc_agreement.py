@@ -17,13 +17,29 @@ import check_no_tsc_agreement as c  # noqa: E402
 
 CLASS_B = c.load_class_b()
 SCRATCH = ["/tmp/agree-x/u"]
-LEDGER = {
-    "G901": ("DECIDED", "- **G901. [DECIDED] An argument of opaque type ..."),
-    "G950": ("", "- **G950. A tsc-only refusal, still open."),
-    "G951": ("FIXED", "- **G951. [FIXED] Closed."),
-    "G952": ("HALF", "- **G952. [HALF FIXED] Ruled out of scope for 1.0."),
-    "G953": ("DECIDED", "- **G953. [DECIDED] Kept as tsc's."),
-}
+LEDGER_TEXT = """# Gaps
+
+- **G901. [DECIDED] An argument of opaque type is not compared with its slot.**
+- **G950. A tsc-only refusal, still open.**
+  Ruled out of scope in a sentence, which counts for nothing.
+- **G951. [FIXED] Closed.**
+- **G952. [HALF FIXED] Half of it closed.**
+- **G953. [DECIDED] Kept as tsc's.**
+- **G954. `[FIXED]` A marker in backticks does not parse.**
+- **G955. [IMPROVED] Not one of the markers.**
+- **G956. [DECIDED - NOT PLANNED] A note after the marker word.**
+- **G957. [HALF] Not a whole marker.**
+"""
+
+
+def ledger_of(text):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / "gaps.md"
+        path.write_text(text)
+        return c.load_ledger(path)
+
+
+LEDGER = ledger_of(LEDGER_TEXT)
 
 
 def diag(code, line, message, col=1, file="main.glyph", stage=None, severity="error", note=None):
@@ -212,9 +228,13 @@ def case_tsc_fence():
     v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322")
     assert not v.agrees and v.problems[-1] == "the `expect-error TS2322` marker names no gap", v.problems
     v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G953")
-    assert v.agrees and "shows G953, decided or out of scope" in v.allowed[0], v.allowed
+    assert v.agrees and v.allowed[0].endswith("shows G953, decided"), v.allowed
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="D49")
+    assert v.agrees  # a D-rule is a decision
     v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G952")
-    assert v.agrees  # open marker, but the entry rules it out of scope
+    assert v.duplicate_of == "G952"  # [HALF FIXED] is open
+    v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G954")
+    assert not v.agrees and "no readable status marker" in v.problems[-1], v.problems
     v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G950")
     assert not v.agrees and v.duplicate_of == "G950", v
     v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, tsc_fence="TS2322", gap="G951")
@@ -228,10 +248,63 @@ def case_tsc_fence():
 def case_probe_of_an_open_gap_is_a_duplicate():
     ts = diag("TS2345", 10, "Argument of type 'Other' is not assignable to parameter of type 'string'.")
     v = judge(report(ts, tsc="failed"), report(), OPAQUE_SRC, kind="probe", gap="G950", declares={"G950"})
-    assert not v.agrees and v.duplicate_of == "G950"
+    assert not v.agrees and v.duplicate_of == "G950" and not v.negative
     assert c.render([v], {"probe": 1}, [], "glyph 0").startswith("DUPLICATE p (duplicates G950, open): missed refusal")
-    neg = judge(report(), report(), OPAQUE_SRC, kind="probe", gap="G950", expected="E0204")
-    assert neg.negative and neg.duplicate_of == "G950"
+    # A false refusal on an open gap is the same duplicate.
+    g = diag("E0204", 9, "type mismatch: expected `Other`, found `int`")
+    v = judge(report(g), report(g), OPAQUE_SRC, kind="probe", gap="G950")
+    assert v.duplicate_of == "G950" and v.problems[0].startswith("Glyph refusal [N] E0204"), v.problems
+    # Agreeing today does not make an open gap's probe pass.
+    v = judge(report(), report(), OPAQUE_SRC, kind="probe", gap="G952")
+    assert not v.agrees and v.duplicate_of == "G952" and v.problems == ["agrees today"], v.problems
+
+
+def case_probe_of_a_fixed_gap_is_housekeeping():
+    v = judge(report(), report(), OPAQUE_SRC, kind="probe", gap="G951")
+    assert not v.agrees and v.duplicate_of is None
+    assert v.problems[0].startswith("housekeeping: a probe of G951, which the ledger marks fixed"), v.problems
+    line = c.render([v], {"probe": 1}, [], "glyph 0").splitlines()[0]
+    assert line.startswith("DISAGREE p: housekeeping"), line
+
+
+def case_missing_marker_is_a_finding():
+    assert LEDGER["G901"] == "decided" and LEDGER["G950"] == "open" and LEDGER["G952"] == "open"
+    assert LEDGER["G951"] == "fixed" and LEDGER["G954"].startswith("unreadable")
+    assert LEDGER["G955"] == "unreadable: [IMPROVED]"
+    assert LEDGER["G956"] == "decided" and LEDGER["G957"] == "unreadable: [HALF]", LEDGER
+    v = judge(report(), report(), OPAQUE_SRC, kind="probe", gap="G955")
+    assert not v.agrees and "G955's ledger entry has no readable status marker ([IMPROVED]); add one" in v.problems[0], v.problems
+    v = judge(report(), report(), OPAQUE_SRC, kind="probe", gap="G9999")
+    assert "does not define" in v.problems[0]
+
+
+def case_nondeterministic_program():
+    clean = report()
+    flipped = report(diag("E0218", 5, "non-exhaustive match on `Mode`"))
+    calls = []
+
+    def runner(binary, cwd, target, no_tsc):
+        calls.append(no_tsc)
+        n = sum(1 for x in calls if x == no_tsc)
+        out = flipped if (no_tsc and n == 2) else clean
+        return c.Raw(0, out, "")
+
+    def stage(scratch):
+        d = scratch / "u"
+        d.mkdir()
+        (d / "main.glyph").write_text(MATCH_SRC)
+        return d, "."
+    p = c.Program("flip", "corpus", stage)
+    v = c.evaluate_program("glyph", p, CLASS_B, LEDGER, runner)
+    assert calls == [False, True, False, True], calls
+    assert v.nondeterministic and not v.agrees and v.problems[0].startswith("[N] two runs differ"), v.problems
+    out = c.render([v], {"corpus": 1}, [], "glyph 0")
+    assert out.splitlines()[0].startswith("NONDETERMINISTIC flip: [N] two runs differ")
+    assert "nondeterministic programs: 1" in out and out.rstrip().endswith("condition 3: FAIL")
+    # The same runner with no flip judges the program.
+    calls.clear()
+    steady = c.evaluate_program("glyph", p, CLASS_B, LEDGER, lambda b, cw, t, nt: c.Raw(0, clean, ""))
+    assert steady.agrees and not steady.nondeterministic
 
 
 def case_unreadable():
@@ -284,9 +357,9 @@ def case_probe_population():
         excluded = []
         progs = c.probe_programs(excluded, root)
         got = {(p.id, p.expected, p.gap) for p in progs}
-        assert got == {("probe G950", None, "G950"), ("probe G960/bad", "E0300", "G960")}, got
+        assert got == {("probe G950", None, "G950"), ("probe G960/bad", None, "G960"),
+                       ("probe G961", None, "G961")}, got
         assert sorted(excluded) == [
-            ("probe G961", "expects a refusal and names no code"),
             ("tests/gap-probes/G962", "installs npm packages, which this run does not"),
             ("tests/gap-probes/G963", "no `check` command"),
         ], excluded

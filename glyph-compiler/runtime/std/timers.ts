@@ -18,12 +18,64 @@
 /** An opaque handle to scheduled work. Give it to `cancel` to stop it. */
 export type Timer = { readonly __timer: unique symbol };
 
+/// The largest delay `setTimeout` holds without clamping: 2^31-1 milliseconds,
+/// a little under 25 days. A longer one fires after 1ms instead.
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+/// The handle of a wait longer than that. The host timer behind it changes as
+/// the wait goes on, so `cancel` and `unref` are asked of the wait itself. `==`
+/// compares by structure and skips functions, so `id` is what keeps two of these
+/// apart.
+type LongTimer = {
+  readonly id: symbol;
+  readonly cancel_wait: () => void;
+  readonly unref: () => void;
+};
+
+// NaN and the infinities are no length of time to wait out, so they stay with
+// the host, which treats them as 1ms.
+function is_long(delay_ms: number): boolean {
+  return delay_ms > MAX_TIMEOUT_MS && Number.isFinite(delay_ms);
+}
+
+// Wait out a delay the host cannot hold as a chain of ones it can. A repeating
+// wait starts its next round before the handler runs, as `setInterval` does, so
+// a slow handler does not push the later runs back and one that cancels its own
+// timer stops it.
+function long_timer(delay_ms: number, handler: () => void, repeat: boolean): Timer {
+  let current: ReturnType<typeof setTimeout>;
+  let holds_process = true;
+  const wait = (left_ms: number): void => {
+    const part = Math.min(left_ms, MAX_TIMEOUT_MS);
+    current = setTimeout(() => {
+      if (left_ms > part) {
+        wait(left_ms - part);
+        return;
+      }
+      if (repeat) wait(delay_ms);
+      handler();
+    }, part);
+    if (!holds_process) unref(current as unknown as Timer);
+  };
+  wait(delay_ms);
+  const timer: LongTimer = {
+    id: Symbol("timer"),
+    cancel_wait: () => clearTimeout(current),
+    unref: () => {
+      holds_process = false;
+      unref(current as unknown as Timer);
+    },
+  };
+  return timer as unknown as Timer;
+}
+
 /**
  * Run `handler` once, after `delay_ms`.
  *
  * The process stays alive until it fires (or the timer is cancelled).
  */
 export function after(delay_ms: number, handler: () => void): Timer {
+  if (is_long(delay_ms)) return long_timer(delay_ms, handler, false);
   return setTimeout(handler, delay_ms) as unknown as Timer;
 }
 
@@ -35,6 +87,7 @@ export function after(delay_ms: number, handler: () => void): Timer {
  * these does not end on its own.
  */
 export function every(interval_ms: number, handler: () => void): Timer {
+  if (is_long(interval_ms)) return long_timer(interval_ms, handler, true);
   return setInterval(handler, interval_ms) as unknown as Timer;
 }
 
@@ -46,6 +99,11 @@ export function every(interval_ms: number, handler: () => void): Timer {
  * matters when a connection can be torn down by several routes.
  */
 export function cancel(timer: Timer): void {
+  const long = timer as unknown as Partial<LongTimer>;
+  if (typeof long.cancel_wait === "function") {
+    long.cancel_wait();
+    return;
+  }
   // One call covers both: Node's clearTimeout and clearInterval accept either
   // handle, and neither complains about one that is already gone.
   clearTimeout(timer as unknown as ReturnType<typeof setTimeout>);
@@ -74,5 +132,7 @@ export function unref(timer: Timer): Timer {
  * program that already imports `timers` does not need both.
  */
 export function sleep(delay_ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, delay_ms));
+  return new Promise((resolve) => {
+    after(delay_ms, resolve);
+  });
 }

@@ -15504,6 +15504,92 @@ pub async fn main() -> void {{
         stdout.contains("main is returning now"),
         "the program reached its end: {stdout}"
     );
+
+    // The other side of the same limit: `std/timers` and `std/time` have no
+    // `Err` to give, so a wait past it is waited out in parts instead of
+    // refused. The first half is on the real clock, where the clamp fired at
+    // once. The second records every wait asked of the host and answers it
+    // after a millisecond, so the parts of a wait can be added up.
+    write_file(
+        &src,
+        "long.glyph",
+        r#"module long
+
+import std/io
+import std/store
+import std/time
+import std/timers
+
+const MONTH: int = 2592000000
+
+fn waits() -> string {
+  let seen: string = extern_ts("(globalThis as any).waits.splice(0).join('+')")
+  return seen
+}
+
+pub async fn main() -> void {
+  let fired = store.create<int>(0)
+  let count = fn() { mut fired.update(fn(n: int) { n + 1 }) }
+  let once = timers.after(MONTH, count)
+  let again = timers.every(MONTH, count)
+  // Pending until the program ends, which it must not hold up.
+  let _tick = timers.unref(timers.every(MONTH, count))
+  await timers.sleep(50)
+  timers.cancel(once)
+  timers.cancel(again)
+  timers.cancel(again)
+  io.println("early=${number.to_string(fired.get())}")
+  io.println("same=${once == once} other=${once == again}")
+
+  let _ = extern_ts("(() => { const g = globalThis as any; const real = g.setTimeout; g.waits = []; g.setTimeout = (f: () => void, ms: number) => { g.waits.push(ms); return real(f, 1) } })()")
+  await timers.sleep(5000000000)
+  io.println("sleep=${waits()}")
+  await time.sleep(time.Duration.ms(MONTH))
+  io.println("time.sleep=${waits()}")
+  await timers.sleep(2147483647)
+  io.println("limit=${waits()}")
+
+  mut fired.set(0)
+  let ticking = store.create<Array<timers.Timer>>([])
+  mut ticking.set([
+    timers.every(MONTH, fn() {
+      count()
+      match fired.get() == 2 {
+        true => { for t in ticking.get() { timers.cancel(t) } },
+        false => {},
+      }
+    }),
+  ])
+  let late = time.debounce(time.Duration.ms(MONTH), fn(text: string) { io.println("debounced=${text}") })
+  late("first")
+  late("second")
+  for _n in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] {
+    await timers.sleep(5)
+  }
+  io.println("ticks=${number.to_string(fired.get())}")
+}
+"#,
+    );
+    let entry = src.join("long.glyph");
+    let (code, stdout, stderr) = spawn_glyph_bounded(
+        &[std::ffi::OsStr::new("run"), entry.as_os_str()],
+        std::time::Duration::from_secs(60),
+    )
+    .expect("the program exits: cancelled and unreferenced timers hold nothing open");
+    assert_eq!(code, 0, "the program should run: {stdout}\n{stderr}");
+    assert_eq!(
+        stdout.lines().filter(|l| !l.starts_with("glyph ")).collect::<Vec<_>>(),
+        vec![
+            "early=0",
+            "same=true other=false",
+            "sleep=2147483647+2147483647+705032706",
+            "time.sleep=2147483647+444516353",
+            "limit=2147483647",
+            "debounced=second",
+            "ticks=2",
+        ],
+        "a wait past 2147483647ms is waited out in full: {stderr}"
+    );
 }
 
 /// `std/websocket` end to end: a Glyph server and Node's own WHATWG client

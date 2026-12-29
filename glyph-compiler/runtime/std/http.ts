@@ -32,10 +32,11 @@ export type Request = {
   method: string;
   headers: Record<string, string>;
   body: unknown;
-  // The unparsed request body exactly as received. `body` is `parse_body(raw)`;
-  // `raw` is the bytes themselves, needed when a signature (HMAC) must be
-  // verified over the exact payload the client sent. Empty string when there is
-  // no body.
+  // The unparsed request body, decoded as UTF-8. `body` is `parse_body(raw)`;
+  // `raw` is what a signature (HMAC) over a text payload is verified against:
+  // encoding it again gives the bytes the client sent. A body that is not UTF-8
+  // does not survive the decoding, because each invalid byte sequence becomes
+  // U+FFFD. Empty string when there is no body.
   raw: string;
 };
 
@@ -194,10 +195,11 @@ export function path(req: Request): string {
   return q < 0 ? req.url : req.url.slice(0, q);
 }
 
-/// The unparsed request body exactly as received (empty string when there is no
-/// body). `req.body` is the parsed value; `raw` is the bytes themselves, which
+/// The unparsed request body as text (empty string when there is no body).
+/// `req.body` is the parsed value; `raw` is the text it was parsed from, which
 /// is what a signature check (HMAC over the payload) must run over, since
-/// re-serializing a parsed body changes whitespace and key order.
+/// re-serializing a parsed body changes whitespace and key order. The text is
+/// decoded as UTF-8, so for a body in another encoding it is not what was sent.
 export function raw(req: Request): string {
   return req.raw;
 }
@@ -206,7 +208,7 @@ export function raw(req: Request): string {
 /// (`a=1&b=hello+world` -> `{ a: "1", b: "hello world" }`). Decodes `+` as a
 /// space and percent-escapes as their bytes. A key repeated in the body keeps
 /// the last value. Reads `req.raw`, so it is independent of `req.body`: a
-/// program that wants the raw bytes or a JSON body still gets them unchanged.
+/// program that wants the raw text or a JSON body still gets them unchanged.
 export function form(req: Request): Record<string, string> {
   const out: Record<string, string> = {};
   // `forEach` for the reason `query` gives.

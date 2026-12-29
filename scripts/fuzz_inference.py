@@ -2301,6 +2301,18 @@ def _has_callback(p: Program) -> bool:
     return any(q.shape == "cb" for q in p.params)
 
 
+OPAQUE_VALUES = {"any_arr", "typeof"}
+
+
+def _arg_gap(p: Program) -> str:
+    """The gap a missed refusal at an argument belongs to. An argument of
+    opaque type (`LooseArr`, an `extern_ts` body other than `any`, D29; a
+    `Seed`, a `typeof` type, D32), passed as a value, a field or a callback's
+    parameter, is G901: Glyph does not compare it with its slot, by
+    decision. Every other one is G728's."""
+    return "G901" if any(a.value in OPAQUE_VALUES for a in p.args) else "G728"
+
+
 def _object_union(t: str | None) -> bool:
     """`tsc` built a union of unrelated candidates (an array or an object
     among its members), not a join of literals."""
@@ -2590,7 +2602,7 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
             gaps.append("G735")
         # M1
         if _mr_call(p, v):
-            return gaps + ["G728"], "M1: missed refusal at the call"
+            return gaps + [_arg_gap(p)], "M1: missed refusal at the call"
         # M2
         if gaps:
             return gaps, "M2: the arms typed the call"
@@ -2620,7 +2632,7 @@ def proposed_gaps(o: "Outcome") -> tuple[list[str] | None, str]:
                 role = role_of(p, d.line, False)
                 g = None
                 if d.code in ARG_CODES:
-                    g = "G728"
+                    g = _arg_gap(p)
                 elif p.site == "match" and d.code == "TS18046":
                     g = "G732" if hover == "unknown" else None
                 elif p.site == "match" and d.code in ("TS2678", "TS2339", "TS2551"):

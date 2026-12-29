@@ -338,31 +338,90 @@ def case_render_deterministic():
     assert c.render([ok], {"app": 1}, [], "glyph 0").rstrip().endswith("condition 3: PASS")
 
 
+N_PASS = {"args": ["check", "--no-tsc", "--no-test", "."], "expect": {"exit": 0, "contains": ["no diagnostics"]}}
+F_TS = {"args": ["check", "--no-test", "."], "expect": {"exit": 1, "contains": ["[TS2345]"]}}
+N_E0204 = {"args": ["check", "--no-tsc", "."], "expect": {"exit": 1, "contains": ["[E0204] Error: typecheck"]}}
+QUERY = {"args": ["query", "hover", "--path", "main.glyph"], "expect": {"exit": 0, "contains": ["x"]}}
+
+
+def case_classify_missed_refusal_counts():
+    k = c.classify_probe({"gap": "G950", "commands": [N_PASS, F_TS]})
+    assert k.kind == "missed-refusal" and k.pairs == [(".", ".")], k
+
+
+def case_classify_false_refusal_needs_tsc_accepts():
+    probe = {"gap": "G950", "commands": [N_E0204]}
+    k = c.classify_probe(probe, "- **G950. Refused.** `tsc` binds the same type and accepts.")
+    assert k.kind == "false-refusal", k
+    k = c.classify_probe({**probe, "stamp": "Reproduced: `tsc --strict` accepts it."})
+    assert k.kind == "false-refusal", k
+    k = c.classify_probe(probe, "- **G950. Refused.** tsc refuses it too, and Glyph accepts the other form.")
+    assert k.kind == "ambiguous" and "says tsc accepts" in k.why, k
+
+
+def case_classify_query_probe_excluded():
+    k = c.classify_probe({"gap": "G950", "commands": [QUERY]})
+    assert k.kind == "other" and k.why == "runs query and no `check`", k
+    emit = {"args": ["check", "--no-tsc", "."], "expect": {"exit": 1, "matches": ["^\\[E0300\\] Error"]}}
+    assert c.classify_probe({"gap": "G950", "commands": [emit]}).kind == "other"
+
+
+def case_classify_ambiguous_and_kind_field():
+    mixed = {"gap": "G950", "commands": [N_PASS, F_TS, QUERY]}
+    k = c.classify_probe(mixed)
+    assert k.kind == "ambiguous" and k.why == "mixes `check` with query", k
+    k = c.classify_probe({**mixed, "kind": "missed-refusal"})
+    assert k.kind == "missed-refusal" and k.why == "declared by probe.json" and k.pairs == [(".", ".")], k
+    assert c.classify_probe({**mixed, "kind": "other"}).kind == "other"
+    k = c.classify_probe({**mixed, "kind": "maybe"})
+    assert k.kind == "ambiguous" and "not one of" in k.why, k
+    only_n = c.classify_probe({"gap": "G950", "commands": [N_PASS]})
+    assert only_n.kind == "ambiguous" and "no full `check` step" in only_n.why, only_n
+
+
 def case_probe_population():
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         probes = {
-            "G950": {"gap": "G950", "commands": [
-                {"args": ["check", "--no-tsc", "--no-test", "."], "expect": {"exit": 0, "contains": ["no diagnostics"]}},
-                {"args": ["check", "--no-test", "."], "expect": {"exit": 1, "contains": ["[TS2345]"]}}]},
+            "G950": {"gap": "G950", "commands": [N_PASS, F_TS]},
             "G960": {"gap": "G960", "commands": [
                 {"args": ["check", "--no-tsc", "."], "cwd": "bad", "expect": {"exit": 1, "matches": ["^\\[E0300\\] Error"]}}]},
-            "G961": {"gap": "G961", "commands": [{"args": ["check", "."], "expect": {"exit": 1, "contains": ["1 error"]}}]},
-            "G962": {"gap": "G962", "npm": {".": {"react": "18.3.1"}}, "commands": []},
-            "G963": {"gap": "G963", "commands": [{"args": ["query", "hover"], "expect": {"exit": 0, "contains": ["x"]}}]},
+            "G961": {"gap": "G961", "commands": [N_PASS, F_TS, QUERY], "kind": "missed-refusal"},
+            "G962": {"gap": "G962", "npm": {".": {"react": "18.3.1"}}, "commands": [N_PASS, F_TS]},
+            "G963": {"gap": "G963", "commands": [QUERY]},
         }
         for name, data in probes.items():
             (root / name).mkdir()
             (root / name / "probe.json").write_text(json.dumps(data))
-        excluded = []
-        progs = c.probe_programs(excluded, root)
-        got = {(p.id, p.expected, p.gap) for p in progs}
-        assert got == {("probe G950", None, "G950"), ("probe G960/bad", None, "G960"),
-                       ("probe G961", None, "G961")}, got
+        excluded, ambiguous = [], []
+        progs = c.probe_programs(excluded, ambiguous, root, entries={})
+        got = {(p.id, p.expected, p.gap, p.probe_kind) for p in progs}
+        assert got == {("probe G950", None, "G950", "missed-refusal"),
+                       ("probe G961", None, "G961", "missed-refusal")}, got
         assert sorted(excluded) == [
-            ("tests/gap-probes/G962", "installs npm packages, which this run does not"),
-            ("tests/gap-probes/G963", "no `check` command"),
+            ("tests/gap-probes/G960", "not condition 3's subject: an emit check (E03xx)"),
+            ("tests/gap-probes/G962", "a missed-refusal probe that installs npm packages, which this run does not"),
+            ("tests/gap-probes/G963", "not condition 3's subject: runs query and no `check`"),
         ], excluded
+        assert ambiguous == []
+        # An ambiguous probe with no `kind` stops the run before anything runs.
+        (root / "G964").mkdir()
+        (root / "G964" / "probe.json").write_text(json.dumps({"gap": "G964", "commands": [N_PASS, QUERY]}))
+        ambiguous = []
+        c.probe_programs([], ambiguous, root, entries={})
+        assert ambiguous == [("tests/gap-probes/G964", "mixes `check` with query")], ambiguous
+        saved = c.PROBES, c.corpus_programs, c.doc_programs
+        try:
+            c.PROBES = root
+            c.corpus_programs = lambda excluded: []
+            c.doc_programs = lambda require_fixtures=True: []
+            try:
+                c.population(None)
+                raise AssertionError("population ran with an ambiguous probe")
+            except c.RunError as e:
+                assert "tests/gap-probes/G964: mixes `check` with query" in str(e), e
+        finally:
+            c.PROBES, c.corpus_programs, c.doc_programs = saved
 
 
 def case_class_b_list():

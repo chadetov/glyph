@@ -5705,6 +5705,26 @@ impl Assigner<'_> {
                             let _ = self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
                             subst
                         });
+                    // G908: the parameters no argument gives a candidate. A
+                    // lambda with an omitted parameter gives none through
+                    // that parameter (D55), where `tsc` fixes the parameter
+                    // it types, so only its other candidates count.
+                    let nothing_binds: Vec<ParamKey> = keys
+                        .iter()
+                        .filter(|k| {
+                            owns.iter().all(|(_, _, a, own)| match omits_param_type(a) {
+                                true => {
+                                    own.co.get(*k).is_none_or(Vec::is_empty)
+                                        && own.contra.get(*k).is_none_or(Vec::is_empty)
+                                        && !own.co_undecided.contains(*k)
+                                }
+                                false => !gives_candidate(own, k) && !own.weak_undecided.contains(*k),
+                            }) && generic_values
+                                .iter()
+                                .all(|&i| !any_param(&params[i].ty, &|name, owner| owner == &k.0 && name == &k.1))
+                        })
+                        .cloned()
+                        .collect();
                     for (i, slot, a, mut own) in owns {
                         widened.extend(self.widen_fresh_candidates(&mut own, &widening, &all_top, slot, a));
                         for (k, t) in own.resolve(&reads).0 {
@@ -5718,6 +5738,7 @@ impl Assigner<'_> {
                     let reads = self.binder_reads();
                     let (resolved, mut undecided) = cands.resolve(&reads);
                     drop(reads);
+                    let generic_bound: HashSet<ParamKey> = instantiated_undecided.iter().cloned().collect();
                     for k in instantiated_undecided {
                         if !undecided.contains(&k) {
                             undecided.push(k);
@@ -5824,6 +5845,92 @@ impl Assigner<'_> {
                                 }
                             }
                             subst.insert(stdlib_param_key(&keys, &key, &field, "K"), k);
+                        }
+                    }
+                    // G908: a parameter nothing binds that has a bound binds
+                    // the bound, instantiated with the other bindings, as
+                    // `getInferredType` does with no candidates: `g(true,
+                    // fn(x) { })` with `fn g<T, U: T>(p0: T, p1: fn(U) ->
+                    // void) -> U` binds `U = bool`. A binding the result
+                    // context gives it comes first where the bound takes
+                    // it, as `tsc`'s return-type inference does. One with no
+                    // bound stays undecided (G816), as `tsc` infers
+                    // `unknown`, and so does a bound that rests on a
+                    // parameter still open.
+                    //
+                    // Once a parameter is decided so, a parameter whose
+                    // bound names it, which G724 left undecided while that
+                    // bound was open, binds from its own candidates again,
+                    // and its widened binding meets the bound as at the call
+                    // (G721): with `fn g<T: unknown, U: T>(p0: fn(T) ->
+                    // void, p1: U) -> T`, `await g(fn(x) { }, "c")` returned
+                    // as a `Shape` binds `T = Shape`, then `U`'s `string`
+                    // falls back to `Shape`, and `"c"` is refused there as
+                    // `tsc` refuses it (TS2345).
+                    //
+                    // G909: a parameter whose bound names one nothing binds
+                    // and nothing bounds binds from its own candidates as
+                    // well, since `tsc` reads that one as `unknown`, which
+                    // every candidate fits. A bound naming a parameter left
+                    // open by a value the checker cannot read keeps G724's
+                    // answer, undecided.
+                    if type_args.is_empty() {
+                        let none: Subst = HashMap::new();
+                        let open_free: HashSet<ParamKey> = nothing_binds
+                            .iter()
+                            .filter(|k| self.instantiated_bound(k, &none).is_none())
+                            .cloned()
+                            .collect();
+                        let decided = |subst: &Subst, k: &ParamKey| subst.get(k).is_some_and(|t| !t.is_unknown());
+                        let reads = self.binder_reads();
+                        loop {
+                            let mut moved = false;
+                            for k in &nothing_binds {
+                                if decided(&subst, k) {
+                                    continue;
+                                }
+                                let Some((_, applied)) = self.instantiated_bound(k, &subst) else {
+                                    continue;
+                                };
+                                if ty_has_param(&applied) || applied.is_unknown() {
+                                    continue;
+                                }
+                                let chosen = match from_result.get(k) {
+                                    Some(t)
+                                        if !t.is_unknown()
+                                            && !ty_has_param(t)
+                                            && !self.assign_incompatible(t, &applied) =>
+                                    {
+                                        t.clone()
+                                    }
+                                    _ => applied,
+                                };
+                                subst.insert(k.clone(), chosen);
+                                undecided.retain(|u| u != k);
+                                moved = true;
+                            }
+                            let again: Vec<ParamKey> = undecided
+                                .iter()
+                                .filter(|k| !nothing_binds.contains(*k) && !generic_bound.contains(*k))
+                                .filter(|k| {
+                                    let on = (reads.bound_params)(k);
+                                    !on.is_empty() && on.iter().all(|b| decided(&subst, b) || open_free.contains(b))
+                                })
+                                .cloned()
+                                .collect();
+                            for k in again {
+                                let Some(t) = cands.resolve_again(&k, &reads, &subst) else { continue };
+                                subst.insert(k.clone(), t);
+                                undecided.retain(|u| u != &k);
+                                if widened.contains(&k) {
+                                    let one: HashSet<ParamKey> = HashSet::from([k.clone()]);
+                                    let _ = self.bound_fallback_for_widened(&one, &mut subst, &mut bound_by);
+                                }
+                                moved = true;
+                            }
+                            if !moved {
+                                break;
+                            }
                         }
                     }
                     // A recursive call instantiates the body's own
@@ -22655,6 +22762,25 @@ impl Candidates {
             }
         }
         (out, undecided)
+    }
+
+    /// One parameter's binding from its own candidates, read once the
+    /// parameters its bound names are decided in `out` (G908's
+    /// re-resolution): `resolve`'s choice for it, with G902's fallback for a
+    /// contravariant one its bound refuses. `None` while it is still
+    /// undecided or nothing binds it.
+    fn resolve_again(&self, key: &ParamKey, reads: &BinderReads<'_>, out: &Subst) -> Option<Ty> {
+        match self.resolve_one(key, reads) {
+            Choice::Bound(t) => Some(t),
+            Choice::Contravariant { ty, covariant } => Some(match (reads.bound_fallback)(key, &ty, out) {
+                Some(applied) => match covariant {
+                    Some(c) if (reads.bound_fallback)(key, &c, out).is_none() && !c.is_unknown() => c,
+                    _ => applied,
+                },
+                None => ty,
+            }),
+            Choice::Undecided | Choice::Unbound => None,
+        }
     }
 
     fn resolve_one(&self, key: &ParamKey, reads: &BinderReads<'_>) -> Choice {

@@ -187,8 +187,8 @@ fn parse_gen_command(raw: &str) -> Option<GenCommand> {
     })
 }
 
-/// Collect every `.glyph` file at or under `path`, skipping hidden and `target`
-/// directories (matching the build walker's conventions).
+/// Collect every `.glyph` file at or under `path`, skipping hidden, `target` and
+/// `node_modules` directories (matching the build walker's conventions).
 fn collect_glyph_files(path: &Path, out: &mut Vec<PathBuf>) {
     if path.is_file() {
         if path.extension().is_some_and(|e| e == "glyph") {
@@ -205,7 +205,7 @@ fn collect_glyph_files(path: &Path, out: &mut Vec<PathBuf>) {
             let skip = p
                 .file_name()
                 .and_then(|n| n.to_str())
-                .is_some_and(|n| n == "target" || n.starts_with('.'));
+                .is_some_and(|n| n == "target" || n == "node_modules" || n.starts_with('.'));
             if !skip {
                 collect_glyph_files(&p, out);
             }

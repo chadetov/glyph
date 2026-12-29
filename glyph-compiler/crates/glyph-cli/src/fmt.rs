@@ -1,7 +1,8 @@
 //! `glyph fmt` — format Glyph source in place, or check formatting (`--check`).
 //!
 //! A path may be a single `.glyph` file or a directory (walked recursively,
-//! skipping dot-directories and `target/`, mirroring `glyph build`). Each file
+//! skipping dot-directories, `target/` and `node_modules/`, mirroring `glyph
+//! build`). Each file
 //! is parsed and reprinted in the one canonical layout; a file whose contents
 //! already match is left untouched. A file that fails to parse is reported and
 //! skipped — formatting never writes output derived from unparseable source.
@@ -108,8 +109,8 @@ pub fn format_path(path: &Path, check: bool) -> Result<FmtReport, FmtError> {
     Ok(report)
 }
 
-/// Recursively collect `.glyph` files, skipping dot-directories and `target/`
-/// (the same walk policy as `glyph build`).
+/// Recursively collect `.glyph` files, skipping dot-directories, `target/` and
+/// `node_modules/` (the same walk policy as `glyph build`).
 fn collect_glyph_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), FmtError> {
     for entry in std::fs::read_dir(dir).map_err(|e| FmtError::Io {
         path: dir.to_path_buf(),
@@ -129,7 +130,7 @@ fn collect_glyph_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), FmtErro
         }
         if meta.is_dir() {
             let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-            if name.starts_with('.') || name == "target" {
+            if name.starts_with('.') || name == "target" || name == "node_modules" {
                 continue;
             }
             collect_glyph_files(&path, out)?;

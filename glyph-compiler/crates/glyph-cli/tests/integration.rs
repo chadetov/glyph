@@ -401,6 +401,14 @@ fn regen_refreshes_generated_files_from_the_spec() {
     )
     .unwrap();
 
+    // An installed package's generated file records a command too. It is not
+    // this project's to run.
+    write_file(
+        &root,
+        "node_modules/lib/lib.glyph",
+        &first.replace("api.yaml", "not-here.yaml"),
+    );
+
     let report = glyph_cli::regen::regen(&root).expect("regen");
     assert_eq!(report.ran.len(), 1, "one recorded command re-run");
 
@@ -7352,6 +7360,16 @@ fn fmt_normalizes_a_comment_free_file_in_place() {
     let report2 = glyph_cli::fmt::format_path(&file, false).expect("fmt ok");
     assert_eq!(report2.formatted.len(), 0, "second pass should be a no-op");
     assert_eq!(report2.unchanged.len(), 1);
+
+    // A directory pass leaves installed packages alone, as `glyph build` does.
+    let installed = "module lib\nfn   g(a:number)->number{return a}\n";
+    write_file(&root, "node_modules/lib/lib.glyph", installed);
+    let report3 = glyph_cli::fmt::format_path(&root, false).expect("fmt ok");
+    assert_eq!(report3.formatted.len(), 0, "{:?}", report3.formatted);
+    assert_eq!(
+        std::fs::read_to_string(root.join("node_modules/lib/lib.glyph")).unwrap(),
+        installed
+    );
 }
 
 /// G241: `glyph fmt` must never report a failure on a file it just wrote.

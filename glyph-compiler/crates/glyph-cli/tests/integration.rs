@@ -2550,6 +2550,52 @@ fn work_pending_when_main_returns_still_runs() {
         }
     }
     let _ = std::fs::remove_dir_all(&root);
+
+    // Such a program is stopped by a signal to `glyph`, the process its
+    // supervisor knows. The program holds stdout open for as long as it lives,
+    // so the end of stdout is the end of the program.
+    #[cfg(unix)]
+    if js_toolchain_available() {
+        write_file(
+            &src,
+            "wait.glyph",
+            "module wait\n\nimport std/io\nimport std/time\n\n\
+             async fn main(argv: Array<string>) -> number {\n\
+             \x20 io.println(\"up\")\n\
+             \x20 await time.sleep(time.Duration.ms(60000))\n\
+             \x20 return 0\n}\n",
+        );
+        for signal in ["-TERM", "-INT", "-HUP"] {
+            if signal == "-HUP" && !cfg!(target_os = "linux") {
+                continue;
+            }
+            use std::os::unix::process::CommandExt;
+            let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+                .args(["run", "--no-tsc"])
+                .arg(src.join("wait.glyph"))
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::null())
+                .process_group(0)
+                .spawn()
+                .expect("spawn glyph run");
+            let out = drain_pipe(child.stdout.take().expect("stdout is piped"));
+            let up = out.recv_timeout(std::time::Duration::from_secs(30));
+            let _ = std::process::Command::new("kill")
+                .args([signal, &child.id().to_string()])
+                .status();
+            let ended = loop {
+                match out.recv_timeout(std::time::Duration::from_secs(20)) {
+                    Ok(_) => continue,
+                    Err(e) => break e == std::sync::mpsc::RecvTimeoutError::Disconnected,
+                }
+            };
+            let status = if ended { child.wait().ok() } else { None };
+            kill_the_whole_tree(&mut child);
+            assert_eq!(up.expect("the program starts"), b"up\n");
+            assert!(ended, "{signal} to `glyph run` must stop the program too");
+            assert_ne!(status.and_then(|s| s.code()), Some(0), "{signal}: stopped, not finished");
+        }
+    }
 }
 
 #[test]

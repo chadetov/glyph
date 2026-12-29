@@ -26481,6 +26481,8 @@ and is the owner's to confirm.
   `LooseArr` argument), and 2908 and 3413 (a `Seed` argument or field).
   Each reproduces with `python3 scripts/fuzz_inference.py --seed 236
   --only N`. They came from G728, which 0.1.289 closed.
+  `fuzz_inference.py` proposes G901 for an argument of opaque type
+  (0.1.290).
 
 - **G902. [FIXED] A contravariant candidate outside the bound refuses the argument.**
   With `type Mode = "a" | "b"` and `fn g<T: Mode>(a: fn(T) -> void)`,

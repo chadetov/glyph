@@ -5822,15 +5822,16 @@ impl Assigner<'_> {
                     let mut refused_params: HashSet<Ident> = HashSet::new();
                     let concat_elem = self.array_concat_elem(callee);
                     for (i, (p, a)) in params.iter().zip(args.iter()).enumerate() {
+                        let instantiated = match &reported {
+                            Some((first, at)) if at.contains(&i) => substitute_type_params(&p.ty, first),
+                            _ => substitute_type_params(&p.ty, &subst),
+                        };
                         let expected = match &concat_elem {
                             Some(elem) => match self.concat_arg_expected(a, elem) {
                                 Some(t) => t,
                                 None => continue,
                             },
-                            None => match &reported {
-                                Some((first, at)) if at.contains(&i) => substitute_type_params(&p.ty, first),
-                                _ => substitute_type_params(&p.ty, &subst),
-                            },
+                            None => instantiated.clone(),
                         };
                         let found = self.tm.get(a.span()).clone();
                         let expected = match concat_elem {
@@ -5907,14 +5908,19 @@ impl Assigner<'_> {
                             });
                         }
                         // Against the parameter as declared, before the
-                        // call's inferred bindings are put in: a field typed
-                        // by the callee's own type parameter is exempt (D57),
-                        // whatever the arguments bind it to. A type argument
-                        // the call writes is put in, since the program named
-                        // that type: `label<HasName>({ .. })` judges the
-                        // literal as `let h: HasName = { .. }` does (D72).
+                        // call's inferred bindings are put in (D57), at every
+                        // depth the walk reads. A type argument the call
+                        // writes is put in, since the program named that
+                        // type: `label<HasName>({ .. })` judges the literal
+                        // as `let h: HasName = { .. }` does (D72).
                         let declared = substitute_type_params(&p.ty, &written_subst);
                         self.judge_literal_fields(a, &declared, true);
+                        // G728: and against the slot the call's binding
+                        // instantiates, only where `tsc` keeps the literal
+                        // fresh and checks its keys (TS2353).
+                        if concat_elem.is_none() {
+                            self.judge_bound_literal_keys(a, &instantiated);
+                        }
                     }
                     // A parameter whose binding its bound refused leaves the
                     // part of the result it decides undecided, as a refused
@@ -15201,7 +15207,33 @@ impl Assigner<'_> {
     /// comparison only at those boundaries. `argument` says which code a
     /// refusal carries: E0211 under a call argument, E0204 elsewhere.
     fn judge_literal_fields(&mut self, value: &Expr, expected: &Ty, argument: bool) {
+        self.judge_literal_keys(value, expected, argument, false);
+    }
+
+    /// G728, record 395: a call argument's keys against the slot with the
+    /// call's final binding put in. `tsc` checks a fresh object literal for
+    /// excess keys against the instantiated parameter (TS2353) where the
+    /// literal stays fresh: the argument itself, an element of an array
+    /// literal, and a field of an object literal. A binding the literal gave
+    /// itself declares all its keys, so only a binding another argument
+    /// decided can refuse one: `g(r, { name: "a", n: 1, extra: 2, })` with
+    /// `fn g<T>(a: T, b: T) -> T` and `r: Rec` binds `Rec`, and `extra` is
+    /// E0210 at the key, as it is for a parameter declared `Rec`. A value
+    /// built by a call (`Some({ .. })`), a `match` and a lambda's return are
+    /// not fresh there, and `tsc` does not judge them, so neither does this.
+    fn judge_bound_literal_keys(&mut self, value: &Expr, instantiated: &Ty) {
+        if matches!(value, Expr::Object { .. } | Expr::Array { .. }) {
+            self.judge_literal_keys(value, instantiated, true, true);
+        }
+    }
+
+    /// `judge_literal_fields`'s walk. With `fresh_only`, it descends only
+    /// where `tsc` keeps a literal fresh (object fields and array elements).
+    fn judge_literal_keys(&mut self, value: &Expr, expected: &Ty, argument: bool, fresh_only: bool) {
         let canonical = self.canonicalize_aliases(expected);
+        if fresh_only && !matches!(value, Expr::Object { .. } | Expr::Array { .. }) {
+            return;
+        }
         match value {
             Expr::Object { fields, .. } => {
                 let shape = self
@@ -15225,7 +15257,7 @@ impl Assigner<'_> {
                     match shape.fields.iter().find(|d| d.name == *key) {
                         Some(declared) => {
                             let ty = declared.ty.clone();
-                            self.judge_literal_fields(value, &ty, argument);
+                            self.judge_literal_keys(value, &ty, argument, fresh_only);
                         }
                         None => {
                             if !self.judged_literal_keys.insert(*key_span) {
@@ -15264,7 +15296,7 @@ impl Assigner<'_> {
                 };
                 for el in elements {
                     if let ArrayElem::Expr(e) = el {
-                        self.judge_literal_fields(e, &elem, argument);
+                        self.judge_literal_keys(e, &elem, argument, fresh_only);
                     }
                 }
             }

@@ -186,6 +186,11 @@ jobs:
           python3 scripts/test_check_record_citations.py
           python3 scripts/check_record_citations.py
 
+      # The tool that checks `--no-tsc` against full check, tested on synthetic
+      # reports. The check itself needs a published binary and runs apart.
+      - name: Test the no-tsc agreement check
+        run: python3 scripts/test_check_no_tsc_agreement.py
+
       - name: Type-check the examples with tsc --strict
         working-directory: glyph-compiler
         # `glyph build` type-checks with tsc and runs every `@example` / `@doc

@@ -147,6 +147,8 @@ pub const JS_GLOBALS: &[&str] = &[
     // TypeScript built-in utility type, not a Glyph prelude name: it belongs
     // here so E0110 says where it actually comes from.
     "Record",
+    // `Math.trunc` over a bound of a `for` that counts `array.range(..)`.
+    "Math",
     // `Date` is deliberately absent: the emitter never writes it (the only
     // occurrence in glyph-emit is a test fixture for `extern_ts("Date.now()")`),
     // so a module declaring `type Date` shadows nothing and rejecting it would

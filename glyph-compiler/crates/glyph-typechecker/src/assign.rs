@@ -11836,6 +11836,12 @@ impl Assigner<'_> {
                 let open = ty_has_param(&applied) || applied.is_unknown() || t.is_unknown();
                 (!open && self.assign_incompatible(t, &applied)).then_some(applied)
             }),
+            bound_is: Box::new(move |key, target| {
+                matches!(
+                    self.instantiated_bound(key, &HashMap::new()),
+                    Some((Ty::Param { name, owner }, _)) if owner == target.0 && name == target.1
+                )
+            }),
             fits: Box::new(move |found, expected| !self.assign_incompatible(found, expected)),
             accepts: Box::new(move |found, expected| {
                 found == expected
@@ -22055,7 +22061,10 @@ fn bind_candidates(
             let at = out.position;
             match flipped {
                 true => out.contra.entry(key).or_default().push((concrete.clone(), at)),
-                false => out.co.entry(key).or_default().push((concrete.clone(), literal, at)),
+                false => {
+                    out.co_raw.entry(key.clone()).or_default().push(concrete.clone());
+                    out.co.entry(key).or_default().push((concrete.clone(), literal, at));
+                }
             }
         }
         // A callback's declared return type binds a parameter the same way a
@@ -22428,6 +22437,10 @@ fn mark_undecided(slot: &Ty, out: &mut Candidates, keys: &[ParamKey], flipped: b
 #[derive(Debug, Clone, Default)]
 struct Candidates {
     co: HashMap<ParamKey, Vec<(Ty, bool, usize)>>,
+    /// The covariant candidates as collected, before G721 widens a fresh
+    /// literal among them: `tsc`'s `inference.candidates`, which its
+    /// covariant preference reads for a parameter bounded by another (G905).
+    co_raw: HashMap<ParamKey, Vec<Ty>>,
     contra: HashMap<ParamKey, Vec<(Ty, usize)>>,
     /// The argument position the next candidates come from.
     position: usize,
@@ -22448,6 +22461,9 @@ impl Candidates {
     fn absorb(&mut self, other: Candidates) {
         for (k, v) in other.co {
             self.co.entry(k).or_default().extend(v);
+        }
+        for (k, v) in other.co_raw {
+            self.co_raw.entry(k).or_default().extend(v);
         }
         for (k, v) in other.contra {
             self.contra.entry(k).or_default().extend(v);
@@ -22698,7 +22714,19 @@ impl Candidates {
         // undecided.
         if let Some(i) = supertype {
             let c = &put_back(reduced[i].0.clone());
-            if contra_undecided || contra.iter().any(|t| fits(c, t)) {
+            // G905: against decided contravariant candidates, `tsc` prefers
+            // the covariant choice only where every other parameter whose
+            // bound is this one (`U: T`) has candidates it takes. With `fn
+            // g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U)`, `g(fn(x: unknown)
+            // { }, o, m)` does not bind `Other`, which refuses `U`'s `Mode`:
+            // the contravariant `unknown` binds, as below, and G902's
+            // fallback reads it as before. The candidates are read as
+            // collected, before G721 widens them, as `tsc` reads them.
+            let dependents_take = contra.is_empty()
+                || self.co_raw.iter().all(|(other, cands)| {
+                    other == key || !(reads.bound_is)(other, key) || cands.iter().all(|t| fits(t, c))
+                });
+            if dependents_take && (contra_undecided || contra.iter().any(|t| fits(c, t))) {
                 // G745 (D92, record 251), `getInferredType`'s constraint
                 // branch: a covariant choice its bound refuses falls back to
                 // the contravariant inference, and where every contravariant
@@ -23011,6 +23039,9 @@ struct BinderReads<'a> {
     /// instantiated with the other bindings, when it refuses the binding
     /// and names no parameter left open. `None` otherwise.
     bound_fallback: Box<BoundFallback<'a>>,
+    /// Whether the first parameter's bound is the second parameter itself
+    /// (`U: T`), the test `tsc`'s covariant preference reads (G905).
+    bound_is: Box<BoundIs<'a>>,
     fits: Box<TypeRelation<'a>>,
     accepts: Box<TypeRelation<'a>>,
     /// For an application of a generic record, tagged union or function
@@ -23046,6 +23077,9 @@ type BoundRefuses<'a> = dyn Fn(&ParamKey, &Ty) -> bool + 'a;
 
 /// The bound a refused binding falls back to (G902).
 type BoundFallback<'a> = dyn Fn(&ParamKey, &Ty, &Subst) -> Option<Ty> + 'a;
+
+/// Whether one parameter's bound is another parameter itself (G905).
+type BoundIs<'a> = dyn Fn(&ParamKey, &ParamKey) -> bool + 'a;
 
 /// What one step of the binder's read through second names gives (G817).
 #[derive(Debug, Clone, PartialEq)]

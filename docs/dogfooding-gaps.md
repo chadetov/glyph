@@ -26706,7 +26706,8 @@ and is the owner's to confirm.
   and `app-v1.1` give the same output and exit codes with their examples
   on. Not breaking: it removes a refusal.
 
-- **G905. The covariant preference ignores a dependent bound `U: T`.** With
+- **G905. [FIXED] The covariant preference ignores a dependent bound `U:
+  T`.** With
   `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o: Other` and
   `m: Mode`, `return g(fn(x: unknown) { }, o, m)` from a function returning
   `Mode` is E0211 "expected `Other`, found `Mode`" at `m`. `tsc` accepts it:
@@ -26721,6 +26722,29 @@ and is the owner's to confirm.
   rule does. Seed 254 program 1211 (record 404).
 
   *Reproduced against 0.1.292 (the stored probe): `g(fn(x: unknown) { }, o, m)` with `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o: Other` and `m: Mode` is E0211 "expected `Other`, found `Mode`" under `check --no-tsc`, and seed 254 program 1211 is a false refusal (`python3 scripts/fuzz_inference.py --seed 254 --only 1211`).*
+
+  Fixed in 0.1.293. Against decided contravariant candidates, the
+  covariant choice binds only where every other parameter whose bound is
+  this one has candidates it takes, read as collected, before G721 widens
+  them, as `tsc`'s `getInferredType` reads `inference.candidates`.
+  Otherwise the contravariant candidates bind, and G902's fallback reads
+  them as before. So `g(fn(x: unknown) { }, o, m)` binds `T = unknown` and
+  `U = Mode`, and is accepted. `g(o, m)` with `fn g<T, U: T>(p1: T, p2: U)
+  -> U` has no contravariant candidate, so `T` binds `Other` and `m` is
+  still E0211, where `tsc` gives TS2345. D92 says so, unit tests go with
+  it, and the probe is deleted.
+
+  Measured alone against the G904 commit: in the binding sweep over seed
+  236's 5000 programs, 1 program moves from undecided to equal to `tsc`'s
+  type, 1 stays equal with `Array<int>` now printed `Array<number>` (`tsc`
+  gives `number[]`), and none moves into a differing class. Seed 254
+  program 1211 moves from a false refusal to agreement, and no other fuzz
+  verdict moves at seed 236, seed 254 or seed 254's `int` population.
+  Among programs both tools refuse, 4 at seed 236 and 2 at seed 254 change
+  their Glyph diagnostics, and every new diagnostic sits on a line where
+  `tsc` refuses something. The corpus changes only in this entry's probe.
+  The 32 apps and `app-v1.1` give the same output and exit codes with
+  their examples on. Not breaking: it removes a refusal.
 
 - **G906. A literal union returned by a lambda is treated as fresh.** With
   `fn jn<T>(a: T, b: T) -> T`, `fn g<T>(p0: T, p1: fn() -> T) -> Array<T>`

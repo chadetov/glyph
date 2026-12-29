@@ -35,6 +35,9 @@ the `import` line, never a silent skip.
 and it is worth reporting if it does. The cache key covers every `.glyph` file,
 every `.d.ts` under `.types/`, and every `.ts` and `.tsx` under `extern/`, by
 path as well as by contents, so an edit, a rename, or a deletion rebuilds.
+The type check that ran with it is repeated when a file `tsc` read has changed
+since, an installed package's types included, or when the package manager's
+record in `node_modules` has.
 Before 0.1.44 the `extern/` half was missing, so editing a hand-written shim
 left a stale build in place; upgrade if you are on an older version.
 

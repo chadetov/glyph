@@ -7577,6 +7577,60 @@ fn run_type_checks_by_default_and_refuses_tsc_broken_code() {
             outcome_name(&other)
         ),
     }
+
+    // A passing check is kept, and it holds only while what it read does. An
+    // installed package's types change here and the program's files do not, by
+    // an edit in place and then by an install that adds the types a package
+    // came without.
+    let root = npm_run_project("runcheck_pkg", "", TINYPAD_JS);
+    let file = root.join("src/main.glyph");
+    let checked = |when: &str| {
+        let outcome = glyph_cli::run::run_file(&file, &[], false, true).expect(when).outcome;
+        outcome_name(&outcome)
+    };
+    let types = root.join("node_modules/tinypad/index.d.ts");
+    let good = std::fs::read_to_string(&types).unwrap();
+    assert_eq!(checked("first run"), "Ran");
+    assert_eq!(checked("unchanged run"), "Ran");
+    std::fs::write(&types, good.replace("n: number", "n: string")).unwrap();
+    assert_eq!(checked("after the types changed"), "TypeCheckFailed");
+    std::fs::write(&types, &good).unwrap();
+    assert_eq!(checked("after they changed back"), "Ran");
+
+    write_file(
+        &root,
+        "node_modules/@types/tinypad/index.d.ts",
+        "export declare function pad(s: string, n: string): string;\n",
+    );
+    write_file(&root, "node_modules/.package-lock.json", "{ \"packages\": {} }\n");
+    assert_eq!(checked("after an install added types"), "TypeCheckFailed");
+
+    // pnpm keeps the old version in its store and moves the link to the new
+    // one. In a workspace its record is at the root, above the member's own
+    // `node_modules`.
+    #[cfg(unix)]
+    {
+        let root = npm_run_project("runcheck_pnpm", "", TINYPAD_JS);
+        let member = root.join("app");
+        write_file(&member, "package.json", &std::fs::read_to_string(root.join("package.json")).unwrap());
+        write_file(&member, "src/main.glyph", &std::fs::read_to_string(root.join("src/main.glyph")).unwrap());
+        let link = member.join("node_modules/tinypad");
+        std::fs::create_dir_all(member.join("node_modules")).unwrap();
+        let store = root.join("node_modules/.pnpm");
+        for (version, types) in [("1", good.clone()), ("2", good.replace("n: number", "n: string"))] {
+            copy_dir(&root.join("node_modules/tinypad"), &store.join(version));
+            std::fs::write(store.join(version).join("index.d.ts"), types).unwrap();
+        }
+        let checked = |version: &str| {
+            let _ = std::fs::remove_file(&link);
+            std::os::unix::fs::symlink(store.join(version), &link).unwrap();
+            std::fs::write(store.join("lock.yaml"), version).unwrap();
+            let file = member.join("src/main.glyph");
+            outcome_name(&glyph_cli::run::run_file(&file, &[], false, true).expect(version).outcome)
+        };
+        assert_eq!(checked("1"), "Ran");
+        assert_eq!(checked("2"), "TypeCheckFailed");
+    }
 }
 
 fn outcome_name(o: &glyph_cli::run::RunOutcome) -> &'static str {

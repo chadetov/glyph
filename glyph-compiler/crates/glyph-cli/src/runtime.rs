@@ -773,6 +773,41 @@ pub fn check_with_tsc(out: &Path) -> std::io::Result<TscOutcome> {
     }
 }
 
+/// `check_with_tsc`, and the files `tsc` read to answer: the emitted modules,
+/// the declarations of every package they reach, and TypeScript's own library.
+/// `glyph run` keeps the answer, and this is what the answer depends on.
+pub fn check_with_tsc_inputs(out: &Path) -> std::io::Result<(TscOutcome, Vec<PathBuf>)> {
+    let result = std::process::Command::new("tsc")
+        .arg("-p")
+        .arg(out.join("tsconfig.json"))
+        .arg("--listFiles")
+        .output();
+    let output = match result {
+        Ok(output) => output,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return Ok((TscOutcome::NotFound, Vec::new()))
+        }
+        Err(e) => return Err(e),
+    };
+    // The list shares stdout with the diagnostics, one absolute path to a line.
+    let mut inputs = Vec::new();
+    let mut msg = String::new();
+    for line in String::from_utf8_lossy(&output.stdout).lines() {
+        let path = Path::new(line);
+        if path.is_absolute() && path.is_file() {
+            inputs.push(path.to_path_buf());
+        } else {
+            msg.push_str(line);
+            msg.push('\n');
+        }
+    }
+    if output.status.success() {
+        return Ok((TscOutcome::Passed, inputs));
+    }
+    msg.push_str(&String::from_utf8_lossy(&output.stderr));
+    Ok((TscOutcome::Failed(msg), inputs))
+}
+
 /// Type-check every project of a tree build (D41). Each project's `--out`
 /// subtree carries its own staged runtime and `tsconfig.json` (that is what
 /// `build_project_inner` writes), so `tsc` runs once per project.

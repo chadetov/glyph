@@ -8,6 +8,13 @@
   <updated>2026-12-29T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.291 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.291/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.291</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Glyph 0.1.291 types object literals that use a spread, checks them like any other literal, and fixes a false refusal in generic calls.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.290 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.290/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.290</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.262</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.262 adds glyph_plan, which lists every site a change to a declaration needs, in order, with the compiler query behind each one.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.261</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.261/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.261</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <summary>Glyph 0.1.261 lists every value implementing a record-of-functions or function type, and a call hierarchy, through the language server and MCP.</summary>
   </entry>
 </feed>

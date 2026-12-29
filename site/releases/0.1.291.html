@@ -1,0 +1,83 @@
+---
+version: 0.1.291
+month: 2026-12
+date: 2026-12-29
+tags: breaking
+headline: Object literals with a spread are typed and checked, and a generic call no longer refuses a contravariant argument
+title: Type-check TypeScript object spreads without running tsc
+description: Glyph 0.1.291 types object literals that use a spread, checks them like any other literal, and fixes a false refusal in generic calls.
+related: /releases/0.1.290/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. Until this release, an object literal with a spread in it had no type in that checker, so nothing was checked about it until <code>tsc</code> ran. Now it has one.</p>
+            <p>The type is the merge of the literal's sources, left to right, as the spread copies them at run time. A spread record gives its fields, a written field gives itself, and a later key replaces an earlier one. A literal that misses a key is now caught by Glyph's checker:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+type Currency = "EUR" | "USD"
+
+fn rates() -&gt; Record&lt;Currency, number&gt; {
+  let known = { EUR: 1.0, }
+  let all: Record&lt;Currency, number&gt; = { ...known, }
+  return all
+}
+
+pub fn main() -&gt; void {
+  let r = rates()
+  let eur = r["EUR"]
+  print("${eur}")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0204] Error: typecheck: type mismatch: expected `Record&lt;Currency, number&gt;`, found `{ EUR: number }`: a `Record` keyed by a string-literal union holds every member as a required key and no other key (D30), and it lacks `USD`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>Every check that reads a literal's type reads this one: a missing field, an optional field where a required one is declared, a read of a field the merge lacks, the binding of a generic call, and hover. A field that arrives through a spread is never an excess key, so <code>let x = { ...r, extra: 1, }</code> returned as a narrower record is still accepted, as TypeScript accepts it.</p>
+            <p>A spread of something that is not a record is refused at the spread:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+type Shape = Circle({ r: number, }) | Square({ side: number, })
+
+pub fn main() -&gt; void {
+  let s: Shape = Circle({ r: 2, })
+  let tagged = { ...s, color: "red", }
+  print(tagged.color)
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0210] Error: typecheck: `Shape` cannot be spread into an object literal: a tagged union has no fields to spread; `match` it first
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The same holds for an <code>Option</code>, a <code>Result</code>, an <code>Array</code> and a primitive.</p>
+            <p>The release also removes a false refusal in generic calls. The record below reads <code>T</code> only as a function's parameter, and TypeScript accepts the call:</p>
+<pre data-check="ok"><code>module main
+
+type Status = "open" | "done"
+
+type Task = { title: string, status: Status, }
+
+type Codec&lt;T&gt; = { label: fn(T) -&gt; string, }
+
+const TASKS: Codec&lt;Task&gt; = { label: fn(t: Task) -&gt; string { t.title }, }
+
+fn save&lt;T&gt;(codec: Codec&lt;T&gt;, item: T) -&gt; string {
+  return codec.label(item)
+}
+
+pub fn main() -&gt; void {
+  print(save(TASKS, { title: "Write docs", status: "done", }))
+}</code></pre>
+<pre><code>$ glyph run .
+Write docs</code></pre>
+            <p>0.1.290 refused it with E0211 "expected `Codec&lt;{ title: string, status: string }&gt;`, found `Codec&lt;Task&gt;`".</p>
+
+<h2 id="why">Why</h2>
+            <p>Spreads are a common way to build one record from another, and each of these mistakes passed the editor and the agent tools and failed only at a full build, with TS2741, TS2322 or TS2339. A reviewer reading the editor, or an agent checking its edit, saw nothing.</p>
+            <p>The generic fix had to come first. Typing spreads would otherwise have turned a call TypeScript accepts into a refusal, and a false refusal teaches people to stop trusting the checker.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G903: two applications of one generic record, tagged union or function type bind argument by argument at the variance the declaration reads each parameter with, as TypeScript infers between two references to one alias. A parameter read only in a function's parameter gives a contravariant candidate (D92 amended). With a field that also reads <code>T</code> covariantly, the call above would still be refused, as TypeScript refuses it.</p>
+            <p>G783: a key stays optional only while every source that gives it has it optional. A literal-keyed <code>Record&lt;K, V&gt;</code> gives each member of <code>K</code> as a required <code>V</code>. A <code>Record&lt;string, V&gt;</code> spread alone stays a <code>Record&lt;string, V&gt;</code>; beside other fields it gives nothing, because TypeScript drops the index signature there. A source whose fields the checker does not read, such as an <code>extern_ts</code> type or <code>any</code>, leaves the whole literal undecided, with no diagnostic. D57 judges only the keys written in the literal.</p>
+            <p>Two refusals are Glyph's alone. A key outside a literal union that arrives through a spread is refused against <code>Record&lt;K, V&gt;</code> (G775): a map keyed by a literal union holds exactly its members, and its runtime validator refuses any other key. A spread of a tagged union or an array is refused: a tagged union has no members (D49), and an array is not a record. TypeScript accepts both, because they emit as objects. It refuses the primitive spread too (TS2698).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If a new E0204 or E0210 appears on a literal with a spread, full <code>check</code> was already refusing that program through <code>tsc</code>, apart from the two cases above. Add the missing key or fix the field type. For a tagged union, <code>match</code> it and spread the record payload in the arm that holds it. A generic call that passes a record of callbacks may now check where it did not.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.290 and this build on the smallest program for each shape and compared exit codes under <code>--no-tsc</code>. The generic call goes from 1 to 0. A missing map key, an optional field where a required one is declared, a field read the merge lacks, an override of the wrong type and a spread of a non-record each go from 0 to 1.</p>
+            <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, no binding and no verdict moves.</p>

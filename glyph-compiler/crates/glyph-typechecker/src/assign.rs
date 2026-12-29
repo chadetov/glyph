@@ -3670,7 +3670,7 @@ impl Assigner<'_> {
         // a `Rec`.
         let mut subst = cands.resolve(&self.binder_reads()).0;
         let widened: HashSet<ParamKey> = HashSet::from([key.clone()]);
-        self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
+        let _ = self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
         subst.remove(key)
     }
 
@@ -5617,23 +5617,20 @@ impl Assigner<'_> {
                         let written = found.clone();
                         let found = self.widen_fresh_strings_inside(a, &found, context.as_ref());
                         collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal, Some(a));
-                        // G904: where the bound refused the result context's
-                        // binding, a parameter whose candidate this widening
+                        // G904: a parameter whose candidate this widening
                         // changed has a widened binding, as the same literal
                         // at the top of its slot widens under G721, so a
                         // bound that refuses it binds the bound
-                        // (`bound_fallback_for_widened`), as `tsc` falls back
-                        // to the constraint.
+                        // (`bound_fallback_for_widened`), as `tsc`'s
+                        // `getInferredType` falls back to the constraint for
+                        // any widened candidate it refuses.
                         if found != written {
                             let mut plain = Candidates::default();
                             collect_type_param_bindings(&p.ty, &written, &mut plain, &keys, &reads, literal, Some(a));
                             widened.extend(
                                 own.co
                                     .iter()
-                                    .filter(|(k, list)| {
-                                        plain.co.get(*k) != Some(*list)
-                                            && self.result_binding_refused(k, &from_result).is_some()
-                                    })
+                                    .filter(|(k, list)| plain.co.get(*k) != Some(*list))
                                     .map(|(k, _)| k.clone()),
                             );
                         }
@@ -5705,7 +5702,7 @@ impl Assigner<'_> {
                                 first.absorb(own);
                             }
                             let mut subst = first.resolve(&reads).0;
-                            self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
+                            let _ = self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
                             subst
                         });
                     for (i, slot, a, mut own) in owns {
@@ -5727,7 +5724,7 @@ impl Assigner<'_> {
                         }
                     }
                     let mut subst = resolved;
-                    self.bound_fallback_for_widened(&widened, &mut subst, &mut bound_by);
+                    let fell_back = self.bound_fallback_for_widened(&widened, &mut subst, &mut bound_by);
                     let mut written_args: Vec<(ParamKey, &TypeExpr)> = Vec::new();
                     // A stdlib parameter a type argument can name
                     // (`json.parse`'s `T`, G289; `json.parse_with`'s, G298) is
@@ -5996,6 +5993,9 @@ impl Assigner<'_> {
                         // fresh and checks its keys (TS2353).
                         if concat_elem.is_none() {
                             self.judge_bound_literal_keys(a, &instantiated);
+                        }
+                        if fell_back.iter().any(|k| any_param(&p.ty, &|name, owner| owner == &k.0 && name == &k.1)) {
+                            self.drop_mismatch_beside_excess_key(a);
                         }
                     }
                     // A parameter whose binding its bound refused leaves the
@@ -15754,6 +15754,52 @@ impl Assigner<'_> {
         }
     }
 
+    /// G904, record 148's one-mistake rule: where the slot's parameter fell
+    /// back to its bound (`bound_fallback_for_widened`), an object literal in
+    /// the argument that has an E0210 at one of its own keys (an excess key,
+    /// as `tsc`'s TS2353) draws no E0211 at the literal as a whole, since
+    /// that mismatch is the same key read against the bound. `label({ title: "x",
+    /// })` under `T: HasName` binds `HasName` (G904) and is one E0210 at
+    /// `title`, as `tsc` gives one TS2353. A mismatch inside the literal, at
+    /// a field's own value, is another mistake and stays. The walk follows
+    /// the literal where it stays fresh: object fields and array elements.
+    fn drop_mismatch_beside_excess_key(&mut self, value: &Expr) {
+        let mut objects: Vec<(Span, Vec<Span>)> = Vec::new();
+        let mut stack = vec![value];
+        while let Some(e) = stack.pop() {
+            match e {
+                Expr::Object { fields, span } => {
+                    let mut keys = Vec::new();
+                    for f in fields {
+                        if let ObjectField::KeyValue { key_span, value, .. } = f {
+                            keys.push(*key_span);
+                            stack.push(value);
+                        }
+                    }
+                    objects.push((*span, keys));
+                }
+                Expr::Array { elements, .. } => {
+                    for el in elements {
+                        if let ArrayElem::Expr(e) = el {
+                            stack.push(e);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        for (span, keys) in objects {
+            let excess = self
+                .errors
+                .iter()
+                .any(|e| matches!(e, TypeError::UnknownField { span: s, .. } if keys.contains(s)));
+            if excess {
+                self.errors
+                    .retain(|e| !matches!(e, TypeError::ArgumentTypeMismatch { span: s, .. } if *s == span));
+            }
+        }
+    }
+
     /// `judge_literal_fields`'s walk. With `fresh_only`, it descends only
     /// where `tsc` keeps a literal fresh (object fields and array elements).
     fn judge_literal_keys(&mut self, value: &Expr, expected: &Ty, argument: bool, fresh_only: bool) {
@@ -16756,12 +16802,14 @@ impl Assigner<'_> {
     /// `string`, which `T`'s `Mode | "c"` refuses, so `U` is `Mode | "c"` and
     /// the `"a"` is judged against that. Each argument's own binding moves
     /// with it, so the bound is not reported at the argument (G264).
+    /// Returns the parameters that took their bound.
     fn bound_fallback_for_widened(
         &self,
         widened: &HashSet<ParamKey>,
         subst: &mut Subst,
         bound_by: &mut HashMap<ParamKey, Vec<(usize, Ty)>>,
-    ) {
+    ) -> HashSet<ParamKey> {
+        let mut moved = HashSet::new();
         for k in widened {
             let Some(t) = subst.get(k).cloned() else { continue };
             let Some((_, applied)) = self.instantiated_bound(k, subst) else { continue };
@@ -16774,7 +16822,9 @@ impl Assigner<'_> {
                 }
             }
             subst.insert(k.clone(), applied);
+            moved.insert(k.clone());
         }
+        moved
     }
 
     /// Whether `key` stands alone at the top of `return_ty`: the parameter
@@ -38990,9 +39040,12 @@ pub fn f() -> number {
     /// G264, D72 (record 196, section 7). A binding the arguments infer is
     /// compared with the bound, and one outside it is E0211 at the argument
     /// that bound `T`, expected the bound, found the binding. Record 196's
-    /// `g264.glyph` L16, L24, L44 and L48.
+    /// `g264.glyph` L16, L24, L44 and L48. A literal whose written string
+    /// widens binds the bound instead (G904), so `label({ title: "x", })`
+    /// is one E0210 at the excess key, as `tsc` gives one TS2353, and no
+    /// E0211 at the literal.
     #[test]
-    fn an_inferred_binding_outside_its_bound_is_e0211_at_the_argument() {
+    fn an_inferred_binding_outside_its_bound_is_e0211_and_an_excess_key_e0210() {
         let src = format!(
             "{G264_DECLS}\
              fn ok1(n: Named) -> string {{\n  return label(n)\n}}\n\
@@ -39003,10 +39056,11 @@ pub fn f() -> number {
         let diags = bound_diags(&src);
         assert_eq!(
             diags.iter().map(|(l, c, _)| (*l, *c)).collect::<Vec<_>>(),
-            vec![(15, "E0211"), (21, "E0211")],
+            vec![(15, "E0211"), (21, "E0210")],
             "{diags:?}"
         );
         assert_eq!(diags[0].2, "argument type mismatch: expected `HasName`, found `Other`");
+        assert_eq!(diags[1].2, "type `HasName` has no field `title`");
         let errs = errors_of(&src);
         let e = errs.iter().find(|e| e.code() == "E0211").expect("an E0211");
         assert_eq!(

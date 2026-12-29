@@ -1,0 +1,20 @@
+{
+  "gap": "G914",
+  "kind": "other",
+  "commands": [
+    {
+      "args": ["check", "--json", "--no-test", "generic_component.glyph"],
+      "expect": { "exit": 1, "contains": ["\"code\": \"TS2307\""], "matches": ["\"file\": \"[^\"]*glyph-check-scratch-\\d+-\\d+/\\.glyph-runtime/internal/react\\.ts\""] }
+    },
+    {
+      "args": ["check", "--no-test", "generic_component.glyph"],
+      "expect": { "exit": 1, "matches": ["glyph-check-scratch-\\d+-\\d+/\\.glyph-runtime/internal/react\\.ts\\(\\d+,\\d+\\): error TS2307"] }
+    },
+    {
+      "args": ["check", "--json", "--no-test", "."],
+      "cwd": "msg",
+      "expect": { "exit": 1, "contains": ["\"code\": \"TS1192\""], "matches": ["\"message\": \"Module '\\\\\"[^\"]*glyph-check-scratch-\\d+-\\d+/ui\\\\\"' has no default export\\.\""] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `glyph check` on `generic_component.glyph` with no `react` installed puts TS2307 in `.../glyph-check-scratch-<pid>-0/.glyph-runtime/internal/react.ts`, in the JSON `file` field and the text output alike, and G267's program has TS1192 whose message names `\"/.../glyph-check-scratch-<pid>-0/ui\"`."
+}

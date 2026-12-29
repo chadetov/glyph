@@ -1,0 +1,17 @@
+module neg
+
+// An array element outside a type parameter's bound, where the elements give
+// no binding the checker chooses, reached only `tsc` (G728).
+
+type Mode = "a" | "b"
+
+fn first<T: Mode>(xs: Array<T>) -> T {
+  return xs[0]
+}
+
+pub fn main() -> void {
+  let m: Mode = "a"
+  let s: string = "s"
+  let f = first([m, s])
+  print("${f}")
+}

@@ -1646,7 +1646,13 @@ match await websocket.listen("127.0.0.1", 8080, fn(peer: Socket) {
 The server implements RFC 6455: the handshake, masked client frames, the three
 payload-length encodings, fragmented messages reassembled before delivery, and
 ping answered with pong. It closes with status 1000 rather than no status, so a
-peer can tell a deliberate close from a connection that just ended. Compression
+peer can tell a deliberate close from a connection that just ended. A message
+may hold at most 8 MB (8 388 608 bytes), whole or in fragments, the limit
+`std/http` puts on a request body. A frame that would pass it is refused as soon
+as its length arrives: the peer gets close code 1009, `on_error` fires, and
+`on_close` follows. A handshake request over 16 KB is answered with a 431. These
+are the server's limits. A client connection is the host's own `WebSocket`, and
+this module puts no limit on what it receives. Compression
 (`permessage-deflate`) is not implemented, and neither is a TLS (`wss://`)
 listener; terminate TLS in front.
 

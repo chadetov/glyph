@@ -16313,6 +16313,119 @@ fn index_size(i: int) -> int {{
         stdout.contains("client_close=1000"),
         "a clean close says so: {stdout}"
     );
+
+    // What no well-behaved client sends, so this one writes its own frames: a
+    // message at the size limit however it is split, and one past it.
+    let out = root.join("dist");
+    let report = build_project_inner(&src, &out, false).expect("build ok");
+    assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
+    let driver = r#"import "./.glyph-runtime/glyph-bootstrap.ts";
+import * as websocket from "std/websocket";
+import { connect } from "node:net";
+import { createHash, randomBytes } from "node:crypto";
+
+const MB = 1024 * 1024;
+const HELLO = "GET / HTTP/1.1\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n";
+const digest = (b: Uint8Array): string => createHash("sha1").update(b).digest("hex");
+
+const got: string[] = [];
+const started = await websocket.listen("127.0.0.1", 0, (peer) => {
+  websocket.on_message(peer, (text) => void got.push(text));
+  websocket.on_binary(peer, (b) => void got.push(digest(b)));
+  websocket.on_error(peer, () => void got.push("error"));
+  websocket.on_close(peer, () => void got.push("closed"));
+});
+if (started.tag === "Err") throw new Error(started.value.message);
+const port = websocket.port(started.value);
+
+// A masked client frame claiming `length` octets, carrying `payload`.
+function frame(first: number, payload: Uint8Array, length = payload.length): Buffer {
+  const head = Buffer.alloc(14);
+  head[0] = first;
+  head[1] = 0x80 | 127;
+  head.writeBigUInt64BE(BigInt(length), 2);
+  const mask = randomBytes(4);
+  mask.copy(head, 10);
+  return Buffer.concat([head, payload.map((byte, i) => byte ^ mask[i & 3]!)]);
+}
+
+// Write `sent` in pieces of `step`, and answer with what the server said once
+// it hung up or `done` held.
+async function talk(sent: Buffer, step: number, done: () => boolean = () => false): Promise<Buffer> {
+  got.length = 0;
+  const said: Buffer[] = [];
+  let ended = false;
+  const conn = connect(port, "127.0.0.1");
+  conn.setNoDelay(true);
+  conn.on("data", (chunk) => void said.push(chunk));
+  conn.on("end", () => (ended = true));
+  conn.on("error", () => {});
+  for (let at = 0; at < sent.length && !ended; at += step) {
+    await new Promise((resolve) => conn.write(sent.subarray(at, at + step), resolve));
+    if (step < 100) await new Promise((resolve) => setImmediate(resolve));
+  }
+  const deadline = Date.now() + 5000;
+  while (!ended && !done() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 5));
+  conn.end();
+  // The next connection starts once the server has seen this one go, if it was
+  // ever one.
+  const open = said[0]?.toString().startsWith("HTTP/1.1 101") ?? false;
+  while (open && got.at(-1) !== "closed" && Date.now() < deadline) await new Promise((r) => setTimeout(r, 5));
+  got.splice(got.indexOf("closed"));
+  return Buffer.concat(said);
+}
+
+let failures = 0;
+function check(ok: boolean, what: string): void {
+  if (ok) return;
+  failures += 1;
+  console.error("FAIL: " + what + " got " + got.join(" "));
+}
+
+const hello = Buffer.from(HELLO);
+const small = [hello, frame(0x81, Buffer.from("h\u00e9llo \u20ac")), frame(0x81, Buffer.from("again"))];
+await talk(Buffer.concat(small), 1, () => got.length === 2);
+check(got.join() === "h\u00e9llo \u20ac,again", "two messages a byte at a time");
+
+const full = randomBytes(8 * MB);
+await talk(Buffer.concat([hello, frame(0x82, full), frame(0x81, Buffer.from("next"))]), 9973, () => got.length === 2);
+check(got.join() === digest(full) + ",next", "a message at the limit, and the one after it");
+
+const parts = [hello, frame(0x02, full.subarray(0, 3 * MB)), frame(0x89, Buffer.alloc(100))];
+parts.push(frame(0x00, full.subarray(3 * MB, 8 * MB - 50)), frame(0x89, Buffer.alloc(100)));
+parts.push(frame(0x80, full.subarray(8 * MB - 50)));
+await talk(Buffer.concat(parts), 60000, () => got.length === 1);
+check(got.join() === digest(full), "a fragmented message at the limit, with pings inside it");
+
+const none = Buffer.alloc(0);
+for (const [what, frames] of [
+  ["one octet over", [frame(0x82, none, 8 * MB + 1)]],
+  ["8 GB announced", [frame(0x82, none, 8192 * MB)]],
+  ["2^63 announced", [frame(0x82, none, 2 ** 63)]],
+  ["fragments over", [frame(0x02, full.subarray(0, 5 * MB)), frame(0x80, none, 3 * MB + 1)]],
+] as const) {
+  const said = await talk(Buffer.concat([hello, ...frames]), 60000);
+  check(said.subarray(-4).equals(Buffer.from([0x88, 2, 1009 >> 8, 1009 & 0xff])), what + " closes with 1009");
+  check(got[0] === "error", what + " is reported");
+}
+
+const long = await talk(Buffer.from("GET / HTTP/1.1\r\nX: " + "x".repeat(17 * 1024)), 1000);
+check(long.toString().startsWith("HTTP/1.1 431 "), "a handshake over 16 KB is a 431");
+process.exit(failures);
+"#;
+    std::fs::write(out.join("__driver.mts"), driver).expect("write driver");
+    let run = std::process::Command::new("tsx")
+        .arg("--tsconfig")
+        .arg(out.join("tsconfig.json"))
+        .arg(out.join("__driver.mts"))
+        .output()
+        .expect("run tsx");
+    assert_eq!(
+        run.status.code(),
+        Some(0),
+        "std/websocket size assertions failed (exit code is the failure count):\n{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
 }
 
 /// A record payload's field matched against a nested pattern, two levels deep:

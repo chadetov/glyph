@@ -27077,6 +27077,22 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.292 (the dev build): `let y = { ...r, n: 2, }` then `let q: string = y` is E0204 naming `{ name: string, n: number }` under `check --no-tsc`, and `let x: Rec = y` is accepted.*
 
+- **G911. A catch-all beside variant arms over a `Nullable` does not take
+  null at run time.** With `type Shape = Circle(number) | Empty` and `ns:
+  Nullable<Shape>`, `match ns { Circle(k) => k, Empty => 0, else => -1, }`
+  passes `check --no-tsc`, as G739's rule says: the `else` takes every
+  value. The emitted `switch (__m0.tag)` reads the tag before any arm, so a
+  null throws "Cannot read properties of null (reading 'tag')" under `run
+  --no-tsc`, and full `check` refuses the read (TS18047, TS2339). The same
+  holds for a binding arm. A missed refusal under `--no-tsc` and a crash at
+  run time. Two ways out: the emitter tests for null before it reads the tag
+  where the arms carry a catch-all, which needs the scrutinee's type at emit
+  or a guarded read on every such `switch`; or variant heads over a
+  `Nullable` are refused outright, as D45's "there is no `match` on it"
+  reads, with `nullable.to_option` as the spelling. Found while fixing G739.
+
+  *Reproduced against 0.1.295 (the dev build): the program above passes `check --no-tsc`, throws on a null under `run --no-tsc`, and full `check` gives TS18047 "'__m0' is possibly 'null'".*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -28788,7 +28804,7 @@ and is the owner's to confirm.
   so `n1(xs)` is an `Array<string>`. Another generic application in the
   same position is G748.
 
-- **G739. A `match` with variant arms over a `Nullable<…>` scrutinee does not
+- **G739. [FIXED] A `match` with variant arms over a `Nullable<…>` scrutinee does not
   require the null case.** With `type Shape = Circle(number) | Empty` and
   `const NS: Nullable<Shape>`, `match NS { Circle(k) => k, Empty => 0, }`
   passes `check --no-tsc`; full `check` refuses it with TS18047 "'__m0' is
@@ -28832,6 +28848,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275 and 6291 (`Nullable<Shape>`) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
 
   *Reproduced against 0.1.293 (the stored probe): with `type Shape = Circle(number) | Empty` and `const NS: Nullable<Shape>` set through a call, `return match NS { Circle(k) => k, Empty => 0, }` passes `check --no-tsc` and full `check` refuses it (TS18047, TS2339); seed 1 programs 1275 and 6291 (`Nullable<Shape>`) reproduce the generic form with `python3 scripts/fuzz_inference.py --seed 1 --only N`.*
+
+  Fixed in 0.1.295. The coverage matrix (G891) reads a `Nullable` of a
+  tagged union as the union's variants and null, a constructor no pattern
+  names, so only an arm that takes every value takes it. Variant arms
+  without one are E0200 "non-exhaustive match on `Nullable<Shape>`: `null`
+  is not matched", and below a payload "null in the payload of `Some`;
+  `Some(null)` is not matched", where `tsc` refuses the emitted tag read
+  (TS18047). A missing variant is still named first, as "missing variants
+  `Empty`" on `Nullable<Shape>`. An `else` after an arm for every variant
+  takes null, so it is no longer read as dead. D45 says so, a unit test
+  goes with it, and the probe is deleted. Breaking under `check --no-tsc`:
+  refusals `tsc` makes. A catch-all beside the variant arms is accepted by
+  this rule but still reads the tag at run time; that is G911.
 
 - **G740. [FIXED] E0211 prints an object literal's binding as `` `record` ``.** With
   `fn g<T, U: T>(p0: Array<T>, p1: U) -> U`, `return g([{ name: "x", n: 2, }], R)` is

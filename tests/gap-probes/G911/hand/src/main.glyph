@@ -12,6 +12,7 @@ fn run() -> number {
   return match NS {
     Circle(k) => k,
     Empty => 0,
+    else => -1,
   }
 }
 

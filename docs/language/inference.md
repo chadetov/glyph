@@ -1489,7 +1489,10 @@ TS2367 under full `check`, as it is on declared operands.
 Glyph's checker says nothing where it does not know a type, and full `check`
 leaves those programs to `tsc`. By design, that covers an undecided candidate
 (rule 3), returns that do not join where nothing declares the return
-(rule 5), and `&&` or `||` over an undecided operand (rule 6). The cases
+(rule 5), `&&` or `||` over an undecided operand (rule 6), and a `match`
+whose scrutinee is undecided: its variant arms are counted and lowered
+against the union they name, and hover on the scrutinee answers nothing
+(G735, decided). The cases
 below are open gaps. Each example draws the verdict it has today; the release
 that closes the gap changes that verdict, and with it this page.
 
@@ -1591,9 +1594,6 @@ Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
   where `tsc` binds their union and then
   judges the result. Glyph has no inferred union beyond the literal join,
   so these calls are judged only by `tsc`.
-- G735. The variant arms of a `match` give an undecided generic call the
-  union's type, which no argument supplied; `tsc` never infers from `case`
-  labels.
 
 ### Glyph refuses and `tsc` accepts
 

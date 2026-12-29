@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-764 entries, 570 are fixed, 19 are partly fixed, 22 are decided or resolved, and
+764 entries, 570 are fixed, 18 are partly fixed, 23 are decided or resolved, and
 153 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -26551,6 +26551,11 @@ and is the owner's to confirm.
   --only N`. They came from G728, which 0.1.289 closed.
   `fuzz_inference.py` proposes G901 for an argument of opaque type
   (0.1.290).
+  A `match` scrutinee whose call is undecided because its argument is
+  opaque is the same absence: G735's hand program, `match g(loose_arr()) {
+  Circle(k) => k, Empty => 0, }`, passes `check --no-tsc` and full `check`
+  refuses the emitted `.tag` and `.value` reads on `LooseArr` (G735,
+  decided at 0.1.292).
 
 - **G902. [FIXED] A contravariant candidate outside the bound refuses the argument.**
   With `type Mode = "a" | "b"` and `fn g<T: Mode>(a: fn(T) -> void)`,
@@ -28160,7 +28165,7 @@ and is the owner's to confirm.
   and the inference fuzzer's allowlist carries the row (D9, D92, record
   251), held to programs whose `tsc` type the arms do not cover.
 
-- **G735. [HALF FIXED] A `match`'s variant arms give the scrutinee generic call its
+- **G735. [DECIDED - the hover half fixed in 0.1.246] A `match`'s variant arms give the scrutinee generic call its
   type.** With `type Shape = Circle(number) | Empty`, `fn g<T>(p0: T) -> T`
   and `loose_arr()` an `extern_ts("any[]")`, `match g(loose_arr()) {
   Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, and hover on the
@@ -28212,6 +28217,23 @@ and is the owner's to confirm.
   *Reproduced against 0.1.263 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 3313 (`match g("c", [N], SD) { .. }`, `tsc` TS2339/TS2551 on `string`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
   *Reproduced against 0.1.269 (the stored probe): the hand program `match g(loose_arr()) { Circle(k) => k, Empty => 0, }` passes `check --no-tsc`, its arms judged against `Shape`, and full `check` refuses it with TS2339 and TS2551. Seed 236 programs 1816 (`tsc` TS2339/TS2551 on `LooseArr`) and 3313 (`match g("c", [N], SD) { .. }`, `tsc` TS2339/TS2551 on `string`) reproduce it with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
+
+  Decided at 0.1.292 (record 400): the hover half is fixed (0.1.246) and
+  the checker half is decided. With an undecided scrutinee, Glyph cannot
+  know whether the value is the union its arms name. `tsc` refuses only
+  where it reads a type Glyph does not read (D29 and D32 bodies, see G901).
+  The arms recover the union for coverage and lowering only, and hover
+  answers nothing. E0200 against the recovered union is D9 applied to the
+  arms the author wrote, and the lowering is correct for any value that is
+  that union. Refusing variant arms over an undecided scrutinee would
+  refuse the ambient cases `tsc` accepts, such as `state.value` read from a
+  `.d.ts` `StateHandle<T>`. The hand program stays here as the record of
+  the decision: `match g(loose_arr()) { Circle(k) => k, Empty => 0, }`,
+  with `type LooseArr = extern_ts("any[]")` and `fn g<T>(p0: T) -> T`,
+  passes `check --no-tsc` and full `check` gives TS2339 and TS2551 on
+  `LooseArr` (confirmed on 0.1.290). Its stored probe is deleted, since a
+  decided entry is not re-reproduced. Seed 236 programs 1816 and 3313
+  classify as `miss-undecided` and hold no known row.
 
 - **G736. [FIXED] An omitted lambda parameter is typed from an argument written after
   it and refused against the final binding (D55).** With `fn g<T>(p0: fn(T)

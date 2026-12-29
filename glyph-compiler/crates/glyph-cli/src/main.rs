@@ -1533,7 +1533,7 @@ fn run_build_once(
                     Err(e) => ExamplesOutcome::Failed(e.to_string()),
                 }
             };
-            return emit_build_json(&report, out, do_check, &examples);
+            return emit_build_json(&tree, &report, out, do_check, &examples);
         }
         for diag in &report.diagnostics {
             eprintln!("{diag}");
@@ -1826,10 +1826,11 @@ enum ExamplesOutcome {
 }
 
 /// Print the build's diagnostics as a JSON object on stdout and return the
-/// exit code that object implies. Runs `tsc` (when `do_check` and the build had
-/// no errors) and appends its remapped diagnostics. Example failures (computed
-/// by the caller, which needs them for the text path too) fold into `errors`
-/// and `ok`, so `--json` and the human output agree on the exit code.
+/// exit code that object implies. Runs `tsc` over every project of `tree` (when
+/// `do_check` and the build had no errors) and appends its remapped
+/// diagnostics. Example failures (computed by the caller, which needs them for
+/// the text path too) fold into `errors` and `ok`, so `--json` and the human
+/// output agree on the exit code.
 ///
 /// It returns rather than exiting because `--watch --json` has to keep going.
 /// This used to call `std::process::exit` at the end, which under `--watch`
@@ -1840,6 +1841,7 @@ enum ExamplesOutcome {
 /// watch loop needs; the one-shot path exits with what this returns, so its
 /// behaviour is unchanged.
 fn emit_build_json(
+    tree: &glyph_cli::build::TreeReport,
     report: &glyph_cli::build::BuildReport,
     out: &std::path::Path,
     do_check: bool,
@@ -1849,7 +1851,9 @@ fn emit_build_json(
     let mut diags = report.structured.clone();
     let mut tsc_status = "not-run";
     if do_check && !report.has_errors() {
-        match glyph_cli::runtime::check_with_tsc(out) {
+        // Every project of the tree, as the text path does: each has its own
+        // config, and the root's leaves the nested ones out.
+        match glyph_cli::runtime::check_tree_with_tsc(tree, out) {
             Ok(TscOutcome::Passed) => tsc_status = "passed",
             Ok(TscOutcome::Failed(msg)) => {
                 tsc_status = "failed";
@@ -1870,7 +1874,7 @@ fn emit_build_json(
     // `ok: true` and exit 0, so a machine without `tsc` read green. Same rule
     // as `emit_check_json`, so the two shapes really are one shape.
     let tsc_unavailable = tsc_status == "not-found" || tsc_status == "error";
-    let ok = errors == 0 && !tsc_unavailable;
+    let ok = errors == 0 && !tsc_unavailable && tsc_status != "failed";
     let value = serde_json::json!({
         "ok": ok,
         "errors": errors,

@@ -13324,6 +13324,50 @@ fn a_nested_projects_tsc_only_error_still_fails_the_tree_build() {
         }
     }
 
+    // `--json` checks the same tree and gives the same verdict as the text form.
+    for json in [false, true] {
+        let mut args = vec![
+            std::ffi::OsStr::new("build"),
+            root.as_os_str(),
+            std::ffi::OsStr::new("--out"),
+            out.as_os_str(),
+            std::ffi::OsStr::new("--no-test"),
+        ];
+        args.extend(json.then_some(std::ffi::OsStr::new("--json")));
+        let (code, stdout, stderr, _) = spawn_glyph(&args);
+        assert_eq!(code, 1, "--json {json}: {stdout}{stderr}");
+        if json {
+            let v: serde_json::Value = serde_json::from_str(&stdout)
+                .unwrap_or_else(|e| panic!("JSON ({e}): {stdout} {stderr}"));
+            assert_eq!(v["ok"], serde_json::json!(false), "{v}");
+            assert_eq!(v["tsc"], serde_json::json!("failed"), "{v}");
+            assert_eq!(v["errors"], serde_json::json!(1), "{v}");
+            assert_eq!(v["diagnostics"][0]["code"], serde_json::json!("TS2345"), "{v}");
+        }
+    }
+
+    // A `tsc` that fails without a word, as one that was killed does, is no pass.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        write_file(&root, "bin/tsc", "#!/bin/sh\nexit 1\n");
+        let bin = root.join("bin");
+        std::fs::set_permissions(bin.join("tsc"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        for json in [false, true] {
+            let run = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+                .arg("build")
+                .arg(root.as_os_str())
+                .arg("--out")
+                .arg(out.as_os_str())
+                .arg("--no-test")
+                .args(json.then_some("--json"))
+                .env("PATH", format!("{}:/usr/bin:/bin", bin.display()))
+                .output()
+                .expect("run glyph");
+            assert_eq!(run.status.code(), Some(1), "--json {json}: {run:?}");
+        }
+    }
+
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&out);
 }

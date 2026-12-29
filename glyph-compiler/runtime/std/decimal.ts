@@ -20,7 +20,8 @@ export type Decimal = {
   // Divide, rounding the result to `scale` fractional digits (half away from
   // zero). Division has no exact answer in general, so the scale is explicit.
   div: (other: Decimal, scale: number) => Decimal;
-  // Round this value to `scale` fractional digits (half away from zero).
+  // Round this value to `scale` fractional digits (half away from zero). A
+  // negative scale rounds to tens (-1), hundreds (-2) and so on.
   round: (scale: number) => Decimal;
   neg: () => Decimal;
   abs: () => Decimal;
@@ -81,6 +82,10 @@ function toStringOf(units: bigint, scale: number): string {
 }
 
 function make(units: bigint, scale: number): Decimal {
+  // A negative scale counts tens, hundreds and so on. Written out as a whole
+  // number it is the same value, and everything below may take the scale as a
+  // count of fractional digits.
+  if (scale < 0) return make(units * pow10(-scale), 0);
   // The raw fields ride along under `_u`/`_s` for the arithmetic helpers; the
   // public surface is the methods below.
   const self = {
@@ -104,8 +109,11 @@ function make(units: bigint, scale: number): Decimal {
     const ro = other as unknown as { _u: bigint; _s: number };
     // (units / 10^scale) / (ro._u / 10^ro._s) rounded to `resultScale` digits.
     // q = round( units * 10^(ro._s + resultScale) / (ro._u * 10^scale) )
-    const num = units * pow10(ro._s + resultScale);
-    const den = ro._u * pow10(scale);
+    // A negative `resultScale` can leave the first power below zero, and then
+    // it belongs on the other side of the division.
+    const shift = ro._s + resultScale;
+    const num = units * pow10(Math.max(shift, 0));
+    const den = ro._u * pow10(scale + Math.max(-shift, 0));
     const denNeg = den < 0n;
     const q = divRoundHalfUp(num, denNeg ? -den : den);
     return make(denNeg ? -q : q, resultScale);

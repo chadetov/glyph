@@ -15155,6 +15155,19 @@ pub fn port_of(text: string) -> int {
 
 @example round_trip("https://example.com/a/b?x=1&x=2#top") == "https://example.com/a/b?x=1&x=2#top"
 @example round_trip("https://example.com/") == "https://example.com/"
+// An address without a host has no `//`, unless it is a path from a root.
+@example round_trip("mailto:a@b.c") == "mailto:a@b.c"
+@example round_trip("mailto:a@b.c?subject=x") == "mailto:a@b.c?subject=x"
+@example round_trip("mailto:?subject=x") == "mailto:?subject=x"
+@example round_trip("sms:?body=x") == "sms:?body=x"
+@example round_trip("magnet:?xt=urn:btih:abc") == "magnet:?xt=urn:btih:abc"
+@example round_trip("tel:+15550100") == "tel:+15550100"
+@example round_trip("data:text/plain,a//b") == "data:text/plain,a//b"
+@example round_trip("urn:isbn:0451450523") == "urn:isbn:0451450523"
+@example round_trip("about:blank") == "about:blank"
+@example round_trip("file:///x") == "file:///x"
+@example round_trip("redis://") == "redis://"
+@example round_trip("https://[::1]:8443/a") == "https://[::1]:8443/a"
 pub fn round_trip(text: string) -> string {
   return match url.parse(text) {
     Ok(u) => url.format(u),
@@ -15212,7 +15225,7 @@ pub fn decoded(text: string) -> Result<string, string> {
         "every case should hold: {:?}",
         report.failures
     );
-    assert_eq!(report.total, 15, "every @example above ran");
+    assert_eq!(report.total, 27, "every @example above ran");
 }
 
 /// `std/dns` and `std/tls` failure paths, without depending on the internet.

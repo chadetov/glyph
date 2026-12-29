@@ -104,12 +104,23 @@ export function join(base: string, relative: string): Result<Url, string> {
   }
 }
 
+// `mailto:a@b.c` and `data:text/plain,hi` name no host, and `//` would turn
+// what follows the scheme into one. Such an address is told from `file:///x` by
+// its path, which does not start at a root. With no path either, `redis://` and
+// `mailto:?subject=x` have the same parts, so the scheme decides: the three named
+// here never have a host.
+function has_authority(u: Url): boolean {
+  if (u.host !== "" || u.path.startsWith("/")) return true;
+  return u.path === "" && !["mailto", "sms", "magnet"].includes(u.scheme);
+}
+
 /** Render a `Url` back to a string. */
 export function format(u: Url): string {
+  const slashes = has_authority(u) ? "//" : "";
   const port = u.port.tag === "Some" ? `:${u.port.value}` : "";
   const query = u.query === "" ? "" : `?${u.query}`;
   const fragment = u.fragment.tag === "Some" ? `#${u.fragment.value}` : "";
-  return `${u.scheme}://${u.host}${port}${u.path}${query}${fragment}`;
+  return `${u.scheme}:${slashes}${u.host}${port}${u.path}${query}${fragment}`;
 }
 
 /**

@@ -7618,6 +7618,128 @@ fn try_after_a_match_with_block_arms_propagates_from_the_function() {
         "stderr:\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
+
+    // The same hoisting keeps evaluation left to right and conditional: an
+    // operand before a `?` runs before it, and one that `&&`, `||`, `??` or
+    // `?.` skips does not run. Every line but the results is an effect.
+    let program = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../glyph-emit/tests/conformance/try_evaluation_order.glyph"),
+    )
+    .expect("read the conformance program")
+    .replace("module x\n", "module main\n\nimport std/nullable\n")
+        + r#"
+fn show(r: Result<int, string>) -> string {
+  return match r {
+    Ok(n) => "ok ${n}",
+    Err(e) => "err ${e}",
+  }
+}
+
+fn truth(r: Result<bool, string>) -> string {
+  return match r {
+    Ok(on) => "ok ${on}",
+    Err(e) => "err ${e}",
+  }
+}
+
+fn text(r: Result<string, string>) -> string {
+  return match r {
+    Ok(s) => "ok ${s}",
+    Err(e) => "err ${e}",
+  }
+}
+
+async fn main(argv: Array<string>) -> number {
+  io.println(truth(and_or(false, true)))
+  io.println(truth(and_or(true, false)))
+  io.println(show(fallback(nullable.of(1), nullable.of({ name: "a", mode: "slow", n: 2 }))))
+  io.println(show(fallback(nullable.none(), nullable.none())))
+  io.println(text(chained(nullable.none(), "arg")))
+  io.println(text(chained(nullable.of({ id: "a", find: fn(k) { k } }), "arg")))
+  io.println(show(calls()))
+  io.println(show(list().map(fn(xs) { xs.length })))
+  io.println(text(records({ n: 1 }, "t", "u")))
+  io.println(show(literals({ n: 7 }).map(fn(p) {
+    match p {
+      Run(s) => s.n,
+      Idle => 0,
+    }
+  })))
+  io.println(show(placed([1, 2], {})))
+  io.println(show(operators({ n: 1 })))
+  io.println(show(captured()))
+  io.println(show(nested("in")))
+  io.println(truth(in_arm(Some(false))))
+  io.println(truth(in_arm(Some(true))))
+  io.println(truth(await waits(false)))
+  io.println(truth(await waits(true)))
+  return 0
+}
+"#;
+    write_file(&root, "src/main.glyph", &program);
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(&root)
+        .args(["run", "src/main.glyph"])
+        .output()
+        .expect("run glyph");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(
+        stdout.lines().collect::<Vec<_>>(),
+        [
+            "try last",
+            "ok true",
+            "try and",
+            "try or",
+            "ok true",
+            "ok 3",
+            "try n",
+            "try step",
+            "ok 5",
+            "ok none",
+            "try arg",
+            "ok k3",
+            "a",
+            "try bb",
+            "c",
+            "ok 121",
+            "first",
+            "try second",
+            "third",
+            "try bad",
+            "err bad input",
+            "try x",
+            "t",
+            "try u",
+            "ok 1 1 2 2 3 1 1",
+            "ok 7",
+            "try m",
+            "try last",
+            "ok 206",
+            "i",
+            "try four",
+            "1",
+            "try a",
+            "ok 132",
+            "ok 12",
+            "x",
+            "try in",
+            "try n2",
+            "yy",
+            "ok 221",
+            "ok false",
+            "try arm",
+            "ok true",
+            "await w2",
+            "try w2",
+            "ok true",
+            "await w1",
+            "try w1",
+            "ok true",
+        ],
+        "stderr:\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let _ = std::fs::remove_dir_all(&root);
 }
 

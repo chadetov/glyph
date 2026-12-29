@@ -114,7 +114,7 @@
 #![forbid(unsafe_code)]
 
 use glyph_ast::{
-    ArrayElem, BinOp, Block, ComponentDecl, Decl, Expr, FnTypeParam, GenericParam, Ident,
+    visit, ArrayElem, BinOp, Block, ComponentDecl, Decl, Expr, FnTypeParam, GenericParam, Ident,
     ImportDecl, ImportKind, JsxAttr, JsxChild, JsxElement, JsxKind, LambdaParam, LetBinding, LiteralPattern,
     MatchArm,
     MatchArmBody,
@@ -130,7 +130,7 @@ use glyph_typechecker::{
     Lowerer, PairShape, Primitive, Ty, TypeMap,
 };
 use std::borrow::Cow;
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::BTreeSet;
 use indexmap::{IndexMap, IndexSet};
 use std::rc::Rc;
@@ -1997,6 +1997,7 @@ impl<'a> Emitter<'a> {
             return_cast: None,
             emit_export: "export ",
             loop_labels: Vec::new(),
+            expression_assigned: Rc::new(OnceCell::new()),
             module,
             resolved,
             prelude,
@@ -2278,6 +2279,9 @@ struct Emitter<'a> {
     /// statements read the top entry. A sub-emitter starts empty: a `break`
     /// inside a lambda or value-position match cannot target an outer loop.
     loop_labels: Vec<Option<String>>,
+    /// The locals `assigned_in_expression` answers from, walked for on its
+    /// first question. Shared with sub-emitters.
+    expression_assigned: Rc<OnceCell<IndexSet<u32>>>,
     module: &'a Module,
     resolved: &'a ResolvedModule,
     /// The prelude symbol table, used to resolve a `ResolvedRef::Prelude(id)`
@@ -2442,6 +2446,7 @@ impl<'a> Emitter<'a> {
             // A sub-emitter is a fresh function scope: an inner `break`/
             // `continue` cannot reach a loop in the enclosing emitter.
             loop_labels: Vec::new(),
+            expression_assigned: Rc::clone(&self.expression_assigned),
             module: self.module,
             resolved: self.resolved,
             prelude: self.prelude,
@@ -4158,8 +4163,14 @@ impl<'a> Emitter<'a> {
                 MutKind::Assign { target, value } => {
                     // `emit_value` hoists any `?` in the RHS (like `let`),
                     // emitting the unwrap before this assignment; the target
-                    // is a plain lvalue and needs no hoisting.
-                    let t = self.lvalue(target)?;
+                    // is a plain lvalue and needs no hoisting. Its own operands
+                    // are read before the RHS runs, so they are held first.
+                    let t = if contains_hoistable_try(value) {
+                        let target = self.settle_place(target.clone())?;
+                        self.lvalue(&target)?
+                    } else {
+                        self.lvalue(target)?
+                    };
                     let v = self.emit_value(value)?;
                     self.line(&format!("{t} = {v};"));
                 }
@@ -4484,16 +4495,21 @@ impl<'a> Emitter<'a> {
     /// `emit_value` runs `place_awaits` first, so when a `?` operand is an
     /// awaited call the `await` already sits on that call and the hoisted temp
     /// holds the awaited `Result` rather than a pending Promise.
+    ///
+    /// A statement in front of the expression runs before all of it, and
+    /// evaluation is left to right, so what the expression would have done
+    /// before the `?` moves in front with it: an earlier operand is held in a
+    /// temporary (`settle`), and an operand that may be skipped is evaluated
+    /// inside an `if` (`hoist_short_circuit`, `hoist_optional_chain`).
     fn hoist_tries(&mut self, e: &Expr) -> Result<Expr, EmitError> {
         self.hoist_tries_at(e, false)
     }
 
     /// `hoist_tries`, saying whether `e` is evaluated only on some paths: the
     /// right operand of `&&`, `||` or `??`, or an argument of a call through
-    /// `?.`. Hoisting already lifts a plain `?` out of such an operand, and
-    /// that is unchanged. A `match` with block arms before `?` is lowered to
-    /// statements only where it always runs (`emit_try_unwrap_in`); under a
-    /// condition it keeps the refusal it had.
+    /// `?.`. A `match` with block arms before `?` is lowered to statements
+    /// only where it always runs (`emit_try_unwrap_in`); under a condition it
+    /// keeps the refusal it had.
     fn hoist_tries_at(&mut self, e: &Expr, conditional: bool) -> Result<Expr, EmitError> {
         Ok(match e {
             Expr::Postfix {
@@ -4514,19 +4530,25 @@ impl<'a> Emitter<'a> {
                 }
             }
             Expr::Binary {
+                op: BinOp::LogicalAnd | BinOp::LogicalOr | BinOp::NullishCoalesce,
+                right,
+                ..
+            } if contains_hoistable_try(right) => self.hoist_short_circuit(e, conditional)?,
+            _ if try_past_optional_link(e) => self.hoist_optional_chain(e, conditional)?,
+            Expr::Binary {
                 op,
                 left,
                 right,
                 span,
             } => {
-                let short = matches!(
-                    op,
-                    BinOp::LogicalAnd | BinOp::LogicalOr | BinOp::NullishCoalesce
-                );
+                let mut left = self.hoist_tries_at(left, conditional)?;
+                if contains_hoistable_try(right) {
+                    left = self.settle(left)?;
+                }
                 Expr::Binary {
                     op: *op,
-                    left: Box::new(self.hoist_tries_at(left, conditional)?),
-                    right: Box::new(self.hoist_tries_at(right, conditional || short)?),
+                    left: Box::new(left),
+                    right: Box::new(self.hoist_tries_at(right, conditional)?),
                     span: *span,
                 }
             }
@@ -4541,14 +4563,18 @@ impl<'a> Emitter<'a> {
                 args,
                 span,
             } => {
-                let through_optional = callee_is_optional_chain(callee);
-                let callee = Box::new(self.hoist_tries_at(callee, conditional)?);
+                let mut callee = self.hoist_tries_at(callee, conditional)?;
+                if args.iter().any(contains_hoistable_try) {
+                    callee = self.settle_place(callee)?;
+                }
+                let last = args.iter().rposition(contains_hoistable_try);
                 let mut new_args = Vec::with_capacity(args.len());
-                for a in args {
-                    new_args.push(self.hoist_tries_at(a, conditional || through_optional)?);
+                for (i, a) in args.iter().enumerate() {
+                    let a = self.hoist_tries_at(a, conditional)?;
+                    new_args.push(if Some(i) < last { self.settle_in_place(a)? } else { a });
                 }
                 Expr::Call {
-                    callee,
+                    callee: Box::new(callee),
                     type_args: type_args.clone(),
                     args: new_args,
                     span: *span,
@@ -4569,22 +4595,32 @@ impl<'a> Emitter<'a> {
                 object,
                 index,
                 span,
-            } => Expr::Index {
-                object: Box::new(self.hoist_tries_at(object, conditional)?),
-                index: Box::new(self.hoist_tries_at(index, conditional)?),
-                span: *span,
-            },
+            } => {
+                let mut object = self.hoist_tries_at(object, conditional)?;
+                if contains_hoistable_try(index) {
+                    object = self.settle(object)?;
+                }
+                Expr::Index {
+                    object: Box::new(object),
+                    index: Box::new(self.hoist_tries_at(index, conditional)?),
+                    span: *span,
+                }
+            }
             Expr::Await { expr, span } => Expr::Await {
                 expr: Box::new(self.hoist_tries_at(expr, conditional)?),
                 span: *span,
             },
             Expr::Array { elements, span } => {
+                let last = elements.iter().rposition(|el| match el {
+                    ArrayElem::Expr(e) | ArrayElem::Spread(e) => contains_hoistable_try(e),
+                });
                 let mut els = Vec::with_capacity(elements.len());
-                for el in elements {
-                    els.push(match el {
+                for (i, el) in elements.iter().enumerate() {
+                    let el = match el {
                         ArrayElem::Expr(e) => ArrayElem::Expr(self.hoist_tries_at(e, conditional)?),
                         ArrayElem::Spread(e) => ArrayElem::Spread(self.hoist_tries_at(e, conditional)?),
-                    });
+                    };
+                    els.push(if Some(i) < last { self.settle_elem(el)? } else { el });
                 }
                 Expr::Array {
                     elements: els,
@@ -4592,9 +4628,14 @@ impl<'a> Emitter<'a> {
                 }
             }
             Expr::Object { fields, span } => {
+                let last = fields.iter().rposition(|f| match f {
+                    ObjectField::KeyValue { value, .. } | ObjectField::Spread { value, .. } => {
+                        contains_hoistable_try(value)
+                    }
+                });
                 let mut fs = Vec::with_capacity(fields.len());
-                for f in fields {
-                    fs.push(match f {
+                for (i, f) in fields.iter().enumerate() {
+                    let f = match f {
                         ObjectField::KeyValue { key, key_span, value, span } => ObjectField::KeyValue {
                             key: key.clone(),
                             key_span: *key_span,
@@ -4605,7 +4646,8 @@ impl<'a> Emitter<'a> {
                             value: self.hoist_tries_at(value, conditional)?,
                             span: *span,
                         },
-                    });
+                    };
+                    fs.push(if Some(i) < last { self.settle_field(f)? } else { f });
                 }
                 Expr::Object {
                     fields: fs,
@@ -4613,9 +4655,13 @@ impl<'a> Emitter<'a> {
                 }
             }
             Expr::TemplateString { parts, span } => {
+                let last = parts.iter().rposition(|p| match p {
+                    TemplatePart::Expr { value, .. } => contains_hoistable_try(value),
+                    TemplatePart::Text { .. } => false,
+                });
                 let mut ps = Vec::with_capacity(parts.len());
-                for p in parts {
-                    ps.push(match p {
+                for (i, p) in parts.iter().enumerate() {
+                    let p = match p {
                         TemplatePart::Text { content, span } => TemplatePart::Text {
                             content: content.clone(),
                             span: *span,
@@ -4624,7 +4670,8 @@ impl<'a> Emitter<'a> {
                             value: self.hoist_tries_at(value, conditional)?,
                             span: *span,
                         },
-                    });
+                    };
+                    ps.push(if Some(i) < last { self.settle_part(p)? } else { p });
                 }
                 Expr::TemplateString {
                     parts: ps,
@@ -4635,6 +4682,460 @@ impl<'a> Emitter<'a> {
             // hoistable `?` of their own: clone unchanged.
             other => other.clone(),
         })
+    }
+
+    /// Lower `a && b`, `a || b` or `a ?? b` whose right side holds a `?`, so
+    /// the right side runs only when the operator reaches it: the result is a
+    /// temporary, and the right side, with its unwraps, sits inside an `if`.
+    ///
+    /// Over two `bool`s a skipped right side leaves the value the left one had
+    /// to have. Over a side the checker cannot type the result is one of the
+    /// two values, as in JavaScript, so the left one is held to give it back.
+    fn hoist_short_circuit(&mut self, e: &Expr, conditional: bool) -> Result<Expr, EmitError> {
+        let Expr::Binary { op, left, right, span } = e else {
+            return Ok(e.clone());
+        };
+        let is_bool = |x: &Expr| matches!(self.types.get(x.span()), Ty::Prim(Primitive::Bool));
+        let bools = is_bool(left) && is_bool(right);
+        let left = self.hoist_tries_at(left, conditional)?;
+        let t = self.fresh_temp("__t");
+        // What the result is when the right side is skipped, and the test that
+        // the right side runs.
+        let (skipped, runs) = if *op != BinOp::NullishCoalesce && bools {
+            let cond = self.expr(&left)?;
+            let (value, runs) = match op {
+                BinOp::LogicalAnd => ("false", cond),
+                _ => ("true", format!("!{cond}")),
+            };
+            self.line(&format!("let {t} = {value};"));
+            (None, runs)
+        } else {
+            let held = match self.settle(left)? {
+                Expr::Ident { name, .. } => name.to_string(),
+                other => self.hold(&other)?.0,
+            };
+            // A literal takes its type from the place it stands in, which for a
+            // default is the left side. So can a call, where the result is a
+            // value for certain: the annotation leaves null out.
+            let from_place = match right.as_ref() {
+                Expr::Array { .. } | Expr::Object { .. } => true,
+                Expr::Call { callee, .. } if self.constructs_variant(callee) => true,
+                _ => {
+                    let ty = self.types.get(e.span());
+                    !matches!(ty, Ty::Unknown | Ty::UnknownTop)
+                        && prelude_app(self.prelude, ty, "Nullable").is_none()
+                        && self.takes_type_from_place(right)
+                }
+            };
+            let ty = if *op == BinOp::NullishCoalesce && from_place {
+                format!(": typeof {held} & {{}}")
+            } else {
+                String::new()
+            };
+            self.line(&format!("let {t}{ty};"));
+            let runs = match op {
+                BinOp::LogicalAnd => held.clone(),
+                BinOp::LogicalOr => format!("!{held}"),
+                _ => format!("{held} === null || {held} === undefined"),
+            };
+            (Some(held), runs)
+        };
+        self.line(&format!("if ({runs}) {{"));
+        self.indent += 1;
+        let right = self.hoist_tries_at(right, true)?;
+        let v = self.expr(&right)?;
+        self.line(&format!("{t} = {v};"));
+        self.indent -= 1;
+        match skipped {
+            Some(held) => self.line(&format!("}} else {{ {t} = {held}; }}")),
+            None => self.line("}"),
+        }
+        Ok(Expr::Ident {
+            name: Arc::from(t.as_str()),
+            span: *span,
+        })
+    }
+
+    /// Lower a `?.` chain with a `?` in an argument or index past the link
+    /// (`a?.f(g()?)`), which runs only when the link's object is there. The
+    /// object is held, the rest of the chain is evaluated inside an `if` that
+    /// tests it, and an absent object leaves the result `undefined`.
+    fn hoist_optional_chain(&mut self, e: &Expr, conditional: bool) -> Result<Expr, EmitError> {
+        let Some(object) = optional_link_object(e) else {
+            return Ok(e.clone());
+        };
+        let object = self.hoist_tries_at(object, conditional)?;
+        let held = match self.settle(object)? {
+            Expr::Ident { name, .. } => name.to_string(),
+            other => self.hold(&other)?.0,
+        };
+        let t = self.fresh_temp("__t");
+        self.line(&format!("let {t};"));
+        self.line(&format!("if ({held} !== null && {held} !== undefined) {{"));
+        self.indent += 1;
+        let rest = self.hoist_tries_at(&with_link_object(e, &held), true)?;
+        let v = self.expr(&rest)?;
+        self.line(&format!("{t} = {v};"));
+        self.indent -= 1;
+        self.line("}");
+        Ok(Expr::Ident {
+            name: Arc::from(t.as_str()),
+            span: e.span(),
+        })
+    }
+
+    /// Bind `e`'s value to a fresh `const`: its name, and a read of it that
+    /// keeps `e`'s span, so a type looked up for the read is `e`'s.
+    fn hold(&mut self, e: &Expr) -> Result<(String, Expr), EmitError> {
+        let v = self.expr(e)?;
+        let t = self.fresh_temp("__t");
+        self.line(&format!("const {t} = {v};"));
+        let read = Expr::Ident {
+            name: Arc::from(t.as_str()),
+            span: e.span(),
+        };
+        Ok((t, read))
+    }
+
+    /// `e`, an operand evaluated before a `?` that is about to be hoisted, in
+    /// a form that means the same after the hoisted statements have run: an
+    /// operand they cannot affect is `e` itself, and any other is held.
+    ///
+    /// A record, an array, a template or a variant is held by its parts. It
+    /// has no effect of its own, and in place it keeps the type its position
+    /// gives its literals, which a `const` would widen.
+    fn settle(&mut self, e: Expr) -> Result<Expr, EmitError> {
+        if self.is_settled(&e) {
+            return Ok(e);
+        }
+        Ok(match e {
+            Expr::Array { elements, span } => {
+                let mut els = Vec::with_capacity(elements.len());
+                for el in elements {
+                    els.push(self.settle_elem(el)?);
+                }
+                Expr::Array { elements: els, span }
+            }
+            Expr::Object { fields, span } => {
+                let mut fs = Vec::with_capacity(fields.len());
+                for f in fields {
+                    fs.push(self.settle_field(f)?);
+                }
+                Expr::Object { fields: fs, span }
+            }
+            Expr::TemplateString { parts, span } => {
+                let mut ps = Vec::with_capacity(parts.len());
+                for p in parts {
+                    ps.push(self.settle_part(p)?);
+                }
+                Expr::TemplateString { parts: ps, span }
+            }
+            Expr::Call {
+                callee,
+                type_args,
+                args,
+                span,
+            } if self.constructs_variant(&callee) => {
+                let mut new_args = Vec::with_capacity(args.len());
+                for a in args {
+                    new_args.push(self.settle_in_place(a)?);
+                }
+                Expr::Call {
+                    callee,
+                    type_args,
+                    args: new_args,
+                    span,
+                }
+            }
+            Expr::Binary {
+                op: op @ (BinOp::LogicalAnd | BinOp::LogicalOr | BinOp::NullishCoalesce),
+                left,
+                right,
+                span,
+            } if self.is_settled(&right) => Expr::Binary {
+                op,
+                left: Box::new(self.settle_in_place(*left)?),
+                right,
+                span,
+            },
+            Expr::Match {
+                scrutinee,
+                arms,
+                span,
+            } if arms_are_literals(&arms) => Expr::Match {
+                scrutinee: Box::new(self.settle(*scrutinee)?),
+                arms,
+                span,
+            },
+            other => self.hold(&other)?.1,
+        })
+    }
+
+    /// `settle` for an operand its place can type: an argument, an element or a
+    /// field. A `const` would have to infer the type without that place, so
+    /// `make()` for a `fn make<T>() -> Array<T>` would be an `Array<unknown>`
+    /// and the `mode` of `xs.map(fn(x) { { mode: "fast" } })` a `string`.
+    /// The expression therefore stays where it was, for `tsc` alone, in the
+    /// branch of a conditional that never runs, and the other branch is the held
+    /// value. The test is `0` and not `false`, because `tsc` drops what it has
+    /// narrowed inside a branch it sees is dead.
+    fn settle_in_place(&mut self, e: Expr) -> Result<Expr, EmitError> {
+        if self.is_settled(&e) || !self.takes_type_from_place(&e) {
+            return self.settle(e);
+        }
+        let v = self.expr(&e)?;
+        let t = self.fresh_temp("__t");
+        self.line(&format!("const {t} = {v};"));
+        Ok(Expr::Extern {
+            raw: format!("{TYPED_IN_PLACE}{} : {t} as never", unmarked(&v)),
+            span: e.span(),
+        })
+    }
+
+    /// Whether the type `tsc` gives `e` can depend on where it stands: a call
+    /// that may be generic, or a `match` or `??` over a value that is written
+    /// out. A number or a `bool` is the same everywhere.
+    fn takes_type_from_place(&self, e: &Expr) -> bool {
+        if matches!(self.types.get(e.span()), Ty::Prim(p) if *p != Primitive::String) {
+            return false;
+        }
+        match e {
+            Expr::Call {
+                callee, type_args, ..
+            } => {
+                let fixed = match self.types.get(callee.span()) {
+                    Ty::Fn {
+                        type_params: Some(params),
+                        ..
+                    } if params.is_empty() => true,
+                    // A stdlib function or a built-in method, whose type
+                    // parameters the checker does not list.
+                    Ty::Fn { return_ty, .. } => is_made_of_primitives(return_ty),
+                    _ => false,
+                };
+                type_args.is_empty() && !fixed && !self.constructs_variant(callee)
+            }
+            Expr::Await { expr, .. } => self.takes_type_from_place(expr),
+            Expr::Match { arms, .. } => !arms_are_literals(arms),
+            Expr::Binary {
+                op: BinOp::NullishCoalesce,
+                right,
+                ..
+            } => !self.is_settled(right),
+            _ => false,
+        }
+    }
+
+    /// `settle` for an array element. A spread reads the array's elements
+    /// where it stands, so what is held is the copy.
+    fn settle_elem(&mut self, el: ArrayElem) -> Result<ArrayElem, EmitError> {
+        Ok(match el {
+            ArrayElem::Expr(e) => ArrayElem::Expr(self.settle_in_place(e)?),
+            ArrayElem::Spread(e) => {
+                let span = e.span();
+                let copy = Expr::Array {
+                    elements: vec![ArrayElem::Spread(e)],
+                    span,
+                };
+                ArrayElem::Spread(self.hold(&copy)?.1)
+            }
+        })
+    }
+
+    /// `settle` for a record field; a spread is copied as an array's is.
+    fn settle_field(&mut self, f: ObjectField) -> Result<ObjectField, EmitError> {
+        Ok(match f {
+            ObjectField::KeyValue { key, key_span, value, span } => ObjectField::KeyValue {
+                key,
+                key_span,
+                value: self.settle_in_place(value)?,
+                span,
+            },
+            ObjectField::Spread { value, span } => {
+                let copy = Expr::Object {
+                    span: value.span(),
+                    fields: vec![ObjectField::Spread { value, span }],
+                };
+                ObjectField::Spread {
+                    value: self.hold(&copy)?.1,
+                    span,
+                }
+            }
+        })
+    }
+
+    /// `settle` for a template part.
+    fn settle_part(&mut self, p: TemplatePart) -> Result<TemplatePart, EmitError> {
+        Ok(match p {
+            TemplatePart::Expr { value, span } => TemplatePart::Expr {
+                value: self.settle(value)?,
+                span,
+            },
+            text => text,
+        })
+    }
+
+    /// `settle` for a callee or an assignment target: what it is reached
+    /// through is held, and its last link stays, so a method keeps its
+    /// receiver and an assignment its place.
+    fn settle_place(&mut self, e: Expr) -> Result<Expr, EmitError> {
+        Ok(match e {
+            Expr::Member {
+                object,
+                field,
+                optional,
+                span,
+            } if !self.is_settled(&object) => Expr::Member {
+                object: Box::new(self.settle(*object)?),
+                field,
+                optional,
+                span,
+            },
+            Expr::Index {
+                object,
+                index,
+                span,
+            } => Expr::Index {
+                object: Box::new(self.settle(*object)?),
+                index: Box::new(self.settle(*index)?),
+                span,
+            },
+            e @ (Expr::Member { .. } | Expr::Ident { .. }) => e,
+            other => self.settle(other)?,
+        })
+    }
+
+    /// Whether evaluating `e` has no effect and gives the same value before
+    /// and after any other expression runs. A field or element read is not
+    /// that: a call in between can change what it reads.
+    fn is_settled(&self, e: &Expr) -> bool {
+        match e {
+            Expr::Number { .. }
+            | Expr::String { .. }
+            | Expr::Bool { .. }
+            | Expr::Void { .. }
+            | Expr::Lambda { .. } => true,
+            // A temporary of this emitter's own is never reassigned later, and
+            // carries the span of the expression it holds.
+            Expr::Ident { name, span } => {
+                name.starts_with("__") || !self.assigned_in_expression(*span)
+            }
+            Expr::TemplateString { parts, .. } => parts.iter().all(|p| match p {
+                TemplatePart::Expr { value, .. } => self.is_settled(value),
+                TemplatePart::Text { .. } => true,
+            }),
+            Expr::Array { elements, .. } => elements
+                .iter()
+                .all(|el| matches!(el, ArrayElem::Expr(e) if self.is_settled(e))),
+            Expr::Object { fields, .. } => fields.iter().all(
+                |f| matches!(f, ObjectField::KeyValue { value, .. } if self.is_settled(value)),
+            ),
+            Expr::Unary { operand, .. } => self.is_settled(operand),
+            Expr::Binary {
+                op, left, right, ..
+            } => {
+                // `==` over anything but primitives compares what the two
+                // sides hold.
+                let by_value = matches!(op, BinOp::Eq | BinOp::NotEq)
+                    && !(self.is_primitive_operand(left) && self.is_primitive_operand(right));
+                !by_value && self.is_settled(left) && self.is_settled(right)
+            }
+            // The `Ok` payload of an unwrapped temporary, or a name reached
+            // through a module or a type.
+            Expr::Member { object, .. } => {
+                matches!(object.as_ref(), Expr::Ident { name, .. } if name.starts_with("__r"))
+                    || self.names_a_namespace(object)
+            }
+            Expr::Call { callee, args, .. } => {
+                (self.constructs_variant(callee) && args.iter().all(|a| self.is_settled(a)))
+                    || (args.is_empty() && self.makes_an_empty_value(callee))
+            }
+            Expr::Match { scrutinee, arms, .. } => {
+                arms_are_literals(arms) && self.is_settled(scrutinee)
+            }
+            Expr::Extern { raw, .. } => raw.starts_with(TYPED_IN_PLACE),
+            _ => false,
+        }
+    }
+
+    /// Whether the name at `span` is a local that some `mut` inside an
+    /// expression of this module reassigns: in a lambda, which a call can run,
+    /// or in a block arm of a `match` that is an operand.
+    fn assigned_in_expression(&self, span: Span) -> bool {
+        let Some(ResolvedRef::Local(def)) = self.resolved.resolutions.get(span) else {
+            return false;
+        };
+        self.expression_assigned
+            .get_or_init(|| locals_assigned_in_expressions(self.module, self.resolved))
+            .contains(&def)
+    }
+
+    /// Whether `e` names an imported module or a type, through which a member
+    /// access reads a declaration and not a value's field.
+    fn names_a_namespace(&self, e: &Expr) -> bool {
+        let Expr::Ident { span, .. } = e else {
+            return false;
+        };
+        match self.resolved.resolutions.get(*span) {
+            Some(ResolvedRef::Prelude(_)) => true,
+            Some(ResolvedRef::Module(id)) => self.resolved.symbols.table.get(id).is_some_and(|s| {
+                matches!(
+                    s.kind,
+                    SymbolKind::ImportNamespace { .. }
+                        | SymbolKind::ImportAlias { .. }
+                        | SymbolKind::Type { .. }
+                )
+            }),
+            _ => false,
+        }
+    }
+
+    /// Whether a call of `callee` builds a tagged-union variant, which does
+    /// nothing but hold its argument.
+    fn constructs_variant(&self, callee: &Expr) -> bool {
+        let (head, variant) = match callee {
+            Expr::Ident { name, span } => (*span, name),
+            Expr::Member { object, field, .. } => match object.as_ref() {
+                Expr::Ident { span, .. } => (*span, field),
+                _ => return false,
+            },
+            _ => return false,
+        };
+        let is_prelude = matches!(variant.as_ref(), "Ok" | "Err" | "Some");
+        match self.resolved.resolutions.get(head) {
+            Some(ResolvedRef::Prelude(_)) => is_prelude,
+            Some(ResolvedRef::Module(id)) => match self.resolved.symbols.table.get(id).map(|s| &s.kind) {
+                Some(SymbolKind::Variant { .. }) => true,
+                Some(
+                    SymbolKind::ImportNamespace { path }
+                    | SymbolKind::ImportAlias { path, .. }
+                    | SymbolKind::ImportNamed { path, .. },
+                ) => {
+                    let module = glyph_resolver::path_key(path);
+                    (is_prelude && matches!(module.as_str(), "std/result" | "std/option"))
+                        || self
+                            .ctx
+                            .decls
+                            .imported_union_of_variant(&module, variant.as_ref())
+                            .is_some()
+                }
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    /// Whether `callee`, called with no argument, is a stdlib function that
+    /// makes an empty value. It has no effect, and its type argument comes
+    /// from the place it stands in.
+    fn makes_an_empty_value(&self, callee: &Expr) -> bool {
+        [
+            ("std/nullable", "none"),
+            ("std/set", "create"),
+            ("std/collections", "deque"),
+        ]
+        .iter()
+        .any(|(module, name)| self.is_std_export_ref(callee, module, name))
     }
 
     /// A fresh synthesized temporary name (`__r0`, `__m1`, ...). Bumping the
@@ -12090,6 +12591,157 @@ fn callee_is_optional_chain(callee: &Expr) -> bool {
         Expr::Index { object, .. } => callee_is_optional_chain(object),
         _ => false,
     }
+}
+
+/// Whether a `?` stands in an argument or an index of `e`'s receiver chain
+/// past a `?.` link, where it runs only when the link's object is there.
+fn try_past_optional_link(e: &Expr) -> bool {
+    match e {
+        Expr::Call { callee, args, .. } => {
+            (callee_is_optional_chain(callee) && args.iter().any(contains_hoistable_try))
+                || try_past_optional_link(callee)
+        }
+        Expr::Index { object, index, .. } => {
+            (callee_is_optional_chain(object) && contains_hoistable_try(index))
+                || try_past_optional_link(object)
+        }
+        Expr::Member { object, .. } => try_past_optional_link(object),
+        _ => false,
+    }
+}
+
+/// The object of the first `?.` link of `e`'s receiver chain, the one
+/// evaluated before every other part of the chain.
+fn optional_link_object(e: &Expr) -> Option<&Expr> {
+    match e {
+        Expr::Member {
+            object, optional, ..
+        } => optional_link_object(object).or_else(|| optional.then_some(object.as_ref())),
+        Expr::Call { callee, .. } => optional_link_object(callee),
+        Expr::Index { object, .. } => optional_link_object(object),
+        _ => None,
+    }
+}
+
+/// `e` with the object of its first `?.` link replaced by the name `held`,
+/// and that link a plain `.`.
+fn with_link_object(e: &Expr, held: &str) -> Expr {
+    let mut e = e.clone();
+    match &mut e {
+        Expr::Member {
+            object, optional, ..
+        } => {
+            if optional_link_object(object).is_some() {
+                **object = with_link_object(object, held);
+            } else if *optional {
+                *optional = false;
+                **object = Expr::Ident {
+                    name: Arc::from(held),
+                    span: object.span(),
+                };
+            }
+        }
+        Expr::Call { callee: x, .. } | Expr::Index { object: x, .. } => {
+            **x = with_link_object(x, held);
+        }
+        _ => {}
+    }
+    e
+}
+
+/// Whether `ty` is a primitive or a generic type over primitives only
+/// (`Array<string>`), so that it names no type parameter and no unknown part.
+fn is_made_of_primitives(ty: &Ty) -> bool {
+    match ty {
+        Ty::Prim(_) => true,
+        Ty::App { args, .. } => args.iter().all(is_made_of_primitives),
+        _ => false,
+    }
+}
+
+/// How the text of an operand held by `Emitter::settle_in_place` starts.
+const TYPED_IN_PLACE: &str = "0 ? ";
+
+/// Whether every arm of a `match` is a plain literal, so that only its
+/// scrutinee does anything.
+fn arms_are_literals(arms: &[MatchArm]) -> bool {
+    arms.iter().all(|a| {
+        matches!(
+            a.body,
+            MatchArmBody::Expr(
+                Expr::Number { .. } | Expr::String { .. } | Expr::Bool { .. } | Expr::Void { .. }
+            )
+        )
+    })
+}
+
+/// The locals (keyed by definition-site span start, as `ResolvedRef::Local`
+/// keys them) that a `mut` inside an expression reassigns. A `match` that is a
+/// whole statement, `let`, `mut` or `return` value is part of the statement
+/// order and not counted, and neither is one nested as an arm of it.
+fn locals_assigned_in_expressions(module: &Module, resolved: &ResolvedModule) -> IndexSet<u32> {
+    fn block(b: &Block, inside: bool, resolved: &ResolvedModule, out: &mut IndexSet<u32>) {
+        for s in &b.stmts {
+            if let Stmt::Mut(m) = s {
+                if let MutKind::Assign {
+                    target: Expr::Ident { span, .. },
+                    ..
+                } = &m.kind
+                {
+                    if let (true, Some(ResolvedRef::Local(def))) =
+                        (inside, resolved.resolutions.get(*span))
+                    {
+                        out.insert(def);
+                    }
+                }
+            }
+            visit::stmt_exprs(s, &mut |e| value(e, inside, resolved, out));
+            visit::stmt_blocks(s, &mut |b| block(b, inside, resolved, out));
+        }
+    }
+    fn value(e: &Expr, inside: bool, resolved: &ResolvedModule, out: &mut IndexSet<u32>) {
+        let Expr::Match { scrutinee, arms, .. } = e else {
+            return expr(e, resolved, out);
+        };
+        expr(scrutinee, resolved, out);
+        for a in arms {
+            match &a.body {
+                MatchArmBody::Expr(e) => value(e, inside, resolved, out),
+                MatchArmBody::Block(b) => block(b, inside, resolved, out),
+            }
+        }
+    }
+    fn expr(e: &Expr, resolved: &ResolvedModule, out: &mut IndexSet<u32>) {
+        if let Expr::Jsx(j) = e {
+            return jsx(j, resolved, out);
+        }
+        visit::child_exprs(e, &mut |x| expr(x, resolved, out));
+        visit::child_blocks(e, &mut |b| block(b, true, resolved, out));
+    }
+    fn jsx(j: &JsxElement, resolved: &ResolvedModule, out: &mut IndexSet<u32>) {
+        for a in &j.attrs {
+            if let JsxAttr::Expr { value, .. } | JsxAttr::Spread { value, .. } = a {
+                expr(value, resolved, out);
+            }
+        }
+        for c in &j.children {
+            match c {
+                JsxChild::Element(el) => jsx(el, resolved, out),
+                JsxChild::Expr(e) => expr(e, resolved, out),
+                JsxChild::Text { .. } => {}
+            }
+        }
+    }
+    let mut out = IndexSet::new();
+    for d in &module.items {
+        match d {
+            Decl::Fn(f) => block(&f.body, false, resolved, &mut out),
+            Decl::Component(c) => block(&c.body, false, resolved, &mut out),
+            Decl::Const(c) => expr(&c.value, resolved, &mut out),
+            Decl::Type(_) | Decl::Interface(_) | Decl::Import(_) => {}
+        }
+    }
+    out
 }
 
 /// Pin an empty array literal that an arm assigns into a lowered `match`'s

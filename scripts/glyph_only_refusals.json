@@ -1,0 +1,283 @@
+{
+  "about": "Glyph-only refusals: errors `check --no-tsc` makes on programs `tsc` accepts, each decided on purpose. Read by scripts/check_no_tsc_agreement.py, which allows an error in N that full check does not make only when it matches an entry here. Built from the release pages (site/releases/*.html): every sentence that calls a refusal Glyph-only, Glyph's alone, Glyph's own, refused by Glyph alone, or one only Glyph catches. An entry matches a diagnostic when the code is one of `codes` and `pattern` is found (re.search) in the message, or in the message and its note joined by a newline. A null pattern takes every message of the code. `decision` is the D or G number the page traces the rule to; `also` lists the others it names.",
+  "entries": [
+    {
+      "id": "b01",
+      "codes": ["E0237"],
+      "pattern": "a record has no text form",
+      "decision": "D54",
+      "also": ["G385", "D77", "G439"],
+      "releases": ["0.1.184", "0.1.241"],
+      "page": "\"${rs[0]}\" on an array of records is E0237, because it prints [object Object] ... tsc accepts both programs"
+    },
+    {
+      "id": "b02",
+      "codes": ["E0224"],
+      "pattern": "is a map, so `[^`]*` may not be there",
+      "decision": "D77",
+      "also": ["G372", "G439"],
+      "releases": ["0.1.184"],
+      "page": "ms[0][\"k\"] on an array of maps is E0224, because the key may be missing ... tsc accepts both programs"
+    },
+    {
+      "id": "b03",
+      "codes": ["E0225"],
+      "pattern": null,
+      "decision": "D43",
+      "also": ["D91", "G517", "G390"],
+      "releases": ["0.1.180", "0.1.192"],
+      "page": "tsc reports nothing on these programs, so this is a bug only Glyph catches / tsc says nothing about any of these, so this check is Glyph's own"
+    },
+    {
+      "id": "b04",
+      "codes": ["E0234"],
+      "pattern": "is (called|read) by index",
+      "decision": "G425",
+      "also": ["G579", "D5"],
+      "releases": ["0.1.202"],
+      "page": "tsc accepts every refused form, so this is a Glyph-only refusal (a method's index spelling)"
+    },
+    {
+      "id": "b05",
+      "codes": ["E0262"],
+      "pattern": null,
+      "decision": "D84",
+      "also": ["G596"],
+      "releases": ["0.1.208", "0.1.227"],
+      "page": "It is a Glyph-only rule; tsc accepts every program it refuses (rules of hooks), and E0262 on React 19's three hooks in a match arm"
+    },
+    {
+      "id": "b06",
+      "codes": ["E0211"],
+      "pattern": "the spread into `<[a-z][a-z0-9-]*>` carries `key`",
+      "decision": "D86",
+      "also": ["G712"],
+      "releases": ["0.1.209"],
+      "page": "The key-in-spread refusal on a DOM element is a Glyph-only rule; tsc accepts it"
+    },
+    {
+      "id": "b07",
+      "codes": ["E0110"],
+      "pattern": "names beginning with `__` are the compiler's own",
+      "decision": "D95",
+      "also": ["G643"],
+      "releases": ["0.1.212"],
+      "page": "A name beginning with __ is the compiler's, in every declaration and binding position. This is a Glyph-only rule"
+    },
+    {
+      "id": "b08",
+      "codes": ["E0204", "E0211"],
+      "pattern": "is the issue every parser reports, and it is another declaration than `[^`]*` whatever their fields \\(D49\\)",
+      "decision": "D49",
+      "also": ["D95"],
+      "releases": ["0.1.212", "0.1.219"],
+      "page": "TypeScript accepts it, so this is a Glyph-only refusal, named by decision D49 (the prelude Issue against a declared record)"
+    },
+    {
+      "id": "b09",
+      "codes": ["E0264"],
+      "pattern": null,
+      "decision": "D99",
+      "also": ["G386", "G442"],
+      "releases": ["0.1.220"],
+      "page": "D99 is the rule, and E0264 its error. It is a Glyph-only rule: tsc accepts every program it refuses"
+    },
+    {
+      "id": "b10",
+      "codes": ["E0211"],
+      "pattern": "`<[a-z][a-z0-9]*>` writes an `HTMLElement`; this ref holds an? `HTML",
+      "decision": "D85",
+      "also": ["G601"],
+      "releases": ["0.1.226", "0.1.227", "0.1.228"],
+      "page": "the element ref rule now applies on 19, so a ref made for an <input> and attached to a <section> is E0211 (Glyph-only; 19's tsc accepts it)"
+    },
+    {
+      "id": "b11",
+      "codes": ["E0210"],
+      "pattern": "has no (field|member) `value`: a `Result`'s only members are `map` and `map_err`",
+      "decision": "D49",
+      "also": ["G311"],
+      "releases": ["0.1.255"],
+      "page": "New Glyph-only refusals that tsc does not make: reading .value straight off a Result without a match (E0210)"
+    },
+    {
+      "id": "b12",
+      "codes": ["E0270"],
+      "pattern": "(^|and )`(Some|None|Ok|Err|[A-Z][a-z0-9]\\w*)(\\([^`]*\\))?` is an? `",
+      "decision": "G820",
+      "also": ["D42"],
+      "releases": ["0.1.255"],
+      "page": "New Glyph-only refusals that tsc does not make: ... comparing a variant with == (E0270)"
+    },
+    {
+      "id": "b13",
+      "codes": ["E0237"],
+      "pattern": "(a tagged union|an `Option`|a `Result`) has no text form",
+      "decision": "D54",
+      "also": ["G385"],
+      "releases": ["0.1.255"],
+      "page": "New Glyph-only refusals that tsc does not make: ... turning a variant into text (E0237)"
+    },
+    {
+      "id": "b14",
+      "codes": ["E0270"],
+      "pattern": "the left side is an? `[^`]*` and the right side is an? `[^`]*`; no value is both|`[\\[{][^`]*` is an? `",
+      "decision": "D30",
+      "also": ["G820"],
+      "releases": ["0.1.276"],
+      "page": "That makes two refusals that only Glyph gives. == or != between a decided value and an object or array literal is E0270 when a field or element of the literal is a written literal outside the value's literal set"
+    },
+    {
+      "id": "b15",
+      "codes": ["E0210"],
+      "pattern": ": a tagged union has no members",
+      "decision": "G731",
+      "also": ["D18", "D49", "G889", "G899"],
+      "releases": ["0.1.276", "0.1.288"],
+      "page": "G731: a tagged union has no members (D18, D49) ... which tsc reads off the emitted object / Three shapes are refused by Glyph alone ...: o[\"tag\"] on an Option"
+    },
+    {
+      "id": "b16",
+      "codes": ["E0204", "E0211"],
+      "pattern": "is a tagged union and `[^`]*` is a structural record, and a tagged union has no members",
+      "decision": "G888",
+      "also": ["D18", "D49"],
+      "releases": ["0.1.277"],
+      "page": "G888: a tagged union has no members (D18, D49), so it fits no structural record or interface that requires a field ... The refusal is Glyph's own."
+    },
+    {
+      "id": "b17",
+      "codes": ["E0274"],
+      "pattern": "can never match a value of type `(string|[^`]*\\blength\\b[^`]*)`, which is not an array",
+      "decision": "G900",
+      "also": [],
+      "releases": ["0.1.288"],
+      "page": "G900: a string and a record with a length field are not arrays in Glyph's types, so an array arm over one can never match. Glyph alone refuses it."
+    },
+    {
+      "id": "b18",
+      "codes": ["E0235"],
+      "pattern": "`[^`]*\\[\"[^\"`]*\"\\]` may be absent \\(`[^`]*` is declared `[^`]*`\\), and it initializes a `let`",
+      "decision": "G899",
+      "also": ["D77", "D79", "D102"],
+      "releases": ["0.1.290"],
+      "page": "Two refusals are Glyph's alone, because they follow the dot read's rules: an optional field read by key in a place tsc accepts, such as let n = u[\"nick\"]"
+    },
+    {
+      "id": "b19",
+      "codes": ["E0204", "E0211"],
+      "pattern": "a `Record` keyed by a string-literal union holds every member as a required key and no other key \\(D30\\), and .*is not a member of the key type",
+      "decision": "G775",
+      "also": ["D30"],
+      "releases": ["0.1.291"],
+      "page": "Two refusals are Glyph's alone. A key outside a literal union that arrives through a spread is refused against Record<K, V> (G775)"
+    },
+    {
+      "id": "b20",
+      "codes": ["E0210"],
+      "pattern": "cannot be spread into an object literal: (a tagged union has no fields to spread|an array is not a record)",
+      "decision": "D49",
+      "also": ["G783"],
+      "releases": ["0.1.291"],
+      "page": "A spread of a tagged union or an array is refused: a tagged union has no members (D49), and an array is not a record. TypeScript accepts both"
+    },
+    {
+      "id": "b21",
+      "codes": ["E0234"],
+      "pattern": "method `[^`]*` of `bool` is read without being called|\\(an `bool`\\) is read without being called",
+      "decision": "D34",
+      "also": ["D5"],
+      "releases": ["0.1.223"],
+      "page": "The E0234 refusal on an uncalled bool method is Glyph's own rule"
+    },
+    {
+      "id": "b22",
+      "codes": ["E0013"],
+      "pattern": "a top-level item cannot begin on the line where",
+      "decision": "D1",
+      "also": ["G379"],
+      "releases": ["0.1.229"],
+      "page": "Breaking, and the refusal is Glyph's own: tsc accepts the emitted code (two top-level items on one line)"
+    },
+    {
+      "id": "b23",
+      "codes": ["E0204", "E0211"],
+      "pattern": "expected `Record<int, [^`]*`, found `Record<number, |expected `Record<number, [^`]*`, found `Record<int, ",
+      "decision": "D31",
+      "also": ["D30", "G395"],
+      "releases": ["0.1.232"],
+      "page": "Both are Glyph's own rules, and tsc accepts both. One is a map key: int and number are two domains under D30"
+    },
+    {
+      "id": "b24",
+      "codes": ["E0204", "E0211"],
+      "pattern": "is not a whole number, and an `int` holds only whole numbers \\(D31\\)",
+      "decision": "G752",
+      "also": ["D31"],
+      "releases": ["0.1.232"],
+      "page": "The other is a written literal that is not whole (G752)"
+    },
+    {
+      "id": "b25",
+      "codes": ["E0200", "E0208", "E0209", "E0218"],
+      "pattern": "`[^`]*` is not matched$",
+      "decision": "G891",
+      "also": ["D44"],
+      "releases": ["0.1.279"],
+      "page": "Four shapes go from 0/0 to 1/1 ... each with no catch-all. These refusals are Glyph's own: tsc accepts every one"
+    },
+    {
+      "id": "b26",
+      "codes": ["E0238"],
+      "pattern": "`task\\.(all|all_settled|pool|pool_settled|race)\\(",
+      "decision": "D51",
+      "also": [],
+      "releases": ["0.1.284"],
+      "page": "Each join is async, so a join that nothing awaits is E0238 ... That one is Glyph's own. tsc accepts a promise nobody awaits"
+    }
+  ],
+  "without_matcher": [
+    {
+      "releases": ["0.1.173", "0.1.190", "0.1.197"],
+      "decision": "D49",
+      "page": "One refusal is Glyph's alone: an applied generic interface where a record with fields is declared / a T: HasName ... where the record Named is declared is E0204 / A sibling's interface value where a local record is declared is refused under D49",
+      "why": "The message is a plain `type mismatch: expected X, found Y` with no clause saying the found type is an interface; telling it apart needs the program's declarations, not the diagnostic."
+    },
+    {
+      "releases": ["0.1.188"],
+      "decision": "D49",
+      "page": "Sink<Mode> where Sink<string> is declared, under interface Sink<X> { fn put(x: X) -> void }, is E0204, because Glyph compares method parameters the safe way round",
+      "why": "A plain E0204 mismatch between two applications; nothing in the message names the method-parameter variance."
+    },
+    {
+      "releases": ["0.1.227"],
+      "decision": "D82",
+      "page": "the array rules on a hook pair (E0240, E0234, E0242)",
+      "why": "E0240, E0234 and E0242 on a hook pair use the ordinary array messages; the message does not say the receiver is a hook's result."
+    },
+    {
+      "releases": ["0.1.271"],
+      "decision": "D57",
+      "page": "The excess-key rule (D57) is Glyph's own and stricter than tsc",
+      "why": "The page names the rule, not the shapes tsc accepts. tsc makes excess-property checks on fresh literals too, so a matcher on every D57 E0210 would allow refusals tsc also makes."
+    },
+    {
+      "releases": ["0.1.278"],
+      "decision": "G892",
+      "page": "One refusal here is Glyph's own: a non-exhaustive match over a recognised any scrutinee is E0200",
+      "why": "The scrutinee is printed by its alias name; whether that alias is extern_ts(\"any\") needs the program source."
+    },
+    {
+      "releases": ["0.1.290"],
+      "decision": "G899",
+      "page": "an index on a Nullable of an extern_ts(\"any\") type",
+      "why": "E0235 prints the Nullable's argument by its alias name; whether it is extern_ts(\"any\") needs the program source."
+    },
+    {
+      "releases": ["0.1.291"],
+      "decision": "G373",
+      "page": "A Record's key is invariant (G373) ... so let x: \"a\" = g(m, k) is refused by Glyph alone",
+      "why": "The refusal is an ordinary E0204 at the later site; nothing in it ties it to the key binding."
+    }
+  ]
+}

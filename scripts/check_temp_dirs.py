@@ -45,6 +45,8 @@ ALLOWED = [
      "the compiler's staging directory; unique per call by the process id and STAGING_COUNTER, cleared before use and renamed into place"),
     ("glyph-cli/src/run.rs", ".{name}.{}-{n}.tmp",
      "the compiler's temporary file; unique per call by the process id and STAGING_COUNTER, written and renamed into place"),
+    ("glyph-cli/src/run.rs", "glyph-run-cache-{uid}-{}-{n}",
+     "the run cache when somebody else holds its name; unique per call by the process id and STAGING_COUNTER, and made by a create that fails on a taken name"),
     ("glyph-cli/src/explain.rs", "glyph_explain_",
      "the compiler's `--explain` build directory; unique per call by the process id, the code and a counter, cleared before use"),
     ("glyph-cli/src/bench.rs", "glyph-bench-",

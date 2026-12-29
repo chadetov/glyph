@@ -9694,6 +9694,59 @@ fn run_reports_every_build_diagnostic_including_on_a_cache_hit() {
         err2.contains("E0204") && err2.contains("E0106"),
         "a warm cache must report the identical diagnostics: stderr {err2}"
     );
+
+    // The cache is the user's own. A temp directory can be shared by every user
+    // of the machine, so the cache carries the user id and is closed to others,
+    // and whatever somebody else left under its name is not used.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        // A short name: `tsx` puts a socket below it, and a socket's path may be
+        // no longer than about 100 bytes, half of which macOS spends on its own
+        // temp directory.
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let temp = std::env::temp_dir().join(format!("glyph_rc_{nanos:x}"));
+        let _ = std::fs::remove_dir_all(&temp);
+        std::fs::create_dir_all(&temp).expect("create the temp directory");
+        let run = || {
+            let out = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+                .args(["run", "--no-check"])
+                .arg(&entry)
+                .env("TMPDIR", temp.as_os_str())
+                .output()
+                .expect("run glyph");
+            assert_eq!(String::from_utf8_lossy(&out.stdout), "hi\n", "{out:?}");
+            let mut caches: Vec<PathBuf> = std::fs::read_dir(&temp)
+                .unwrap()
+                .map(|e| e.unwrap().path())
+                .filter(|p| p.to_string_lossy().contains("glyph-run-cache"))
+                .collect();
+            caches.sort();
+            caches
+        };
+        let mode = |p: &Path| std::fs::symlink_metadata(p).unwrap().permissions().mode() & 0o777;
+
+        let caches = run();
+        assert_eq!(caches.len(), 1, "{caches:?}");
+        let cache = &caches[0];
+        let name = cache.file_name().unwrap().to_string_lossy();
+        assert!(name.starts_with("glyph-run-cache-"), "the user id is in the name: {name}");
+        assert_eq!(mode(cache), 0o700);
+        assert_eq!(run(), caches, "a second run uses the same one");
+
+        let planted = temp.join("planted");
+        std::fs::rename(cache, temp.join("old")).unwrap();
+        std::fs::create_dir(&planted).unwrap();
+        std::os::unix::fs::symlink(&planted, cache).unwrap();
+        let caches = run();
+        assert_eq!(caches.len(), 2, "this run built in a directory of its own: {caches:?}");
+        assert_eq!(mode(&caches[1]), 0o700);
+        assert_eq!(std::fs::read_dir(&planted).unwrap().count(), 0, "nothing went through the link");
+        let _ = std::fs::remove_dir_all(&temp);
+    }
 }
 
 #[test]

@@ -262,6 +262,56 @@ pub fn run_project_src(file: &Path) -> Option<PathBuf> {
         .map(|target| crate::config::project_for_file(&target).src)
 }
 
+/// The directory in `temp` that holds this user's cached runs.
+///
+/// `/tmp` is shared on Linux. One cache for everyone belonged to whoever ran
+/// first, and the next user could not write to it. It would also run whatever
+/// somebody else had put there. So the name carries the user id, and a
+/// directory of that name is used only when it is a real one, owned by this
+/// user and closed to everybody else. When somebody else got to the name first,
+/// this run builds in a new directory of its own and is not cached.
+#[cfg(unix)]
+fn cache_root(temp: &Path) -> std::io::Result<PathBuf> {
+    use std::io::ErrorKind::AlreadyExists;
+    use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
+
+    let uid = rustix::process::geteuid().as_raw();
+    let mut private = std::fs::DirBuilder::new();
+    private.mode(0o700);
+
+    // `TMPDIR` may name a directory that is not there yet.
+    std::fs::create_dir_all(temp)?;
+    let shared = temp.join(format!("glyph-run-cache-{uid}"));
+    match private.create(&shared) {
+        Err(e) if e.kind() != AlreadyExists => return Err(e),
+        _ => {}
+    }
+    // Not through a link: the check has to be about the directory itself.
+    let meta = std::fs::symlink_metadata(&shared)?;
+    if meta.is_dir() && meta.uid() == uid {
+        if meta.mode() & 0o077 != 0 {
+            std::fs::set_permissions(&shared, std::fs::Permissions::from_mode(0o700))?;
+        }
+        return Ok(shared);
+    }
+    // `create` fails on a name that is taken, so what it makes is ours.
+    loop {
+        let n = STAGING_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let own = temp.join(format!("glyph-run-cache-{uid}-{}-{n}", std::process::id()));
+        match private.create(&own) {
+            Ok(()) => return Ok(own),
+            Err(e) if e.kind() == AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// The temporary directory is each user's own here.
+#[cfg(not(unix))]
+fn cache_root(temp: &Path) -> std::io::Result<PathBuf> {
+    Ok(temp.join("glyph-run-cache"))
+}
+
 /// Build `file`'s directory and run the program's `main` with `args`.
 ///
 /// The build covers the whole directory containing `file` (so sibling modules
@@ -314,11 +364,12 @@ pub fn run_file(
     let fingerprint = crate::build::source_fingerprint(src)
         .ok()
         .map(|fp| located_fingerprint(&fp, src));
+    let cache = cache_root(&std::env::temp_dir())?;
     let out = match &fingerprint {
-        Some(fp) => std::env::temp_dir().join("glyph-run-cache").join(fp),
+        Some(fp) => cache.join(fp),
         // Unique per call: the process id and a counter, so two runs in one
         // process never build into one directory.
-        None => std::env::temp_dir().join(format!(
+        None => cache.join(format!(
             "glyph-run-{stem}-{}-{}",
             std::process::id(),
             STAGING_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed)

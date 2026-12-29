@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-764 entries, 570 are fixed, 19 are partly fixed, 23 are decided or resolved, and
-152 are open. G144, the D28 boundary cast that never reached the returns a
+764 entries, 570 are fixed, 20 are partly fixed, 23 are decided or resolved, and
+151 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25395,7 +25395,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.286 (the dev build): the multi-line `Kind` above is E0002 "expected variant name, found String("created")" under `check --no-tsc`.*
 
-- **G875. E0304 inside a generic function does not lead to the `Schema<T>`
+- **G875. [HALF FIXED] E0304 inside a generic function does not lead to the `Schema<T>`
   pattern.** `json.parse<T>(text)` in `fn decode<T>` is E0304 "cannot
   validate `T`: `T` is a type parameter of `decode`, which has no runtime
   check". The help names a `Schema<T>` argument and `json.parse_with`, but
@@ -25416,6 +25416,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.280 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, with the `Schema<T>` help line and `next` null in `--json`; `glyph llms --topic validators` still has no generic function taking a `Schema<T>`.*
 
   *Reproduced against 0.1.286 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, with the `Schema<T>` help line and `next` null in `--json`; `glyph llms --topic validators` still has no generic function taking a `Schema<T>`.*
+
+  Partly fixed in 0.1.292. The validators topic has the pattern: `fn
+  decode<T>(text: string, schema: Schema<T>)` calling `json.parse_with`,
+  and a caller passing `User.schema`, compiled by `check_docs_compile`.
+  E0304's help for a type parameter names `glyph llms --topic validators`.
+  The `next:` line stays open. A diagnostic's `next` is a query with an MCP
+  tool and arguments, and no tool answers a guide topic: the MCP server
+  serves it as the resource `glyph://guide/validators`. Giving E0304 a
+  `next` needs a decision on what that field carries for a guide topic.
+
+  *Reproduced against 0.1.292 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, its help naming `glyph llms --topic validators`, and `next` is null in `--json`.*
 
 - **G876. A member read on a string-literal union's name passes `check
   --no-tsc`.** With `type Kind = "created" | "deleted"`, `return

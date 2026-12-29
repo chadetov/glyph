@@ -1301,6 +1301,30 @@ pub fn handle(body: unknown) -> string {
 }
 ```
 
+A type parameter has no runtime check, so `json.parse<T>` inside `fn
+decode<T>` is E0304. Take the schema as an argument instead, and the caller
+passes the one its type has:
+
+```glyph
+module decode
+
+import std/array
+import std/json
+
+type User = { id: number, name: string }
+
+fn decode<T>(text: string, schema: Schema<T>) -> Result<T, string> {
+  return match json.parse_with(text, schema) {
+    Ok(value) => Ok(value),
+    Err(issues) => Err("${array.len(issues)} issue(s)"),
+  }
+}
+
+pub fn user(text: string) -> Result<User, string> {
+  return decode(text, User.schema)
+}
+```
+
 A record descriptor is strict by default: it confirms the declared fields *and*
 rejects a value carrying undeclared keys. Put `@open` above a `type` to allow
 extra keys (`@open` then the `type` line). An optional field (`f?: T`) is an

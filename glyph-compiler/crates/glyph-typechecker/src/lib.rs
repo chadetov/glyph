@@ -2843,7 +2843,7 @@ pub fn type_parameter_pattern_message(container: Option<&str>, param: &str, owne
 }
 
 /// The help on E0304 for a type parameter, shared with the emitter.
-pub const TYPE_PARAMETER_PATTERN_HELP: &str = "Check a type that has a runtime check, or take a `Schema<T>` argument and call `schema.parse(v)`, or `json.parse_with(text, schema)` for text. If the code meant a type declared with the same name, rename the type parameter: inside its function the parameter hides that type.";
+pub const TYPE_PARAMETER_PATTERN_HELP: &str = "Check a type that has a runtime check, or take a `Schema<T>` argument and call `schema.parse(v)`, or `json.parse_with(text, schema)` for text (`glyph llms --topic validators` shows a generic function written that way). If the code meant a type declared with the same name, rename the type parameter: inside its function the parameter hides that type.";
 
 /// The note on E0304 for a type parameter, shared with the emitter.
 pub const TYPE_PARAMETER_PATTERN_NOTE: &str = "Nothing can check a type parameter, because a type parameter is erased at run time. That holds for an `is` pattern, `json.parse<T>`, a generic descriptor's type argument (`Box.parse<T>(v)`), and `T.parse`, `T.is` and `T.schema`. The same holds for a part: `is Array<T>`, `json.parse<Array<T>>` and `is Box<T>` check each element or field with `T`'s check. A name is read by scope, so inside `fn f<Doc>` the type and the value `Doc` name the parameter even when the module declares a `type Doc`.";

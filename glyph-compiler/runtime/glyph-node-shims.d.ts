@@ -70,7 +70,11 @@ declare module "http" {
   export interface ServerResponse {
     writeHead(status: number, headers?: Record<string, string>): void;
     end(data?: string): void;
+    readonly headersSent: boolean;
+    destroy(): void;
   }
+  // Throws when `name` is not a header name.
+  export function validateHeaderName(name: string): void;
   export interface Server {
     listen(port: number, callback?: () => void): Server;
     close(callback?: () => void): void;

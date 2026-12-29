@@ -1761,6 +1761,7 @@ fn http_server_writes_html_redirects_and_custom_headers() {
         "main.glyph",
         r#"module main
 
+import std/bigint
 import std/html
 import std/http
 import std/http { listen, path, form, json, text, redirect, with_header, Request, Response }
@@ -1779,6 +1780,11 @@ pub fn route(req: Request) -> Result<Response, string> {
     "/plain" => Ok(text(200, "plain body")),
     "/custom" => Ok(with_header(http.html(200, html.raw(trust_unchecked("<p>tagged</p>"))), "x-glyph", "1")),
     "/boom" => Err("handler failed"),
+    "/status-0" => Ok(json(0, { error: "upstream unreachable" })),
+    "/status-1000" => Ok(text(1000, "secret")),
+    "/header-name" => Ok(with_header(text(200, "secret"), "x bad", "1")),
+    "/header-name-204" => Ok(with_header(with_header(text(204, ""), "content-length", "0"), "x bad", "1")),
+    "/body" => Ok({ status: 200, headers: {}, body: bigint.from_number(1), raw: "", url: "" }),
     "/echo" => match record.get(form(req), "name") {
       Some(v) => Ok(text(200, v)),
       None => Ok(text(400, "no name")),
@@ -1893,6 +1899,17 @@ async function drive(): Promise<void> {{
   }});
   check((await echo.text()) === "last wins", "form decoding");
 
+  // A response HTTP cannot carry is a 500 and a line on stderr, not the end of
+  // the process: `e.status` is 0 when a fetch got no answer, so passing it on
+  // as the status is one unreachable upstream away.
+  for (const bad of ["/status-0", "/status-1000", "/header-name", "/header-name-204", "/body"]) {{
+    const refused = await fetch(base + bad + "?token=s3cret", {{ signal: AbortSignal.timeout(5000) }});
+    check(refused.status === 500, bad + " status " + refused.status);
+    const said = await refused.text();
+    check(said === '{{"error":"internal server error"}}', bad + " body " + said);
+  }}
+  check((await fetch(base + "/page")).status === 200, "server alive after a bad response");
+
   // An oversized body is refused rather than buffered without limit. Before
   // this, a client posting forever exhausted the process's memory.
   const big = await fetch(base + "/echo", {{
@@ -1916,6 +1933,14 @@ void drive();
         .arg(out.join("__driver.ts"))
         .output()
         .expect("run tsx");
+    let log = String::from_utf8_lossy(&run.stderr);
+    for reason in [
+        "std/http: the response to GET /status-0 could not be sent: RangeError",
+        "std/http: the response to GET /header-name could not be sent: TypeError",
+        "std/http: the response to GET /body could not be sent: TypeError",
+    ] {
+        assert!(log.contains(reason), "`{reason}` is on stderr:\n{log}");
+    }
     assert_eq!(
         run.status.code(),
         Some(0),

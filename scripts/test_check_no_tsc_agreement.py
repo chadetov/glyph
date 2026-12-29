@@ -8,6 +8,7 @@ a small one written here, so the cases do not move with docs/.
     python3 scripts/test_check_no_tsc_agreement.py
 """
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -64,7 +65,7 @@ def report(*diags, tsc="passed", failures=()):
 
 def mode(text):
     errors, meta = c.parse_report(text, SCRATCH)
-    return c.Mode(errors, tsc=meta["tsc"])
+    return c.Mode(errors, tsc=meta["tsc"], warnings=meta["warnings"])
 
 
 def prog(kind="corpus", expected=None, tsc_fence=None, gap=None, declares=()):
@@ -553,6 +554,189 @@ def case_class_b_list():
     d = c.Diag("main.glyph", 1, 1, "E0211", "`<a>` writes an `HTMLAnchorElement`; this ref holds an `HTMLInputElement`")
     assert not any(e.matches(d) for e in CLASS_B.entries)
     assert "G892" in CLASS_B.noted and "G731" in CLASS_B.noted
+
+
+# ------------------------------------------------ corrections after the first run
+
+
+def case_glyph_scratch_path_is_normalised():
+    # G914: `glyph check` writes its own scratch directory, with a process id,
+    # into tsc's file field and message. Two runs read alike once normalised.
+    def raw(pid):
+        f = (f"../../../../var/folders/0w/z5/T/glyph-check-scratch-{pid}-0/aliased/"
+             ".glyph-runtime/internal/react.ts")
+        m = f"Module '\"/var/folders/0w/z5/T/glyph-check-scratch-{pid}-0/ui\"' has no default export."
+        return report(diag("TS2307", 33, "Cannot find module 'react'.", file=f),
+                      diag("TS1192", 3, m), tsc="failed")
+    a, b = raw(78928), raw(78956)
+    ea, _ = c.parse_report(a, SCRATCH)
+    eb, _ = c.parse_report(b, SCRATCH)
+    assert ea == eb, (ea, eb)
+    files = sorted(d.file for d in ea)
+    assert "<glyph-check-scratch>/aliased/.glyph-runtime/internal/react.ts" in files, files
+    msgs = [d.message for d in ea if d.code == "TS1192"]
+    assert msgs == ["Module '\"<glyph-check-scratch>/ui\"' has no default export."], msgs
+    assert c.first_difference(c.Raw(1, a, ""), c.Raw(1, b, ""), SCRATCH) is None
+    # Only that pattern: other paths and near misses are left as they are.
+    for keep in ("/var/folders/T/glyph-check-scratchy-1-0/a.ts", "/tmp/my-glyph-check-scratch-1-0/a.ts",
+                 "/tmp/glyph-check-scratch-12/a.ts", "/tmp/glyph-check-scratch-1-0x/a.ts"):
+        assert c.unscratch(keep) == keep, keep
+    other = report(diag("TS2307", 1, "x", file="/tmp/elsewhere-78928-0/a.ts"))
+    eo, _ = c.parse_report(other, SCRATCH)
+    assert eo[0].file == "/tmp/elsewhere-78928-0/a.ts", eo
+    assert c.first_difference(c.Raw(1, raw(1), ""), c.Raw(1, other, ""), SCRATCH) is not None
+
+
+class FakeCorpus:
+    def __init__(self, units):
+        self._units = units
+        self.ROOT = None
+
+    def units(self):
+        return self._units
+
+    def stage(self, unit, scratch):
+        return scratch, "."
+
+
+def with_corpus(units, root):
+    saved = c._import, c.ROOT
+    fake = FakeCorpus(units)
+    c._import = lambda name: fake if name == "measure_corpus" else None
+    c.ROOT = root
+    return saved
+
+
+def case_exact_or_absent_fixtures_are_excluded_by_name():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        units = [{"id": "tests/exact-or-absent/refactor-sites", "kind": "exact-or-absent",
+                  "copy": "tests/exact-or-absent/refactor-sites", "src": "src"},
+                 {"id": "tests/exact-or-absent/boundary", "kind": "exact-or-absent",
+                  "copy": "tests/exact-or-absent/boundary", "src": "src"}]
+        saved = with_corpus(units, root)
+        try:
+            excluded = []
+            progs = c.corpus_programs(excluded)
+        finally:
+            c._import, c.ROOT = saved
+    assert progs == [], progs
+    assert excluded == [("tests/exact-or-absent/refactor-sites", "exact-or-absent fixture: no declared validity"),
+                        ("tests/exact-or-absent/boundary", "exact-or-absent fixture: no declared validity")], excluded
+
+
+def write_app(root, name, deps, lock_packages=None):
+    d = root / "examples" / "apps" / name
+    d.mkdir(parents=True)
+    (d / "main.glyph").write_text("module main\n")
+    (d / "package.json").write_text(json.dumps({"name": name, "glyph": {}, "dependencies": deps}))
+    if lock_packages is not None:
+        packages = {"": {"dependencies": deps}}
+        packages.update({f"node_modules/{n}": {"version": v} for n, v in lock_packages.items()})
+        (d / "package-lock.json").write_text(json.dumps({"lockfileVersion": 3, "packages": packages}))
+    return d
+
+
+class FakeLockNpm:
+    """Stands in for npm on an app's lockfile: `ci` with the network fills the
+    cache; `ci --offline` installs only what was cached."""
+
+    def __init__(self):
+        self.cached = set()
+        self.calls = []
+
+    def __call__(self, cwd, args):
+        self.calls.append((args[0], "--offline" in args))
+        lock = (cwd / "package-lock.json").read_text()
+        if "--offline" in args and lock not in self.cached:
+            return 1, "ENOTCACHED"
+        self.cached.add(lock)
+        for key, meta in json.loads(lock)["packages"].items():
+            if not key:
+                continue
+            d = cwd / key
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "package.json").write_text(json.dumps({"version": meta["version"]}))
+        return 0, ""
+
+
+def case_app_dependencies_come_from_its_lockfile():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        none = write_app(root, "plain", {})
+        assert c.app_lockset(none, "examples/apps/plain") is None
+        good = write_app(root, "feeds", {"fast-xml-parser": "^5.12.1"}, {"fast-xml-parser": "5.12.1"})
+        ls = c.app_lockset(good, "examples/apps/feeds")
+        assert ls.pins == (("fast-xml-parser", "5.12.1"),), ls
+        for name, deps, lock, said in (
+                ("nolock", {"marked": "^16.4.0"}, None, "has no package-lock.json"),
+                ("unpinned", {"marked": "^16.4.0", "gray-matter": "^4.0.3"}, {"marked": "16.4.0"},
+                 "does not pin gray-matter (not in the lockfile)")):
+            d = write_app(root, name, deps, lock)
+            try:
+                c.app_lockset(d, f"examples/apps/{name}")
+                raise AssertionError(f"pinned {name}")
+            except c.Unpinned as e:
+                assert said in str(e), e
+        # An app the lockfile cannot pin stops the run.
+        units = [{"id": f"examples/apps/{n}", "kind": "app", "copy": f"examples/apps/{n}", "src": "."}
+                 for n in ("feeds", "nolock", "plain")]
+        saved = with_corpus(units, root)
+        try:
+            c.corpus_programs([])
+            raise AssertionError("a run started with an unpinned app")
+        except c.RunError as e:
+            assert "examples/apps/nolock: declares marked" in str(e), e
+        finally:
+            c._import, c.ROOT = saved
+        # Prepared with the network, installed offline, linked into the copy.
+        def stage(scratch):
+            d = scratch / "u"
+            d.mkdir()
+            os.symlink(root, d / "node_modules")  # an in-tree node_modules is replaced
+            return d, "."
+        prog = c.Program("app examples/apps/feeds", "app", stage, lockset=ls)
+        fake = FakeLockNpm()
+        cache, run = root / "cache", root / "run"
+        try:
+            c.install_npm_sets(cache, [prog], run / "a", fake)
+            raise AssertionError("installed an app without a prepared cache")
+        except c.RunError as e:
+            assert "run --prepare-npm-cache first" in str(e), e
+        lines = c.prepare_npm_cache(cache, [prog], fake)
+        assert lines == [f"lock {ls.key} examples/apps/feeds"] and fake.calls == [("ci", False)], (lines, fake.calls)
+        assert not (cache / "locks" / ls.key / "node_modules").exists()
+        modules = c.install_npm_sets(cache, [prog], run / "b", fake)
+        assert fake.calls[-1] == ("ci", True), fake.calls
+        seen = []
+
+        def runner(binary, cwd, target, no_tsc):
+            nm = cwd / "node_modules"
+            seen.append((nm / "fast-xml-parser" / "package.json").exists())
+            return c.Raw(0, report(), "")
+        v = c.evaluate_program("glyph", prog, CLASS_B, LEDGER, runner, modules)
+        assert seen == [True] * 4 and v.agrees, (seen, v)
+        try:
+            c.run_all("glyph", [prog], [], CLASS_B, LEDGER, 1, None, fake)
+            raise AssertionError("ran an app with npm dependencies without --npm-cache")
+        except c.RunError as e:
+            assert "--npm-cache" in str(e), e
+
+
+def case_negative_with_a_warning_code_checks_the_warning():
+    assert {"E0500", "E0405", "E0275", "E0217"} <= c.warning_codes(), c.warning_codes()
+    assert "E0273" not in c.warning_codes() and "E0211" not in c.warning_codes()
+    warned = report(diag("E0500", 6, "a comment has no canonical place", severity="warning"))
+    v = judge(report(), warned, MATCH_SRC, expected="E0500")
+    assert v.agrees and v.negative, v.problems
+    v = judge(report(), report(), MATCH_SRC, expected="E0500")
+    assert not v.agrees and v.problems == ["expected the warning E0500; N gives no warning; F accepts it"], v.problems
+    other = report(diag("E0107", 2, "unused binding", severity="warning"), diag("E0204", 3, "mismatch"))
+    v = judge(report(), other, MATCH_SRC, expected="E0275")
+    assert v.problems[0].startswith("expected the warning E0275; N warns E0107 and refuses with E0204"), v.problems
+    # An error code is still checked among the errors, never the warnings.
+    v = judge(report(), report(diag("E0211", 3, "x", severity="warning")), MATCH_SRC, expected="E0211")
+    assert not v.agrees, v.problems
 
 
 def main() -> int:

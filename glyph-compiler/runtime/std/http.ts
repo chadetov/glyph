@@ -331,9 +331,10 @@ async function respond(
 /// Put one response on the wire. Everything that can throw comes before
 /// `writeHead` takes effect, so the caller can still send a 500 instead.
 function write_response(nres: ServerResponse, resp: Response): void {
-  const is_text = typeof resp.body === "string";
+  const unforwarded = resp.url === "" ? [] : unforwarded_headers(resp.headers);
   const headers: Record<string, string> = {};
   for (const [key, value] of Object.entries(resp.headers)) {
+    if (unforwarded.includes(key.toLowerCase())) continue;
     // `writeHead` checks the name too, but only after a 204 or a 304 has
     // switched the body off, which the 500 sent in its place would inherit.
     validateHeaderName(key);
@@ -342,15 +343,65 @@ function write_response(nres: ServerResponse, resp: Response): void {
   // The content type is inferred (string body -> text/plain, anything else ->
   // JSON) only when the response does not already carry one, so a response
   // built by `json`/`text`/`html` keeps exactly the type it declared.
-  const has_content_type = Object.keys(headers).some(
-    (key) => key.toLowerCase() === "content-type",
-  );
-  if (!has_content_type) {
+  const declared = Object.keys(headers).find((key) => key.toLowerCase() === "content-type");
+  const payload = payload_of(resp, declared !== undefined && /json/i.test(headers[declared] ?? ""));
+  if (declared === undefined) {
+    const is_text = typeof resp.body === "string" || payload === "";
     headers["content-type"] = is_text ? "text/plain; charset=utf-8" : "application/json";
   }
-  const payload = is_text ? (resp.body as string) : JSON.stringify(resp.body);
   nres.writeHead(resp.status, headers);
   nres.end(payload);
+}
+
+/// The text to send for a response.
+///
+/// `body` alone cannot say: `json(200, "hi")` and `text(200, "hi")` hold the
+/// same string, and only `raw` knows that the first is `"hi"` with its quotes.
+/// So `raw` is sent where it is known to spell `body`. Where the two disagree
+/// the handler changed or built the record itself, and `body` is what it meant.
+///
+/// `text(200, encoded)` relabelled as JSON has `raw` equal to `body` and goes
+/// out as it is, so JSON a program encoded itself is not encoded twice.
+function payload_of(resp: Response, declares_json: boolean): string {
+  const { body, raw } = resp;
+  if (typeof body === "string" && raw === body) return body;
+  const encoded = JSON.stringify(body);
+  if (resp.url !== "") {
+    // A fetched response. `std/fetch` reads an empty body as `null`, and
+    // `parse_body` is how it read any other, so a body nobody touched goes out
+    // as the text that came in: its whitespace, and digits a number would lose.
+    if (raw === "" && body === null) return "";
+    if (JSON.stringify(parse_body(raw)) === encoded) return raw;
+  } else if (declares_json && raw === encoded) {
+    return raw;
+  }
+  return typeof body === "string" ? body : encoded;
+}
+
+/// The headers of a fetched response that describe the connection it came over
+/// or the bytes it had on it, in lower case. `fetch` has already joined and
+/// decompressed the body, so the old length and encoding are wrong for the text
+/// sent here: the client would wait for bytes that never come, or try to
+/// decompress plain text.
+function unforwarded_headers(headers: Record<string, string>): string[] {
+  const names = [
+    "content-length",
+    "content-encoding",
+    "transfer-encoding",
+    "connection",
+    "keep-alive",
+    "proxy-connection",
+    "te",
+    "trailer",
+    "upgrade",
+  ];
+  for (const [key, value] of Object.entries(headers)) {
+    // `connection` also names any other header meant for one hop only.
+    if (key.toLowerCase() === "connection") {
+      names.push(...value.split(",").map((name) => name.trim().toLowerCase()));
+    }
+  }
+  return names;
 }
 
 /// Drop every character Node refuses to write in a header value, keeping tab

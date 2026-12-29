@@ -1133,6 +1133,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::UncalledBuiltinMethod { .. }
         | T::MutateConst { .. }
         | T::NonExhaustiveBoolMatch { .. }
+        | T::NullNotMatched { .. }
         | T::NonExhaustiveValueMatch { .. }
         | T::UnseenMatchType { .. }
         | T::NonExhaustiveFieldMatch { .. }

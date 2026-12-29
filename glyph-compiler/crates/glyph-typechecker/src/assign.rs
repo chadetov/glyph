@@ -25850,6 +25850,52 @@ component View(props: { s: Status }) -> Component {
         assert!(ty_errors_of(src).is_empty(), "{:?}", ty_errors_of(src));
     }
 
+    /// G739: variant arms over a `Nullable` of a tagged union do not take
+    /// null, which the emitted `switch` on the tag never reaches (`tsc`
+    /// refuses the read, TS18047). The coverage matrix counts null as one
+    /// more constructor that only a catch-all takes, at the top and below a
+    /// payload, and names the value no arm takes.
+    #[test]
+    fn variant_arms_over_a_nullable_must_take_null() {
+        let head = "module x\ntype Shape = Circle(number) | Empty\n";
+        let top = format!(
+            "{head}fn f(ns: Nullable<Shape>) -> number {{\n  return match ns {{\n    Circle(k) => k,\n    Empty => 0,\n  }}\n}}\n"
+        );
+        let errs = ty_errors_of(&top);
+        assert!(
+            matches!(&errs[..], [e @ TypeError::NullNotMatched { within: None, .. }]
+                if e.to_string() == "non-exhaustive match on `Nullable<Shape>`: `null` is not matched"
+                    && e.code() == "E0200"),
+            "{errs:?}"
+        );
+        // A catch-all takes null, as a binding or an `else`.
+        for catch_all in ["x => 2,", "else => 2,"] {
+            let closed = top.replace("    Empty => 0,\n", &format!("    Empty => 0,\n    {catch_all}\n"));
+            assert!(ty_errors_of(&closed).is_empty(), "{catch_all}: {:?}", ty_errors_of(&closed));
+        }
+        // A missing variant is named first.
+        let open = top.replace("    Empty => 0,\n", "");
+        let errs = ty_errors_of(&open);
+        assert!(
+            matches!(&errs[..], [e @ TypeError::NonExhaustiveMatch { .. }]
+                if e.to_string() == "non-exhaustive match on `Nullable<Shape>`: missing variants `Empty`"),
+            "{errs:?}"
+        );
+        // Below a payload, with the path and the value.
+        let nested = format!(
+            "{head}fn f(o: Option<Nullable<Shape>>) -> number {{\n  return match o {{\n    Some(Circle(k)) => k,\n    Some(Empty) => 0,\n    None => 1,\n  }}\n}}\n"
+        );
+        let errs = ty_errors_of(&nested);
+        assert!(
+            matches!(&errs[..], [e @ TypeError::NullNotMatched { within: Some(_), .. }]
+                if e.to_string() == "non-exhaustive match on `Option<Nullable<Shape>>`: null in the payload of `Some`; `Some(null)` is not matched"),
+            "{errs:?}"
+        );
+        // An `else` after every variant takes null, so it is not dead.
+        let all = top.replace("    Empty => 0,\n", "    Empty => 0,\n    else => 2,\n");
+        assert!(ty_errors_of(&all).is_empty(), "{:?}", ty_errors_of(&all));
+    }
+
     /// D44 through a `<case>`: a case whose pattern tests a field can fail,
     /// so on its own it does not cover the variant, exactly as the arm
     /// `Done({ status: 404 })` does not. The gap is named at the field, where

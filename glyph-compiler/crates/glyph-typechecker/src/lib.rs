@@ -720,6 +720,17 @@ fn value_match_message(type_name: &str, others: &str, within: &Option<NestedGap>
     }
 }
 
+/// E0200's message for a `Nullable` of a union no arm takes null in (G739).
+fn null_match_message(type_name: &str, within: &Option<NestedGap>) -> String {
+    match within {
+        None => format!("non-exhaustive match on `{type_name}`: `null` is not matched"),
+        Some(g) => format!(
+            "non-exhaustive match on `{type_name}`: null in {}; `{}` is not matched",
+            g.path, g.witness
+        ),
+    }
+}
+
 /// Errors emitted by the typechecker. Day-14 surfaces the first real
 /// variant: `NonExhaustiveMatch`, emitted when a `match` over a
 /// tagged-union scrutinee fails to cover every variant (D9). Further
@@ -1463,6 +1474,19 @@ pub enum TypeError {
     #[error("non-exhaustive match on `bool`: {missing} not covered{}", nested_gap_suffix(.within))]
     NonExhaustiveBoolMatch {
         missing: String,
+        within: Option<NestedGap>,
+        span: Span,
+    },
+
+    /// A `match` whose variant arms test a `Nullable<U>` of a tagged union,
+    /// with no arm that takes null (G739, D45). The emitted `switch` reads
+    /// the value's tag, so a null reaches no arm, and `tsc` refuses the read
+    /// (TS18047). Counted by the coverage matrix (G891): `type_name` is the
+    /// scrutinee's type, and `within` is set when the `Nullable` sits below
+    /// the top, with the path and a value no arm takes (`Some(null)`).
+    #[error("{}", null_match_message(.type_name, .within))]
+    NullNotMatched {
+        type_name: String,
         within: Option<NestedGap>,
         span: Span,
     },
@@ -2927,6 +2951,7 @@ impl TypeError {
             TypeError::OwnedUsedAfterMove { span, .. } => *span,
             TypeError::NonExhaustiveArrayMatch { span, .. } => *span,
             TypeError::NonExhaustiveBoolMatch { span, .. } => *span,
+            TypeError::NullNotMatched { span, .. } => *span,
             TypeError::NonExhaustiveValueMatch { span, .. } => *span,
             TypeError::UnseenMatchType { span, .. } => *span,
             TypeError::NonExhaustiveFieldMatch { span } => *span,
@@ -3013,6 +3038,7 @@ impl TypeError {
             TypeError::OwnedUsedAfterMove { .. } => "E0207",
             TypeError::NonExhaustiveArrayMatch { .. } => "E0208",
             TypeError::NonExhaustiveBoolMatch { .. } => "E0209",
+            TypeError::NullNotMatched { .. } => "E0200",
             TypeError::NonExhaustiveValueMatch { .. } => "E0218",
             TypeError::UnseenMatchType { .. } => "E0232",
             TypeError::NonExhaustiveFieldMatch { .. } => "E0226",
@@ -3547,6 +3573,9 @@ impl TypeError {
             TypeError::NonExhaustiveBoolMatch { .. } => {
                 "Cover both `true` and `false`, or add an `else` arm."
             }
+            TypeError::NullNotMatched { .. } => {
+                "A `Nullable` is null or a value, and a variant arm never takes null (D45). Give it a default with `??` before the match, or turn it into an `Option` with `nullable.to_option` from `std/nullable` and match `Some` and `None`."
+            }
             TypeError::NonExhaustiveValueMatch { .. } => {
                 "Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive."
             }
@@ -3753,6 +3782,9 @@ impl TypeError {
     fn fixed_note(&self) -> Option<&'static str> {
         match self {
             TypeError::TypeParameterPattern { .. } => Some(TYPE_PARAMETER_PATTERN_NOTE),
+            TypeError::NullNotMatched { .. } => Some(
+                "The emitted `switch` reads the tag of the value, so a null reaches no arm and the read throws at run time. `tsc` refuses the same read (TS18047).",
+            ),
             TypeError::NonExhaustiveMatch { .. } => Some(
                 "Tagged unions are sealed (D9): adding a variant forces every match to be updated. \
                  A `_`/`else` catch-all is allowed but forfeits that guarantee.",

@@ -9,6 +9,7 @@ repository.workspace = true
 description = "Name resolution and module graph for Glyph. Salsa-backed per Q5 hybrid resolution. Enforces D15 import rules (no barrel files, no re-exports, no relative imports)."
 
 [dependencies]
+indexmap.workspace = true
 glyph-ast.workspace = true
 glyph-lexer.workspace = true
 glyph-parser.workspace = true

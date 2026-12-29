@@ -17,7 +17,7 @@
 //! example files reference. Anything missing here surfaces as an unresolved
 //! name during week-2 acceptance — useful signal for what stdlib needs.
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 use glyph_ast::Ident;
 
@@ -28,7 +28,7 @@ use crate::symbol::{prelude_symbol, PreludeKind, SymbolId, SymbolTable};
 #[derive(Debug, Clone)]
 pub struct Prelude {
     pub table: SymbolTable,
-    pub by_name: HashMap<Ident, SymbolId>,
+    pub by_name: IndexMap<Ident, SymbolId>,
 }
 
 impl Prelude {
@@ -80,7 +80,7 @@ pub fn build_prelude() -> Prelude {
     ];
 
     let mut table = SymbolTable::new();
-    let mut by_name = HashMap::new();
+    let mut by_name = IndexMap::new();
     for (name, kind) in entries {
         let id = table.intern(prelude_symbol(name, *kind));
         by_name.insert(table.get(id).unwrap().name.clone(), id);

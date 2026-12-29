@@ -25,7 +25,7 @@
 //! reason, because "we did not look" and "we looked and it is not there" are
 //! the two answers an agent must never confuse.
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -95,7 +95,7 @@ const NOT_A_DECLARATION: [(&str, &str); 19] = [
 /// Render every diagnostic as the `--json` object plus `constraints`,
 /// `symbols` and `symbols_absent`.
 pub fn enrich(diagnostics: &[Diagnostic], project_srcs: &[PathBuf]) -> Vec<Value> {
-    let mut cache: HashMap<(PathBuf, String), Result<Value, String>> = HashMap::new();
+    let mut cache: IndexMap<(PathBuf, String), Result<Value, String>> = IndexMap::new();
     diagnostics
         .iter()
         .map(|d| enrich_one(d, project_srcs, &mut cache))
@@ -105,7 +105,7 @@ pub fn enrich(diagnostics: &[Diagnostic], project_srcs: &[PathBuf]) -> Vec<Value
 fn enrich_one(
     d: &Diagnostic,
     project_srcs: &[PathBuf],
-    cache: &mut HashMap<(PathBuf, String), Result<Value, String>>,
+    cache: &mut IndexMap<(PathBuf, String), Result<Value, String>>,
 ) -> Value {
     let mut value = serde_json::to_value(d).unwrap_or_else(|_| json!({}));
     let Some(object) = value.as_object_mut() else {
@@ -370,7 +370,7 @@ fn not_a_declaration(name: &str) -> Option<&'static str> {
 
 /// `glyph_symbol` for `key`, answered once per (project, key) per run.
 fn cached(
-    cache: &mut HashMap<(PathBuf, String), Result<Value, String>>,
+    cache: &mut IndexMap<(PathBuf, String), Result<Value, String>>,
     root: &Path,
     file: &Path,
     key: &str,

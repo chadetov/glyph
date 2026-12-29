@@ -16,6 +16,7 @@ name = "glyph"
 path = "src/main.rs"
 
 [dependencies]
+indexmap.workspace = true
 glyph-lexer.workspace = true
 glyph-ast.workspace = true
 glyph-parser.workspace = true

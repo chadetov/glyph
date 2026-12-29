@@ -1,0 +1,78 @@
+// Seed 254, program 2756 of scripts/fuzz_inference.py. Before G912 it gave
+// two different sets of diagnostics from one binary, run to run.
+// signature: callee=async; bound=record; second_param=U: T; params=array:T,whole:U; return=whole:T; args=xs_lit@direct,xs_lit@direct; arg_groups=array; site=let-annotated; follow=none; target=string; extra=none
+
+module p002756
+
+type Mode = "a" | "b"
+type Other = "x" | "y"
+type Rec = { name: string, n: number }
+type Shape = Circle(number) | Empty
+type Box<T> = { v: T }
+type Loose = extern_ts("any")
+type LooseArr = extern_ts("any[]")
+const SEED: string = "q"
+type Seed = typeof SEED
+
+const S: string = "s"
+const N: number = 1
+const B: bool = yes()
+const U: unknown = 1
+const M: Mode = mode_a()
+const O: Other = other_x()
+const R: Rec = { name: "r", n: 1, }
+const SH: Shape = Circle(1)
+const XS: Array<string> = ["a", "b"]
+const SD: Seed = SEED
+
+// A union-typed name is initialized through a call, so `tsc` does not
+// narrow it to its initializer at module level (`const M: Mode = "a"` is
+// `"a"` to `tsc` in a module `const`), where Glyph holds the declared type.
+fn mode_a() -> Mode {
+  return "a"
+}
+
+fn other_x() -> Other {
+  return "x"
+}
+
+fn yes() -> bool {
+  return true
+}
+
+fn loose() -> Loose {
+  return extern_ts("1")
+}
+
+fn loose_arr() -> LooseArr {
+  return extern_ts("[1]")
+}
+
+async fn af() -> string {
+  return "s"
+}
+
+async fn am() -> Mode {
+  return "a"
+}
+
+fn jn<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn keep_opt(o: Option<number>) -> Option<number> {
+  return o
+}
+
+async fn g<T: Rec, U: T>(p0: Array<T>, p1: U) -> T {
+  return extern_ts("undefined as any")
+}
+
+
+
+
+
+
+pub async fn site() -> void {
+  let _x: string = await g(["a", "c"], ["a", "c"])
+}

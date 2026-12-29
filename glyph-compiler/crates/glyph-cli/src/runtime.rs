@@ -412,7 +412,7 @@ fn std_stem(rel: &str) -> Option<&str> {
 fn extern_shims(dir: &Path) -> Vec<std::path::PathBuf> {
     fn walk(
         dir: &Path,
-        seen: &mut std::collections::HashSet<std::path::PathBuf>,
+        seen: &mut indexmap::IndexSet<std::path::PathBuf>,
         out: &mut Vec<std::path::PathBuf>,
     ) {
         let canonical = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
@@ -444,7 +444,7 @@ fn extern_shims(dir: &Path) -> Vec<std::path::PathBuf> {
 
     let mut out = Vec::new();
     if dir.is_dir() {
-        walk(dir, &mut std::collections::HashSet::new(), &mut out);
+        walk(dir, &mut indexmap::IndexSet::new(), &mut out);
     }
     out
 }
@@ -479,16 +479,16 @@ fn reachable_std_modules(
     out: &Path,
     src: &Path,
     emitted: &[String],
-) -> std::collections::HashSet<String> {
-    use std::collections::HashSet;
+) -> indexmap::IndexSet<String> {
+    use indexmap::IndexSet;
 
     // Every std module a bundled runtime file (not the program) imports from a
     // sibling, e.g. `std/array.ts`'s `import { ... } from "./option"`. Built by
     // scanning the embedded runtime sources themselves rather than hand-maintained,
     // so a new cross-module `std/*` import stays correct with no second place to
     // update.
-    fn sibling_imports(ts: &str) -> HashSet<String> {
-        let mut out = HashSet::new();
+    fn sibling_imports(ts: &str) -> IndexSet<String> {
+        let mut out = IndexSet::new();
         let mut rest = ts;
         while let Some(idx) = rest.find("from \"./") {
             let after = &rest[idx + "from \"./".len()..];
@@ -505,8 +505,8 @@ fn reachable_std_modules(
     // Same scan, applied to a program's own emitted `.ts`: what it imports is a
     // relative specifier ending in `.glyph-runtime/std/<name>` (see
     // `runtime_specifier` in `glyph-emit`), regardless of how many `../` reach it.
-    fn program_std_imports(ts: &str) -> HashSet<String> {
-        let mut out = HashSet::new();
+    fn program_std_imports(ts: &str) -> IndexSet<String> {
+        let mut out = IndexSet::new();
         let mut rest = ts;
         const MARK: &str = ".glyph-runtime/std/";
         while let Some(idx) = rest.find(MARK) {
@@ -527,8 +527,8 @@ fn reachable_std_modules(
     // the emitter itself uses. Both are legal, so both count. Requiring the
     // match to sit right after a quote or after `.glyph-runtime/` is what keeps
     // an unrelated path like `./mystd/x` from registering as a std module.
-    fn extern_std_imports(ts: &str) -> HashSet<String> {
-        let mut out = HashSet::new();
+    fn extern_std_imports(ts: &str) -> IndexSet<String> {
+        let mut out = IndexSet::new();
         const MARK: &str = "std/";
         let mut from = 0;
         while let Some(idx) = ts[from..].find(MARK) {
@@ -548,14 +548,14 @@ fn reachable_std_modules(
         out
     }
 
-    let adjacency: Vec<(&str, HashSet<String>)> = RUNTIME_FILES
+    let adjacency: Vec<(&str, IndexSet<String>)> = RUNTIME_FILES
         .iter()
         .filter_map(|(rel, contents)| std_stem(rel).map(|stem| (stem, sibling_imports(contents))))
         .collect();
 
     // `result` is always reachable: the bootstrap (always written) imports it
     // unconditionally, and every emitted module imports the bootstrap.
-    let mut reached: HashSet<String> = HashSet::new();
+    let mut reached: IndexSet<String> = IndexSet::new();
     reached.insert("result".to_string());
     for rel in emitted {
         if let Ok(ts) = std::fs::read_to_string(out.join(rel)) {
@@ -1179,7 +1179,7 @@ mod tests {
         let reached = reachable_std_modules(&out, &src, &["main.ts".to_string()]);
         assert_eq!(
             reached,
-            std::iter::once("result".to_string()).collect::<std::collections::HashSet<_>>()
+            std::iter::once("result".to_string()).collect::<indexmap::IndexSet<_>>()
         );
     }
 

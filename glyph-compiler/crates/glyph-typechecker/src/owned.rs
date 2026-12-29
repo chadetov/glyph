@@ -36,7 +36,7 @@
 //!   (the loop may run zero times) nor is flagged as a cross-iteration double.
 //! - **Lambda and JSX bodies are opaque** to the walk (no capture tracking).
 
-use std::collections::{HashMap, HashSet};
+use indexmap::{IndexMap, IndexSet};
 
 use glyph_ast::{
     ArrayElem, Block, Decl, Expr, LetStmt, Module, MutKind, ObjectField, PostfixOp, Span,
@@ -65,8 +65,8 @@ pub fn check_owned(
         lowerer: Lowerer::new(resolved, prelude),
         tm,
         errors: Vec::new(),
-        bindings: HashMap::new(),
-        reported: HashSet::new(),
+        bindings: IndexMap::new(),
+        reported: IndexSet::new(),
     };
     for decl in &module.items {
         match decl {
@@ -87,7 +87,7 @@ enum Consume {
 }
 
 /// Per-path map from a handle's binding key (def-site span start) to its state.
-type FlowState = HashMap<u32, Consume>;
+type FlowState = IndexMap<u32, Consume>;
 
 /// Whether a statement sequence falls through to the next statement or always
 /// exits the function (via `return`, or a `match` whose every arm exits).
@@ -119,11 +119,11 @@ struct OwnedChecker<'a> {
     /// Metadata for every handle currently in scope, keyed by binding key.
     /// Bindings are added at their `let owned` site and removed when their
     /// declaring block exits.
-    bindings: HashMap<u32, BindingInfo>,
+    bindings: IndexMap<u32, BindingInfo>,
     /// Handles already reported as not-consumed in the current body. A handle
     /// can leak on more than one path (a `return` arm and a fall-through arm);
     /// without this, the same binding would be flagged once per leaking path.
-    reported: HashSet<u32>,
+    reported: IndexSet<u32>,
 }
 
 impl OwnedChecker<'_> {
@@ -157,8 +157,8 @@ impl OwnedChecker<'_> {
             }
         }
         for key in declared_here {
-            state.remove(&key);
-            self.bindings.remove(&key);
+            state.shift_remove(&key);
+            self.bindings.shift_remove(&key);
         }
         flow
     }

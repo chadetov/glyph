@@ -131,7 +131,8 @@ use glyph_typechecker::{
 };
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::BTreeSet;
+use indexmap::{IndexMap, IndexSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -2001,8 +2002,8 @@ impl<'a> Emitter<'a> {
             prelude,
             lowerer,
             types,
-            synth_types: Rc::new(RefCell::new(HashMap::new())),
-            synth_bindings: Rc::new(RefCell::new(HashSet::new())),
+            synth_types: Rc::new(RefCell::new(IndexMap::new())),
+            synth_bindings: Rc::new(RefCell::new(IndexSet::new())),
             delegations: RefCell::new(None),
             generic_applications: RefCell::new(None),
             expanding_sibling_aliases: RefCell::new(Vec::new()),
@@ -2297,7 +2298,7 @@ struct Emitter<'a> {
     /// dispatches it knows whether a variant's payload is a record (bind the
     /// whole object) or a single value (bind `.value`). Shared with
     /// sub-emitters so a value-position inner match still sees it.
-    synth_types: Rc<RefCell<HashMap<String, Ty>>>,
+    synth_types: Rc<RefCell<IndexMap<String, Ty>>>,
     /// The `(name, span)` of every pattern node this emitter invented: the
     /// `__pN` binding `degroup_nested_arms` writes as a grouping arm's payload
     /// argument. The checker never walked these, so its classification table
@@ -2307,7 +2308,7 @@ struct Emitter<'a> {
     /// and span together: the node carries its arm's whole span, which no
     /// pattern the author wrote can have. Shared with sub-emitters as
     /// `synth_types` is.
-    synth_bindings: Rc<RefCell<HashSet<(String, Span)>>>,
+    synth_bindings: Rc<RefCell<IndexSet<(String, Span)>>>,
     /// While `field_check_delegations` runs, the `(module path, type name)` of
     /// every record descriptor the field check being built calls. `None`
     /// otherwise. Recorded by `field_check_in` at the point it writes the
@@ -6379,7 +6380,7 @@ impl<'a> Emitter<'a> {
                     ))
                 } else if self.has_descriptor(segments[0].as_ref()) {
                     Some(self.descriptor_check_call(segments[0].as_ref(), "", m, ""))
-                } else if self.second_name_ends_at_is_leaf(segments[0].as_ref(), &mut HashSet::new()) {
+                } else if self.second_name_ends_at_is_leaf(segments[0].as_ref(), &mut IndexSet::new()) {
                     // A second name of `int`, a primitive or a string-literal
                     // union runs the check a field of it gets (G774), reached
                     // by the same walk, so the two cannot disagree.
@@ -6453,7 +6454,7 @@ impl<'a> Emitter<'a> {
     /// `Nullable`, a container, a record with no descriptor, a package type)
     /// answers false, so its `is` arm stays refused and gets no presence
     /// floor.
-    fn second_name_ends_at_is_leaf(&self, name: &str, seen: &mut HashSet<String>) -> bool {
+    fn second_name_ends_at_is_leaf(&self, name: &str, seen: &mut IndexSet<String>) -> bool {
         if !seen.insert(name.to_string()) {
             return false;
         }
@@ -6494,7 +6495,7 @@ impl<'a> Emitter<'a> {
     /// modules on as the chain runs (G781). The `seen` set is shared with the
     /// caller, keyed `module::name`, so two modules whose aliases name each
     /// other end the walk instead of spinning on it.
-    fn sibling_name_ends_at_is_leaf(&self, module: &str, name: &str, seen: &mut HashSet<String>) -> bool {
+    fn sibling_name_ends_at_is_leaf(&self, module: &str, name: &str, seen: &mut IndexSet<String>) -> bool {
         if !seen.insert(format!("{module}::{name}")) {
             return false;
         }
@@ -6724,7 +6725,7 @@ impl<'a> Emitter<'a> {
         name: &str,
     ) -> Option<(String, TypeExpr)> {
         let mut current = name.to_string();
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = indexmap::IndexSet::new();
         loop {
             if !seen.insert(current.clone()) {
                 return None; // cyclic alias
@@ -6860,7 +6861,7 @@ impl<'a> Emitter<'a> {
             },
             _ => return None,
         };
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = indexmap::IndexSet::new();
         loop {
             if !seen.insert((home.clone(), name.clone())) {
                 return None;
@@ -7014,7 +7015,7 @@ impl<'a> Emitter<'a> {
                 }
                 WalkStep::Delegates { field, module: m, name: n } => {
                     self.note_delegation(Some((m.clone(), n.clone())));
-                    self.first_unverifiable_in(m, n, &mut HashSet::new()).map(|found| {
+                    self.first_unverifiable_in(m, n, &mut IndexSet::new()).map(|found| {
                         wrap(
                             &format!("{field}.{}", found.path),
                             &found.field_ty,
@@ -7732,7 +7733,7 @@ impl<'a> Emitter<'a> {
                     },
                     Ty::Imported { module, name } => {
                         let mut current = (module.as_str().to_string(), name.to_string());
-                        let mut seen = std::collections::HashSet::new();
+                        let mut seen = indexmap::IndexSet::new();
                         loop {
                             if !seen.insert(current.clone()) {
                                 return None; // cyclic alias across modules
@@ -9278,7 +9279,7 @@ impl<'a> Emitter<'a> {
         &self,
         module: &str,
         name: &str,
-        seen: &mut HashSet<(String, String)>,
+        seen: &mut IndexSet<(String, String)>,
     ) -> Option<Unchecked> {
         if !seen.insert((module.to_string(), name.to_string())) {
             return None;
@@ -9378,7 +9379,7 @@ impl<'a> Emitter<'a> {
             }
             _ => return None,
         };
-        let mut seen = HashSet::new();
+        let mut seen = IndexSet::new();
         let found = self.first_unverifiable_in(&module, &name, &mut seen)?;
         Some(EmitError::UnverifiableDescriptorUse {
             type_name: name,
@@ -9470,7 +9471,7 @@ impl<'a> Emitter<'a> {
             return Err(EmitError::UnverifiableTypeParameter { container, param, owner, span: type_arg.span() });
         }
         let refuse = |module: &str, type_name: &str| {
-            let mut seen = HashSet::new();
+            let mut seen = IndexSet::new();
             self.first_unverifiable_in(module, type_name, &mut seen).map(|found| {
                 EmitError::UnverifiableDescriptorUse {
                     type_name: type_name.to_string(),
@@ -9884,7 +9885,7 @@ impl<'a> Emitter<'a> {
                 });
             }
             for (module, name) in called {
-                if let Some(found) = self.first_unverifiable_in(&module, &name, &mut HashSet::new()) {
+                if let Some(found) = self.first_unverifiable_in(&module, &name, &mut IndexSet::new()) {
                     return Some(EmitError::UnverifiableDescriptorUse {
                         type_name: name,
                         field: found.path,
@@ -9944,7 +9945,7 @@ impl<'a> Emitter<'a> {
                     }
                     _ => return None,
                 };
-                let found = self.first_unverifiable_in(&module, &name, &mut HashSet::new())?;
+                let found = self.first_unverifiable_in(&module, &name, &mut IndexSet::new())?;
                 Some(EmitError::UnverifiableDescriptorUse {
                     type_name: name,
                     field: found.path,
@@ -10081,7 +10082,7 @@ impl<'a> Emitter<'a> {
             });
         }
         called.into_iter().find_map(|(module, name)| {
-            let found = self.first_unverifiable_in(&module, &name, &mut HashSet::new())?;
+            let found = self.first_unverifiable_in(&module, &name, &mut IndexSet::new())?;
             Some(EmitError::UnverifiableDescriptorUse {
                 type_name: name,
                 field: found.path,

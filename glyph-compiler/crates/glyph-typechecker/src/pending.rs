@@ -45,7 +45,7 @@
 //! pending in the first place, so an npm or host promise dropped on the floor
 //! is outside this rule (a gap of its own).
 
-use std::collections::{HashMap, HashSet};
+use indexmap::{IndexMap, IndexSet};
 
 use glyph_ast::{
     ArrayElem, Block, Decl, Expr, ImportKind, JsxAttr, JsxChild, JsxElement, LetBinding,
@@ -151,7 +151,7 @@ fn callback_slot(param: &Ty, callee: &Expr, receiver: Option<&Expr>, args: &[Exp
 
 /// Every pending value in `module` that nothing waits for, as E0238.
 pub fn check_pending(module: &Module, resolved: &ResolvedModule, tm: &TypeMap) -> Vec<TypeError> {
-    let mut uses: HashMap<u32, usize> = HashMap::new();
+    let mut uses: IndexMap<u32, usize> = IndexMap::new();
     for (_, r) in resolved.resolutions.iter() {
         if let ResolvedRef::Local(def) = r {
             *uses.entry(def).or_default() += 1;
@@ -165,10 +165,10 @@ pub fn check_pending(module: &Module, resolved: &ResolvedModule, tm: &TypeMap) -
         errors: Vec::new(),
         lambda_slot: None,
         array_ns: crate::mutation::ArrayNs::of(module),
-        returned_tails: HashSet::new(),
-        arm_tails: HashSet::new(),
-        dropped_tails: HashSet::new(),
-        discard_lets: HashMap::new(),
+        returned_tails: IndexSet::new(),
+        arm_tails: IndexSet::new(),
+        dropped_tails: IndexSet::new(),
+        discard_lets: IndexMap::new(),
     };
     for item in &module.items {
         match item {
@@ -231,7 +231,7 @@ enum Slot {
 struct Pass<'a> {
     tm: &'a TypeMap,
     /// How many times each local binding is read, by definition site.
-    uses: HashMap<u32, usize>,
+    uses: IndexMap<u32, usize>,
     /// How the help writes `task.detach`: the module's own name for
     /// `std/task`, or `None` when it does not import it.
     task: Option<String>,
@@ -245,17 +245,17 @@ struct Pass<'a> {
     /// The last expression of a callable body whose value is returned, and
     /// of a block arm of a `match` whose value is used (E0240, record 151,
     /// F1). The slot alone cannot tell a returned tail from `return e`.
-    returned_tails: HashSet<(u32, u32)>,
-    arm_tails: HashSet<(u32, u32)>,
+    returned_tails: IndexSet<(u32, u32)>,
+    arm_tails: IndexSet<(u32, u32)>,
     /// The last expression of an unannotated lambda passed where
     /// `fn(...) -> void` is expected. The emitter returns it and the caller
     /// drops it, so for E0240 it is a statement; E0238 keeps judging it as
     /// the lambda's return (record 133).
-    dropped_tails: HashSet<(u32, u32)>,
+    dropped_tails: IndexSet<(u32, u32)>,
     /// The value of a `let _ = <call>`, keyed by its span, with the byte the
     /// `let` starts at: E0240 there is repaired by writing `mut ` in place of
     /// `let _ = `, since the value was thrown away (record 157, section 2b).
-    discard_lets: HashMap<(u32, u32), u32>,
+    discard_lets: IndexMap<(u32, u32), u32>,
 }
 
 /// The callable a statement is in: what the help can offer, and where its

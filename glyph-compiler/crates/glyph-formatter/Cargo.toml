@@ -9,6 +9,7 @@ repository.workspace = true
 description = "AST-to-Glyph source formatter. One canonical layout: 2-space indent, trailing commas, one-element-per-line past two elements, no line-length reflow (diff stability)."
 
 [dependencies]
+indexmap.workspace = true
 glyph-ast.workspace = true
 glyph-lexer.workspace = true
 glyph-parser.workspace = true

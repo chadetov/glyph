@@ -498,6 +498,7 @@ dependencies = [
  "glyph-resolver",
  "glyph-runtime",
  "glyph-typechecker",
+ "indexmap",
  "serde",
  "serde_json",
  "serde_yaml",
@@ -515,6 +516,7 @@ dependencies = [
  "glyph-parser",
  "glyph-resolver",
  "glyph-typechecker",
+ "indexmap",
  "salsa",
 ]
 
@@ -527,6 +529,7 @@ dependencies = [
  "glyph-parser",
  "glyph-resolver",
  "glyph-typechecker",
+ "indexmap",
  "insta",
  "thiserror",
 ]
@@ -541,6 +544,7 @@ dependencies = [
  "glyph-parser",
  "glyph-resolver",
  "glyph-typechecker",
+ "indexmap",
  "insta",
 ]
 
@@ -565,6 +569,7 @@ dependencies = [
  "glyph-parser",
  "glyph-resolver",
  "glyph-typechecker",
+ "indexmap",
  "serde",
  "serde_json",
  "tokio",
@@ -591,6 +596,7 @@ dependencies = [
  "glyph-ast",
  "glyph-lexer",
  "glyph-parser",
+ "indexmap",
  "insta",
  "thiserror",
 ]
@@ -613,6 +619,7 @@ dependencies = [
  "glyph-ast",
  "glyph-parser",
  "glyph-resolver",
+ "indexmap",
  "insta",
  "proptest",
  "thiserror",

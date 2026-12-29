@@ -199,7 +199,7 @@ impl std::fmt::Display for ModuleKey {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeclBounds {
     pub generics: Vec<Ident>,
-    pub bounds: std::collections::HashMap<Ident, Option<Ty>>,
+    pub bounds: indexmap::IndexMap<Ident, Option<Ty>>,
 }
 
 /// The lowered form of a `type` declaration as seen from *another* module: its

@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-772 entries, 577 are fixed, 20 are partly fixed, 23 are decided or resolved, and
+773 entries, 578 are fixed, 20 are partly fixed, 23 are decided or resolved, and
 152 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -27152,6 +27152,47 @@ and is the owner's to confirm.
   reads, with `nullable.to_option` as the spelling. Found while fixing G739.
 
   *Reproduced against 0.1.295 (the dev build): the program above passes `check --no-tsc`, throws on a null under `run --no-tsc`, and full `check` gives TS18047 "'__m0' is possibly 'null'".*
+
+- **G912. [FIXED] One program gives different diagnostics from one run to
+  the next.** Seed 254's programs 1385, 2756, 3113 and 3228 of
+  `scripts/fuzz_inference.py` each gave two sets of diagnostics from one
+  binary under `check --no-tsc`, on the published 0.1.294 and 0.1.295. All
+  four call a generic `g<T: Rec, U: T>` with a string for `T` and strings for
+  `U`. The two outputs, by code and message:
+
+  - 1385 (`match await g("a", ["a", "c"]) { "a" => .., "b" => .., "c" => .. }`):
+    two E0211 "expected `Rec`, found `string`", then either three E0274 "the
+    arm `"a"` can never match a value of type `Array<Rec>`" or one E0218
+    "non-exhaustive match on `?`".
+  - 2756 (`fn g<T: Rec, U: T>(p0: Array<T>, p1: U) -> T`): E0211 "expected
+    `Rec`, found `string`", then either E0211 "expected `Rec`, found
+    `Array<string>`" or E0211 "expected `Rec`, found `string`" with E0211
+    "expected `string`, found `Array<string>`", then E0204 "expected
+    `string`, found `Rec`".
+  - 3113 (`fn g<T: Rec, U: T>(p0: T, p1: Array<U>) -> Array<T>`): two E0211
+    and one E0204 "expected `Array<string>`, found `Array<Rec>`" in both, with
+    a different underline under the second E0211.
+  - 3228 (`fn g<T: Rec, U: T>(p0: T, p1: T, p2: U) -> Array<T>`): either
+    E0211 "expected `Rec`, found `Array<string>`", E0211 "expected `Rec`,
+    found `string`" and E0211 "expected `Array<string>`, found
+    `Array<Rec>`", or two E0211 "expected `Rec`, found `Array<string>`", then
+    E0211 "expected `Array<string>`, found `string`" and E0211 "expected
+    `Array<string>`, found `Array<Rec>`".
+
+  The cause was G721's fallback to the bound: it read the widened
+  parameters in the order a `HashSet` iterated, and Rust seeds that order per
+  process. When `U` came first, its `string` met `T`'s `string` and stayed;
+  when `T` came first, `T` moved to `Rec` and `U`'s `string` then met `Rec`.
+  The fallback now reads a parameter after every parameter its bound names,
+  as `getInferredType` instantiates a constraint with the inferred types in
+  it, so `U` meets `Rec` on every run, which is `tsc`'s answer. The compiler's
+  crates then moved from `HashMap` and `HashSet` to `IndexMap` and
+  `IndexSet`, which iterate in insertion order, so no diagnostic, query
+  answer or emitted byte depends on a hash seed. A CI test runs the four
+  programs, every catch, every twentieth tracked `.glyph` file and every app
+  five times, each in its own process, and requires byte-identical output and
+  emitted bytes; a second test refuses `HashMap`, `HashSet` and
+  `RandomState` in the crates' sources. Fixed in 0.1.296.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

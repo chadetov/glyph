@@ -123,7 +123,7 @@ pub fn fix_project(src: &Path) -> Result<FixReport, String> {
         let Ok(symbols) = collect_module_symbols(&module) else { continue };
         let (resolved, _errs) = resolve_module(&module, symbols, &prelude);
 
-        let unused: std::collections::HashSet<String> = module_lints(&module, &resolved)
+        let unused: indexmap::IndexSet<String> = module_lints(&module, &resolved)
             .iter()
             .filter_map(|e| match e {
                 ResolveError::UnusedImport { name, .. } => Some(name.clone()),
@@ -982,7 +982,7 @@ impl SpanIndex {
     fn new(module: &glyph_ast::Module) -> SpanIndex {
         let debug = format!("{module:?}");
         let bytes = debug.as_bytes();
-        let mut close_of: std::collections::HashMap<usize, usize> = std::collections::HashMap::new();
+        let mut close_of: indexmap::IndexMap<usize, usize> = indexmap::IndexMap::new();
         let mut stack: Vec<usize> = Vec::new();
         let mut hits: Vec<(u32, u32, usize)> = Vec::new();
         let mut in_str = false;

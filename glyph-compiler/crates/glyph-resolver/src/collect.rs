@@ -14,7 +14,7 @@
 //! D20 enforcement (`const` module-level, `let` function-level) is the
 //! parser's responsibility; the collector trusts the grammar.
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 use glyph_ast::{Decl, Ident, ImportKind, Module, Span};
 
@@ -29,7 +29,7 @@ pub struct ModuleSymbols {
     pub table: SymbolTable,
     /// Names visible at the top level of the module. Duplicates produce a
     /// `ResolveError::DuplicateName` during collection.
-    pub by_name: HashMap<Ident, SymbolId>,
+    pub by_name: IndexMap<Ident, SymbolId>,
 }
 
 impl ModuleSymbols {
@@ -64,7 +64,7 @@ pub fn collect_module_symbols_with(
     compiler_fns: bool,
 ) -> Result<ModuleSymbols, Vec<ResolveError>> {
     let mut table = SymbolTable::new();
-    let mut by_name: HashMap<Ident, SymbolId> = HashMap::new();
+    let mut by_name: IndexMap<Ident, SymbolId> = IndexMap::new();
     let mut errors: Vec<ResolveError> = Vec::new();
 
     let mut ctx = CollectCtx {
@@ -221,7 +221,7 @@ pub fn collect_module_symbols_with(
 
 struct CollectCtx<'a> {
     table: &'a mut SymbolTable,
-    by_name: &'a mut HashMap<Ident, SymbolId>,
+    by_name: &'a mut IndexMap<Ident, SymbolId>,
     errors: &'a mut Vec<ResolveError>,
     /// Set while interning the variants of a bare-primitive union
     /// (`type Key = string | number`). The whole declaration already produced

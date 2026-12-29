@@ -9,6 +9,7 @@ repository.workspace = true
 description = "Bidirectional typechecker for Glyph. Salsa-backed. ADTs + match exhaustiveness + D25 owned-tracking + D24 redact metadata + D8 runtime descriptors."
 
 [dependencies]
+indexmap.workspace = true
 glyph-ast.workspace = true
 glyph-resolver.workspace = true
 ariadne.workspace = true

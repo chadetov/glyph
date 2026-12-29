@@ -88,7 +88,7 @@
 //! (`analysis::hover_in`), so the two surfaces cannot give one position two
 //! answers.
 
-use std::collections::{HashMap, HashSet};
+use indexmap::{IndexMap, IndexSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -114,7 +114,7 @@ const MAX_LIVE_PROJECTS: usize = 4;
 /// file open, the bytes on disk otherwise. `None` when the editor does not have
 /// it open and it cannot be read (it was deleted, or the URI does not name a
 /// file at all).
-fn overlay_text(uri: &Url, open: &HashMap<Url, String>) -> Option<String> {
+fn overlay_text(uri: &Url, open: &IndexMap<Url, String>) -> Option<String> {
     if let Some(text) = open.get(uri) {
         return Some(text.clone());
     }
@@ -147,7 +147,7 @@ struct ProjectDb {
     root: PathBuf,
     db: CompilerDb,
     /// Every file this database has read, member or not.
-    handles: HashMap<Url, Handle>,
+    handles: IndexMap<Url, Handle>,
     /// The entry list last pushed to the database, so `set_project` fires only
     /// when the set actually changed. The cross-module queries read
     /// `ProjectFiles::entries` directly, so a write of an identical list
@@ -174,7 +174,7 @@ impl ProjectDb {
         ProjectDb {
             root,
             db,
-            handles: HashMap::new(),
+            handles: IndexMap::new(),
             entries: Vec::new(),
             config: ProjectConfig::default(),
         }
@@ -186,7 +186,7 @@ impl ProjectDb {
     /// free (`set_file_text` compares first), so a request that changes nothing
     /// invalidates nothing. Does not touch the entry list; the callers that can
     /// change it say so themselves.
-    fn write(&mut self, uri: &Url, open: &HashMap<Url, String>) -> Option<SourceFile> {
+    fn write(&mut self, uri: &Url, open: &IndexMap<Url, String>) -> Option<SourceFile> {
         let text = overlay_text(uri, open)?;
         if let Some(handle) = self.handles.get(uri) {
             let file = handle.file;
@@ -217,7 +217,7 @@ impl ProjectDb {
     /// A file that is neither open nor readable is dropped rather than left
     /// holding what it used to say, and dropping a member is a change to the
     /// project, so the entry list is re-pushed for it.
-    fn file(&mut self, uri: &Url, open: &HashMap<Url, String>) -> Option<SourceFile> {
+    fn file(&mut self, uri: &Url, open: &IndexMap<Url, String>) -> Option<SourceFile> {
         let known = self.handles.contains_key(uri);
         match self.write(uri, open) {
             Some(file) => {
@@ -228,7 +228,7 @@ impl ProjectDb {
             }
             None => {
                 if known {
-                    self.handles.remove(uri);
+                    self.handles.shift_remove(uri);
                     self.publish();
                 }
                 None
@@ -241,11 +241,11 @@ impl ProjectDb {
     ///
     /// This is the expensive half and it is deliberately not on the request
     /// path: see [`Workspace::rescan`] for when it runs.
-    fn scan(&mut self, open: &HashMap<Url, String>) {
+    fn scan(&mut self, open: &IndexMap<Url, String>) {
         self.config = load_project_config(&self.root);
         let mut walked = Vec::new();
         collect_glyph_files(&self.root, &mut walked);
-        let mut seen: HashSet<Url> = HashSet::new();
+        let mut seen: IndexSet<Url> = IndexSet::new();
         for path in walked {
             let Ok(uri) = Url::from_file_path(&path) else {
                 continue;
@@ -309,7 +309,7 @@ pub(crate) struct Workspace {
     /// The editor's buffers, by document URI. Authoritative over disk for as
     /// long as the editor says the file is open, in every project that holds
     /// the file.
-    open: HashMap<Url, String>,
+    open: IndexMap<Url, String>,
     /// The live project models, most-recently-used first.
     projects: Vec<ProjectDb>,
     /// Set only by tests, which use it to prove a repeat request executed no
@@ -332,7 +332,7 @@ impl Workspace {
     pub(crate) fn new() -> Self {
         Workspace {
             stdlib: Arc::new(StdlibStubs::new()),
-            open: HashMap::new(),
+            open: IndexMap::new(),
             projects: Vec::new(),
             sink: None,
         }
@@ -346,7 +346,7 @@ impl Workspace {
     fn with_event_sink(sink: glyph_db::EventSink) -> Self {
         Workspace {
             stdlib: Arc::new(StdlibStubs::new()),
-            open: HashMap::new(),
+            open: IndexMap::new(),
             projects: Vec::new(),
             sink: Some(sink),
         }
@@ -374,7 +374,7 @@ impl Workspace {
     /// Forget the editor's buffer for `uri`: the file on disk is the truth
     /// again, in every project that holds it.
     pub(crate) fn close(&mut self, uri: &Url) {
-        self.open.remove(uri);
+        self.open.shift_remove(uri);
         let open = &self.open;
         for project in &mut self.projects {
             if project.handles.contains_key(uri) {
@@ -563,7 +563,7 @@ impl Workspace {
         for uri in also {
             project.file(uri, open);
         }
-        let uri_of: HashMap<SourceFile, &Url> =
+        let uri_of: IndexMap<SourceFile, &Url> =
             project.handles.iter().map(|(u, h)| (h.file, u)).collect();
         let members: Vec<(Url, SourceFile, String)> = project
             .entries
@@ -711,7 +711,7 @@ impl Workspace {
             })
             .collect();
         members.sort_by(|a, b| a.path.cmp(&b.path));
-        let mut seen: HashSet<String> = HashSet::new();
+        let mut seen: IndexSet<String> = IndexSet::new();
         members.retain(|m| seen.insert(m.module.clone()));
         let view = crate::mcp::hierarchy::View {
             db: &project.db,
@@ -732,7 +732,7 @@ impl Workspace {
         let mut files: Vec<PathBuf> = Vec::new();
         collect_glyph_files(root, &mut files);
         let mut out = Vec::new();
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = indexmap::IndexSet::new();
         for path in files {
             let Ok(uri) = Url::from_file_path(&path) else {
                 continue;

@@ -38,7 +38,7 @@
 //! that compare a key or an attribute with a declared field skip it, so one
 //! span never carries both E0263 and a mismatch.
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 use glyph_ast::{
     Expr, GenericParam, InterfaceMember, JsxAttr, JsxElement, JsxKind, LambdaParam, ObjectField,
@@ -63,7 +63,7 @@ impl Assigner<'_> {
         list: NameList,
         names: impl IntoIterator<Item = (&'n str, Span)>,
     ) {
-        let mut first: HashMap<&str, Span> = HashMap::new();
+        let mut first: IndexMap<&str, Span> = IndexMap::new();
         for (name, span) in names {
             match first.get(name) {
                 None => {
@@ -232,7 +232,7 @@ impl Assigner<'_> {
     /// refuse the emitted object (TS1117). When the two spellings differ the
     /// message names both.
     fn refuse_rewritten_attrs(&mut self, is_intrinsic: bool, named: &[(&str, Span)]) {
-        let mut first: HashMap<String, (&str, Span)> = HashMap::new();
+        let mut first: IndexMap<String, (&str, Span)> = IndexMap::new();
         for &(written, span) in named {
             let key = glyph_ast::react_dom_prop(written, is_intrinsic);
             match first.get(&key) {

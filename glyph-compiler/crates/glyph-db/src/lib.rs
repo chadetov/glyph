@@ -69,7 +69,8 @@ pub use salsa::{Event, EventKind, Setter};
 /// as its query name.
 pub type EventSink = Arc<dyn Fn(&salsa::Event) + Send + Sync>;
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
+use indexmap::IndexMap;
 
 use glyph_ast::{Decl, Ident, Module, ModulePath};
 use glyph_parser::ParseError;
@@ -1546,12 +1547,12 @@ impl_wrapper_salsa_value!(ProjectMatchCoverage);
 /// file's export set changes.
 ///
 /// `ProjectGraph` itself is not salsa-tracked; rebuilding it costs
-/// O(N) HashMap inserts but the per-file `module_exports` work is
+/// O(N) IndexMap inserts but the per-file `module_exports` work is
 /// cached. Use when you need the `ModuleGraph` shape outside the salsa
 /// query context.
 #[derive(Debug, Default, Clone)]
 pub struct ProjectGraph {
-    by_path: HashMap<String, ModuleExports>,
+    by_path: IndexMap<String, ModuleExports>,
 }
 
 impl ProjectGraph {
@@ -1568,7 +1569,7 @@ impl ProjectGraph {
         I: IntoIterator<Item = (S, SourceFile)>,
         S: Into<String>,
     {
-        let mut by_path: HashMap<String, ModuleExports> = HashMap::new();
+        let mut by_path: IndexMap<String, ModuleExports> = IndexMap::new();
         for (path, file) in files {
             let exports = module_exports(db, file);
             let key = path.into();
@@ -1903,7 +1904,7 @@ pub fn resolve(db: &dyn Db, file: SourceFile) -> Resolved {
 /// same values by the same route.
 ///
 /// Routes per-decl signature lowering through the salsa-tracked `decl_ty`
-/// query via `SalsaDeclTy`. The Assigner's old in-call HashMap cache is
+/// query via `SalsaDeclTy`. The Assigner's old in-call IndexMap cache is
 /// gone; calls to `decl_ty_resolver.decl_ty(idx)` hit the cross-revision
 /// memo on `crate::decl_ty(db, file, name)`. Editing any line in the file
 /// still invalidates `parse_module` and `resolve`, so `decl_ty(file, name)`
@@ -2921,7 +2922,7 @@ pub mod tests {
         // `Resolved`, not one per declaration. A regression that reintroduces
         // a per-declaration copy shows up here as a count equal to the number
         // of declarations.
-        use std::collections::HashSet;
+        use indexmap::IndexSet;
         let db = CompilerDb::with_default_stdlib();
         let file = new_file(
             &db,
@@ -2932,8 +2933,8 @@ pub mod tests {
              pub fn c(n: number) -> number { return n }\n",
         );
 
-        let mut asts: HashSet<usize> = HashSet::new();
-        let mut resolveds: HashSet<usize> = HashSet::new();
+        let mut asts: IndexSet<usize> = IndexSet::new();
+        let mut resolveds: IndexSet<usize> = IndexSet::new();
         for n in ["a", "b", "c"] {
             let ast = decl_ast(&db, file, name(n));
             let (parsed, _) = ast.inner.at.as_ref().expect("parsed");

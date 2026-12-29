@@ -8,7 +8,7 @@
 //!
 //! Local scopes (function parameters, `let`s inside blocks, match-arm
 //! bindings, for-loop bindings, lambda params) are managed via a stack of
-//! `HashMap<Ident, LocalId>` frames during the walk. Locals are not interned
+//! `IndexMap<Ident, LocalId>` frames during the walk. Locals are not interned
 //! into the symbol table — they're transient and don't need stable ids
 //! beyond the walk itself.
 //!
@@ -17,7 +17,7 @@
 //! local module" (the importing module knows the name exists); the
 //! typechecker doesn't yet check the target export.
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 use glyph_ast::{
     jsx_member_name, ArrayElem, Block, Decl, Expr, GenericParam, Ident, JsxAttr, JsxChild,
@@ -106,7 +106,7 @@ impl ResolvedModule {
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ResolutionMap {
-    by_span: HashMap<(u32, u32), ResolvedRef>,
+    by_span: IndexMap<(u32, u32), ResolvedRef>,
 }
 
 impl ResolutionMap {
@@ -230,13 +230,13 @@ struct Resolver<'a> {
     symbols: &'a ModuleSymbols,
     prelude: &'a Prelude,
     /// Stack of local scopes. Each scope maps name → defining-site span start.
-    scopes: Vec<HashMap<Ident, u32>>,
+    scopes: Vec<IndexMap<Ident, u32>>,
     /// Per-block `let` bindings that have been *seen* but not yet initialized:
     /// name → (defining-site span start, the function nesting depth of the block
     /// that declares it). A reference reaches one of these only from deeper
     /// inside a nested function, which is how `let a = fn() { b() }` before
     /// `let b` resolves while a direct `let a = b` stays an error (G92).
-    pending: Vec<HashMap<Ident, (u32, u32)>>,
+    pending: Vec<IndexMap<Ident, (u32, u32)>>,
     /// How many function bodies enclose the walker right now. A lambda body is
     /// depth+1 relative to the block that holds its `let`.
     fn_depth: u32,
@@ -249,8 +249,8 @@ struct Resolver<'a> {
 
 impl Resolver<'_> {
     fn push_scope(&mut self) {
-        self.scopes.push(HashMap::new());
-        self.pending.push(HashMap::new());
+        self.scopes.push(IndexMap::new());
+        self.pending.push(IndexMap::new());
     }
 
     fn pop_scope(&mut self) {
@@ -538,7 +538,7 @@ impl Resolver<'_> {
                 match &l.binding {
                     LetBinding::Name(name) => {
                         if let Some(top) = self.pending.last_mut() {
-                            top.remove(name);
+                            top.shift_remove(name);
                         }
                         self.bind_local(name.clone(), l.span);
                     }
@@ -548,7 +548,7 @@ impl Resolver<'_> {
                     LetBinding::Pattern(p) => {
                         if let Some(top) = self.pending.last_mut() {
                             for (name, _) in p.bindings() {
-                                top.remove(name);
+                                top.shift_remove(name);
                             }
                         }
                         self.walk_pattern(p);

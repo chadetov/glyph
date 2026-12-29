@@ -357,10 +357,10 @@ mod decl_key_tests {
 
     #[test]
     fn a_key_hashes_by_module_and_name() {
-        use std::collections::HashSet;
+        use indexmap::IndexSet;
         let mut ids = ModuleInterner::new();
         let m = ids.intern_key("pay/charges");
-        let mut set = HashSet::new();
+        let mut set = IndexSet::new();
         set.insert(DeclKey::new(m, Ident::from("charge")));
         assert!(set.contains(&DeclKey::new(m, Ident::from("charge"))));
         assert!(!set.contains(&DeclKey::new(m, Ident::from("refund"))));

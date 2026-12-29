@@ -41,6 +41,10 @@ salsa = "0.28"
 # Error rendering (Elm-quality bar per brainstorm Q6 resolution).
 ariadne = "0.6"
 
+# Ordered maps and sets: iteration follows insertion, so diagnostics, query
+# answers and emitted bytes are the same on every run (G912).
+indexmap = "2"
+
 # Internal error types in compiler crates.
 thiserror = "2"
 

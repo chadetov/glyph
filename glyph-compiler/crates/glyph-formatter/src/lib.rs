@@ -32,7 +32,7 @@ mod refusal;
 pub use canonical::{canonical_view, CanonicalError};
 pub use refusal::Refusal;
 
-use std::collections::HashSet;
+use indexmap::IndexSet;
 
 use glyph_ast::{
     Annotation, ArrayElem, BinOp, Block, Comment, ComponentDecl, ConstDecl, Decl, Expr, FnDecl,
@@ -81,7 +81,7 @@ pub fn format_module(m: &Module, comments: &[Comment], source: &str) -> Result<S
         cidx: 0,
         source: Some(source.to_string()),
         in_block: false,
-        unbroken_links: HashSet::new(),
+        unbroken_links: IndexSet::new(),
         refused: Vec::new(),
         stmt_head: false,
     };
@@ -108,7 +108,7 @@ pub fn format_expr(e: &Expr) -> String {
         cidx: 0,
         source: None,
         in_block: false,
-        unbroken_links: HashSet::new(),
+        unbroken_links: IndexSet::new(),
         refused: Vec::new(),
         stmt_head: false,
     };
@@ -162,7 +162,7 @@ struct Printer {
     /// and reach `member_chain` again; this keeps them from breaking for a
     /// placeable comment of their own when the whole chain holds one that
     /// cannot be placed (record 95).
-    unbroken_links: HashSet<(u32, u32)>,
+    unbroken_links: IndexSet<(u32, u32)>,
     /// The comments the walk found outside every gap that could hold them,
     /// in the order it found them. Any entry makes `format_module` refuse
     /// the file (D14, record 86).

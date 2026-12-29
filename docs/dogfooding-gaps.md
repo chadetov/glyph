@@ -26981,7 +26981,18 @@ and is the owner's to confirm.
   Measured alone against the G904 commit: in the binding sweep over seed
   236's 5000 programs, 1 program moves from undecided to equal to `tsc`'s
   type, 1 stays equal with `Array<int>` now printed `Array<number>` (`tsc`
-  gives `number[]`), and none moves into a differing class. Seed 254
+  gives `number[]`), and none moves into a differing class.
+
+  The `number` in that program (3846) comes from a contravariant candidate
+  typed `number`, checked in 0.1.294. It is `g(fn(x) { }, 1, M)` with `fn
+  g<T, U: T>(p0: fn(T) -> void, p1: Nullable<T>, p2: U) -> Array<T>`. D55
+  types the callback's omitted `x` from the other arguments, as `tsc` fixes
+  `T` before it types `x`, and hover shows the callback as `fn(number) ->
+  void` on 0.1.292 and on 0.1.293 alike. Before G905 the covariant `int`
+  from the written `1` bound, since it fits that `number`. With G905, `U`'s
+  `Mode` does not fit `int`, so the contravariant `number` binds, as `tsc`
+  binds it. The binder widens no written `int` here, so this is not a slip
+  of G910's kind. Seed 254
   program 1211 moves from a false refusal to agreement, and no other fuzz
   verdict moves at seed 236, seed 254 or seed 254's `int` population.
   Among programs both tools refuse, 4 at seed 236 and 2 at seed 254 change

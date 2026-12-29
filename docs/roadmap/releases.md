@@ -159,6 +159,8 @@ Published 2026-12-28: "Standard-library calls, checked against the runtime" (0.1
 
 Published 2026-12-29: "Why `r["name"]` means exactly what `r.name` means" (0.1.286, 0.1.287, 0.1.288, 0.1.290; G889, G893, G899, D77, D79, D102, E0210, E0235).
 
+Published 2026-12-29: "Why `{ ...user, age: 37, }` has a type in Glyph" (0.1.291; G783, G903, G775, G910, D10, D30, D57, E0204, E0210).
+
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - A type keeps its identity through an import cycle: `a`'s own `Choice`, read back through `b`, is still `a`'s `Choice` (0.1.237; G796).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

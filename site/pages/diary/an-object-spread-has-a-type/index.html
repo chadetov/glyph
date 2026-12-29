@@ -1,0 +1,317 @@
+---
+title: Why { ...user, age: 37 } has a type in Glyph · Glyph
+description: TypeScript types an object spread as the merge of its sources. How Glyph's own checker came to type it the same way, and the two spreads it refuses.
+layout: article
+nav: diary
+date: 2026-12-29
+covers: 0.1.291
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.291/ | file | The 0.1.291 release notes | Object literals with a spread are typed, and the variance fix found beside them.
+  /diary/reading-a-record-by-key/ | file | Why r["name"] means exactly what r.name means | The rule the index spelling follows on records.
+  /diary/a-tagged-union-has-no-members/ | file | A tagged union has no members | Why a union has no fields to read, or to spread.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why <code>{ ...user, age: 37, }</code> has a type in Glyph</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. Until
+        0.1.291 its checker gave an object literal with a spread in it no type at all. A literal
+        that left out a required field passed <code>glyph check --no-tsc</code>, and at run time
+        the missing field read as <code>undefined</code>. In 0.1.291 we typed spreads the way
+        <code>tsc</code> does, by merging the sources. This post covers where TypeScript starts,
+        the options, the two spreads Glyph refuses on its own, a bug the change exposed, what it
+        cost and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          <code>tsc</code> types a spread literal by merging its sources from left to right. Each
+          source gives its fields, and a key written later replaces the same key written earlier.
+          The result is an ordinary object type, and every check reads it: a missing field, a
+          field of the wrong type, a read of a field that is not there.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">user.ts</span>
+<pre>type Named = { name: string };
+type User = { name: string; age: number };
+
+export function promote(n: Named): User {
+  return { ...n };
+}
+
+export function birthday(u: User): User {
+  return { ...u, age: "37" };
+}
+
+export function rename(u: User) {
+  const copy = { ...u, name: 1 };
+  return copy.name.toUpperCase();
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">tsc --strict --noEmit user.ts (exit 2)</span>
+<pre>user.ts(5,3): error TS2741: Property 'age' is missing in type '{ name: string; }' but required in type 'User'.
+user.ts(9,18): error TS2322: Type 'string' is not assignable to type 'number'.
+user.ts(14,20): error TS2339: Property 'toUpperCase' does not exist on type 'number'.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The third error shows the replacement rule. <code>name</code> is a <code>string</code>
+          in <code>u</code>, and the later <code>name: 1</code> makes it a <code>number</code>.
+        </p>
+
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          Glyph runs <code>tsc --strict</code> on the code it emits, so a full
+          <code>glyph check</code> refused these programs. The gap was in Glyph's own checker, the
+          one the editor, <code>glyph check --no-tsc</code> and the query tools use. It typed a
+          literal with written fields and gave up on one with a spread. Here is the first function
+          in Glyph:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">missing.glyph</span>
+<pre data-check="expect-error E0204">module main
+
+import std/io
+
+type Named = { name: string }
+type User = { name: string, age: number }
+
+fn promote(n: Named) -&gt; User {
+  return { ...n, }
+}
+
+pub fn main() -&gt; void {
+  let ada: Named = { name: "Ada", }
+  io.println("${promote(ada).age + 1}")
+}</pre>
+      </div>
+      <div class="detail">
+        <p>
+          On 0.1.290, <code>glyph check --no-tsc</code> passes it and <code>glyph run --no-tsc</code>
+          prints <code>NaN</code>. The literal has no type, so nothing compared it with
+          <code>User</code>, and nothing after it was checked either.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Leave spread literals untyped</td><td>The literal has no type, and <code>tsc</code> judges it later</td><td>Every check on the literal is skipped, and on everything built from it</td></tr>
+              <tr><td>Type them by merging</td><td>The literal is the merge of its sources, as <code>tsc</code> reads it</td><td>Each kind of source needs its own rule, and some sources have no fields</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first row is what we had. It skipped more than the missing field. A field of the
+          wrong type went through, and so did a read of a field the literal does not have. A
+          generic call bound nothing from the literal, so its result was undecided too. The editor
+          and the query tools never see <code>tsc</code>'s answer, so a reader who relies on them
+          had none of these checks. We turned it down.
+        </p>
+
+        <h2 class="block-label">What Glyph checks now</h2>
+        <p>
+          We took the second row. The literal's type is the merge of its sources, left to right:
+        </p>
+        <ul>
+          <li>A spread record gives its fields, and a written field gives itself. A later key
+            replaces an earlier one.</li>
+          <li>A key stays optional only while every source that gives it has it optional.</li>
+          <li>A spread of a <code>Record</code> keyed by a string-literal union gives each member
+            as a required key.</li>
+          <li>A source the checker cannot read, such as an <code>extern_ts</code> type, leaves the
+            literal undecided. Glyph then checks nothing about it, which is the answer it gives for
+            any value it has no type for.</li>
+        </ul>
+        <p>
+          Every existing check reads the merged type. The field read is one of them:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">read.glyph, 0.1.291, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `{ name: string, age: number, id: number }` has no field `nmae`; did you mean `name`?</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The spread came from <code>let saved = { ...ada, id: 7, }</code>, so the type in the
+          message is the one the reader would write by hand. On 0.1.290 the same program passed
+          and printed <code>undefined</code>.
+        </p>
+
+        <h2 class="block-label">Two spreads Glyph refuses on its own</h2>
+        <p>
+          A merge needs fields. A tagged union, an <code>Option</code>, a <code>Result</code> and
+          an array have none that a program reads by name, so a spread of one is E0210 at the
+          spread. <code>tsc</code> accepts the first three, since it sees the emitted
+          <code>tag</code> and <code>value</code> fields, and it accepts the array, whose indexes
+          become keys. Glyph reads a union with <code>match</code>, as it does everywhere else.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">union.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+import std/io
+
+type Shape = Circle(number) | Square(number)
+
+pub fn main() -&gt; void {
+  let s: Shape = Circle(2)
+  let copy = { ...s, }
+  io.println("${copy}")
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.290, glyph run --no-tsc</span>
+<pre>[object Object]</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.291, glyph check (exit 1)</span>
+<pre>[E0210] Error: typecheck: `Shape` cannot be spread into an object literal: a tagged union has no fields to spread; `match` it first</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The second is a key that arrives through a spread into a <code>Record</code> keyed by a
+          string-literal union. Such a map holds exactly the union's members, and the runtime
+          check Glyph generates for it refuses any other key. <code>tsc</code> checks only the keys
+          written in the literal, so a key from a spread gets through. Glyph holds it to the
+          members:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">mapkey.glyph</span>
+<pre data-check="expect-error E0204">module main
+
+import std/io
+
+type Tier = "free" | "pro"
+type Extra = { gold: number }
+
+pub fn main() -&gt; void {
+  let extra: Extra = { gold: 3, }
+  let prices: Record&lt;Tier, number&gt; = { ...extra, free: 0, pro: 9, }
+  let free = prices["free"]
+  io.println("${free}")
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.291, glyph check --no-tsc (exit 1)</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `Record&lt;Tier, number&gt;`, found `{ gold: number, free: int, pro: int }`: a `Record` keyed by a string-literal union holds every member as a required key and no other key (D30), and `gold` is not a member of the key type</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What the change exposed</h2>
+        <p>
+          Once spread literals had types, generic calls started binding from them. Measuring that
+          turned up a false refusal in the binder, older than the spread work. When it compared two
+          uses of one generic type the program declares, it read every type argument as covariant. A parameter used only as a function's
+          parameter is contravariant, so the binder chose the wrong side and refused a call
+          <code>tsc</code> accepts:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">variance.glyph</span>
+<pre>module main
+
+import std/io
+
+type Status = "a" | "b"
+type Item = { status: Status }
+type Keyed&lt;T&gt; = { key: fn(T) -&gt; string }
+
+fn put&lt;T&gt;(c: Keyed&lt;T&gt;, item: T) -&gt; string {
+  return c.key(item)
+}
+
+pub fn main() -&gt; void {
+  let by_status: Keyed&lt;Item&gt; = { key: fn(i: Item) -&gt; string { i.status }, }
+  io.println(put(by_status, { status: "b", }))
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.290, glyph check (exit 1)</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Keyed&lt;{ status: string }&gt;`, found `Keyed&lt;Item&gt;`</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.291 binds each argument of a declared generic at the variance its body reads it with,
+          as <code>tsc</code> infers between two references to one alias. This program passes both
+          checks on 0.1.291. We shipped that fix first, on its own, so the spread change was
+          measured on a binder that read variance correctly.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran seven programs under the published 0.1.290 and 0.1.291. Each cell is the exit
+          code of <code>glyph check --no-tsc</code>, then of full <code>glyph check</code>:
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>What it does</th><th>0.1.290</th><th>0.1.291</th></tr></thead>
+            <tbody>
+              <tr><td><code>missing.glyph</code></td><td><code>{ ...n, }</code> missing <code>age</code></td><td>0 / 1</td><td>1 / 1, E0204</td></tr>
+              <tr><td><code>field.glyph</code></td><td>a spread <code>age: string</code> under <code>-&gt; User</code></td><td>0 / 1</td><td>1 / 1, E0204</td></tr>
+              <tr><td><code>read.glyph</code></td><td><code>saved.nmae</code></td><td>0 / 1</td><td>1 / 1, E0210</td></tr>
+              <tr><td><code>generic.glyph</code></td><td><code>keep({ ...ada, })</code> into a <code>string</code></td><td>0 / 1</td><td>1 / 1, E0204</td></tr>
+              <tr><td><code>union.glyph</code></td><td><code>{ ...s, }</code> with <code>s: Shape</code></td><td>0 / 0</td><td>1 / 1, E0210</td></tr>
+              <tr><td><code>mapkey.glyph</code></td><td><code>gold</code> into <code>Record&lt;Tier, number&gt;</code></td><td>0 / 0</td><td>1 / 1, E0204</td></tr>
+              <tr><td><code>variance.glyph</code></td><td><code>put(by_status, ...)</code></td><td>1 / 1, E0211</td><td>0 / 0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first four moved from <code>tsc</code>'s refusal to Glyph's own, so the editor and
+          the query tools now give the answer a full build gives. Under
+          <code>glyph run --no-tsc</code> on 0.1.290, <code>missing.glyph</code> prints
+          <code>NaN</code> and <code>read.glyph</code> prints <code>undefined</code>. The next two
+          are the refusals Glyph makes on its own. The last is the false refusal that went away.
+        </p>
+        <p>
+          Each commit was measured against the one before it. Our 32 sample apps and our largest
+          application, 78 modules with 1,304 examples, gave the same output and exit codes each
+          time. None of them spreads a union or puts a stray key into a literal-keyed map.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          One display defect. A written integer is an <code>int</code> in Glyph, and the merge
+          keeps it one, but an object literal at an unannotated <code>let</code> prints it as a
+          <code>number</code>. <code>let y = { ...r, n: 2, }</code> shows as
+          <code>{ name: string, n: number }</code> in a message, where <code>{ ...r, }</code> alone
+          shows <code>n: int</code>. What the checker accepts and refuses does not change, so the
+          fix is scheduled with the message work.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rules are D10 (how an object literal is typed, spreads included), D57 (the keys a
+          literal may write) and D30 (a map keyed by a literal union) in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
+          <code>glyph --explain E0210</code> and <code>E0204</code> print the two refusals with examples. The
+          release notes for <a href="/releases/0.1.291/">0.1.291</a> have the full measurements.
+          The 0.1.290 and 0.1.291 output above came from the published package,
+          <code>@glyphlang/glyph</code>, installed from npm, on Node 22. The TypeScript example ran
+          on <code>tsc</code> 6.0.3.
+        </p>
+      </div>

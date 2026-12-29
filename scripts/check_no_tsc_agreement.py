@@ -33,10 +33,12 @@ Population
     probes are taken from their probe.json instead (below). Every other file is
     excluded and listed by name in the output: parser and emitter fixtures with
     no recorded code, fuzz seeds with no recorded verdict, and the rest;
-  * the gap probes under tests/gap-probes/: each folder a `check` command of its
-    probe.json runs in. A probe is judged by its gap's status (below), not by
-    the outcome it expects. A probe that installs npm packages or carries a
-    malformed manifest is excluded;
+  * the gap probes under tests/gap-probes/ whose gap is condition 3's subject:
+    a missed refusal or a false refusal, read from the probe's own commands by
+    `classify_probe` (below). One program per folder that shows the gap. A
+    probe is judged by its gap's status, not by the outcome it expects. Every
+    other probe (queries, fixes, the formatter, MCP, emit checks, tooling) is
+    excluded with its reason, and so is a probe that installs npm packages;
   * app-v1.1, the frozen application, from `--app-v1 PATH`;
   * the documentation fences `check_docs_compile.py` would compile, from the
     English sources only: docs/, site/pages/ and AGENTS.md (whose cuts are the
@@ -72,6 +74,16 @@ Rules decided before the first run
     gap gives a finding marked as a duplicate of that gap, not a new one; a
     [FIXED] gap is a finding.
   * A single file counts only with a declared outcome.
+  * A probe counts only when its gap is condition 3's subject. A missed
+    refusal: `check --no-tsc` expected to pass and a full `check` of the same
+    folder expected to fail with a `tsc` code. A false refusal: a `check`
+    expected to fail with a Glyph code, with no full `check` expecting a `tsc`
+    code, where the probe's stamp or its ledger entry says `tsc` accepts. A
+    probe that mixes `check` with other commands, or fits neither shape, is
+    ambiguous: probe.json then says `"kind": "missed-refusal"`,
+    `"false-refusal"` or `"other"`, and the run refuses to start while any
+    ambiguous probe lacks it (`--list` names them). A declared `kind` always
+    wins over the derivation.
   * A probe of an open gap is a finding that duplicates that gap, whatever the
     two modes say; it never passes. A probe of a [FIXED] or [DECIDED] gap is a
     housekeeping finding: the probe should have been removed or updated.
@@ -628,6 +640,7 @@ class Program:
     gap: str | None = None             # the gap a probe or a fence shows
     declares: frozenset = frozenset()  # D and G numbers the program is written against
     copies: int = 1
+    probe_kind: str | None = None      # `missed-refusal` or `false-refusal` for a probe
 
 
 def findings(full: Mode, notsc: Mode, sources: dict[str, str], class_b: ClassB,
@@ -833,12 +846,129 @@ def _react_file_stage(src: pathlib.Path, dc):
     return stage
 
 
-def probe_programs(excluded: list[tuple[str, str]], root: pathlib.Path = PROBES) -> list[Program]:
-    """One program per folder a probe's `check` commands run in. A probe is
-    judged by its gap's status, not by the outcome its commands expect."""
+PROBE_KINDS = ("missed-refusal", "false-refusal", "other")
+CODE_IN_EXPECT = re.compile(r"\\?\[(E\d{4}|TS\d{4,5})\\?\]")
+# "`tsc` accepts", "`tsc --strict` accepts", "`tsc` binds the same type and
+# accepts": `tsc` or TypeScript, then "accepts" within the same clause, with no
+# "Glyph" between them.
+TSC_ACCEPTS = re.compile(r"(`?tsc`?|`tsc --strict`|TypeScript)\s(?:(?!Glyph)[^.;:]){0,40}?\baccepts\b", re.I)
+
+
+@dataclass
+class ProbeKind:
+    kind: str                          # one of PROBE_KINDS, or `ambiguous`
+    why: str
+    pairs: list[tuple[str, str]]       # (cwd, target) of the `check` runs that show the gap
+
+
+def _command_name(c: dict) -> str:
+    args = c.get("args") or []
+    if c.get("kind") and c.get("kind") != "glyph":
+        return str(c["kind"])
+    return args[0] if args else "?"
+
+
+def _codes(exp: dict) -> list[str]:
     out = []
+    for s in list(exp.get("contains", [])) + list(exp.get("matches", [])):
+        out += CODE_IN_EXPECT.findall(s)
+    return out
+
+
+def classify_probe(probe: dict, entry_text: str = "") -> ProbeKind:
+    """Which kind of gap a probe shows, read from its own commands.
+
+    A missed refusal: a `check --no-tsc` expected to pass and a full `check` of
+    the same folder expected to fail with a `tsc` code. A false refusal: a
+    `check` expected to fail with a Glyph code, no full `check` of that folder
+    expecting a `tsc` code, and the probe's stamp or its ledger entry saying
+    `tsc` accepts the program. A probe with no `check` is `other`. A probe
+    that mixes `check` with other commands, or fits neither shape, is
+    ambiguous unless probe.json says `"kind"`."""
+    cmds = probe.get("commands", [])
+    checks: dict[tuple[str, str], list[dict]] = {}
+    others = []
+    for c in cmds:
+        args = c.get("args") or []
+        if _command_name(c) == "check":
+            target = next((a for a in reversed(args[1:]) if not a.startswith("-")), ".")
+            checks.setdefault((c.get("cwd") or ".", target), []).append(c)
+        else:
+            others.append(_command_name(c))
+    declared = probe.get("kind")
+    if declared is not None:
+        if declared not in PROBE_KINDS:
+            return ProbeKind("ambiguous", f"`kind` is {declared!r}, not one of {', '.join(PROBE_KINDS)}", [])
+        return ProbeKind(declared, "declared by probe.json", sorted(checks) if declared != "other" else [])
+    if not checks:
+        return ProbeKind("other", f"runs {', '.join(sorted(set(others)))} and no `check`", [])
+    if others:
+        return ProbeKind("ambiguous", f"mixes `check` with {', '.join(sorted(set(others)))}", [])
+    documented = bool(TSC_ACCEPTS.search(str(probe.get("stamp") or "")) or TSC_ACCEPTS.search(entry_text))
+    missed, false, emit_only, passing = [], [], [], []
+    for pair, group in sorted(checks.items()):
+        n = [c for c in group if "--no-tsc" in (c.get("args") or [])]
+        f = [c for c in group if "--no-tsc" not in (c.get("args") or [])]
+        n_pass = any((c.get("expect") or {}).get("exit") == 0 for c in n)
+        f_ts = any((c.get("expect") or {}).get("exit", 0) != 0
+                   and any(x.startswith("TS") for x in _codes(c.get("expect") or {})) for c in f)
+        e_codes = [x for c in group if (c.get("expect") or {}).get("exit", 0) != 0
+                   for x in _codes(c.get("expect") or {}) if x.startswith("E")]
+        if n_pass and f_ts:
+            missed.append(pair)
+        elif e_codes and all(x.startswith("E03") for x in e_codes):
+            emit_only.append(pair)
+        elif e_codes and not f_ts and documented:
+            false.append(pair)
+        elif all((c.get("expect") or {}).get("exit") == 0 for c in group) and f:
+            passing.append(pair)
+    if missed and not false:
+        return ProbeKind("missed-refusal", "--no-tsc passes where full check fails with a tsc code", missed)
+    if false and not missed:
+        return ProbeKind("false-refusal", "a Glyph code where the probe or its entry says tsc accepts", false)
+    if missed and false:
+        return ProbeKind("ambiguous", "shows both a missed and a false refusal", [])
+    if emit_only and len(emit_only) == len(checks):
+        return ProbeKind("other", "an emit check (E03xx)", [])
+    if passing and len(passing) == len(checks):
+        return ProbeKind("other", "every `check`, full included, is expected to pass: it pins output, not a refusal", [])
+    whys = []
+    for pair, group in sorted(checks.items()):
+        n = [c for c in group if "--no-tsc" in (c.get("args") or [])]
+        f = [c for c in group if "--no-tsc" not in (c.get("args") or [])]
+        e = [x for c in group for x in _codes(c.get("expect") or {}) if x.startswith("E")]
+        if e and not documented:
+            whys.append("a Glyph code, and nothing in the probe or its entry says tsc accepts")
+        elif n and not f:
+            whys.append("--no-tsc only, with no full `check` step")
+        else:
+            whys.append("fits neither shape")
+    return ProbeKind("ambiguous", "; ".join(sorted(set(whys))), [])
+
+
+def load_ledger_text(path: pathlib.Path = LEDGER) -> dict[str, str]:
+    """G-number -> the entry's text, for a probe whose entry may say that
+    `tsc` accepts its program."""
+    text = path.read_text()
+    hits = list(ENTRY.finditer(text))
+    out: dict[str, str] = {}
+    for i, m in enumerate(hits):
+        out.setdefault(f"G{m.group(1)}", text[m.start():hits[i + 1].start() if i + 1 < len(hits) else len(text)])
+    return out
+
+
+def probe_programs(excluded: list[tuple[str, str]], ambiguous: list[tuple[str, str]],
+                   root: pathlib.Path | None = None, entries: dict[str, str] | None = None) -> list[Program]:
+    """The probes whose gap is condition 3's subject: a missed refusal or a
+    false refusal, by `classify_probe`. One program per folder that shows the
+    gap. Every other probe is excluded with its reason; an ambiguous one with
+    no `kind` field goes to `ambiguous`, and the run refuses to start."""
+    out = []
+    root = root or PROBES
     if not root.is_dir():
         return out
+    if entries is None:
+        entries = load_ledger_text() if LEDGER.exists() else {}
     for folder in sorted(p for p in root.iterdir() if p.is_dir()):
         name = f"tests/gap-probes/{folder.name}"
         try:
@@ -846,31 +976,29 @@ def probe_programs(excluded: list[tuple[str, str]], root: pathlib.Path = PROBES)
         except (OSError, ValueError):
             excluded.append((name, "no readable probe.json"))
             continue
+        gap = str(probe.get("gap") or folder.name)
+        k = classify_probe(probe, entries.get(gap, ""))
+        if k.kind == "ambiguous":
+            ambiguous.append((name, k.why))
+            continue
+        if k.kind == "other":
+            excluded.append((name, f"not condition 3's subject: {k.why}"))
+            continue
         if probe.get("npm"):
-            excluded.append((name, "installs npm packages, which this run does not"))
+            excluded.append((name, f"a {k.kind} probe that installs npm packages, which this run does not"))
             continue
         if probe.get("malformed_manifest"):
-            excluded.append((name, "a malformed manifest is the point of the probe"))
+            excluded.append((name, f"a {k.kind} probe whose malformed manifest is its point"))
             continue
-        gap = str(probe.get("gap") or folder.name)
-        targets: dict[tuple[str, str], list[dict]] = {}
-        for c in probe.get("commands", []):
-            args = c.get("args") or []
-            if not args or args[0] != "check":
-                continue
-            target = next((a for a in reversed(args[1:]) if not a.startswith("-")), ".")
-            targets.setdefault((c.get("cwd") or ".", target), []).append(c)
-        if not targets:
-            excluded.append((name, "no `check` command"))
-            continue
-        for (cwd, target), cmds in sorted(targets.items()):
+        for cwd, target in k.pairs:
             pid = f"probe {gap}" + ("" if cwd == "." else f"/{cwd}") + ("" if target == "." else f" {target}")
 
             def stage(scratch: pathlib.Path, folder=folder, cwd=cwd, target=target):
                 dest = scratch / "u"
                 _copy_dir(folder, dest)
                 return dest / cwd, target
-            out.append(Program(pid, "probe", stage, None, gap=gap, declares=frozenset({gap})))
+            out.append(Program(pid, "probe", stage, None, gap=gap, declares=frozenset({gap}),
+                               probe_kind=k.kind))
     return out
 
 
@@ -1015,10 +1143,18 @@ def doc_programs(require_fixtures: bool = True) -> list[Program]:
     return list(found.values())
 
 
-def population(app_v1: pathlib.Path | None, require_fixtures: bool = True) -> tuple[list[Program], list[tuple[str, str]]]:
+def population(app_v1: pathlib.Path | None, require_fixtures: bool = True,
+               ambiguous: list[tuple[str, str]] | None = None) -> tuple[list[Program], list[tuple[str, str]]]:
     excluded: list[tuple[str, str]] = []
     progs = corpus_programs(excluded)
-    progs += probe_programs(excluded)
+    amb: list[tuple[str, str]] = []
+    progs += probe_programs(excluded, amb)
+    if ambiguous is not None:
+        ambiguous.extend(sorted(amb))
+    elif amb:
+        raise RunError("these probes are ambiguous and carry no `kind` field "
+                       "(\"missed-refusal\", \"false-refusal\" or \"other\"):\n"
+                       + "\n".join(f"  {n}: {w}" for n, w in sorted(amb)))
     if app_v1 is not None:
         progs.append(app_v1_program(app_v1))
     progs += doc_programs(require_fixtures)
@@ -1177,7 +1313,8 @@ def main(argv: list[str] | None = None) -> int:
         class_b = load_class_b(a.class_b)
         ledger = load_ledger()
         if a.list:
-            progs, excluded = population(a.app_v1, require_fixtures=False)
+            ambiguous: list[tuple[str, str]] = []
+            progs, excluded = population(a.app_v1, require_fixtures=False, ambiguous=ambiguous)
             for p in progs:
                 tags = []
                 if p.expected:
@@ -1185,15 +1322,19 @@ def main(argv: list[str] | None = None) -> int:
                 if p.tsc_fence:
                     tags.append(f"tsc fence {p.tsc_fence}" + (f" {p.gap}" if p.gap else ", no gap named"))
                 elif p.gap:
-                    tags.append(f"gap {p.gap} ({gap_state(p.gap, ledger)})")
+                    kind = f"{p.probe_kind}, " if p.probe_kind else ""
+                    tags.append(f"{kind}gap {p.gap} ({gap_state(p.gap, ledger)})")
                 if p.copies > 1:
                     tags.append(f"{p.copies} copies")
                 print(p.id + (f"  [{'; '.join(tags)}]" if tags else ""))
             for name, why in excluded:
                 print(f"EXCLUDED {name}: {why}")
+            for name, why in ambiguous:
+                print(f"AMBIGUOUS {name}: {why} (needs a `kind` field; a run refuses to start)")
             counts = collections.Counter(p.kind for p in progs)
             print(f"{len(progs)} programs ({', '.join(f'{k} {counts[k]}' for k in sorted(counts))}); "
-                  f"{sum(1 for p in progs if p.expected)} negative; {len(excluded)} excluded", file=sys.stderr)
+                  f"{sum(1 for p in progs if p.expected)} negative; {len(excluded)} excluded; "
+                  f"{len(ambiguous)} ambiguous probes", file=sys.stderr)
             return 0
         if not a.binary:
             ap.error("--binary is required")

@@ -9685,9 +9685,11 @@ fn collect_pipe(rx: std::sync::mpsc::Receiver<Vec<u8>>, grace: std::time::Durati
 #[cfg(unix)]
 fn kill_the_whole_tree(child: &mut std::process::Child) {
     // A negative pid names the process group, so the node the CLI spawned dies
-    // with it rather than outliving the test suite.
+    // with it rather than outliving the test suite. The `--` matters: without
+    // it procps 4.0.2 reads only the first digit, and a group whose number
+    // starts with 1 becomes `kill -9 -1`, which is every process there is.
     let _ = std::process::Command::new("kill")
-        .arg("-9")
+        .args(["-9", "--"])
         .arg(format!("-{}", child.id()))
         .status();
     let _ = child.kill();

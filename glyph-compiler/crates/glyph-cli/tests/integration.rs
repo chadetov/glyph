@@ -14999,6 +14999,7 @@ fn net_carries_a_split_character_and_reports_a_bind_failure() {
             r#"module main
 
 import std/bytes
+import std/http
 import std/io
 import std/net
 import std/net {{ Socket }}
@@ -15007,6 +15008,7 @@ import std/process
 import std/result {{ Ok, Err }}
 import std/store
 import std/string
+import std/websocket
 
 const PORT: int = {port}
 
@@ -15027,9 +15029,29 @@ pub async fn main() -> void {{
         Ok(_) => io.println("second=bound (wrong)"),
         Err(e) => io.println("second=refused:${{e.kind}}"),
       }}
+      await refused_ports()
       drive()
       net.on_stop(server, fn() {{ io.println("first=closed") }})
     }},
+  }}
+}}
+
+// A port no machine has. Node throws for one from `listen` itself, before
+// there is a bind to fail, and that has to arrive the same way.
+async fn refused_ports() -> void {{
+  for bad in [70000, 0 - 1] {{
+    match await net.listen("127.0.0.1", bad, fn(_: Socket) {{}}) {{
+      Ok(_) => io.println("net ${{bad}}=bound (wrong)"),
+      Err(e) => io.println("net ${{bad}}=${{e.kind}}:${{e.code}}"),
+    }}
+  }}
+  match await http.listen("127.0.0.1", 70000, fn(_: http.Request) {{ Ok(http.text(200, "")) }}) {{
+    Ok(_) => io.println("http=bound (wrong)"),
+    Err(e) => io.println("http=${{e.kind}}:${{e.code}}"),
+  }}
+  match await websocket.listen("127.0.0.1", 70000, fn(_: websocket.Socket) {{}}) {{
+    Ok(_) => io.println("websocket=bound (wrong)"),
+    Err(e) => io.println("websocket=${{e.kind}}:${{e.code}}"),
   }}
 }}
 
@@ -15082,6 +15104,12 @@ fn octets(xs: Array<int>) -> bytes.Bytes {{
         stdout.contains("second=refused:in_use"),
         "a port already in use is a structured Err, not a throw or a string to scrape: {stdout}"
     );
+    for refused in ["net 70000=", "net -1=", "http=", "websocket="] {
+        assert!(
+            stdout.contains(&format!("{refused}other:ERR_SOCKET_BAD_PORT")),
+            "a port that does not exist is an Err too ({refused}): {stdout}"
+        );
+    }
     // The lone 0xC3 is held back rather than decoded to U+FFFD, so the first
     // read is "hi " and the character appears whole in the second.
     assert!(

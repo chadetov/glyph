@@ -181,11 +181,18 @@ export function adopt(
       }
       for (const h of reported) h(server_error(err));
     });
-    server.listen(port, host, () => {
-      if (bound) return;
+    try {
+      server.listen(port, host, () => {
+        if (bound) return;
+        bound = true;
+        resolve(Ok(server as unknown as Server));
+      });
+    } catch (e: unknown) {
+      // Node throws for a port outside 0..65535 rather than failing the bind,
+      // and a caller that was promised an `Err` has no handler for a throw.
       bound = true;
-      resolve(Ok(server as unknown as Server));
-    });
+      resolve(Err(server_error(e)));
+    }
   });
 }
 

@@ -27579,6 +27579,24 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.287 (the stored probe): seed 236 programs 1442 (hover `Rec`, TS2345 on the callback), 2958 (hover `Shape`, TS2345 `LooseArr` against `Shape`), 4716 (hover `Nullable<bool>`, TS2345 `LooseArr` against `boolean`) and 2721 (hover `Mode`, TS2345 `LooseArr` against `Mode`) pass `check --no-tsc` with a decided hover equal to `tsc`'s type, and `tsc` refuses each; each reproduces with `python3 scripts/fuzz_inference.py --seed 236 --only N`.*
 
+  Re-read on 0.1.288 before 0.1.289: the nested-slot and callback shapes
+  this entry opens with are refused by both tools now. Seed 1 programs 315,
+  278, 1832, 2326 and 117 agree-refuse, and a probe of sixteen nested and
+  callback slots (`Option<T>`, `fn() -> T`, `Array<T>`, `Box<T>`,
+  `Nullable<T>`, `fn(T) -> void`, nested twice) gave E0211 at each where
+  `tsc` refuses. The seven known rows are arguments of opaque type: 1442,
+  1603, 2721, 2958 and 4716 pass a `LooseArr` (`extern_ts("any[]")`, D29),
+  and 2908 and 3413 a `Seed` (`typeof SEED`, D32), which `tsc` reads and
+  Glyph does not. They stay in the known table, labelled out of scope.
+
+  On 0.1.289 the first half closes: a fresh object literal's keys are judged
+  against the slot the call's binding instantiates, as the argument itself,
+  an element of an array literal or a field of an object literal (D57).
+  `pick(r, { name: "a", n: 1, extra: 2, })` with `fn pick<T>(a: T, b: T) ->
+  T` and `r: Rec` is E0210 naming `Rec`, where `tsc` gives TS2353. A literal
+  that binds `T` by itself keeps its keys, and `Some({ .. })` and a lambda's
+  return are not judged against the binding, as `tsc` judges neither.
+
 - **G729. [FIXED] A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than
   the scrutinee (this entry), a variant arm over an `unknown` scrutinee

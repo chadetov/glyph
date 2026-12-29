@@ -1,0 +1,16 @@
+module neg
+
+// An object literal's key checked against the record another argument bound
+// `T` to, reached only `tsc` (G728).
+
+type Rec = { name: string, n: number }
+
+fn pick<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn main() -> void {
+  let r: Rec = { name: "a", n: 1, }
+  let p = pick(r, { name: "b", n: 2, extra: 3, })
+  print("${p.name}")
+}

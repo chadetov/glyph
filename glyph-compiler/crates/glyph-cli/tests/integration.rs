@@ -343,8 +343,24 @@ fn rebuild_prunes_a_renamed_modules_stale_ts_and_map() {
     assert!(out.join("old.ts").exists(), "old.ts emitted");
     assert!(out.join("old.ts.map").exists(), "old.ts.map emitted");
 
-    // A file the user dropped in the out dir must survive the prune.
-    std::fs::write(out.join("keep.me"), "hand-written").unwrap();
+    // Files the user dropped in the out dir must survive the prune, a `.ts`
+    // as much as any other, and so must their own `tsconfig.json`.
+    let theirs = [
+        ("keep.me", "hand-written"),
+        ("helpers.ts", "export const mine: number = \"not Glyph's to check\";\n"),
+        ("lib/deep.ts", "export const deep = 1;\n"),
+        ("node_modules/pkg/index.ts", "export const pkg = 1;\n"),
+        ("tsconfig.json", "{\n  // mine\n  \"extends\": \"../base.json\"\n}\n"),
+    ];
+    let still_there = |when: &str| {
+        for (name, text) in theirs {
+            let now = std::fs::read_to_string(out.join(name)).unwrap_or_else(|e| panic!("{name} {when}: {e}"));
+            assert_eq!(now, text, "{name} {when}");
+        }
+    };
+    for (name, text) in theirs {
+        write_file(&out, name, text);
+    }
 
     // Rename the module and rebuild.
     std::fs::remove_file(src.join("old.glyph")).unwrap();
@@ -353,15 +369,75 @@ fn rebuild_prunes_a_renamed_modules_stale_ts_and_map() {
         "new.glyph",
         "module new\nfn f() -> number { return 2 }\n",
     );
-    build_project_inner(&src, &out, false).expect("second build");
+    let report = build_project_inner(&src, &out, false).expect("second build");
 
     assert!(out.join("new.ts").exists(), "new.ts emitted");
     assert!(!out.join("old.ts").exists(), "stale old.ts pruned");
     assert!(!out.join("old.ts.map").exists(), "stale old.ts.map pruned");
+    still_there("after a rename");
     assert!(
-        out.join("keep.me").exists(),
-        "unrelated user file preserved"
+        report.notices.iter().any(|n| n.contains("tsconfig.json")),
+        "the kept tsconfig is named: {:?}",
+        report.notices
     );
+    // The type check still runs, on a config of Glyph's own, over the emitted
+    // files and not over the hand-written ones.
+    match glyph_cli::runtime::check_with_tsc(&out, None).expect("run tsc") {
+        glyph_cli::runtime::TscOutcome::Failed(msg) => panic!("tsc on the generated config: {msg}"),
+        glyph_cli::runtime::TscOutcome::Passed | glyph_cli::runtime::TscOutcome::NotFound => {}
+    }
+
+    // A module edited since it was written is the user's by then. An output
+    // directory an older version filled has maps without the hash, so there an
+    // edit cannot be told, and a stale module is kept and named either way.
+    for old_map in [false, true] {
+        for name in ["stale", "edited"] {
+            write_file(&src, &format!("{name}.glyph"), &format!("module {name}\nfn f() -> number {{ return 3 }}\n"));
+        }
+        build_project_inner(&src, &out, false).expect("build before the modules go");
+        for name in ["stale", "edited"] {
+            std::fs::remove_file(src.join(format!("{name}.glyph"))).unwrap();
+            let map = out.join(format!("{name}.ts.map"));
+            if old_map {
+                let mut json: serde_json::Value =
+                    serde_json::from_str(&std::fs::read_to_string(&map).unwrap()).unwrap();
+                json.as_object_mut().unwrap().remove("x_glyph_text_hash").expect("the map has a hash");
+                std::fs::write(&map, json.to_string()).unwrap();
+            }
+        }
+        let edited = out.join("edited.ts");
+        let text = std::fs::read_to_string(&edited).unwrap();
+        std::fs::write(&edited, format!("// mine now\n{text}")).unwrap();
+        let report = build_project_inner(&src, &out, false).expect("build after the modules went");
+        for name in ["stale.ts", "stale.ts.map"] {
+            assert_eq!(out.join(name).exists(), old_map, "old map {old_map}: {name}");
+        }
+        assert!(edited.exists(), "old map {old_map}: an edited module is kept");
+        assert!(
+            report.notices.iter().any(|n| n.contains("edited.ts")),
+            "old map {old_map}: and named: {:?}",
+            report.notices
+        );
+        still_there("after more modules went");
+        for name in ["edited.ts", "edited.ts.map", "stale.ts", "stale.ts.map"] {
+            let _ = std::fs::remove_file(out.join(name));
+        }
+    }
+
+    // A hand-written file where a module's output goes stops the build, before
+    // anything is written.
+    write_file(&src, "helpers.glyph", "module helpers\nfn f() -> number { return 5 }\n");
+    let err = build_project_inner(&src, &out, false).expect_err("helpers.ts is taken");
+    assert!(err.to_string().contains("helpers.ts"), "{err}");
+    std::fs::remove_file(src.join("helpers.glyph")).unwrap();
+    still_there("after a refused build");
+
+    // Once the user's config is gone, Glyph's is back in its usual place and
+    // is kept up to date from then on.
+    std::fs::remove_file(out.join("tsconfig.json")).unwrap();
+    let report = build_project_inner(&src, &out, false).expect("build without a tsconfig");
+    assert!(out.join("tsconfig.json").exists() && !out.join(".glyph-runtime/tsconfig.json").exists());
+    assert!(report.notices.is_empty(), "{:?}", report.notices);
 }
 
 #[test]
@@ -1519,6 +1595,10 @@ fn rebuilding_after_deleting_an_extern_shim_does_not_leave_it_behind() {
         "the shim should be staged"
     );
 
+    // A hand-written file beside the staged copy is not the build's to remove.
+    let mine = "export const mine = 1;\n";
+    write_file(&out, "extern/mine.ts", mine);
+
     // Delete the shim and the import that reached it, then rebuild into the
     // SAME out dir. This is the ordinary edit-and-rebuild path.
     std::fs::remove_file(src.join("extern/clock.ts")).expect("remove shim");
@@ -1538,6 +1618,16 @@ fn rebuilding_after_deleting_an_extern_shim_does_not_leave_it_behind() {
         !out.join("extern/clock.ts").exists(),
         "the staged copy of a deleted shim must not survive into the next build"
     );
+    assert!(
+        out.join("extern/mine.ts").is_file(),
+        "a file the build did not stage must survive"
+    );
+
+    // Nor to write over, when a new shim takes its name.
+    write_file(&src, "extern/mine.ts", "export const mine = 2;\n");
+    let err = build_project_inner(&src, &out, false).expect_err("extern/mine.ts is taken");
+    assert!(err.to_string().contains("mine.ts"), "{err}");
+    assert_eq!(std::fs::read_to_string(out.join("extern/mine.ts")).unwrap(), mine);
 }
 
 #[test]

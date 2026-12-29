@@ -29,7 +29,7 @@
 
 mod canonical;
 mod refusal;
-pub use canonical::{canonical_view, CanonicalError};
+pub use canonical::{canonical_view, fnv1a_64, CanonicalError};
 pub use refusal::Refusal;
 
 use indexmap::IndexSet;

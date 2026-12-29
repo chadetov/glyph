@@ -34,8 +34,9 @@ Population
     excluded and listed by name in the output: parser and emitter fixtures with
     no recorded code, fuzz seeds with no recorded verdict, and the rest;
   * the gap probes under tests/gap-probes/: each folder a `check` command of its
-    probe.json runs in, with the outcome that command expects. A probe that
-    installs npm packages or carries a malformed manifest is excluded;
+    probe.json runs in. A probe is judged by its gap's status (below), not by
+    the outcome it expects. A probe that installs npm packages or carries a
+    malformed manifest is excluded;
   * app-v1.1, the frozen application, from `--app-v1 PATH`;
   * the documentation fences `check_docs_compile.py` would compile, from the
     English sources only: docs/, site/pages/ and AGENTS.md (whose cuts are the
@@ -43,8 +44,8 @@ Population
 
 Negative cases (refused on purpose) are checked on their own: each must be
 refused by `check --no-tsc` with its own code. They are the `tests/negative/`
-entries, the catches of kind `refused`, the docs' `expect-error E....` fences
-and the probes that expect a Glyph code.
+entries, the catches of kind `refused` and the docs' `expect-error E....`
+fences. A probe is never a negative case.
 
 Both modes run with `@example` tests on: `glyph check --json` (F) and
 `glyph check --no-tsc --json` (N). Only errors count. A failed example is an
@@ -55,14 +56,25 @@ once `tsc` fails.
 Rules decided before the first run
 ----------------------------------
   * No third run: condition 3 is the two measures above.
+  * Each program's two modes run twice. When either mode's output differs
+    between its two runs, the program is reported as NONDETERMINISTIC, a
+    finding of its own, and is not judged further.
+  * A gap's status is the marker in its ledger entry's header: [DECIDED],
+    [FIXED], [HALF FIXED], or none for open, with an optional note after a
+    dash (`[DECIDED - NOT PLANNED]`). Out of scope means [DECIDED]. Any other
+    marker, or one that does not parse, is a finding when a program needs
+    that entry. The entry's text is not searched.
   * Example failures are folded into a missed-refusal finding, as above.
   * An `expect-error TS....` fence documents a program Glyph accepts and `tsc`
     refuses. Its marker must name the gap it shows (`expect-error TS2322 G901`);
-    a marker naming none is a finding. A gap that is DECIDED, RESOLVED or ruled
-    out of scope, G901, G735, or one the Glyph-only list names, is allowed. An
-    open gap gives a finding marked as a duplicate of that gap, not a new one.
-  * A single file counts only with a declared outcome; a probe of an open gap
-    that disagrees is a duplicate of that gap.
+    a marker naming none is a finding. A marker naming a D-rule, G901, G735,
+    a number the Glyph-only list names, or a [DECIDED] gap is allowed. An open
+    gap gives a finding marked as a duplicate of that gap, not a new one; a
+    [FIXED] gap is a finding.
+  * A single file counts only with a declared outcome.
+  * A probe of an open gap is a finding that duplicates that gap, whatever the
+    two modes say; it never passes. A probe of a [FIXED] or [DECIDED] gap is a
+    housekeeping finding: the probe should have been removed or updated.
   * The opaque class (G901, and G735 for a `match` scrutinee) is allowed only
     when the line names an opaque type or value and `tsc`'s message names that
     alias, the `typeof` expression, or the alias's body. See `opaque_reason`.
@@ -70,8 +82,8 @@ Rules decided before the first run
 
 Output
 ------
-One line per program that does not agree (`DISAGREE`, `DUPLICATE`,
-`NEGATIVE`), then the allowed exceptions with their reasons, the excluded
+One line per program that does not agree (`NONDETERMINISTIC`, `DISAGREE`,
+`DUPLICATE`, `NEGATIVE`), then the allowed exceptions with their reasons, the excluded
 files, a summary and PASS or FAIL. Inputs are sorted and nothing is timed;
 `--self-check` runs twice and compares the bytes.
 
@@ -533,36 +545,54 @@ def load_class_b(path: pathlib.Path = CLASS_B) -> ClassB:
 
 # ------------------------------------------------------------ gap ledger
 
-ENTRY = re.compile(r"^- \*\*G(\d+)\.\s*(\[[^\]]*\])?", re.M)
+ENTRY = re.compile(r"^- \*\*G(\d+)\.[ \t]*(\S*)", re.M)
+MARKER = re.compile(r"\[([^\]]*)\]")
+# The markers an entry's header may carry. No marker means open. Any other
+# marker, or one written so it does not parse (inside backticks), is
+# unreadable, and a program that needs the entry gets a finding.
+READABLE = {"DECIDED": "decided", "FIXED": "fixed", "HALF FIXED": "open", "": "open"}
+# A marker may carry a note after a dash: `[DECIDED - NOT PLANNED]` reads as
+# [DECIDED]. The note is dropped; the word before it must be one of the three.
+LEAD = re.compile(r"^(DECIDED|FIXED|HALF FIXED)\s*[-\u2013\u2014].*$")
 
 
-def load_ledger(path: pathlib.Path = LEDGER) -> dict[str, tuple[str, str]]:
-    """G-number -> (marker word, entry text). An open entry's word is ``."""
-    text = path.read_text()
-    out: dict[str, tuple[str, str]] = {}
-    hits = list(ENTRY.finditer(text))
-    for i, m in enumerate(hits):
-        body = text[m.start():hits[i + 1].start() if i + 1 < len(hits) else len(text)]
-        marker = (m.group(2) or "").strip("[]").split()
-        out.setdefault(f"G{m.group(1)}", (marker[0].upper() if marker else "", body))
+def load_ledger(path: pathlib.Path = LEDGER) -> dict[str, str]:
+    """G-number -> `decided`, `fixed`, `open`, or `unreadable: <marker>`,
+    read from the status marker in the entry's header and nothing else."""
+    out: dict[str, str] = {}
+    for m in ENTRY.finditer(path.read_text()):
+        head = m.group(2)
+        if head.startswith("`["):
+            state = f"unreadable: {head}"
+        elif head.startswith("["):
+            mk = MARKER.match(m.string, m.start(2))
+            word = " ".join(mk.group(1).split()).upper() if mk else head
+            lead = LEAD.match(word)
+            state = READABLE.get(lead.group(1) if lead else word, f"unreadable: [{word}]")
+        else:
+            state = "open"
+        out.setdefault(f"G{m.group(1)}", state)
     return out
 
 
 ALWAYS_ALLOWED = frozenset({"G901", "G735"})
 
 
-def gap_state(gap: str, ledger: dict[str, tuple[str, str]], class_b: ClassB) -> str:
-    """`allowed`, `open`, `fixed` or `unknown` for the gap a program shows."""
-    if gap in ALWAYS_ALLOWED or gap in class_b.noted:
-        return "allowed"
+def gap_state(gap: str, ledger: dict[str, str]) -> str:
+    """`decided`, `open`, `fixed`, `unknown` or `unreadable: ...` for a gap.
+    Out of scope means [DECIDED]."""
     if gap not in ledger:
         return "unknown"
-    word, body = ledger[gap]
-    if word in ("DECIDED", "RESOLVED") or re.search(r"out of scope", body, re.I):
-        return "allowed"
-    if word == "FIXED":
-        return "fixed"
-    return "open"
+    return ledger[gap]
+
+
+def fence_state(name: str, ledger: dict[str, str], class_b: ClassB) -> str:
+    """The state of what an `expect-error TS....` marker names: a D-rule,
+    G901, G735 or a number the Glyph-only list names is decided; any other
+    G-number is read from the ledger."""
+    if name.startswith("D") or name in ALWAYS_ALLOWED or name in class_b.noted:
+        return "decided"
+    return gap_state(name, ledger)
 
 
 # ------------------------------------------------------------ judging
@@ -585,6 +615,7 @@ class Verdict:
     allowed: list[str] = field(default_factory=list)
     negative: bool = False
     duplicate_of: str | None = None
+    nondeterministic: bool = False
 
 
 @dataclass
@@ -680,22 +711,45 @@ def judge_negative(prog: Program, full: Mode, notsc: Mode) -> Verdict:
     return v
 
 
+def _ledger_problem(gap: str, state: str) -> str:
+    if state == "unknown":
+        return f"names {gap}, which the ledger does not define"
+    return f"{gap}'s ledger entry has no readable status marker ({state[len('unreadable: '):]}); add one"
+
+
 def judge(prog: Program, full: Mode, notsc: Mode, sources: dict[str, str], class_b: ClassB,
-          ledger: dict[str, tuple[str, str]]) -> Verdict:
+          ledger: dict[str, str]) -> Verdict:
     """Agreement for one program, with the gap it shows applied."""
     if prog.expected is not None:
         v = judge_negative(prog, full, notsc)
     else:
         problems, allowed = findings(full, notsc, sources, class_b, prog.declares)
         v = Verdict(prog.id, not problems, problems, allowed)
-    if v.agrees or (prog.tsc_fence is None and prog.kind != "probe"):
+
+    if prog.kind == "probe":
+        # A probe is judged by its gap: an open gap's probe never passes and is
+        # that gap again; a closed gap's probe should have been removed.
+        state = gap_state(prog.gap or "", ledger)
+        detail = v.problems or ["agrees today"]
+        v.agrees = False
+        if state == "open":
+            v.duplicate_of = prog.gap
+            v.problems = detail
+        elif state in ("fixed", "decided"):
+            v.problems = [f"housekeeping: a probe of {prog.gap}, which the ledger marks {state}; "
+                          f"remove or update it"] + v.problems
+        else:
+            v.problems = [_ledger_problem(prog.gap or "?", state)] + v.problems
         return v
-    if prog.tsc_fence is not None and not prog.gap:
+
+    if v.agrees or prog.tsc_fence is None:
+        return v
+    if not prog.gap:
         v.problems.append(f"the `expect-error {prog.tsc_fence}` marker names no gap")
         return v
-    state = gap_state(prog.gap or "", ledger, class_b)
-    if state == "allowed":
-        v.allowed += [f"{p} -- shows {prog.gap}, decided or out of scope" for p in v.problems]
+    state = fence_state(prog.gap, ledger, class_b)
+    if state == "decided":
+        v.allowed += [f"{p} -- shows {prog.gap}, decided" for p in v.problems]
         v.problems = []
         v.agrees = True
     elif state == "open":
@@ -703,7 +757,7 @@ def judge(prog: Program, full: Mode, notsc: Mode, sources: dict[str, str], class
     elif state == "fixed":
         v.problems.append(f"names {prog.gap}, which the ledger marks fixed")
     else:
-        v.problems.append(f"names {prog.gap}, which the ledger does not define")
+        v.problems.append(_ledger_problem(prog.gap, state))
     return v
 
 
@@ -779,12 +833,9 @@ def _react_file_stage(src: pathlib.Path, dc):
     return stage
 
 
-CODE_IN_EXPECT = re.compile(r"\\?\[(E\d{4}|TS\d{4,5})\\?\]")
-
-
 def probe_programs(excluded: list[tuple[str, str]], root: pathlib.Path = PROBES) -> list[Program]:
-    """One program per folder a probe's `check` commands run in, with the
-    outcome those commands declare."""
+    """One program per folder a probe's `check` commands run in. A probe is
+    judged by its gap's status, not by the outcome its commands expect."""
     out = []
     if not root.is_dir():
         return out
@@ -814,23 +865,12 @@ def probe_programs(excluded: list[tuple[str, str]], root: pathlib.Path = PROBES)
             continue
         for (cwd, target), cmds in sorted(targets.items()):
             pid = f"probe {gap}" + ("" if cwd == "." else f"/{cwd}") + ("" if target == "." else f" {target}")
-            refusing = [c for c in cmds if (c.get("expect") or {}).get("exit", 0) != 0]
-            codes = []
-            for c in refusing:
-                exp = c.get("expect") or {}
-                for s in list(exp.get("contains", [])) + list(exp.get("matches", [])):
-                    codes += CODE_IN_EXPECT.findall(s)
-            glyph_codes = [x for x in codes if x.startswith("E")]
-            if refusing and not codes:
-                excluded.append((pid, "expects a refusal and names no code"))
-                continue
-            expected = glyph_codes[0] if glyph_codes else None
 
             def stage(scratch: pathlib.Path, folder=folder, cwd=cwd, target=target):
                 dest = scratch / "u"
                 _copy_dir(folder, dest)
                 return dest / cwd, target
-            out.append(Program(pid, "probe", stage, expected, gap=gap, declares=frozenset({gap})))
+            out.append(Program(pid, "probe", stage, None, gap=gap, declares=frozenset({gap})))
     return out
 
 
@@ -842,7 +882,7 @@ def app_v1_program(path: pathlib.Path) -> Program:
     return Program(id="app-v1.1", kind="app-v1.1", stage=stage)
 
 
-GAP_NAME = re.compile(r"\bG\d+\b")
+FENCE_NAME = re.compile(r"\b[GD]\d+\b")
 DECISION_NAME = re.compile(r"\b[GD]\d+\b")
 
 
@@ -931,7 +971,7 @@ def doc_programs(require_fixtures: bool = True) -> list[Program]:
     def add(pid: str, key: tuple, stage, arg: str, info: str) -> None:
         tsc_fence = arg if arg.startswith("TS") else None
         expected = arg if arg.startswith("E") else None
-        gaps = GAP_NAME.findall(info)
+        gaps = FENCE_NAME.findall(info)
         prog = Program(pid, "doc", stage, expected, tsc_fence, gaps[0] if gaps else None,
                        frozenset(DECISION_NAME.findall(info)))
         k = key + (arg, info.strip())
@@ -988,20 +1028,49 @@ def population(app_v1: pathlib.Path | None, require_fixtures: bool = True) -> tu
 # ------------------------------------------------------------ running
 
 
-def run_mode(binary: str, cwd: pathlib.Path, target: str, no_tsc: bool, scratch: list[str]) -> Mode:
+@dataclass(frozen=True)
+class Raw:
+    """One `glyph check` process: exit status (None on a timeout) and output."""
+
+    code: int | None
+    stdout: str
+    stderr: str
+
+
+def run_raw(binary: str, cwd: pathlib.Path, target: str, no_tsc: bool) -> Raw:
     args = [binary, "check", "--json"] + (["--no-tsc"] if no_tsc else []) + [target]
     try:
         p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
+        return Raw(None, "", "")
+    return Raw(p.returncode, p.stdout, p.stderr)
+
+
+def to_mode(raw: Raw, cwd: pathlib.Path, no_tsc: bool, scratch: list[str]) -> Mode:
+    if raw.code is None:
         return Mode([], unreadable=f"timed out after {TIMEOUT}s")
     try:
-        errors, meta = parse_report(p.stdout, scratch, str(cwd))
+        errors, meta = parse_report(raw.stdout, scratch, str(cwd))
     except (ValueError, json.JSONDecodeError):
-        first = scrub((p.stderr or p.stdout or "").strip().split("\n")[0], scratch)
-        return Mode([], unreadable=f"exit {p.returncode}: {first}")
+        first = scrub((raw.stderr or raw.stdout or "").strip().split("\n")[0], scratch)
+        return Mode([], unreadable=f"exit {raw.code}: {first}")
     if not no_tsc and meta.get("tsc") == "not-found":
         raise RunError("tsc is not on PATH, so full check cannot run")
     return Mode(errors, tsc=meta.get("tsc"))
+
+
+def first_difference(a: Raw, b: Raw, scratch: list[str]) -> str | None:
+    """Where two runs of one mode differ, with scratch paths scrubbed, or None."""
+    if a.code != b.code:
+        return f"exit {a.code} then {b.code}"
+    la = [scrub(x, scratch) for x in a.stdout.splitlines()]
+    lb = [scrub(x, scratch) for x in b.stdout.splitlines()]
+    for i, (x, y) in enumerate(zip(la, lb)):
+        if x != y:
+            return f"stdout line {i + 1}: {x!r} then {y!r}"
+    if len(la) != len(lb):
+        return f"stdout has {len(la)} lines then {len(lb)}"
+    return None
 
 
 def glyph_sources(root: pathlib.Path, scratch: list[str]) -> dict[str, str]:
@@ -1017,13 +1086,27 @@ def glyph_sources(root: pathlib.Path, scratch: list[str]) -> dict[str, str]:
     return out
 
 
-def evaluate_program(binary: str, prog: Program, class_b: ClassB, ledger: dict) -> Verdict:
+def evaluate_program(binary: str, prog: Program, class_b: ClassB, ledger: dict,
+                     runner: Callable[[str, pathlib.Path, str, bool], Raw] = run_raw) -> Verdict:
+    """Run both modes twice on one staged copy. A mode whose two runs differ
+    makes the program nondeterministic, a finding of its own, and it is not
+    judged further."""
     with tempfile.TemporaryDirectory(prefix="no-tsc-agree-") as tmp:
         cwd, target = prog.stage(pathlib.Path(tmp))
         unit = cwd.resolve()
         scratch = sorted({str(cwd), str(unit), os.path.realpath(str(cwd))}, key=len, reverse=True)
-        full = run_mode(binary, cwd, target, False, scratch)
-        notsc = run_mode(binary, cwd, target, True, scratch)
+        runs = {flag: [runner(binary, cwd, target, flag)] for flag in (False, True)}
+        for flag in (False, True):
+            runs[flag].append(runner(binary, cwd, target, flag))
+        diffs = []
+        for flag, name in ((False, "F"), (True, "N")):
+            d = first_difference(runs[flag][0], runs[flag][1], scratch)
+            if d:
+                diffs.append(f"[{name}] two runs differ: {d}")
+        if diffs:
+            return Verdict(prog.id, False, diffs, negative=prog.expected is not None, nondeterministic=True)
+        full = to_mode(runs[False][0], cwd, False, scratch)
+        notsc = to_mode(runs[True][0], cwd, True, scratch)
         sources = glyph_sources(unit, scratch)
     return judge(prog, full, notsc, sources, class_b, ledger)
 
@@ -1032,9 +1115,13 @@ def render(verdicts: list[Verdict], counts: dict[str, int], excluded: list[tuple
            binary_label: str) -> str:
     verdicts = sorted(verdicts, key=lambda v: v.id)
     lines = []
-    bad = [v for v in verdicts if not v.agrees and not v.negative and not v.duplicate_of]
+    nondet = [v for v in verdicts if v.nondeterministic]
+    bad = [v for v in verdicts if not v.agrees and not v.negative and not v.duplicate_of
+           and not v.nondeterministic]
     dup = [v for v in verdicts if not v.agrees and v.duplicate_of]
     neg_bad = [v for v in verdicts if not v.agrees and v.negative and not v.duplicate_of]
+    for v in nondet:
+        lines.append(f"NONDETERMINISTIC {v.id}: " + " | ".join(v.problems))
     for v in bad:
         lines.append(f"DISAGREE {v.id}: " + " | ".join(v.problems))
     for v in dup:
@@ -1050,7 +1137,7 @@ def render(verdicts: list[Verdict], counts: dict[str, int], excluded: list[tuple
     negatives = [v for v in verdicts if v.negative]
     n_opaque = sum(1 for _, a in allowed if " -- opaque:" in a)
     n_b = sum(1 for _, a in allowed if " -- Glyph-only" in a)
-    n_gap = sum(1 for _, a in allowed if "decided or out of scope" in a)
+    n_gap = sum(1 for _, a in allowed if a.endswith(", decided"))
     kinds = ", ".join(f"{k} {counts[k]}" for k in sorted(counts))
     lines.append("")
     lines.append(f"binary: {binary_label}")
@@ -1060,8 +1147,9 @@ def render(verdicts: list[Verdict], counts: dict[str, int], excluded: list[tuple
     lines.append(f"negative cases: {len(negatives)}; refused in N with their code "
                  f"{sum(1 for v in negatives if v.agrees)}; not {sum(1 for v in negatives if not v.agrees)}")
     lines.append(f"duplicates of open gaps: {len(dup)}")
+    lines.append(f"nondeterministic programs: {len(nondet)}")
     lines.append(f"allowed exceptions: {len(allowed)} (opaque {n_opaque}, Glyph-only {n_b}, decided gaps {n_gap})")
-    lines.append("condition 3: " + ("PASS" if not bad and not dup and not neg_bad else "FAIL"))
+    lines.append("condition 3: " + ("PASS" if not bad and not dup and not neg_bad and not nondet else "FAIL"))
     return "\n".join(lines) + "\n"
 
 
@@ -1097,7 +1185,7 @@ def main(argv: list[str] | None = None) -> int:
                 if p.tsc_fence:
                     tags.append(f"tsc fence {p.tsc_fence}" + (f" {p.gap}" if p.gap else ", no gap named"))
                 elif p.gap:
-                    tags.append(f"gap {p.gap} ({gap_state(p.gap, ledger, class_b)})")
+                    tags.append(f"gap {p.gap} ({gap_state(p.gap, ledger)})")
                 if p.copies > 1:
                     tags.append(f"{p.copies} copies")
                 print(p.id + (f"  [{'; '.join(tags)}]" if tags else ""))

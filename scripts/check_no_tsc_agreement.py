@@ -333,6 +333,15 @@ def _pair_variant_tag(g: Diag, t: Diag, src_lines: list[str]) -> bool:
     return bool(m and m.group(1) in norm_type(parts[1]))
 
 
+def _pair_nullable_read(g: Diag, t: Diag, src_lines: list[str]) -> bool:
+    """G911: a variant head or an array pattern over a `Nullable` (E0274) and
+    TS18047 on its match's line, where the emitted `switch` reads the tag, or
+    the test reads the length, of a value that may be null."""
+    if g.code != "E0274" or "a `Nullable` cannot be matched" not in g.message:
+        return False
+    return t.line == match_line_of(src_lines, g.line) and "is possibly 'null'" in t.message
+
+
 @dataclass(frozen=True)
 class Pairing:
     id: str
@@ -350,6 +359,9 @@ S1_PAIRINGS: tuple[Pairing, ...] = (
     Pairing("S1-tag", frozenset(ARM_CODES), "TS2339",
             "a variant arm over a type that is not a tagged union and TS2339 on `tag` at the match "
             "line, naming the same scrutinee type", _pair_variant_tag),
+    Pairing("S1-nullable", frozenset({"E0274"}), "TS18047",
+            "a variant head or an array pattern over a `Nullable` (E0274, G911) and TS18047 "
+            "\"is possibly 'null'\" on its match's line", _pair_nullable_read),
 )
 
 

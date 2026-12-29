@@ -12,7 +12,7 @@
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.290/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.290</id>
     <updated>2026-12-29T00:00:00Z</updated>
-    <summary>Glyph 0.1.290 reads r["name"] exactly as r.name, with number keys, optional fields and null receivers, and accepts a callback outside a bound.</summary>
+    <summary>Glyph 0.1.290 reads a record field by key exactly as by dot, for number keys, optional fields and null values, and accepts a callback outside a bound.</summary>
   </entry>
   <entry>
     <title>Glyph 0.1.289 (breaking)</title>

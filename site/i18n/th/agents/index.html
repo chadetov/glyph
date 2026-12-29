@@ -1,7 +1,7 @@
 ---
 title: สำหรับเอเจนต์และคนสร้างเครื่องมือ · Glyph
 description: เอเจนต์ทำงานกับ Glyph อย่างไร: เซิร์ฟเวอร์ MCP ที่มีสิบแปดเครื่องมือ การตรวจที่ใช้หลังแก้ทุกครั้ง และ glyph check --agent สำหรับซ่อม build ที่แดง
-source_hash: 9c637721a92ed026
+source_hash: 04451e54595588b0
 next_steps: |
   แต่ละส่วนแบบละเอียด
   เริ่มที่นี่ | /mcp/ | agents | เซิร์ฟเวอร์ MCP | การตั้งค่า เครื่องมือสิบแปดตัวพร้อม argument คำสั่งย่อยของ <code>glyph query</code> และสิ่งที่เซิร์ฟเวอร์ยังทำไม่ได้ | ตั้งค่าเซิร์ฟเวอร์
@@ -241,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">อ่านภาษาแบบออฟไลน์</h2>
         <p>
-          <code>glyph llms</code> พิมพ์คู่มือหลัก: วิธีทำงาน กฎที่ทำให้เกิด error มากที่สุด และ error ที่พบบ่อยสิบแบบ มันมีขนาดไม่ถึง 6 KB เพราะ harness ใส่มันไว้ใน context ของเอเจนต์ทุกรอบ และปล่อยให้ schema ของแต่ละเครื่องมืออธิบายเครื่องมือเอง <code>glyph llms --topic language</code> คือภาษาในหน้าเดียว สำหรับอ่านก่อนเขียนโค้ดใหม่ เอกสารอ้างอิงฉบับเต็มคือ <code>glyph llms --full</code> และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน มันถูกแบ่งเป็นหัวข้อตาม heading ของมันเอง: <code>glyph llms --list-topics</code> แสดงรายการหัวข้อ <code>glyph llms --topic std/array</code> พิมพ์หนึ่งหัวข้อ และเซิร์ฟเวอร์ MCP ให้บริการแต่ละหัวข้อเป็น resource ที่ <code>glyph://guide/&lt;topic&gt;</code> <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 107 ตัว ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 371 ตัว decision ของภาษา 85 ข้อ และเครื่องมือสิบแปดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
+          <code>glyph llms</code> พิมพ์คู่มือหลัก: วิธีทำงาน กฎที่ทำให้เกิด error มากที่สุด และ error ที่พบบ่อยสิบแบบ มันมีขนาดไม่ถึง 6 KB เพราะ harness ใส่มันไว้ใน context ของเอเจนต์ทุกรอบ และปล่อยให้ schema ของแต่ละเครื่องมืออธิบายเครื่องมือเอง <code>glyph llms --topic language</code> คือภาษาในหน้าเดียว สำหรับอ่านก่อนเขียนโค้ดใหม่ เอกสารอ้างอิงฉบับเต็มคือ <code>glyph llms --full</code> และ <code>/llms.txt</code> บนเว็บนี้คือเอกสารเดียวกัน มันถูกแบ่งเป็นหัวข้อตาม heading ของมันเอง: <code>glyph llms --list-topics</code> แสดงรายการหัวข้อ <code>glyph llms --topic std/array</code> พิมพ์หนึ่งหัวข้อ และเซิร์ฟเวอร์ MCP ให้บริการแต่ละหัวข้อเป็น resource ที่ <code>glyph://guide/&lt;topic&gt;</code> <code>glyph llms --json</code> คือความรู้ชุดนั้นในรูปข้อมูล อ่านจากตารางของคอมไพเลอร์เอง: รหัส diagnostic 107 ตัว ชื่อใน prelude 25 ชื่อ stdlib 42 module ที่มี export 372 ตัว decision ของภาษา 85 ข้อ และเครื่องมือสิบแปดตัว <code>glyph llms --negative</code> คืนโปรแกรมที่ผิด 172 ตัวใน 0.1.229 พร้อมรหัสที่แต่ละตัวได้ คอมไพล์เมื่อคุณขอ <code>scripts/check_llms_sync.py</code> จะ fail เมื่อตาราง diagnostic และคำสงวนในเอกสารอ้างอิงไม่ตรงกับของคอมไพเลอร์
         </p>
       </div>
 

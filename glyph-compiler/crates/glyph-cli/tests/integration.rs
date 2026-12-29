@@ -3803,6 +3803,19 @@ fn main() -> number {
   mut fails = fails + check(d("-3.14").abs().to_string(), "3.14")
   mut fails = fails + check(from_int(1050, 2).to_string(), "10.50")
   mut fails = fails + check(d("9007199254740993").add(d("2")).to_string(), "9007199254740995")
+  // A negative scale rounds to tens, hundreds and so on, and the result is an
+  // ordinary whole amount from then on.
+  mut fails = fails + check(from_int(12345, 0).round(-2).to_string(), "12300")
+  mut fails = fails + check(d("-12355.5").round(-1).to_string(), "-12360")
+  mut fails = fails + check(d("49").round(-2).to_string(), "0")
+  mut fails = fails + check(from_int(123, -2).to_string(), "12300")
+  mut fails = fails + check(number.to_string(d("12345").round(-2).to_number()), "12300")
+  mut fails = fails + check(d("12345").round(-2).add(d("0.50")).to_string(), "12300.50")
+  mut fails = fails + check(d("12345").round(-2).div(d("7"), 2).to_string(), "1757.14")
+  mut fails = fails + check(d("1").div(d("12345").round(-2), 5).to_string(), "0.00008")
+  mut fails = fails + check(d("12345").div(d("1"), -2).to_string(), "12300")
+  mut fails = fails + check(d("12345").div(d("-0.5"), -2).to_string(), "-24700")
+  mut fails = fails + match d("12345").round(-2).eq(d("12300.0")) { true => 0, false => 1 }
   return fails
 }
 "#,

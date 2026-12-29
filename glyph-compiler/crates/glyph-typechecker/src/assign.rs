@@ -38766,6 +38766,25 @@ pub fn f() -> number {
         assert!(got[0].1.contains("expected `int`, found `string`"), "{got:?}");
     }
 
+    /// G873 (a). `option.ok_or(o, err)` is a `Result<T, E>` with `T` bound
+    /// from the option and `E` from the error, so its `Ok` value carries the
+    /// option's type through `?` and a `match`, and a `Result` of another
+    /// type is refused at the annotation, as `tsc` refuses it (TS2322).
+    #[test]
+    fn ok_or_turns_an_option_into_a_result_of_its_own_types() {
+        let clean = "module m\nimport std/option\n\
+             pub fn f(o: Option<int>) -> Result<int, string> {\n  let n: int = option.ok_or(o, \"missing\")?\n  return option.ok_or(Some(n + 1), \"never\")\n}\n\
+             pub fn g(o: Option<string>) -> string {\n  return match option.ok_or(o, 404) {\n    Ok(s) => s,\n    Err(code) => \"${code + 1}\",\n  }\n}\n";
+        assert_eq!(g814_errors(clean), vec![]);
+        let got = g814_errors(
+            "module m\nimport std/option\n\
+             pub fn f(o: Option<int>) -> Result<string, string> {\n  let r: Result<string, string> = option.ok_or(o, \"missing\")\n  let e: Result<int, int> = option.ok_or(o, \"missing\")\n  return r\n}\n",
+        );
+        let codes: Vec<&str> = got.iter().map(|(c, _)| *c).collect();
+        assert_eq!(codes, ["E0204", "E0204"], "{got:?}");
+        assert!(got[0].1.contains("Result<int, string>"), "{got:?}");
+    }
+
     /// The other rows of record 286 §5.2 and §5.5: the body's own `T` (D58)
     /// stays clean, a value its slot cannot instantiate leaves the result
     /// undecided, two parameters bound from the slot, a generic reducer, a

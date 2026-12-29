@@ -3,6 +3,8 @@
 // Same flat tagged wire format as `Result` (see `result.ts`): a match on an
 // `Option` switches on `.tag`, and a `Some` payload is read from `.value`.
 
+import { type Result, Ok, Err } from "./result";
+
 export type Option<T> =
   | { tag: "Some"; value: T }
   | { tag: "None" };
@@ -31,4 +33,9 @@ export function map<T, U>(o: Option<T>, f: (x: T) => U): Option<U> {
 /// The `Some` value, or `d` when the option is `None`.
 export function unwrap_or<T>(o: Option<T>, d: T): T {
   return o.tag === "Some" ? o.value : d;
+}
+
+/// The `Some` value as `Ok`, or `Err(err)` when the option is `None`.
+export function ok_or<T, E>(o: Option<T>, err: E): Result<T, E> {
+  return o.tag === "Some" ? Ok(o.value) : Err(err);
 }

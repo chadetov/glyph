@@ -72,6 +72,13 @@ fn transformed(o: Option<string>, xs: Array<string>) -> bool {
   return array.all(xs, is_short) && n > 0
 }
 
+fn required(o: Option<string>) -> string {
+  return match option.ok_or(o, "missing") {
+    Ok(v) => v,
+    Err(e) => e,
+  }
+}
+
 type Point = {
   x: number,
 }
@@ -299,6 +306,7 @@ pub fn main() -> void {
   io.println(string.from(io.stdin_is_terminal()))
   io.println(string.from(width("ab")))
   io.println(string.from(transformed(Some("ab"), ["a"])))
+  io.println(required(None))
   io.println(string.from(array.len(files("."))))
   io.println(string.from(decoded("{}")))
   io.println(read("/nonexistent"))
@@ -724,7 +732,8 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // thunks of either kind (record 390).
         // `time.debounce` gets its row, a type parameter that takes only a
         // function (record 391).
-        (306, 12, 53),
+        // `option.ok_or` (G873) adds one row, modeled all the way down.
+        (307, 12, 53),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

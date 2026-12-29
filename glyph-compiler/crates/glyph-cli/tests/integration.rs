@@ -1817,6 +1817,11 @@ async fn main(argv: Array<string>) -> number {
     let port = free_port();
     let driver = format!(
         r#"import "./.glyph-runtime/glyph-bootstrap.ts";
+import * as http from "std/http";
+import * as fetch_client from "std/fetch";
+import {{ port as port_of }} from "std/net";
+import {{ createServer }} from "node:http";
+import {{ gzipSync }} from "node:zlib";
 import {{ route }} from "./main.ts";
 import {{ listen }} from "std/http";
 import {{ port as net_port }} from "std/net";
@@ -1939,6 +1944,95 @@ async function drive(): Promise<void> {{
     check(said === '{{"error":"internal server error"}}', bad + " body " + said);
   }}
   check((await fetch(base + "/page")).status === 200, "server alive after a bad response");
+
+  // A response fetched from another server is passed on: the text that server
+  // sent, under a length and an encoding that are true of it here.
+  const upstream = createServer((req, res) => {{
+    const path = req.url ?? "";
+    if (path === "/gzip") {{
+      const packed = gzipSync('{{ "id": 12345678901234567890 }}');
+      res.writeHead(200, {{
+        "content-type": "application/json",
+        "content-encoding": "gzip",
+        "content-length": String(packed.length),
+        "set-cookie": "sid=1",
+        connection: "keep-alive, x-hop",
+        "x-hop": "1",
+        "x-kept": "1",
+      }});
+      res.end(packed);
+      return;
+    }}
+    if (path === "/spaced") {{
+      const spaced = '{{ "a" : 1.0 }}\n';
+      res.writeHead(200, {{ "content-type": "application/json", "content-length": String(spaced.length) }});
+      res.end(spaced);
+      return;
+    }}
+    if (path === "/quoted") {{
+      res.writeHead(200, {{ "content-type": "text/plain", "content-length": "4" }});
+      res.end('"hi"');
+      return;
+    }}
+    res.writeHead(path === "/204" ? 204 : 200);
+    res.end();
+  }});
+  await new Promise<void>((done) => upstream.listen(0, "127.0.0.1", () => done()));
+  const origin = "http://127.0.0.1:" + (upstream.address() as {{ port: number }}).port;
+  const encoded = '{{"already":"encoded"}}';
+  const built: Record<string, http.Response> = {{
+    "/json-string": http.json(200, "hello"),
+    "/json-digits": http.json(200, "42"),
+    "/json-encoded": http.with_header(http.text(200, encoded), "Content-Type", "application/json"),
+    "/json-as-text": http.with_header(http.json(200, "hello"), "content-type", "text/plain"),
+    "/json-null": http.json(200, null),
+    "/own-length": http.with_header(http.text(200, "five!"), "content-length", "5"),
+  }};
+  const front = await listen("127.0.0.1", 0, async (req) => {{
+    const own = built[http.path(req)];
+    if (own !== undefined) return {{ tag: "Ok", value: own }};
+    const got = await (req.method === "HEAD" ? fetch_client.head : fetch_client.get)(
+      origin + http.path(req).replace("/edited", "/spaced"),
+    );
+    if (got.tag === "Err") return {{ tag: "Err", value: got.value.message }};
+    if (http.path(req) !== "/edited") return got;
+    return {{ tag: "Ok", value: {{ ...got.value, body: {{ a: 2 }} }} }};
+  }});
+  if (front.tag === "Err") {{
+    console.error("FAIL: could not listen: " + front.value.message);
+    process.exit(1);
+  }}
+  async function sent(path: string, method = "GET"): Promise<[Response, string]> {{
+    const url = "http://127.0.0.1:" + port_of(front.value as never) + path;
+    const got = await fetch(url, {{ method, signal: AbortSignal.timeout(5000) }});
+    return [got, await got.text().catch((e: unknown) => "unreadable: " + String(e))];
+  }}
+  for (const [path, want] of [
+    ["/json-string", '"hello"'],
+    ["/json-digits", '"42"'],
+    ["/json-encoded", encoded],
+    ["/json-as-text", "hello"],
+    ["/json-null", "null"],
+    ["/own-length", "five!"],
+    ["/gzip", '{{ "id": 12345678901234567890 }}'],
+    ["/spaced", '{{ "a" : 1.0 }}\n'],
+    ["/quoted", '"hi"'],
+    ["/edited", '{{"a":2}}'],
+    ["/empty", ""],
+    ["/204", ""],
+  ] as const) {{
+    const [got, said] = await sent(path);
+    check(got.status === (path === "/204" ? 204 : 200), path + " status " + got.status);
+    check(said === want, path + " sent " + said);
+  }}
+  check((await sent("/own-length"))[0].headers.get("content-length") === "5", "a handler's own length is kept");
+  const [packed] = await sent("/gzip");
+  check(packed.headers.get("content-encoding") === null, "no encoding the body does not have");
+  check(packed.headers.get("x-hop") === null, "a header `connection` names is for one hop");
+  check(packed.headers.get("x-kept") === "1", "any other header is passed on");
+  check(packed.headers.get("set-cookie") === "sid=1", "a cookie is passed on");
+  const [asked] = await sent("/spaced", "HEAD");
+  check(asked.status === 200, "HEAD passed on, status " + asked.status);
 
   // An oversized body is refused rather than buffered without limit. Before
   // this, a client posting forever exhausted the process's memory.

@@ -1,5 +1,0 @@
-module ui
-
-pub fn fmt(n: number) -> string {
-  return "x"
-}

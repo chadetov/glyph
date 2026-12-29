@@ -213,9 +213,18 @@ fn check_in(
         // reported as missing in both.
         tsc = crate::runtime::check_tree_with_tsc(&tree, out)?;
         if let TscOutcome::Failed(msg) = &tsc {
-            let remapped_text =
-                crate::tscmap::remap_tsc_output(msg, &report.module_maps, with_color);
-            let remapped = crate::tscmap::remap_tsc_to_diagnostics(msg, &report.module_maps);
+            // The scratch directory holds the process id, so no path under it
+            // reaches the output (G914). The maps are keyed by where each
+            // module landed under it, so the paths are rewritten after the
+            // remap has matched them.
+            let remapped_text = crate::tscmap::relativize_build_paths(
+                &crate::tscmap::remap_tsc_output(msg, &report.module_maps, with_color),
+                out,
+            );
+            let remapped: Vec<_> = crate::tscmap::remap_tsc_to_diagnostics(msg, &report.module_maps)
+                .into_iter()
+                .map(|d| crate::tscmap::relativize_diagnostic(d, out))
+                .collect();
             error_count += remapped.iter().filter(|d| d.severity == "error").count();
             structured.extend(remapped);
             tsc = TscOutcome::Failed(remapped_text);

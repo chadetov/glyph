@@ -13,6 +13,13 @@
 //! apps, `build --no-tsc --no-test` gives the emitted bytes as well. Each run
 //! is a new process, so a per-process hash seed would show here.
 //!
+//! A third run, under full `check` with `tsc`, covers programs whose `tsc`
+//! errors land in the runtime's internal files or name a module by its path
+//! in the message. `check` builds into a temp directory named by its process
+//! id, and those paths reached the JSON `file` field, the message and the
+//! text output, so two runs of one program differed (G914). Each run must
+//! give the same bytes, and none may hold the scratch directory's name.
+//!
 //! The second refuses `HashMap`, `HashSet` and `RandomState` in every
 //! crate's sources. The crates use `IndexMap` and `IndexSet`, which iterate
 //! in insertion order, or a `BTreeMap`, so no diagnostic, query answer or
@@ -244,6 +251,88 @@ fn every_app_gives_one_output() {
             failures.push(format!("{}: {why}", app.display()));
         }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+}
+
+/// Runs full `check` (with `tsc`) on `target` five times, in text and in
+/// JSON, and returns the first difference between runs, or the first output
+/// that names the scratch directory `check` built in.
+fn differs_with_tsc(dir: &Path, target: &str) -> Option<String> {
+    for args in [
+        vec!["check", "--no-test", target],
+        vec!["check", "--no-test", "--json", target],
+    ] {
+        let first = run(&args, dir);
+        if first.contains("glyph-check-scratch") {
+            return Some(format!("`{}` names the scratch directory:\n{first}", args.join(" ")));
+        }
+        for i in 1..RUNS {
+            let again = run(&args, dir);
+            if again != first {
+                return Some(format!(
+                    "`{}` run {i} differs from run 0:\n{first}\n---- run {i} ----\n{again}",
+                    args.join(" ")
+                ));
+            }
+        }
+    }
+    None
+}
+
+/// G914: `tsc` errors in the runtime's internal files and a module path in a
+/// message are written under `<glyph-runtime>` and relative to the project,
+/// the same on every run. `generic_component.glyph` with no `react` installed
+/// gives TS2307 in `internal/react.ts`; a default import from a module with
+/// no default export gives TS1192 naming the module by its path.
+#[test]
+fn tsc_errors_in_the_runtime_or_naming_a_module_give_one_output() {
+    if !glyph_cli::test_support::tsc_available() {
+        eprintln!("skipping the G914 runs: tsc not available");
+        return;
+    }
+    let mut failures = Vec::new();
+
+    let scratch = support::Scratch::new("glyph_determinism");
+    fs::copy(
+        repo_root().join("examples/corpus/generic_component.glyph"),
+        scratch.join("generic_component.glyph"),
+    )
+    .expect("copy the corpus file");
+    let text = run(&["check", "--no-test", "--json", "generic_component.glyph"], &scratch);
+    assert!(
+        text.contains("\"file\": \"<glyph-runtime>/internal/react.ts\""),
+        "TS2307 is written under the runtime's stable name:\n{text}"
+    );
+    if let Some(why) = differs_with_tsc(&scratch, "generic_component.glyph") {
+        failures.push(format!("generic_component: {why}"));
+    }
+
+    let scratch = support::Scratch::new("glyph_determinism");
+    fs::write(
+        scratch.join("package.json"),
+        "{ \"name\": \"p\", \"private\": true, \"type\": \"module\", \"glyph\": {} }\n",
+    )
+    .expect("write package.json");
+    fs::create_dir_all(scratch.join("src")).expect("mkdir src");
+    fs::write(
+        scratch.join("src/main.glyph"),
+        "module main\n\nimport ui { default as f }\n\npub fn go() -> number {\n  f(1)\n  return 0\n}\n",
+    )
+    .expect("write main");
+    fs::write(
+        scratch.join("src/ui.glyph"),
+        "module ui\n\npub fn fmt(n: number) -> string {\n  return \"x\"\n}\n",
+    )
+    .expect("write ui");
+    let text = run(&["check", "--no-test", "--json", "."], &scratch);
+    assert!(
+        text.contains("Module '\\\"ui\\\"' has no default export."),
+        "TS1192 names the module relative to the project:\n{text}"
+    );
+    if let Some(why) = differs_with_tsc(&scratch, ".") {
+        failures.push(format!("default import: {why}"));
+    }
+
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 

@@ -5,7 +5,7 @@
     "G724": "An object literal given to a record-alias slot (`Box<T>`) binds nothing from its fields.",
     "G725": "tsc binds the common supertype of the candidates; Glyph keeps the first.",
     "G726": "tsc falls back to the contravariant candidate when the covariant ones have no common supertype.",
-    "G728": "An argument is not compared with the binding once `T` is bound.",
+    "G901": "An argument of opaque type (an `extern_ts` body other than `any`, D29; a `typeof` type, D32) is not compared with its slot; tsc reads the body and Glyph does not.",
     "G729": "A union or `unknown` value used as something it is not: a `match` arm of another kind than the scrutinee.",
     "G733": "An argument refused under D40 still binds `T` as `void`, and the other arguments are refused against it.",
     "G735": "A `match`'s variant arms give the scrutinee generic call its type.",
@@ -14,13 +14,13 @@
     "G739": "A `match` with variant arms over a `Nullable<...>` scrutinee does not require the null case."
   },
   "known": [
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1442, "digest": "35739bbabb9f6fbd", "note": "out of scope (D29): the callback's parameter is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 1603, "digest": "e55feb17b1da3486", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2721, "digest": "baf7c0e2f49c8cdf", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2908, "digest": "0a48de0af05dcfa0", "note": "out of scope (D32): the argument is `Seed`, a `typeof SEED` tsc reduces to `string` and Glyph keeps opaque"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 3413, "digest": "ee0807954ecbcc6d", "note": "out of scope (D32): the field is `Seed`, a `typeof SEED` tsc reduces to `string` and Glyph keeps opaque"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 2958, "digest": "4e84c46d3a2d328a", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
-    {"gap": "G728", "outcome": "disagreement", "seed": 236, "index": 4716, "digest": "c2fd73fd48f11201", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"}
+    {"gap": "G901", "outcome": "disagreement", "seed": 236, "index": 1442, "digest": "35739bbabb9f6fbd", "note": "out of scope (D29): the callback's parameter is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
+    {"gap": "G901", "outcome": "disagreement", "seed": 236, "index": 1603, "digest": "e55feb17b1da3486", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
+    {"gap": "G901", "outcome": "disagreement", "seed": 236, "index": 2721, "digest": "baf7c0e2f49c8cdf", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
+    {"gap": "G901", "outcome": "disagreement", "seed": 236, "index": 2908, "digest": "0a48de0af05dcfa0", "note": "out of scope (D32): the argument is `Seed`, a `typeof SEED` tsc reduces to `string` and Glyph keeps opaque"},
+    {"gap": "G901", "outcome": "disagreement", "seed": 236, "index": 3413, "digest": "ee0807954ecbcc6d", "note": "out of scope (D32): the field is `Seed`, a `typeof SEED` tsc reduces to `string` and Glyph keeps opaque"},
+    {"gap": "G901", "outcome": "disagreement", "seed": 236, "index": 2958, "digest": "4e84c46d3a2d328a", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"},
+    {"gap": "G901", "outcome": "disagreement", "seed": 236, "index": 4716, "digest": "c2fd73fd48f11201", "note": "out of scope (D29): the argument is `LooseArr`, an `extern_ts(\"any[]\")` tsc reads and Glyph does not"}
   ],
   "known_int": [
 ]

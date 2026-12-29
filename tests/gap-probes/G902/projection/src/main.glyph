@@ -1,0 +1,14 @@
+module main
+
+type Mode = "a" | "b"
+
+pub fn keep_opt(o: Option<number>) -> Option<number> {
+  return o
+}
+
+type GFn = extern_ts("<T extends Mode>(a: (a0: T) => void) => void")
+const g: GFn = extern_ts("((...a: any[]) => a[0])")
+
+pub fn main() -> void {
+  g(fn(x: string) { })
+}

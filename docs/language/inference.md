@@ -1518,7 +1518,7 @@ pub fn first<T>(x: T) -> unknown {
 
 Glyph: exit 0. `tsc`: TS7053. A call, `x()`, is TS2349.
 
-G728, out of scope. An argument of opaque type is not compared with the
+G901, decided. An argument of opaque type is not compared with the
 binding: a `LooseArr` (`extern_ts("any[]")`, D29) or a `typeof` type (D32)
 given where `T` is bound to `Mode` passes `check --no-tsc`, and `tsc`, which
 reads both, refuses it. Every argument Glyph can read is compared with the

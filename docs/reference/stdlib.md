@@ -1652,9 +1652,10 @@ first and write in `on_open`. `send` into a socket that is not open reports
 act on instead of an exception on a callback stack you do not control.
 
 `on_close` is handed the code because that is what separates an outage worth
-retrying from a rejection that will be rejected identically forever. A close
-with no code reports 1006, which is what a connection that failed before
-opening produces.
+retrying from a rejection that will be rejected identically forever. Both ends
+get the code and the reason the other one sent, or 1005 when its close carried no
+code. 1006 means there was no close at all: the connection dropped, or it failed
+before opening. By the time `on_close` runs, `is_open` and `send` are `false`.
 
 ## std/dom
 

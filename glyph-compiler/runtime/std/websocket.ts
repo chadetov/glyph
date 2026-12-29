@@ -136,8 +136,9 @@ export function on_binary(socket: Socket, handler: (data: Bytes) => void): void 
  *
  * The code is what distinguishes an outage worth retrying from a rejection that
  * will be rejected identically forever, so it is handed over rather than
- * summarized. A close with no code reports 1006 ("abnormal closure"), which is
- * what a connection that failed before it opened produces.
+ * summarized. It is the code the other end sent, or 1005 when its close carried
+ * none. A connection that ended without a close, or failed before it opened,
+ * reports 1006 ("abnormal closure").
  */
 export function on_close(
   socket: Socket,
@@ -343,10 +344,13 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
     }
     drain();
   });
-  net.on_close(conn, () => emit("close", { code: 1006, reason: "" }));
+  net.on_close(conn, () => emit("close", closed_with ?? { code: 1006, reason: "" }));
   net.on_error(conn, () => emit("error", {}));
 
   let closing = false;
+  // What the peer's close frame said, for `on_close`. Still `null` when the
+  // connection goes means it ended without one.
+  let closed_with: { code: number; reason: string } | null = null;
   // Whole messages only. A fragmented message accumulates here until its FIN,
   // so a handler never sees half of one, which is the guarantee that lets
   // `on_message` take a `string` rather than a chunk.
@@ -364,8 +368,10 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
       pending = pending.subarray(frame.size);
       const op = frame.opcode;
       if (op === OPCODE_CLOSE) {
-        // Echo the close and let the TCP close deliver the event, so a peer
-        // that closes cleanly and one that vanishes look the same to a handler.
+        // Echo the close and let the TCP close deliver the event, with what
+        // this frame said, so a handler can tell a peer that closed from one
+        // that vanished.
+        closed_with ??= read_close(frame.payload);
         if (!closing) {
           closing = true;
           // Echo the peer's own status back, which is what the RFC asks for,
@@ -402,7 +408,10 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
   // The object the client-side functions above already know how to drive.
   const socket = {
     get readyState(): number {
-      return closing ? 3 : handshaken ? 1 : 0;
+      // `writable` goes false when either end has hung up or the connection
+      // has failed, with or without a close frame.
+      if (closing || !writable(conn)) return 3;
+      return handshaken ? 1 : 0;
     },
     protocol: "",
     binaryType: "arraybuffer",
@@ -534,6 +543,18 @@ function header_value(request: string, name: string): string | null {
 
 function latin1(b: Uint8Array): string {
   return new TextDecoder("latin1").decode(b);
+}
+
+// The status and the reason a close frame carried. 1005 is the code reserved for
+// "there was none" (RFC 6455 §7.1.5), which is what the host's client reports.
+function read_close(payload: Uint8Array): { code: number; reason: string } {
+  if (payload.length < 2) return { code: 1005, reason: "" };
+  const code = ((payload[0] as number) << 8) | (payload[1] as number);
+  return { code, reason: utf8(payload.subarray(2)) };
+}
+
+function writable(conn: net.Socket): boolean {
+  return (conn as unknown as { writable: boolean }).writable;
 }
 
 function utf8(b: Uint8Array): string {

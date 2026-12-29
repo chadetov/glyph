@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-763 entries, 566 are fixed, 20 are partly fixed, 22 are decided or resolved, and
-155 are open. G144, the D28 boundary cast that never reached the returns a
+763 entries, 567 are fixed, 20 are partly fixed, 22 are decided or resolved, and
+154 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -26447,7 +26447,7 @@ and is the owner's to confirm.
   Each reproduces with `python3 scripts/fuzz_inference.py --seed 236
   --only N`. They came from G728, which 0.1.289 closed.
 
-- **G902. A contravariant candidate outside the bound refuses the argument.**
+- **G902. [FIXED] A contravariant candidate outside the bound refuses the argument.**
   With `type Mode = "a" | "b"` and `fn g<T: Mode>(a: fn(T) -> void)`,
   `g(fn(x: string) { })` is E0211 "expected `Mode`, found `string`", and
   `tsc` accepts it. `string` is a contravariant candidate. Binding it would
@@ -26460,6 +26460,29 @@ and is the owner's to confirm.
   while probing G728's second half on 0.1.288.
 
   *Reproduced against 0.1.289 (the stored probe): `g(fn(x: string) { })` with `fn g<T: Mode>(a: fn(T) -> void)` is E0211 "expected `Mode`, found `string`", and `tsc` accepts the same call through a projection of `g` behind `extern_ts`.*
+
+  Fixed in 0.1.290. A binding the contravariant candidates give that the
+  bound refuses falls back, as `tsc`'s `getInferredType` does: to the
+  covariant choice where the bound takes it, and otherwise to the bound,
+  instantiated with the other bindings. Every argument is then compared
+  with its slot at that binding. `g(fn(x: string) { })` binds `Mode` and is
+  accepted. `g(fn(x: number) { })` is E0211 "expected `fn(Mode) -> void`,
+  found `fn(number) -> void`", where `tsc` gives TS2345. With `fn g<T:
+  Mode>(p0: fn(T) -> void, p1: Box<T>)`, `g(fn(x: bool) { }, { v: "a", })`
+  binds `"a"`, the covariant choice, and refuses the callback against
+  `fn("a") -> void`, as `tsc` does. A bound that names another parameter
+  is read with that parameter's final binding. D72 says so, unit tests go
+  with it, and the probe is deleted.
+
+  Measured alone against the published 0.1.289: in the binding sweep over
+  seed 236's 5000 programs, 61 programs move from undecided to equal to
+  `tsc`'s type, 3 stay equal with the union printed in another order, and
+  none moves into a differing class. The fuzz verdicts at seed 236 and seed
+  254 do not move; at seed 236, 71 programs that both tools refuse change
+  their Glyph diagnostics, since the call now has a type and the checks
+  after it run. The corpus changes only in this entry's probe. The 32 apps
+  and `app-v1.1` give the same output and exit codes with their examples
+  on. Not breaking: it removes a refusal.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

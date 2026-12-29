@@ -138,7 +138,13 @@ The choice goes in this order:
      common subtype, read left to right, and the covariant arguments and
      other callbacks are compared with it; with none, the first stands and
      the others are refused, records included, as `tsc` refuses them
-     (G659, G726).
+     (G659, G726). Where the bound refuses that common subtype, the
+     parameter binds the covariant choice if the bound takes it, and the
+     bound otherwise, instantiated with the other bindings; every argument
+     is then compared with its slot there (G902). So `g(fn(x:
+     string) { })` with `fn g<T: Mode>(a: fn(T) -> void)` binds `Mode` and
+     is accepted, and `g(fn(x: number) { })` is E0211 against `fn(Mode) ->
+     void`, where `tsc` gives TS2345.
 
 The binding is then compared with the bound, if there is one (D72).
 

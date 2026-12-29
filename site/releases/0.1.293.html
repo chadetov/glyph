@@ -1,0 +1,68 @@
+---
+version: 0.1.293
+month: 2026-12
+date: 2026-12-29
+headline: Two generic calls that TypeScript accepts are no longer refused by Glyph's checker
+title: Fix false type errors in bounded generic calls
+description: Glyph 0.1.293 accepts two kinds of generic call that TypeScript accepts and Glyph's own checker used to refuse, both involving a bounded type parameter.
+related: /releases/0.1.292/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release removes two false refusals from that checker. Both are generic calls that TypeScript accepts and Glyph refused with E0211.</p>
+            <p>The first is a literal inside an object passed to a function whose type parameter has a bound, when the call itself sits inside another call:</p>
+<pre data-check="ok"><code>module main
+
+type Speed = "fast" | "safe"
+
+type Setting&lt;T&gt; = { value: T }
+
+fn speeds&lt;T: Speed&gt;(s: Setting&lt;T&gt;) -&gt; Array&lt;T&gt; {
+  return [s.value]
+}
+
+fn show(names: Array&lt;string&gt;) -&gt; void {
+  print("${names.length} setting(s)")
+}
+
+pub fn main() -&gt; void {
+  show(speeds({ value: "fast", }))
+}</code></pre>
+<pre><code>$ glyph run .
+1 setting(s)</code></pre>
+            <p>0.1.292 refused it with E0211 "expected `Speed`, found `string`". The outer call asks for an <code>Array&lt;string&gt;</code>, so the checker read <code>T</code> as <code>string</code> inside the object, widened <code>"fast"</code> to <code>string</code>, and then the bound refused it. TypeScript checks that guess against the bound first. <code>string</code> is not a <code>Speed</code>, so it uses the bound, and <code>"fast"</code> stays a literal. Glyph now does the same.</p>
+            <p>The second is a call where one type parameter is bounded by another, <code>U: T</code>, and a callback also gives <code>T</code> a type:</p>
+<pre data-check="ok"><code>module main
+
+type Mode = "a" | "b"
+type Other = "x" | "y"
+
+fn pick&lt;T, U: T&gt;(log: fn(T) -&gt; void, fallback: T, chosen: U) -&gt; U {
+  log(fallback)
+  return chosen
+}
+
+pub fn choose(o: Other, m: Mode) -&gt; Mode {
+  return pick(fn(x: unknown) { print("fallback seen") }, o, m)
+}
+
+pub fn main() -&gt; void {
+  print(choose("x", "b"))
+}</code></pre>
+<pre><code>$ glyph run .
+fallback seen
+b</code></pre>
+            <p>0.1.292 bound <code>T</code> to <code>Other</code> from <code>fallback</code> and refused <code>m</code> with E0211 "expected `Other`, found `Mode`". TypeScript takes the type from <code>fallback</code> only when <code>chosen</code> fits it too. Here it does not, so <code>T</code> takes the callback's <code>unknown</code>, and <code>Mode</code> fits that. Without the callback there is nothing else to take, and both TypeScript and Glyph still refuse the call.</p>
+
+<h2 id="why">Why</h2>
+            <p>A false refusal costs more than a missed one. When the editor reports an error that <code>tsc</code> does not, people learn to ignore the editor, and then they ignore the real errors too. Both cases were found by generating thousands of small programs, checking each with Glyph and with <code>tsc</code>, and reading every program where the two disagreed.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G904: a type the call's position gives a parameter is checked against the parameter's bound before it is used for the literals inside an argument. When the bound refuses it, the bound is used instead, as TypeScript does (D92 amended). A literal that then widens to <code>string</code> counts as a widened binding, as the same literal does at the top of an argument, so a bound that refuses it binds the bound.</p>
+            <p>G905: the binding taken from ordinary arguments is preferred over the one a callback's parameter gives only when every parameter bounded by this one has values that fit it. Otherwise the callback's type binds, and the existing rule for a bound that refuses it still applies (D92 amended, G902).</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you wrote a cast, a type annotation or a <code>let</code> to get past one of these errors, you can remove it. Calls that Glyph already accepted check the same way, and calls TypeScript refuses are still refused.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. We ran the published 0.1.292 and this build on the same programs and compared exit codes. Each example above goes from 1 to 0 under <code>check --no-tsc</code> and full <code>check</code>, and no program goes from 0 to 1.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, 39 bindings that Glyph left undecided now match TypeScript's, and none moves away from it.</p>

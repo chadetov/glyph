@@ -8,6 +8,13 @@
   <updated>2026-12-29T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.293</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.293/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.293</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Glyph 0.1.293 accepts two kinds of generic call that TypeScript accepts and Glyph's own checker used to refuse, both involving a bounded type parameter.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.292</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.292/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.292</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.264</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.264 extends glyph refactor to add a member to every implementation and to add or remove a function parameter at every call site.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.263</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.263/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.263</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.263 adds glyph refactor: rename and add a variant across a project, writing only planned edits, with todo() where you must decide.</summary>
   </entry>
 </feed>

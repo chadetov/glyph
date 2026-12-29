@@ -784,7 +784,8 @@ pub fn check_tree_with_tsc(
     tree: &crate::build::TreeReport,
     out: &Path,
 ) -> std::io::Result<TscOutcome> {
-    let mut failures = String::new();
+    // Not told by its output: a `tsc` that was killed failed and said nothing.
+    let mut failures = None;
     for p in &tree.projects {
         if p.report.emitted.is_empty() {
             continue;
@@ -792,14 +793,10 @@ pub fn check_tree_with_tsc(
         match check_with_tsc(&out.join(&p.project.out_rel))? {
             TscOutcome::Passed => {}
             TscOutcome::NotFound => return Ok(TscOutcome::NotFound),
-            TscOutcome::Failed(msg) => failures.push_str(&msg),
+            TscOutcome::Failed(msg) => failures.get_or_insert_with(String::new).push_str(&msg),
         }
     }
-    if failures.is_empty() {
-        Ok(TscOutcome::Passed)
-    } else {
-        Ok(TscOutcome::Failed(failures))
-    }
+    Ok(failures.map_or(TscOutcome::Passed, TscOutcome::Failed))
 }
 
 /// Recursively copy every file under `from` into `to`, leaving a file that

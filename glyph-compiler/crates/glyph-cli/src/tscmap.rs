@@ -365,7 +365,8 @@ pub fn remap_tsc_output(raw: &str, maps: &[ModuleMap], with_color: bool) -> Stri
 
 /// Like [`remap_tsc_output`], but produces structured diagnostics for `--json`.
 /// A mappable error is rendered against its Glyph source (with a remapped span);
-/// an unmappable one keeps its `.ts` location so nothing is dropped.
+/// an unmappable one keeps its `.ts` location so nothing is dropped. `raw` is the
+/// output of a `tsc` that failed, so the result is never empty.
 pub fn remap_tsc_to_diagnostics(raw: &str, maps: &[ModuleMap]) -> Vec<Diagnostic> {
     let mut out = Vec::new();
     // A remapped error lands on a Glyph span, so the declaration containing it
@@ -406,56 +407,79 @@ pub fn remap_tsc_to_diagnostics(raw: &str, maps: &[ModuleMap]) -> Vec<Diagnostic
                 ))
             }
             None => {
-                // No `entity`: this error was never mapped onto Glyph source,
-                // so there is no span for a declaration to contain.
-                let at = Pos {
-                    line: err.line as u32,
-                    col: err.col as u32,
-                    offset: 0,
-                };
-                out.push(Diagnostic {
-                    code: err.code.to_string(),
-                    severity: "error".to_string(),
-                    message: err.message.to_string(),
-                    file: err.path.to_string(),
-                    range: Range {
-                        start: at.clone(),
-                        end: at,
-                    },
-                    stage: "tsc".to_string(),
-                    entity: None,
-                    // No union either: a `tsc` error that was never mapped
-                    // onto Glyph source is not about a Glyph declaration.
-                    union: None,
-                    missing_variants: None,
-                    missing_fields: None,
-                    help: None,
-                    note: None,
-                    // Nor any of the structured facts. This diagnostic is
-                    // about a `.ts` file the emitter wrote, in TypeScript's
-                    // own vocabulary: there is no Glyph module to name, no
-                    // Glyph declaration to blame, and `TS2339` has no section
-                    // in Glyph's catalogue to point at.
-                    module: None,
-                    expected: None,
-                    actual: None,
-                    cause: None,
-                    alternatives: None,
-                    alternatives_kind: None,
-                    related: None,
-                    explain: None,
-                    next: None,
-                    next_subject: None,
-                    subject: None,
-                    insert_before: None,
-                    insert_replaces_from: None,
-                    repair: None,
-                    literal_keys: None,
-                });
+                out.push(unmapped(err.code, err.path, err.line, err.col, err.message))
             }
         }
     }
+    // A failure with no line of that shape is still a failure, and a caller
+    // counting errors must not read it as a pass: `tsc` refused its config or
+    // its command line, or died before it reported anything.
+    if out.is_empty() {
+        let raw = raw.trim();
+        let (code, message) = raw
+            .strip_prefix("error ")
+            .and_then(|rest| rest.split_once(": "))
+            .filter(|(code, _)| code.starts_with("TS") && !code.contains(' '))
+            .unwrap_or(("tsc", raw));
+        let message = if message.is_empty() {
+            "tsc failed and printed nothing"
+        } else {
+            message
+        };
+        out.push(unmapped(code, "tsconfig.json", 1, 1, message));
+    }
     out
+}
+
+/// A `tsc` error that was never mapped onto Glyph source, at the place `tsc`
+/// itself names.
+fn unmapped(code: &str, path: &str, line: usize, col: usize, message: &str) -> Diagnostic {
+    // No `entity`: this error was never mapped onto Glyph source,
+    // so there is no span for a declaration to contain.
+    let at = Pos {
+        line: line as u32,
+        col: col as u32,
+        offset: 0,
+    };
+    Diagnostic {
+        code: code.to_string(),
+        severity: "error".to_string(),
+        message: message.to_string(),
+        file: path.to_string(),
+        range: Range {
+            start: at.clone(),
+            end: at,
+        },
+        stage: "tsc".to_string(),
+        entity: None,
+        // No union either: a `tsc` error that was never mapped
+        // onto Glyph source is not about a Glyph declaration.
+        union: None,
+        missing_variants: None,
+        missing_fields: None,
+        help: None,
+        note: None,
+        // Nor any of the structured facts. This diagnostic is
+        // about a `.ts` file the emitter wrote, in TypeScript's
+        // own vocabulary: there is no Glyph module to name, no
+        // Glyph declaration to blame, and `TS2339` has no section
+        // in Glyph's catalogue to point at.
+        module: None,
+        expected: None,
+        actual: None,
+        cause: None,
+        alternatives: None,
+        alternatives_kind: None,
+        related: None,
+        explain: None,
+        next: None,
+        next_subject: None,
+        subject: None,
+        insert_before: None,
+        insert_replaces_from: None,
+        repair: None,
+        literal_keys: None,
+    }
 }
 
 struct TscError<'a> {
@@ -650,6 +674,18 @@ mod tests {
         let raw = "out/other.ts(1,1): error TS2304: Cannot find name 'x'.\n";
         let json = remap_tsc_to_diagnostics(raw, std::slice::from_ref(&m));
         assert_eq!(json[0].help, None);
+        // A failure with no position in it is an error too, never an empty list
+        // a caller would count as a pass.
+        for (raw, code, message) in [
+            ("error TS5023: Unknown compiler option 'x'.\n", "TS5023", "Unknown compiler option 'x'."),
+            ("FATAL ERROR: JavaScript heap out of memory\n", "tsc", "FATAL ERROR: JavaScript heap out of memory"),
+            ("", "tsc", "tsc failed and printed nothing"),
+        ] {
+            let json = remap_tsc_to_diagnostics(raw, std::slice::from_ref(&m));
+            assert_eq!(json.len(), 1, "{raw:?}");
+            assert_eq!((json[0].code.as_str(), json[0].severity.as_str()), (code, "error"));
+            assert_eq!(json[0].message, message);
+        }
     }
 
     #[test]

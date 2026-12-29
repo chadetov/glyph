@@ -1,0 +1,16 @@
+module main
+
+type Mode = "a" | "b"
+
+fn jn<T>(a: T, b: T) -> T {
+  return a
+}
+
+fn g<T>(p0: T, p1: fn() -> T) -> Array<T> {
+  return [p0]
+}
+
+pub fn site(m: Mode) -> void {
+  let j = g(jn(m, "c"), fn() { jn(m, "c") })
+  mut j = ["d"]
+}

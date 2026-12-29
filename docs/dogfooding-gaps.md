@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-764 entries, 570 are fixed, 20 are partly fixed, 23 are decided or resolved, and
-151 are open. G144, the D28 boundary cast that never reached the returns a
+771 entries, 570 are fixed, 20 are partly fixed, 23 are decided or resolved, and
+158 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25433,8 +25433,11 @@ and is the owner's to confirm.
   E0304's help for a type parameter names `glyph llms --topic validators`.
   The `next:` line stays open. A diagnostic's `next` is a query with an MCP
   tool and arguments, and no tool answers a guide topic: the MCP server
-  serves it as the resource `glyph://guide/validators`. Giving E0304 a
-  `next` needs a decision on what that field carries for a guide topic.
+  serves it as the resource `glyph://guide/validators`. The open half
+  (record 404): a `glyph_guide(topic)` tool reached through `glyph_query`,
+  with the CLI verb `glyph query guide --topic <name>` printing what `glyph
+  llms --topic <name>` prints, then E0304's `next` uses it. Scheduled with
+  the query release.
 
   *Reproduced against 0.1.292 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, its help naming `glyph llms --topic validators`, and `next` is null in `--json`.*
 
@@ -26660,6 +26663,109 @@ and is the owner's to confirm.
   `put(D, { status: "b", })` binds `B` and is accepted. With `schema:
   Schema<T>` beside `key`, as in G783's probe, `T` is read both ways, so the
   call is still E0211, as `tsc` gives TS2345. A unit test goes with it.
+
+- **G904. An outer context does not reach a field of an object literal in a
+  `Box<T>` slot under a bound.** With `type Mode = "a" | "b"`, `type Box<T> =
+  { v: T }`, `fn g<T: Mode>(p1: Box<T>) -> Array<T>` and `fn takes(x:
+  Array<string>)`, `takes(g({ v: "a", }))` is E0211 "expected `Mode`, found
+  `string`" at `{ v: "a", }`. `tsc` accepts it: `T` takes `"a"` from the
+  field, and the return context `Array<string>` only has return-type
+  priority. Glyph accepts the call without the outer `takes(...)`, and
+  accepts `takes(g("a", m))` with a bare `T` slot, so G744 widens the
+  field's `"a"` to `string` before the outer context reaches it, and the
+  bound refuses it. A false refusal. The rule: G852's outer context reaches
+  the fields of literals in record slots, as it does at the top level.
+  Seed 254 program 168 (record 404). Found classifying seed 254's main
+  population.
+
+  *Reproduced against 0.1.292 (the stored probe): `takes(g({ v: "a", }))` with `fn g<T: Mode>(p1: Box<T>) -> Array<T>` and `takes(x: Array<string>)` is E0211 "expected `Mode`, found `string`" under `check --no-tsc`, and seed 254 program 168 is a false refusal (`python3 scripts/fuzz_inference.py --seed 254 --only 168`).*
+
+- **G905. The covariant preference ignores a dependent bound `U: T`.** With
+  `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o: Other` and
+  `m: Mode`, `return g(fn(x: unknown) { }, o, m)` from a function returning
+  `Mode` is E0211 "expected `Other`, found `Mode`" at `m`. `tsc` accepts it:
+  `getInferredType` prefers the covariant candidate `Other` only when every
+  other parameter whose constraint is `T` has candidates assignable to it.
+  `U`'s candidate `Mode` is not, so `T` takes the contravariant `unknown`,
+  and `U = Mode` satisfies it. Without the callback `tsc` refuses the call
+  (TS2322, TS2345). G726's fix covers the fallback when the covariant
+  candidates have no common supertype, not this clause. A false refusal. The
+  rule: the covariant preference also requires that every bound naming this
+  parameter accepts that parameter's own candidates, as `tsc`'s preference
+  rule does. Seed 254 program 1211 (record 404).
+
+  *Reproduced against 0.1.292 (the stored probe): `g(fn(x: unknown) { }, o, m)` with `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o: Other` and `m: Mode` is E0211 "expected `Other`, found `Mode`" under `check --no-tsc`, and seed 254 program 1211 is a false refusal (`python3 scripts/fuzz_inference.py --seed 254 --only 1211`).*
+
+- **G906. A literal union returned by a lambda is treated as fresh.** With
+  `fn jn<T>(a: T, b: T) -> T`, `fn g<T>(p0: T, p1: fn() -> T) -> Array<T>`
+  and `m: Mode`, `let j = g(jn(m, "c"), fn() { jn(m, "c") })` hovers
+  `Array<string>`, so `mut j = ["d"]` passes `check --no-tsc`. `tsc` binds
+  `Array<"c" | Mode>` and refuses the assignment (TS2322): the candidate
+  from the lambda's return is not fresh, and `tsc` widens a candidate set
+  only when its literals are fresh. With the first argument alone, `tsc`
+  widens and accepts. A missed refusal under `--no-tsc`; full `check`
+  refuses through `tsc`. The rule: freshness follows the written literal
+  only, so a union arriving through a lambda's return is not fresh (G845 and
+  G852's rule). Seed 254 program 3651 (record 404).
+
+  *Reproduced against 0.1.292 (the stored probe): `let j = g(jn(m, "c"), fn() { jn(m, "c") })` then `mut j = ["d"]` passes `check --no-tsc`, and full `check` gives TS2322 "Type '"d"' is not assignable to type 'Mode | "c"'"; seed 254 program 3651 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 3651`).*
+
+- **G907. A return context stops an array literal candidate from widening.**
+  With `fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U`, `fn takes(x: "c")`
+  and `u: unknown`, `takes(g([u], ["c"]))` passes `check --no-tsc` with the
+  call hovering `"c"`. `tsc` widens the `"c"` inside the array literal to
+  `string`, since `U`'s bound admits no literal, and refuses the argument
+  (TS2345). Without the outer `takes(...)` Glyph leaves the call undecided,
+  so the decided `"c"` comes from the return context. A missed refusal under
+  `--no-tsc`. The rule: applying a return context does not stop an array
+  literal candidate from widening when the bound does not admit literals
+  (G744's order). Seed 254 program 4636 (record 404).
+
+  *Reproduced against 0.1.292 (the stored probe): `takes(g([u], ["c"]))` with `fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U` and `takes(x: "c")` passes `check --no-tsc`, and full `check` gives TS2345; seed 254 program 4636 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 4636`).*
+
+- **G908. A bounded parameter nothing binds stays undecided where `tsc` falls
+  back to the bound.** With `fn g<T, U: T>(p0: T, p1: fn(U) -> void) -> U`,
+  `let j = g(true, fn(x) { })` returned as `number` passes `check
+  --no-tsc`: the only candidate for `U` is an omitted lambda parameter, which
+  gives none (D55), and the call is undecided (G816). `tsc` binds `U` to its
+  instantiated bound, `T`'s `boolean`, and refuses the return (TS2322). The
+  same holds for a bound written as a type: with `fn g<T: Rec>(p0: fn(T) ->
+  void) -> T`, `const K = g(fn(x) { })` then `mut k = "a"` is TS2322, and a
+  `match` over `g(fn(x) { })` with literal arms is TS2678. G816 says a
+  parameter nothing binds is `?` "as `tsc` infers `unknown`", which holds
+  only for an unbounded parameter. A missed refusal under `--no-tsc`. The
+  rule, an extension of G816: an unbound parameter with a bound binds the
+  instantiated bound, as `getInferredType` does with no candidates; an
+  unbounded one stays undecided. Seed 254 programs 1596, 2294, 2725, 2800,
+  2850, 3367 and 3670 (record 404).
+
+  *Reproduced against 0.1.292 (the stored probe): `let j = g(true, fn(x) { })` with `fn g<T, U: T>(p0: T, p1: fn(U) -> void) -> U`, returned as `number`, passes `check --no-tsc`, and full `check` gives TS2322 "Type 'boolean' is not assignable to type 'number'"; seed 254 program 2850 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 2850`).*
+
+- **G909. A parameter bounded by an undecided parameter ignores its own
+  candidate.** With `fn g<T, U: T>(p0: fn(T) -> void, p1: U) -> U`, `let j =
+  g(fn(x) { }, ["a", "c"])` returned as `number` passes `check --no-tsc`:
+  `T` is undecided, and `U` is left undecided with it. `tsc` binds `T =
+  unknown` and `U = string[]` from `p1`, and refuses the return (TS2322);
+  seed 254 program 4214 reads `.name` off the call (TS2339). A missed
+  refusal under `--no-tsc`. The rule: that parameter binds from its own
+  candidates; only the check against its bound waits on the bound being
+  decided. Seed 254 program 4214 (record 404).
+
+  *Reproduced against 0.1.292 (the stored probe): `let j = g(fn(x) { }, ["a", "c"])` with `fn g<T, U: T>(p0: fn(T) -> void, p1: U) -> U`, returned as `number`, passes `check --no-tsc`, and full `check` gives TS2322 "Type 'string[]' is not assignable to type 'number'"; seed 254 program 4214 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 4214`).*
+
+- **G910. An object literal at an unannotated `let` prints a written `int`
+  field as `number`.** With `type Rec = { name: string, n: int }` and `r:
+  Rec`, `let y = { ...r, n: 2, }` then `let q: string = y` is E0204
+  "expected `string`, found `{ name: string, n: number }`", where the
+  written `2` is an `int` (D31) and `{ ...r, }` alone prints `n: int`.
+  Acceptance is not affected: `let x: Rec = y` and `let x: Rec = { ...r, n:
+  2, }` are accepted under `check --no-tsc` and full `check`, on 0.1.291 and
+  0.1.292. The same display shows without a spread: `let p = { name: "a",
+  n: 2, }` prints `{ name: string, n: number }`, and `let k = 2` prints
+  `number`, so the cause may be the unannotated `let` rather than the spread
+  merge. A display defect only, for the message release (record 404 §3).
+
+  *Reproduced against 0.1.292 (the dev build): `let y = { ...r, n: 2, }` then `let q: string = y` is E0204 naming `{ name: string, n: number }` under `check --no-tsc`, and `let x: Rec = y` is accepted.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

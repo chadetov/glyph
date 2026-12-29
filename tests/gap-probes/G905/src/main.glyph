@@ -1,0 +1,12 @@
+module main
+
+type Mode = "a" | "b"
+type Other = "x" | "y"
+
+fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U {
+  return p2
+}
+
+pub fn site(o: Other, m: Mode) -> Mode {
+  return g(fn(x: unknown) { }, o, m)
+}

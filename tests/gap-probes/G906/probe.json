@@ -1,0 +1,49 @@
+{
+  "gap": "G906",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": ".",
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "glyph check: 1 module(s) checked, no diagnostics."
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "cwd": ".",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type '\"d\"' is not assignable to type 'Mode | \"c\"'."
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "254",
+        "--only",
+        "3651"
+      ],
+      "expect": {
+        "contains": [
+          "=== DISAGREEMENT: seed 254, program 3651 (p003651)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let j = g(jn(m, \"c\"), fn() { jn(m, \"c\") })` then `mut j = [\"d\"]` passes `check --no-tsc`, and full `check` gives TS2322 \"Type '\"d\"' is not assignable to type 'Mode | \"c\"'\"; seed 254 program 3651 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 3651`)."
+}

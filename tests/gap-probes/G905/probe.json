@@ -1,0 +1,35 @@
+{
+  "gap": "G905",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "cwd": ".",
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[E0211] Error: typecheck: argument type mismatch: expected `Other`, found `Mode`"
+        ]
+      }
+    },
+    {
+      "kind": "fuzz",
+      "args": [
+        "--seed",
+        "254",
+        "--only",
+        "1211"
+      ],
+      "expect": {
+        "contains": [
+          "=== FALSE-REFUSAL: seed 254, program 1211 (p001211)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `g(fn(x: unknown) { }, o, m)` with `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o: Other` and `m: Mode` is E0211 \"expected `Other`, found `Mode`\" under `check --no-tsc`, and seed 254 program 1211 is a false refusal (`python3 scripts/fuzz_inference.py --seed 254 --only 1211`)."
+}

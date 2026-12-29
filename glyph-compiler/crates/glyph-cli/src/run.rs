@@ -222,14 +222,17 @@ pub fn run_target(file: &Path) -> Result<PathBuf, RunError> {
     let target: PathBuf = if file.is_dir() {
         // A *project* directory runs the `main.glyph` at its resolution root
         // (D41): `glyph run app` finds `app/src/main.glyph` when `app` carries a
-        // marker. A directory with no marker is not a project and gets no `src/`
-        // convention applied to it, so it still runs its own `main.glyph` —
-        // which is what `glyph build <dir>` roots at, and the two commands must
-        // agree.
-        let root_main = crate::config::project_src(file).map(|src| src.join("main.glyph"));
-        let main = match root_main {
-            Some(m) if m.is_file() => m,
-            _ => file.join("main.glyph"),
+        // marker. A directory with no marker runs its own `main.glyph`, and one
+        // that has none runs `src/main.glyph`, the root `glyph build` and `glyph
+        // check` take for it. That is what `glyph init` leaves in a folder whose
+        // `package.json` was already there.
+        let own = file.join("main.glyph");
+        let main = match crate::config::project_src(file) {
+            Some(src) if src.join("main.glyph").is_file() => src.join("main.glyph"),
+            None if !own.is_file() && file.join("src/main.glyph").is_file() => {
+                file.join("src/main.glyph")
+            }
+            _ => own,
         };
         if !main.is_file() {
             return Err(RunError::NoMainGlyph {

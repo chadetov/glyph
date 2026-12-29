@@ -115,6 +115,30 @@ fn re_running_never_overwrites() {
         main.contains("edited by the user"),
         "user edit was clobbered"
     );
+    assert_eq!(glyph_cli::init::missing_from_manifest(&dir), None, "the scaffold's own lacks nothing");
+
+    // In a folder that is an npm package already, the manifest is kept as it
+    // is, `init` says what it lacks, and the command it then names finds the
+    // entry it wrote.
+    let dir = unique_tmp();
+    let theirs = "{ \"name\": \"theirs\", \"devDependencies\": { \"typescript\": \"^5.0.0\" } }\n";
+    std::fs::write(dir.join("package.json"), theirs).expect("write package.json");
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_glyph"))
+        .current_dir(&dir)
+        .arg("init")
+        .output()
+        .expect("run glyph init");
+    let said = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{said}");
+    assert_eq!(std::fs::read_to_string(dir.join("package.json")).unwrap(), theirs);
+    for wanted in ["\"glyph\": { \"src\": \"src\" }", "@glyphlang/glyph@", "tsx@"] {
+        assert!(said.contains(wanted), "missing `{wanted}`:\n{said}");
+    }
+    assert!(!said.contains("typescript@"), "typescript is there already:\n{said}");
+    assert_eq!(
+        glyph_cli::run::run_target(&dir).expect("the entry is found"),
+        dir.join("src/main.glyph")
+    );
 }
 
 /// A scaffolded project builds when you point `glyph build` at the project

@@ -1229,6 +1229,11 @@ fn main() {
                     for path in &report.skipped {
                         eprintln!("skipped {} (already exists)", path.display());
                     }
+                    if report.skipped.contains(&dir.join("package.json")) {
+                        if let Some(missing) = glyph_cli::init::missing_from_manifest(&dir) {
+                            eprintln!("glyph init: {missing}.");
+                        }
+                    }
                     // Point at the shortest thing that works *for this reader*.
                     // Someone who arrived through `npx @glyphlang/glyph init`
                     // has no `glyph` on PATH, so telling them to run `glyph run`

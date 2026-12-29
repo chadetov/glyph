@@ -17,7 +17,7 @@
 //! narrowing reads too (D53), so the two rules cannot disagree about whether
 //! a binding keeps its value (record 136).
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 use glyph_ast::{
     ArrayElem, BinOp, Block, Decl, Expr, JsxAttr, JsxChild, JsxElement, MatchArmBody, Module,
@@ -42,7 +42,7 @@ const MAX_DEPTH: usize = 32;
 pub(super) struct SqlFacts<'a> {
     /// The initializer of each `let x = ...`, keyed by the binding's
     /// definition start, which is what `ResolvedRef::Local` carries.
-    lets: HashMap<u32, &'a Expr>,
+    lets: IndexMap<u32, &'a Expr>,
 }
 
 impl<'a> SqlFacts<'a> {

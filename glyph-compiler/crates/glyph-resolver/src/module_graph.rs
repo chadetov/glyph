@@ -26,7 +26,8 @@
 //! manifest." Until then the typechecker still gets `Ty::Unknown` for member
 //! access through these imports; nothing breaks.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
+use indexmap::IndexMap;
 use std::sync::Arc;
 
 use glyph_ast::{Decl, Ident, ImportKind, Module, ModulePath};
@@ -100,7 +101,7 @@ pub trait ModuleGraph {
 /// add a test, ship in the same commit.
 #[derive(Debug, Default, Clone)]
 pub struct StdlibStubs {
-    by_path: HashMap<String, ModuleExports>,
+    by_path: IndexMap<String, ModuleExports>,
     /// True for the seeded stdlib, which lists every `std/` module there is.
     /// `empty()` builds a partial graph for tests and claims nothing.
     complete: bool,
@@ -722,11 +723,11 @@ pub fn verify_qualified_type_refs(
     errors
 }
 
-/// Canonical string form of a `ModulePath`. Doubles as the `HashMap` key
+/// Canonical string form of a `ModulePath`. Doubles as the `IndexMap` key
 /// inside `StdlibStubs` and as the `module` field of `UnknownExportedName`,
 /// so the lookup form and the user-visible form cannot drift apart on a
 /// future canonicalization change.
-/// Canonical string form of a `ModulePath`. Doubles as the `HashMap` key
+/// Canonical string form of a `ModulePath`. Doubles as the `IndexMap` key
 /// inside `StdlibStubs` and as the `module` field of `UnknownExportedName`
 /// errors. Exposed `pub` since day 9 — `glyph-db`'s `ProjectGraph` also
 /// needs to hash `ModulePath` values consistently with this crate.
@@ -783,7 +784,7 @@ pub struct ModuleId(u32);
 /// which module they name.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ModuleInterner {
-    by_key: HashMap<Arc<str>, ModuleId>,
+    by_key: IndexMap<Arc<str>, ModuleId>,
     keys: Vec<Arc<str>>,
 }
 

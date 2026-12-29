@@ -13,7 +13,7 @@
 //! `Number`.
 
 use std::cell::{OnceCell, RefCell};
-use std::collections::{HashMap, HashSet};
+use indexmap::{IndexMap, IndexSet};
 use std::sync::{Arc, Mutex};
 
 use glyph_ast::{
@@ -317,7 +317,7 @@ pub trait DeclTyResolver {
 }
 
 /// Default `DeclTyResolver` for callers that don't have a salsa `Db`. Owns
-/// a `RefCell<HashMap<decl_idx, Ty>>` cache so each decl is lowered at most
+/// a `RefCell<IndexMap<decl_idx, Ty>>` cache so each decl is lowered at most
 /// once per `assign_types` invocation, matching the pre-day-7 behavior. The
 /// cache is `RefCell`-backed (interior mutability) — `LocalDeclTy` is `!Sync`.
 ///
@@ -329,7 +329,7 @@ pub trait DeclTyResolver {
 pub struct LocalDeclTy<'a> {
     module: &'a Module,
     lowerer: &'a Lowerer<'a>,
-    cache: RefCell<HashMap<u32, Ty>>,
+    cache: RefCell<IndexMap<u32, Ty>>,
 }
 
 impl<'a> LocalDeclTy<'a> {
@@ -337,7 +337,7 @@ impl<'a> LocalDeclTy<'a> {
         Self {
             module,
             lowerer,
-            cache: RefCell::new(HashMap::new()),
+            cache: RefCell::new(IndexMap::new()),
         }
     }
 }
@@ -1607,7 +1607,7 @@ pub fn resolve_alias_chain(
     ty: &Ty,
 ) -> Ty {
     let mut current = ty.clone();
-    let mut seen: HashSet<u32> = HashSet::new();
+    let mut seen: IndexSet<u32> = IndexSet::new();
     loop {
         let Ty::Named { symbol, .. } = &current else {
             return current;
@@ -1663,7 +1663,7 @@ struct Assigner<'a> {
     /// generic call split across lines (`id<Box>` with `(b)` below it),
     /// keyed by the name's span, with the call written as one line. E0228
     /// on that name adds D104 to its help.
-    split_generic_calls: HashMap<(u32, u32), String>,
+    split_generic_calls: IndexMap<(u32, u32), String>,
     /// The span of a `&&` written as a JSX child (`{cond && <el/>}`), so the
     /// one `Expr::Binary` arm refuses it with the `<if>` help (D99) instead
     /// of judging its operands one by one.
@@ -1681,13 +1681,13 @@ struct Assigner<'a> {
     index_callee_args: Option<(Span, String)>,
     /// D105. The note of each `todo("...")` call, keyed by the start of the
     /// callee's name, the span E0273 is reported at.
-    todo_notes: HashMap<u32, String>,
+    todo_notes: IndexMap<u32, String>,
     /// D105. The declared payload type of the variant whose arm a `todo`
     /// call is the whole body of, keyed the same way.
-    todo_payloads: HashMap<u32, DiagnosticDecl>,
+    todo_payloads: IndexMap<u32, DiagnosticDecl>,
     /// D105. The `todo` names already reported, so a name walked twice is
     /// one E0273.
-    todo_reported: HashSet<u32>,
+    todo_reported: IndexSet<u32>,
     /// The call of the `mut` statement being walked, for E0240 (G380, D5):
     /// a mutating call there is accepted when its receiver is a place. Every
     /// other position is placed by the pending pass, which records where
@@ -1697,17 +1697,17 @@ struct Assigner<'a> {
     /// The `??` each left operand stands in, keyed by the operand's span, for
     /// E0242 (G392, D56): a refused call with a default gets the `match` that
     /// handles the absence where the `??` did.
-    coalesce_defaults: HashMap<Span, crate::absent::Default>,
+    coalesce_defaults: IndexMap<Span, crate::absent::Default>,
     /// A deprecated built-in member standing as a call's callee, keyed by
     /// the member's span, for E0244 (G389): the member arm finds it and the
     /// call reports it, with the arguments the help needs.
-    deprecated_callees: HashMap<Span, (&'static str, crate::builtin_members::Deprecated)>,
+    deprecated_callees: IndexMap<Span, (&'static str, crate::builtin_members::Deprecated)>,
     /// A built-in method with a rest parameter standing as a call's callee,
     /// keyed by the member's span, with its receiver's element type (G492).
     /// A Glyph function type has no rest parameter, so the member is typed
     /// `Unknown` and the call arm types the callee from this for the number
     /// of arguments it passes.
-    rest_callees: HashMap<Span, (MethodSig, Ty)>,
+    rest_callees: IndexMap<Span, (MethodSig, Ty)>,
     /// How many `${}` interpolations the walk is inside. A `glyph fix`
     /// rewrite that writes a multi-line `match` declines there, and the
     /// help hoists the `match` into a `let` (record 159, B1).
@@ -1716,20 +1716,20 @@ struct Assigner<'a> {
     /// fix (decision record 155, F1): `Ok` where the value is used up (a
     /// statement, a `match` scrutinee, a slot declared `Option`), `Err` with
     /// the position named where it would go on being read as the element.
-    absent_consumers: HashMap<Span, Result<(), String>>,
+    absent_consumers: IndexMap<Span, Result<(), String>>,
     /// The interface pairings the relation is in the middle of deciding, so a
     /// type that names itself through a member does not recurse without end.
     /// See the interface arm of `assign_incompatible_at`.
     relating: RefCell<Vec<(Ty, Ty)>>,
     /// Whether each transparent declaration the relation has met refers to
     /// itself (G315, record 176), answered once per declaration.
-    recursive_transparent: RefCell<HashMap<DeclKey, bool>>,
+    recursive_transparent: RefCell<IndexMap<DeclKey, bool>>,
     /// Plug-in source of `Ty::Fn` answers for module-level fn/component
     /// references. Each call returns the lowered Ty for the given decl_idx;
     /// the Assigner doesn't keep a local `decl_ty` map any more.
     ///
     /// Per-invocation caching behavior differs by impl:
-    /// - `LocalDeclTy` (db-less callers): in-memory `HashMap` short-circuits
+    /// - `LocalDeclTy` (db-less callers): in-memory `IndexMap` short-circuits
     ///   repeated references to the same fn inside one `assign_types` call.
     /// - `SalsaDeclTy` (`glyph-db`): no per-invocation cache — every call
     ///   pays a salsa fetch + a full `Ty::clone()`. The win is the *cross-
@@ -1749,15 +1749,15 @@ struct Assigner<'a> {
     /// bindings and match-arm payload bindings stay absent (the former share
     /// a def-site span across K/V, the latter need the bidirectional checker
     /// to derive types from the scrutinee).
-    local_tys: HashMap<u32, Ty>,
+    local_tys: IndexMap<u32, Ty>,
     /// Record 88, 4a. Every expression, and every `let` binding (by its
     /// definition start, as `local_tys` keys it), whose value is a stdlib
     /// function read without being called whose type parameter only a type
     /// argument on a direct call fills: `json.parse` in `let p = json.parse`.
     /// The value is the function as the program spelled it, so an E0233 on
     /// `p<User>(s)` can say which direct call to write instead.
-    stdlib_values: HashMap<Span, String>,
-    local_stdlib_values: HashMap<u32, String>,
+    stdlib_values: IndexMap<Span, String>,
+    local_stdlib_values: IndexMap<u32, String>,
     /// The optional chains over a `Nullable` whose value has not yet been
     /// handled (G304, D45). See `NullChains`.
     null_chains: NullChains,
@@ -1766,7 +1766,7 @@ struct Assigner<'a> {
     /// optional read whose arms are only `Some` and `None` patterns, wrapped
     /// in `option.from_optional`. E0235 at a scrutinee suppresses the match's
     /// arm judgments, so the mistake is reported once (record 148).
-    absent_scrutinees: HashMap<Span, Option<crate::absent::AbsentRepair>>,
+    absent_scrutinees: IndexMap<Span, Option<crate::absent::AbsentRepair>>,
     /// The type parameters of the `fn` or `component` whose body is being
     /// walked. A `Record` keyed by one of them is keyed by exactly that
     /// parameter (G373): `Record<K, V>` is not a `Record<string, V>` inside
@@ -1785,24 +1785,24 @@ struct Assigner<'a> {
     /// checker does not read: an `extern_ts` or `typeof` type, or one in a
     /// cycle of parameters bounding each other (`<T: U, U: T>`, which the
     /// resolver refuses as E0114; kept here so the walk still terminates).
-    enclosing_bounded: HashMap<Ident, Option<Ty>>,
+    enclosing_bounded: IndexMap<Ident, Option<Ty>>,
     /// Second occurrences of a name E0263 has refused (D94). The rules that
     /// compare a key or an attribute with a declared field skip them, so the
     /// first occurrence is the one typed.
-    rewritten: HashSet<Span>,
+    rewritten: IndexSet<Span>,
     /// The written annotation of each parameter and annotated `let`, keyed
     /// the way `local_tys` is. A diagnostic that suggests code reads the
     /// type the program spelled from here: the checker's `Ty` has erased
     /// `int` to `number`, and a suggestion built from it would not say what
     /// the author wrote.
-    local_type_exprs: HashMap<u32, TypeExpr>,
+    local_type_exprs: IndexMap<u32, TypeExpr>,
     /// Each name an unannotated `let` binds, keyed the way `local_tys` is,
     /// with where its initializer starts: the type a `mut` writing the name
     /// is held to came from there (G501, D66), and the note says so.
-    let_initializers: HashMap<u32, Span>,
+    let_initializers: IndexMap<u32, Span>,
     /// The calls an enclosing `await` applies to, by span (D51). A call to an
     /// async callee is a pending value everywhere except here.
-    awaited_calls: HashSet<Span>,
+    awaited_calls: IndexSet<Span>,
     /// The calls whose result is a literal set that took a member from a
     /// written literal, by span (G658, record 219): `pair(m, "c")` and
     /// `pair("a", "b")`, never `id(m)` or `pair(m, "a")`. An unannotated
@@ -1810,22 +1810,22 @@ struct Assigner<'a> {
     /// literal its inferred type parameter carries. Each holds the call as
     /// written, when it can be written back, for E0218's note on a `match`
     /// over such a `let` (record 228).
-    written_literal_calls: HashMap<Span, Option<String>>,
+    written_literal_calls: IndexMap<Span, Option<String>>,
     /// Sync lambdas with no written return type whose tail is a pending
     /// value, by span: E0238 refuses the tail, and nothing else refuses the
     /// lambda for the same mistake.
-    refused_lambdas: HashSet<Span>,
+    refused_lambdas: IndexSet<Span>,
     /// Written arrays given where a stdlib row takes an array of functions
     /// of either kind (`EITHER_KIND_PARAMS`, record 390), by span: each
     /// element is held to the form of its own kind.
-    either_kind_literals: HashSet<Span>,
+    either_kind_literals: IndexSet<Span>,
     /// Whether the function type the position declares for a sync lambda
     /// with no written return type keeps the literals it returns, by the
     /// lambda's span start (D98). Filled by `register_lambda_context`, and by
     /// `walk_contextual_args` for a slot whose return is a callee type
     /// parameter nothing has bound yet. A lambda with no entry stands in no
     /// position that declares a return, and its returned literals widen.
-    lambda_return_contexts: HashMap<u32, ReturnContext>,
+    lambda_return_contexts: IndexMap<u32, ReturnContext>,
     /// The type a call's position declares for the call's result, by the
     /// call's span start (G660, D98): an annotated `let` or `const`, a
     /// `return` under a declared return, a `mut` target, a record field, an
@@ -1835,29 +1835,29 @@ struct Assigner<'a> {
     /// callee type parameter the arguments leave unbound reads it, as
     /// `tsc`'s return-type inference does, to decide whether a lambda keeps
     /// the literal it returns.
-    call_result_contexts: HashMap<u32, Ty>,
+    call_result_contexts: IndexMap<u32, Ty>,
     /// The calls in `call_result_contexts` whose type holds a literal that is
     /// still fresh, by span start (G852): an enclosing generic call read it
     /// from an argument it has not widened, as `tsc`'s outer return mapper
     /// passes a candidate on as it stands. Such a call widens the literal
     /// where its own parameter stands at the top of its return.
-    fresh_result_contexts: HashSet<u32>,
+    fresh_result_contexts: IndexSet<u32>,
     /// Sync lambdas with no written return type whose returned literal set
     /// came from written literals only, by span (D98): `fn() { "a" }`, `fn()
     /// { pair(m, "c") }`. As an argument one is a written literal to the
     /// G658 rule, so `let j = ap(fn() { pair(m, "c") })` holds `string`.
-    written_literal_lambdas: HashSet<Span>,
+    written_literal_lambdas: IndexSet<Span>,
     /// Generic calls whose position declares a type that keeps the literal a
     /// type parameter takes, by span (G721): `jn(M, "c")` passed where `T`
     /// has already bound `Mode`. The call's literal is regular there, as
     /// `tsc` makes it, so the call is not a fresh candidate where it is
     /// passed on.
-    literal_kept_calls: HashSet<Span>,
+    literal_kept_calls: IndexSet<Span>,
     /// The type the other operand of an `==` or `!=` gives an object- or
     /// array-literal operand, by the literal's span (G887): its written
     /// literals are widened against it, as `tsc` widens a literal under a
     /// contextual type.
-    comparison_contexts: HashMap<Span, Ty>,
+    comparison_contexts: IndexMap<Span, Ty>,
     /// G387, D52: each local `let`'s initializer and the locals a `mut`
     /// reassigns, read to decide whether a `sqlite.Sql` value's text is fixed
     /// when the program is written. See `sql_query`.
@@ -1893,7 +1893,7 @@ struct Assigner<'a> {
     reassigned: OnceCell<crate::reassign::Reassigned>,
     /// A module `const` narrowed by the `is` arm being walked (record 134,
     /// B2). Read before the declaration's own type.
-    narrowed_consts: HashMap<SymbolId, Ty>,
+    narrowed_consts: IndexMap<SymbolId, Ty>,
     /// The contextual type of each parameter of a lambda about to be walked,
     /// keyed by the lambda's span start (D55). Filled by
     /// `register_lambda_context` from the slot the lambda stands in (a call
@@ -1901,19 +1901,19 @@ struct Assigner<'a> {
     /// consumed by the lambda arm. A parameter written with an annotation
     /// ignores its entry; a missing entry or an `Unknown` one leaves an
     /// omitted parameter not typed here.
-    lambda_contexts: HashMap<u32, Vec<Ty>>,
+    lambda_contexts: IndexMap<u32, Vec<Ty>>,
     /// The keys already reported by the written-literal field rule (D57),
     /// by span. A literal can be reached from two positions at once (a
     /// variant payload is judged at its constructor and again under a
     /// declared union), and one key draws one E0210.
-    judged_literal_keys: HashSet<Span>,
+    judged_literal_keys: IndexSet<Span>,
     /// The values the same walk compared at a boundary nothing else compares
     /// (a `Some`/`Ok`/`Err` argument, a variant payload, a `match` arm, a
     /// `mut` target's literal), by span, so each draws one refusal.
-    judged_literal_values: HashSet<Span>,
+    judged_literal_values: IndexSet<Span>,
     /// The `is` patterns already refused for naming a type parameter
     /// (E0304), by span, so a `match` walked twice draws one report.
-    judged_type_parameter_patterns: HashSet<Span>,
+    judged_type_parameter_patterns: IndexSet<Span>,
 }
 
 /// The optional chains over a `Nullable` (G304, D45), tracked by span.
@@ -1935,7 +1935,7 @@ struct NullChains {
     open: Vec<(Span, ChainRoot)>,
     /// Chains already discharged, so a subexpression the walk reaches a second
     /// time is not opened again after its parent handled it.
-    handled: HashSet<Span>,
+    handled: IndexSet<Span>,
 }
 
 /// What opened a chain whose value may be absent (D45, D102).
@@ -2030,43 +2030,43 @@ impl<'a> Assigner<'a> {
             assign_target: None,
             call_callee: None,
             index_callee_args: None,
-            todo_notes: HashMap::new(),
-            todo_payloads: HashMap::new(),
-            todo_reported: HashSet::new(),
+            todo_notes: IndexMap::new(),
+            todo_payloads: IndexMap::new(),
+            todo_reported: IndexSet::new(),
             mut_call: None,
-            coalesce_defaults: HashMap::new(),
-            deprecated_callees: HashMap::new(),
-            rest_callees: HashMap::new(),
+            coalesce_defaults: IndexMap::new(),
+            deprecated_callees: IndexMap::new(),
+            rest_callees: IndexMap::new(),
             template_depth: 0,
-            absent_consumers: HashMap::new(),
+            absent_consumers: IndexMap::new(),
             member_object: None,
-            split_generic_calls: HashMap::new(),
+            split_generic_calls: IndexMap::new(),
             jsx_child_and: None,
             relating: RefCell::new(Vec::new()),
-            recursive_transparent: RefCell::new(HashMap::new()),
+            recursive_transparent: RefCell::new(IndexMap::new()),
             decl_ty_resolver,
             return_stack: Vec::new(),
-            local_tys: HashMap::new(),
-            stdlib_values: HashMap::new(),
-            local_stdlib_values: HashMap::new(),
+            local_tys: IndexMap::new(),
+            stdlib_values: IndexMap::new(),
+            local_stdlib_values: IndexMap::new(),
             null_chains: NullChains::default(),
-            absent_scrutinees: HashMap::new(),
+            absent_scrutinees: IndexMap::new(),
             key_generics: Vec::new(),
             enclosing_owner: None,
-            enclosing_bounded: HashMap::new(),
-            rewritten: HashSet::new(),
-            local_type_exprs: HashMap::new(),
-            let_initializers: HashMap::new(),
-            awaited_calls: HashSet::new(),
-            written_literal_calls: HashMap::new(),
-            refused_lambdas: HashSet::new(),
-            either_kind_literals: HashSet::new(),
-            lambda_return_contexts: HashMap::new(),
-            call_result_contexts: HashMap::new(),
-            fresh_result_contexts: HashSet::new(),
-            written_literal_lambdas: HashSet::new(),
-            literal_kept_calls: HashSet::new(),
-            comparison_contexts: HashMap::new(),
+            enclosing_bounded: IndexMap::new(),
+            rewritten: IndexSet::new(),
+            local_type_exprs: IndexMap::new(),
+            let_initializers: IndexMap::new(),
+            awaited_calls: IndexSet::new(),
+            written_literal_calls: IndexMap::new(),
+            refused_lambdas: IndexSet::new(),
+            either_kind_literals: IndexSet::new(),
+            lambda_return_contexts: IndexMap::new(),
+            call_result_contexts: IndexMap::new(),
+            fresh_result_contexts: IndexSet::new(),
+            written_literal_lambdas: IndexSet::new(),
+            literal_kept_calls: IndexSet::new(),
+            comparison_contexts: IndexMap::new(),
             sql_facts,
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
@@ -2076,11 +2076,11 @@ impl<'a> Assigner<'a> {
             fn_value_slots: RefCell::new(Vec::new()),
             value_slots: RefCell::new(Vec::new()),
             reassigned: OnceCell::new(),
-            narrowed_consts: HashMap::new(),
-            lambda_contexts: HashMap::new(),
-            judged_literal_keys: HashSet::new(),
-            judged_literal_values: HashSet::new(),
-            judged_type_parameter_patterns: HashSet::new(),
+            narrowed_consts: IndexMap::new(),
+            lambda_contexts: IndexMap::new(),
+            judged_literal_keys: IndexSet::new(),
+            judged_literal_values: IndexSet::new(),
+            judged_type_parameter_patterns: IndexSet::new(),
         }
     }
 }
@@ -2936,13 +2936,13 @@ impl Assigner<'_> {
                 self.local_tys.insert(def, ty);
             }
             Narrowed::Local(def, None) => {
-                self.local_tys.remove(&def);
+                self.local_tys.shift_remove(&def);
             }
             Narrowed::Const(id, Some(ty)) => {
                 self.narrowed_consts.insert(id, ty);
             }
             Narrowed::Const(id, None) => {
-                self.narrowed_consts.remove(&id);
+                self.narrowed_consts.shift_remove(&id);
             }
         }
     }
@@ -3075,7 +3075,7 @@ impl Assigner<'_> {
                 self.call_result_contexts.insert(span.start, expected.clone());
                 match fresh {
                     true => self.fresh_result_contexts.insert(span.start),
-                    false => self.fresh_result_contexts.remove(&span.start),
+                    false => self.fresh_result_contexts.shift_remove(&span.start),
                 };
             }
             // `await c` stands where `c`'s awaited result is declared, as
@@ -3268,8 +3268,8 @@ impl Assigner<'_> {
         };
         let declared = self.callee_generics(callee).or_else(|| type_params.clone());
         let keys = self.call_param_keys(&callee_ty, declared.as_deref());
-        let mut subst: Subst = HashMap::new();
-        let mut fresh_keys: HashSet<ParamKey> = HashSet::new();
+        let mut subst: Subst = IndexMap::new();
+        let mut fresh_keys: IndexSet<ParamKey> = IndexSet::new();
         let reads = self.binder_reads();
         if let Some(list) = declared.filter(|l| !type_args.is_empty() && l.len() == type_args.len()) {
             for (name, t) in list.into_iter().zip(type_args) {
@@ -3338,7 +3338,7 @@ impl Assigner<'_> {
                     false => !t.is_unknown(),
                 };
                 if takes {
-                    fresh_keys.remove(&k);
+                    fresh_keys.shift_remove(&k);
                     if fresh_from_result.contains(&k) {
                         fresh_keys.insert(k.clone());
                     }
@@ -3371,9 +3371,9 @@ impl Assigner<'_> {
         keys: &[ParamKey],
         is_async: bool,
         fresh: bool,
-    ) -> (Subst, HashSet<ParamKey>) {
+    ) -> (Subst, IndexSet<ParamKey>) {
         let mut subst = self.bindings_from_result(return_ty, result, keys);
-        let mut fresh_keys = HashSet::new();
+        let mut fresh_keys = IndexSet::new();
         if fresh {
             for (k, t) in subst.iter_mut() {
                 if self.string_literal_union_values(t).is_none() || self.base_bound_admits_primitive(k) {
@@ -3491,14 +3491,14 @@ impl Assigner<'_> {
         // What no argument may change: a written type argument, a stdlib
         // row's own answer for a parameter the arguments left unbound, and a
         // `std/record` key.
-        let mut fixed: Subst = HashMap::new();
+        let mut fixed: Subst = IndexMap::new();
         // G660: the callee's return read against the type its position
         // declares binds the type parameters there, `tsc`'s return-type
         // inference. It binds nothing the call returns; it is the context a
         // lambda reads for a parameter the arguments leave unbound.
         let from_result = match result {
             Some(r) => self.bindings_from_result(callee_return, r, &keys),
-            None => HashMap::new(),
+            None => IndexMap::new(),
         };
         // G870: the same candidates with the literals at the top of each
         // argument kept, for a parameter a lambda fixes whose literals stay.
@@ -3618,7 +3618,7 @@ impl Assigner<'_> {
         {
             return None;
         }
-        setup.kept.resolve(&self.binder_reads()).0.remove(key)
+        setup.kept.resolve(&self.binder_reads()).0.shift_remove(key)
     }
 
     /// G851: the binding `key` takes when a lambda's omitted parameter fixes
@@ -3669,9 +3669,9 @@ impl Assigner<'_> {
         // constraint, so `x` in `g(jn(m, "c"), fn(x) { })` under `T: Rec` is
         // a `Rec`.
         let mut subst = cands.resolve(&self.binder_reads()).0;
-        let widened: HashSet<ParamKey> = HashSet::from([key.clone()]);
-        let _ = self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
-        subst.remove(key)
+        let widened: IndexSet<ParamKey> = IndexSet::from([key.clone()]);
+        let _ = self.bound_fallback_for_widened(&widened, &mut subst, &mut IndexMap::new());
+        subst.shift_remove(key)
     }
 
     /// D98 (G406, G503): what a sync lambda with no written return type
@@ -3933,7 +3933,7 @@ impl Assigner<'_> {
     /// that is another parameter of the same declaration to that one's own
     /// bound, never to what the call binds it (G845).
     fn base_bound_keeps_literal(&self, key: &ParamKey) -> bool {
-        let empty: Subst = HashMap::new();
+        let empty: Subst = IndexMap::new();
         let mut current = key.clone();
         // Each step follows one bound; a cycle is refused elsewhere, and the
         // limit ends the walk if one gets here.
@@ -5372,8 +5372,8 @@ impl Assigner<'_> {
                 // G660: what this call's position declares for its result,
                 // and for a call passed as an argument, the parameter's type
                 // when no type parameter is in it (`takes(ap(fn() { "a" }))`).
-                let result = self.call_result_contexts.remove(&span.start);
-                let result_fresh = self.fresh_result_contexts.remove(&span.start);
+                let result = self.call_result_contexts.shift_remove(&span.start);
+                let result_fresh = self.fresh_result_contexts.shift_remove(&span.start);
                 for (i, (a, _)) in args.iter().zip(&waits).enumerate().filter(|(_, (_, d))| !**d) {
                     if in_order[i] {
                         self.walk_in_order_arg(callee, type_args, args, i, result.as_ref());
@@ -5546,7 +5546,7 @@ impl Assigner<'_> {
                     // the argument that puts it outside the bound (G264). Two
                     // literal candidates join (D92), and `mb("a", "c")` under
                     // `T: Mode` is refused at `"c"`, as `tsc` refuses it.
-                    let mut bound_by: HashMap<ParamKey, Vec<(usize, Ty)>> = HashMap::new();
+                    let mut bound_by: IndexMap<ParamKey, Vec<(usize, Ty)>> = IndexMap::new();
                     let mut cands = Candidates::default();
                     // G814: a generic function value in a function-typed slot
                     // (`array.map(xs, ident)`) binds in a second pass, once
@@ -5561,23 +5561,23 @@ impl Assigner<'_> {
                     // widens it at a parameter at the top of the return.
                     let from_result = match &result {
                         Some(r) => self.result_bindings(return_ty, r, &keys, *is_async, result_fresh).0,
-                        None => HashMap::new(),
+                        None => IndexMap::new(),
                     };
                     if keys.iter().any(|k| self.result_keeps_literal(k, &from_result)) {
                         self.literal_kept_calls.insert(*span);
                     }
                     // G851: a lambda with an omitted parameter whose slot
                     // types it with a parameter fixes that parameter.
-                    let fixed: HashSet<ParamKey> = params
+                    let fixed: IndexSet<ParamKey> = params
                         .iter()
                         .zip(args.iter())
                         .flat_map(|(p, a)| self.params_fixed_by_lambda(&p.ty, a, &keys))
                         .collect();
                     let widening = match type_args.is_empty() {
                         true => self.literal_widening_params(return_ty, *is_async, &keys, &from_result, &fixed),
-                        false => HashSet::new(),
+                        false => IndexSet::new(),
                     };
-                    let mut widened: HashSet<ParamKey> = HashSet::new();
+                    let mut widened: IndexSet<ParamKey> = IndexSet::new();
                     let mut owns: Vec<(usize, &Ty, &Expr, Candidates)> = Vec::new();
                     let reads = self.binder_reads();
                     for (i, (p, a)) in params.iter().zip(args.iter()).enumerate() {
@@ -5664,7 +5664,7 @@ impl Assigner<'_> {
                             || own.co_undecided.contains(k)
                             || own.contra_undecided.contains(k)
                     };
-                    let all_top_of = |widening: &HashSet<ParamKey>| -> HashSet<ParamKey> {
+                    let all_top_of = |widening: &IndexSet<ParamKey>| -> IndexSet<ParamKey> {
                         widening
                         .iter()
                         .filter(|k| {
@@ -5692,17 +5692,17 @@ impl Assigner<'_> {
                     // and reports that candidate when it is not applicable.
                     let unfixed: Option<Subst> = (!fixed.is_empty() && generic_values.is_empty() && type_args.is_empty())
                         .then(|| {
-                            let widening = self.literal_widening_params(return_ty, *is_async, &keys, &from_result, &HashSet::new());
+                            let widening = self.literal_widening_params(return_ty, *is_async, &keys, &from_result, &IndexSet::new());
                             let all_top = all_top_of(&widening);
                             let mut first = Candidates::default();
-                            let mut widened = HashSet::new();
+                            let mut widened = IndexSet::new();
                             for (_, slot, a, own) in owns.iter().filter(|(_, _, a, _)| !context_sensitive(a)) {
                                 let mut own = own.clone();
                                 widened.extend(self.widen_fresh_candidates(&mut own, &widening, &all_top, slot, a));
                                 first.absorb(own);
                             }
                             let mut subst = first.resolve(&reads).0;
-                            let _ = self.bound_fallback_for_widened(&widened, &mut subst, &mut HashMap::new());
+                            let _ = self.bound_fallback_for_widened(&widened, &mut subst, &mut IndexMap::new());
                             subst
                         });
                     // G908: the parameters no argument gives a candidate. A
@@ -5738,7 +5738,7 @@ impl Assigner<'_> {
                     let reads = self.binder_reads();
                     let (resolved, mut undecided) = cands.resolve(&reads);
                     drop(reads);
-                    let generic_bound: HashSet<ParamKey> = instantiated_undecided.iter().cloned().collect();
+                    let generic_bound: IndexSet<ParamKey> = instantiated_undecided.iter().cloned().collect();
                     for k in instantiated_undecided {
                         if !undecided.contains(&k) {
                             undecided.push(k);
@@ -5875,8 +5875,8 @@ impl Assigner<'_> {
                     // open by a value the checker cannot read keeps G724's
                     // answer, undecided.
                     if type_args.is_empty() {
-                        let none: Subst = HashMap::new();
-                        let open_free: HashSet<ParamKey> = nothing_binds
+                        let none: Subst = IndexMap::new();
+                        let open_free: IndexSet<ParamKey> = nothing_binds
                             .iter()
                             .filter(|k| self.instantiated_bound(k, &none).is_none())
                             .cloned()
@@ -5923,7 +5923,7 @@ impl Assigner<'_> {
                                 subst.insert(k.clone(), t);
                                 undecided.retain(|u| u != &k);
                                 if widened.contains(&k) {
-                                    let one: HashSet<ParamKey> = HashSet::from([k.clone()]);
+                                    let one: IndexSet<ParamKey> = IndexSet::from([k.clone()]);
                                     let _ = self.bound_fallback_for_widened(&one, &mut subst, &mut bound_by);
                                 }
                                 moved = true;
@@ -5960,11 +5960,11 @@ impl Assigner<'_> {
                     // `tsc`'s TS2345 does. Only those arguments are judged
                     // against it, so the call's diagnostics stay where they
                     // were and only the type they name moves.
-                    let reported: Option<(Subst, HashSet<usize>)> = unfixed.and_then(|mut first| {
+                    let reported: Option<(Subst, IndexSet<usize>)> = unfixed.and_then(|mut first| {
                         for k in &keys {
                             first.entry(k.clone()).or_insert(Ty::Unknown);
                         }
-                        let refused = |s: &Subst| -> HashSet<usize> {
+                        let refused = |s: &Subst| -> IndexSet<usize> {
                             params
                                 .iter()
                                 .zip(args.iter())
@@ -5999,7 +5999,7 @@ impl Assigner<'_> {
                     // `number`, and what that `number` meets is still judged.
                     // Collected only where an error was pushed, so a call
                     // that reported nothing keeps its result.
-                    let mut refused_params: HashSet<Ident> = HashSet::new();
+                    let mut refused_params: IndexSet<Ident> = IndexSet::new();
                     let concat_elem = self.array_concat_elem(callee);
                     for (i, (p, a)) in params.iter().zip(args.iter()).enumerate() {
                         let instantiated = match &reported {
@@ -6119,7 +6119,7 @@ impl Assigner<'_> {
                     // hold, and the part of the result it decides is left
                     // undecided as well.
                     loop {
-                        let empty: Subst = HashMap::new();
+                        let empty: Subst = IndexMap::new();
                         let more: Vec<Ident> = keys
                             .iter()
                             .filter(|k| !refused_params.contains(&k.1))
@@ -6402,7 +6402,7 @@ impl Assigner<'_> {
                 }
                 let er = self.enclosing_return(return_ty.as_ref(), *is_async);
                 self.return_stack.push(er);
-                let context = self.lambda_contexts.remove(&span.start);
+                let context = self.lambda_contexts.shift_remove(&span.start);
                 self.bind_lambda_param_tys(params, context.as_deref());
                 // G660: a call this lambda returns stands where the lambda's
                 // return is declared, or where the enclosing call's declared
@@ -6432,7 +6432,7 @@ impl Assigner<'_> {
                 // fn` settles (D51): a pending `T` counts as `T`, and nothing
                 // returned is `void`.
                 if return_ty.is_none() {
-                    let context = self.lambda_return_contexts.remove(&span.start);
+                    let context = self.lambda_return_contexts.shift_remove(&span.start);
                     let keeps = context.as_ref().is_some_and(|c| c.keeps);
                     let bound_only = context.as_ref().is_some_and(|c| c.bound_only);
                     let inferred = self.lambda_return_ty(body, keeps, bound_only, *is_async);
@@ -7702,7 +7702,7 @@ impl Assigner<'_> {
         };
         let bound = self
             .owner_bounds(owner)
-            .and_then(|mut d| d.bounds.remove(name))
+            .and_then(|mut d| d.bounds.shift_remove(name))
             .flatten();
         match bound {
             Some(b) if !any_param(&b, &|_, o| o == owner) => b,
@@ -10269,16 +10269,16 @@ impl Assigner<'_> {
             }),
             match_span,
         );
-        let mut covered: std::collections::HashSet<&str> = std::collections::HashSet::new();
+        let mut covered: indexmap::IndexSet<&str> = indexmap::IndexSet::new();
         // Variants covered only via a nested constructor sub-pattern
         // (`B(X)`): the payload's own exhaustiveness is a separate question,
         // checked below by recursion, once it's known the payload's variant
         // set can even be resolved.
-        let mut nested: HashMap<&str, Vec<(u16, &Pattern)>> = HashMap::new();
+        let mut nested: IndexMap<&str, Vec<(u16, &Pattern)>> = IndexMap::new();
         let mut has_catch_all = false;
         let mut unknown: Vec<(String, glyph_ast::Span)> = Vec::new();
         // Variants named only by arms whose record payload tests a field.
-        let mut tested: HashSet<String> = HashSet::new();
+        let mut tested: IndexSet<String> = IndexSet::new();
         for &(arm, pat) in patterns {
             // The same classification the module-local side runs, with the
             // imported union's own variant set as the context. What differs is
@@ -10486,7 +10486,7 @@ impl Assigner<'_> {
         // to name: `pub type ColType = Kind` in a visible sibling, over a
         // `Kind` imported from a package nobody materialized, is undecided at
         // the package, not at the sibling.
-        let mut seen: HashSet<(String, String)> = HashSet::new();
+        let mut seen: IndexSet<(String, String)> = IndexSet::new();
         let (mut module, mut name) = (module.as_str().to_string(), name.to_string());
         loop {
             if !seen.insert((module.clone(), name.clone())) {
@@ -10671,7 +10671,7 @@ impl Assigner<'_> {
         if has_catch_all {
             return;
         }
-        let covered: std::collections::HashSet<&str> = arms
+        let covered: indexmap::IndexSet<&str> = arms
             .iter()
             .filter_map(|a| match &a.pattern {
                 Pattern::Literal {
@@ -10884,7 +10884,7 @@ impl Assigner<'_> {
         match_span: glyph_ast::Span,
         deferred: &mut Vec<TypeError>,
     ) {
-        let mut covered_lengths: HashSet<usize> = HashSet::new();
+        let mut covered_lengths: IndexSet<usize> = IndexSet::new();
         let mut tests_elements = false;
         // The smallest fixed-prefix length of an irrefutable rest pattern; it
         // covers every length at or above that value.
@@ -10979,12 +10979,12 @@ impl Assigner<'_> {
         // wildcard, object/array destructure, or no-payload form) — no deeper
         // check needed. `nested`: variants covered ONLY by a constructor
         // sub-pattern, mapped to those sub-patterns for a recursive check.
-        let mut covered: HashSet<Ident> = HashSet::new();
-        let mut nested: HashMap<Ident, Vec<(u16, &Pattern)>> = HashMap::new();
+        let mut covered: IndexSet<Ident> = IndexSet::new();
+        let mut nested: IndexMap<Ident, Vec<(u16, &Pattern)>> = IndexMap::new();
         let mut has_catch_all = false;
         let mut unknown: Vec<(String, glyph_ast::Span)> = Vec::new();
         // Variants named only by arms whose record payload tests a field.
-        let mut tested: HashSet<Ident> = HashSet::new();
+        let mut tested: IndexSet<Ident> = IndexSet::new();
         for &(arm, pat) in patterns {
             // `is TypeName` (D9) is read here rather than in the shared
             // classifier: only this side ever credited one, and crediting it
@@ -11540,7 +11540,7 @@ impl Assigner<'_> {
         if let Some(known) = self.recursive_transparent.borrow().get(key) {
             return *known;
         }
-        let mut visited: HashSet<DeclKey> = HashSet::new();
+        let mut visited: IndexSet<DeclKey> = IndexSet::new();
         visited.insert(key.clone());
         let recursive = self.reaches_decl(key, body, &mut visited);
         self.recursive_transparent.borrow_mut().insert(key.clone(), recursive);
@@ -11549,7 +11549,7 @@ impl Assigner<'_> {
 
     /// Whether a name inside `ty`, followed through second names and into
     /// the bodies of transparent declarations, reaches `target`.
-    fn reaches_decl(&self, target: &DeclKey, ty: &Ty, visited: &mut HashSet<DeclKey>) -> bool {
+    fn reaches_decl(&self, target: &DeclKey, ty: &Ty, visited: &mut IndexSet<DeclKey>) -> bool {
         match ty {
             Ty::Named { .. } | Ty::Imported { .. } => {
                 let end = match ty {
@@ -11665,14 +11665,14 @@ impl Assigner<'_> {
     /// declaration does (record 176). The walk keeps a visited set over the
     /// declarations it reaches, so it ends whatever the program declares.
     fn is_recursive_fn_alias(&self, key: &DeclKey, body: &Ty) -> bool {
-        let mut visited: HashSet<DeclKey> = HashSet::new();
+        let mut visited: IndexSet<DeclKey> = IndexSet::new();
         visited.insert(key.clone());
         self.reaches_structural(key, body, &mut visited)
     }
 
     /// Whether a name inside `ty`, followed into every declaration
     /// `structural_decl` reads as its body, reaches `target`.
-    fn reaches_structural(&self, target: &DeclKey, ty: &Ty, visited: &mut HashSet<DeclKey>) -> bool {
+    fn reaches_structural(&self, target: &DeclKey, ty: &Ty, visited: &mut IndexSet<DeclKey>) -> bool {
         match ty {
             Ty::Named { .. } | Ty::Imported { .. } => {
                 let end = match ty {
@@ -11927,14 +11927,14 @@ impl Assigner<'_> {
             expand: Box::new(move |t| self.binder_step(t)),
             fields: Box::new(move |t| self.record_fields_of(t)),
             bound_params: Box::new(move |key| {
-                let mut names = HashSet::new();
-                if let Some((bound, _)) = self.instantiated_bound(key, &HashMap::new()) {
+                let mut names = IndexSet::new();
+                if let Some((bound, _)) = self.instantiated_bound(key, &IndexMap::new()) {
                     param_names_into(&bound, &mut names);
                 }
                 names.into_iter().filter(|n| *n != key.1).map(|n| (key.0.clone(), n)).collect()
             }),
             bound_refuses: Box::new(move |key, t| {
-                let one: Subst = HashMap::from([(key.clone(), t.clone())]);
+                let one: Subst = IndexMap::from([(key.clone(), t.clone())]);
                 self.instantiated_bound(key, &one)
                     .is_some_and(|(_, applied)| self.assign_incompatible(t, &applied))
             }),
@@ -11945,7 +11945,7 @@ impl Assigner<'_> {
             }),
             bound_is: Box::new(move |key, target| {
                 matches!(
-                    self.instantiated_bound(key, &HashMap::new()),
+                    self.instantiated_bound(key, &IndexMap::new()),
                     Some((Ty::Param { name, owner }, _)) if owner == target.0 && name == target.1
                 )
             }),
@@ -12876,7 +12876,7 @@ impl Assigner<'_> {
         let Expr::Member { object, optional, span, .. } = callee.as_ref() else {
             return;
         };
-        let Some((method, deprecated)) = self.deprecated_callees.remove(span) else {
+        let Some((method, deprecated)) = self.deprecated_callees.shift_remove(span) else {
             return;
         };
         let (message, help) = crate::deprecated::deprecated_member(&crate::deprecated::DeprecatedUse {
@@ -15005,7 +15005,7 @@ impl Assigner<'_> {
     /// the bound lowered, or `None` where the checker does not read it (an
     /// `extern_ts` or `typeof` bound, or a cycle of parameters bounding one
     /// another).
-    fn bounded_generics(&self, generics: &[glyph_ast::GenericParam]) -> HashMap<Ident, Option<Ty>> {
+    fn bounded_generics(&self, generics: &[glyph_ast::GenericParam]) -> IndexMap<Ident, Option<Ty>> {
         crate::lower::written_bounds(generics, &|t| self.lowerer.lower(t))
     }
 
@@ -15067,7 +15067,7 @@ impl Assigner<'_> {
     }
 
     fn instantiated_bound(&self, key: &ParamKey, subst: &Subst) -> Option<(Ty, Ty)> {
-        let bound = self.owner_bounds(&key.0)?.bounds.remove(&key.1)??;
+        let bound = self.owner_bounds(&key.0)?.bounds.shift_remove(&key.1)??;
         let applied = substitute_type_params(&bound, subst);
         Some((bound, applied))
     }
@@ -15110,7 +15110,7 @@ impl Assigner<'_> {
         callee: &Expr,
         keys: &[ParamKey],
         subst: &Subst,
-        bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
+        bound_by: &IndexMap<ParamKey, Vec<(usize, Ty)>>,
         written: &[(ParamKey, &TypeExpr)],
         args: &[Expr],
     ) -> Vec<Ident> {
@@ -15123,14 +15123,14 @@ impl Assigner<'_> {
         // against `T`'s bound, which Glyph does not bind. `g(s, { v: M, })`
         // with `fn g<T: Rec, U: T>(p0: T, p1: Box<U>) -> Array<U>` is one
         // E0211 at `s` and an undecided result, where `tsc` has `Rec[]`.
-        let named: Vec<HashSet<Ident>> = keys
+        let named: Vec<IndexSet<Ident>> = keys
             .iter()
             .map(|key| {
-                let mut names = HashSet::new();
-                if let Some((bound, _)) = self.instantiated_bound(key, &HashMap::new()) {
+                let mut names = IndexSet::new();
+                if let Some((bound, _)) = self.instantiated_bound(key, &IndexMap::new()) {
                     param_names_into(&bound, &mut names);
                 }
-                names.remove(&key.1);
+                names.shift_remove(&key.1);
                 names.retain(|n| keys.iter().any(|k| k.0 == key.0 && &k.1 == n));
                 names
             })
@@ -15252,12 +15252,12 @@ impl Assigner<'_> {
     /// the binding, so it is not compared. The parameter stays undecided in
     /// the result, as it was.
     fn check_undecided_bound(&mut self, callee: &Expr, key: &ParamKey, call_keys: &[ParamKey], params: &[FnParam], args: &[Expr]) {
-        let Some((bound, applied)) = self.instantiated_bound(key, &HashMap::new()) else {
+        let Some((bound, applied)) = self.instantiated_bound(key, &IndexMap::new()) else {
             return;
         };
         // A bound that names another parameter (`U: T`) rests on that
         // parameter's binding, which this rule does not choose.
-        let mut named = HashSet::new();
+        let mut named = IndexSet::new();
         param_names_into(&bound, &mut named);
         if call_keys.iter().any(|k| k.0 == key.0 && named.contains(&k.1)) || ty_has_param(&applied) || applied.is_unknown() {
             return;
@@ -15382,7 +15382,7 @@ impl Assigner<'_> {
         if own.co_undecided.contains(key) || own.contra_undecided.contains(key) || own.weak_undecided.contains(key) {
             return false;
         }
-        for (t, _, _) in own.co.remove(key).unwrap_or_default() {
+        for (t, _, _) in own.co.shift_remove(key).unwrap_or_default() {
             out.push((arg, t));
         }
         true
@@ -16092,7 +16092,7 @@ impl Assigner<'_> {
         slot: &Ty,
         subst: &Subst,
         cands: &Candidates,
-        fixed: &HashSet<ParamKey>,
+        fixed: &IndexSet<ParamKey>,
         keys: &[ParamKey],
     ) -> Option<Ty> {
         let found = self.tm.get(arg.span()).clone();
@@ -16112,7 +16112,7 @@ impl Assigner<'_> {
         let read = combined.resolve(&reads).0;
         drop(reads);
         let mut at = subst.clone();
-        let empty: Subst = HashMap::new();
+        let empty: Subst = IndexMap::new();
         for k in keys {
             if at.contains_key(k) || !any_param(slot, &|name, owner| owner == &k.0 && name == &k.1) {
                 continue;
@@ -16822,8 +16822,8 @@ impl Assigner<'_> {
         is_async: bool,
         keys: &[ParamKey],
         from_result: &Subst,
-        fixed: &HashSet<ParamKey>,
-    ) -> HashSet<ParamKey> {
+        fixed: &IndexSet<ParamKey>,
+    ) -> IndexSet<ParamKey> {
         keys.iter()
             .filter(|k| is_async || fixed.contains(*k) || !self.param_at_return_top(return_ty, k))
             .filter(|k| !self.base_bound_admits_primitive(k))
@@ -16848,8 +16848,8 @@ impl Assigner<'_> {
     /// fix passed directly, against the field's type (G871): `tsc` fixes
     /// through any contextually typed function, a property of an object
     /// literal included.
-    fn params_fixed_by_lambda(&self, slot: &Ty, arg: &Expr, keys: &[ParamKey]) -> HashSet<ParamKey> {
-        let mut out = HashSet::new();
+    fn params_fixed_by_lambda(&self, slot: &Ty, arg: &Expr, keys: &[ParamKey]) -> IndexSet<ParamKey> {
+        let mut out = IndexSet::new();
         if let Expr::Object { fields, .. } = arg {
             let Some(declared) = self.record_fields_of(slot) else {
                 return out;
@@ -16886,7 +16886,7 @@ impl Assigner<'_> {
     /// Whether `key`'s bound admits a primitive, read through a bound that is
     /// another type parameter of the same declaration to that one's bound.
     fn base_bound_admits_primitive(&self, key: &ParamKey) -> bool {
-        let empty: Subst = HashMap::new();
+        let empty: Subst = IndexMap::new();
         let mut current = key.clone();
         // Each step follows one bound; a cycle is refused elsewhere, and the
         // limit ends the walk if one gets here.
@@ -16910,14 +16910,21 @@ impl Assigner<'_> {
     /// the `"a"` is judged against that. Each argument's own binding moves
     /// with it, so the bound is not reported at the argument (G264).
     /// Returns the parameters that took their bound.
+    ///
+    /// A parameter is read after every parameter its bound names, as `tsc`'s
+    /// `getInferredType` instantiates a constraint with the inferred types of
+    /// the parameters in it: with `fn g<T: Rec, U: T>(p0: T, p1: Array<U>)`,
+    /// `g("a", ["a", "c"])` moves `T` to `Rec` first, and `U`'s `string` then
+    /// meets `Rec`. The order no longer depends on how the set iterates, which
+    /// differed from one run to the next (G912).
     fn bound_fallback_for_widened(
         &self,
-        widened: &HashSet<ParamKey>,
+        widened: &IndexSet<ParamKey>,
         subst: &mut Subst,
-        bound_by: &mut HashMap<ParamKey, Vec<(usize, Ty)>>,
-    ) -> HashSet<ParamKey> {
-        let mut moved = HashSet::new();
-        for k in widened {
+        bound_by: &mut IndexMap<ParamKey, Vec<(usize, Ty)>>,
+    ) -> IndexSet<ParamKey> {
+        let mut moved = IndexSet::new();
+        for k in &self.in_bound_order(widened) {
             let Some(t) = subst.get(k).cloned() else { continue };
             let Some((_, applied)) = self.instantiated_bound(k, subst) else { continue };
             if ty_has_param(&applied) || applied.is_unknown() || !self.assign_incompatible(&t, &applied) {
@@ -16932,6 +16939,28 @@ impl Assigner<'_> {
             moved.insert(k.clone());
         }
         moved
+    }
+
+    /// `keys` ordered so that a parameter comes after every parameter of
+    /// `keys` its bound names, ties broken by name (G912). A cycle, which is
+    /// refused elsewhere, keeps the rest in name order.
+    fn in_bound_order(&self, keys: &IndexSet<ParamKey>) -> Vec<ParamKey> {
+        let empty: Subst = IndexMap::new();
+        let mut left: Vec<ParamKey> = keys.iter().cloned().collect();
+        left.sort_by(|a, b| a.1.cmp(&b.1));
+        let names = |k: &ParamKey, of: &ParamKey| {
+            self.instantiated_bound(k, &empty)
+                .is_some_and(|(bound, _)| any_param(&bound, &|name, owner| owner == &of.0 && name == &of.1))
+        };
+        let mut out: Vec<ParamKey> = Vec::with_capacity(left.len());
+        while !left.is_empty() {
+            let next = left
+                .iter()
+                .position(|k| !left.iter().any(|other| other != k && names(k, other)))
+                .unwrap_or(0);
+            out.push(left.remove(next));
+        }
+        out
     }
 
     /// Whether `key` stands alone at the top of `return_ty`: the parameter
@@ -17142,12 +17171,12 @@ impl Assigner<'_> {
     fn widen_fresh_candidates(
         &self,
         own: &mut Candidates,
-        widening: &HashSet<ParamKey>,
-        all_top: &HashSet<ParamKey>,
+        widening: &IndexSet<ParamKey>,
+        all_top: &IndexSet<ParamKey>,
         slot: &Ty,
         arg: &Expr,
-    ) -> HashSet<ParamKey> {
-        let mut widened = HashSet::new();
+    ) -> IndexSet<ParamKey> {
+        let mut widened = IndexSet::new();
         if widening.is_empty() {
             return widened;
         }
@@ -17251,7 +17280,7 @@ impl Assigner<'_> {
         returned: &Ty,
         keys: &[ParamKey],
         subst: &Subst,
-        bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
+        bound_by: &IndexMap<ParamKey, Vec<(usize, Ty)>>,
         args: &[Expr],
     ) -> bool {
         // The parameter at the top of the return, by the predicate G721's
@@ -17342,7 +17371,7 @@ impl Assigner<'_> {
     /// whose bound admits a primitive, under which `tsc` keeps a literal the
     /// argument holds (G737).
     fn slot_keeps_literals(&self, slot: &Ty, keys: &[ParamKey]) -> bool {
-        let empty: Subst = HashMap::new();
+        let empty: Subst = IndexMap::new();
         any_param(slot, &|name, owner| {
             let key = (owner.clone(), name.clone());
             keys.contains(&key) && self.bound_admits_primitive(&key, &empty)
@@ -18497,7 +18526,7 @@ impl Assigner<'_> {
         args: &[Expr],
         keys: &[ParamKey],
         cands: &mut Candidates,
-        bound_by: &mut HashMap<ParamKey, Vec<(usize, Ty)>>,
+        bound_by: &mut IndexMap<ParamKey, Vec<(usize, Ty)>>,
     ) -> Vec<ParamKey> {
         let mut undecided = Vec::new();
         if at.is_empty() {
@@ -21086,7 +21115,7 @@ pub fn imported_decl_chain_end(
     module: &str,
     name: &str,
 ) -> Option<(String, String, ImportedTypeDecl)> {
-    let mut seen: HashSet<(String, String)> = HashSet::new();
+    let mut seen: IndexSet<(String, String)> = IndexSet::new();
     let (mut module, mut name) = (module.to_string(), name.to_string());
     loop {
         if !seen.insert((module.clone(), name.clone())) {
@@ -21119,7 +21148,7 @@ pub fn imported_interface_chain_end(
     module: &str,
     name: &str,
 ) -> Option<(String, String, ImportedInterfaceDecl)> {
-    let mut seen: HashSet<(String, String)> = HashSet::new();
+    let mut seen: IndexSet<(String, String)> = IndexSet::new();
     let (mut module, mut name) = (module.to_string(), name.to_string());
     loop {
         if !seen.insert((module.clone(), name.clone())) {
@@ -21787,7 +21816,7 @@ fn omits_param_type(e: &Expr) -> bool {
 }
 
 /// Every type parameter `ty` names, into `out`.
-fn param_names_into(ty: &Ty, out: &mut HashSet<Ident>) {
+fn param_names_into(ty: &Ty, out: &mut IndexSet<Ident>) {
     match ty {
         Ty::Param { name, .. } => {
             out.insert(name.clone());
@@ -21811,11 +21840,11 @@ fn param_names_into(ty: &Ty, out: &mut HashSet<Ident>) {
 }
 
 /// Whether `ty` names any of the type parameters in `names`.
-fn mentions_any_param(ty: &Ty, names: &HashSet<Ident>) -> bool {
+fn mentions_any_param(ty: &Ty, names: &IndexSet<Ident>) -> bool {
     if names.is_empty() {
         return false;
     }
-    let mut found = HashSet::new();
+    let mut found = IndexSet::new();
     param_names_into(ty, &mut found);
     !found.is_disjoint(names)
 }
@@ -22615,23 +22644,23 @@ fn mark_undecided(slot: &Ty, out: &mut Candidates, keys: &[ParamKey], flipped: b
 /// object or array literal.
 #[derive(Debug, Clone, Default)]
 struct Candidates {
-    co: HashMap<ParamKey, Vec<(Ty, bool, usize)>>,
+    co: IndexMap<ParamKey, Vec<(Ty, bool, usize)>>,
     /// The covariant candidates as collected, before G721 widens a fresh
     /// literal among them: `tsc`'s `inference.candidates`, which its
     /// covariant preference reads for a parameter bounded by another (G905).
-    co_raw: HashMap<ParamKey, Vec<Ty>>,
-    contra: HashMap<ParamKey, Vec<(Ty, usize)>>,
+    co_raw: IndexMap<ParamKey, Vec<Ty>>,
+    contra: IndexMap<ParamKey, Vec<(Ty, usize)>>,
     /// The argument position the next candidates come from.
     position: usize,
-    co_undecided: HashSet<ParamKey>,
-    contra_undecided: HashSet<ParamKey>,
+    co_undecided: IndexSet<ParamKey>,
+    contra_undecided: IndexSet<ParamKey>,
     /// The contravariant undecided candidates that are a declaration whose
     /// body the checker does not read (G839), a subset of
     /// `contra_undecided`: a choice that rests on one is not made.
-    contra_opaque: HashSet<ParamKey>,
+    contra_opaque: IndexSet<ParamKey>,
     /// Parameters an undecided whole callback reached: undecided only when
     /// no other candidate reaches them (record 249).
-    weak_undecided: HashSet<ParamKey>,
+    weak_undecided: IndexSet<ParamKey>,
 }
 
 impl Candidates {
@@ -22703,9 +22732,9 @@ impl Candidates {
     /// with no type given for a whole function-typed slot gives no candidate
     /// at all, as `tsc` infers nothing from `any` into a function type.
     fn resolve(&self, reads: &BinderReads<'_>) -> (Subst, Vec<ParamKey>) {
-        let mut out: Subst = HashMap::new();
+        let mut out: Subst = IndexMap::new();
         let mut undecided: Vec<ParamKey> = Vec::new();
-        let keys: HashSet<&ParamKey> = self
+        let keys: IndexSet<&ParamKey> = self
             .co
             .keys()
             .chain(self.contra.keys())
@@ -22779,7 +22808,7 @@ impl Candidates {
                 break;
             }
             for k in moved {
-                out.remove(&k);
+                out.shift_remove(&k);
                 undecided.push(k);
             }
         }
@@ -23646,7 +23675,7 @@ type ParamKey = (ParamOwner, Ident);
 /// made for one declaration's `T` never rewrites another's (record 175):
 /// `wrap(xs)` inside `fn f<T>` binds `wrap`'s `T` to `Array<T>` and leaves
 /// `f`'s `T` as it is.
-type Subst = HashMap<ParamKey, Ty>;
+type Subst = IndexMap<ParamKey, Ty>;
 
 /// What [`Assigner::walk_deferred_arg`] walks a deferred argument
 /// against (D55): the callee's parameters, the keys of the type parameters
@@ -28285,7 +28314,7 @@ fn run(r: Result<number, E>) -> number {
 
     #[test]
     fn substitute_is_identity_without_bindings() {
-        let subst: Subst = HashMap::new();
+        let subst: Subst = IndexMap::new();
         let t = Ty::App {
             base: Arc::new(Ty::Param {
                 name: "T".into(),
@@ -31902,43 +31931,43 @@ component View(props: { s: Status }) -> Component {
             assign_target: None,
             call_callee: None,
             index_callee_args: None,
-            todo_notes: HashMap::new(),
-            todo_payloads: HashMap::new(),
-            todo_reported: HashSet::new(),
+            todo_notes: IndexMap::new(),
+            todo_payloads: IndexMap::new(),
+            todo_reported: IndexSet::new(),
             mut_call: None,
-            coalesce_defaults: HashMap::new(),
-            deprecated_callees: HashMap::new(),
-            rest_callees: HashMap::new(),
+            coalesce_defaults: IndexMap::new(),
+            deprecated_callees: IndexMap::new(),
+            rest_callees: IndexMap::new(),
             template_depth: 0,
-            absent_consumers: HashMap::new(),
+            absent_consumers: IndexMap::new(),
             member_object: None,
-            split_generic_calls: HashMap::new(),
+            split_generic_calls: IndexMap::new(),
             jsx_child_and: None,
             relating: RefCell::new(Vec::new()),
-            recursive_transparent: RefCell::new(HashMap::new()),
+            recursive_transparent: RefCell::new(IndexMap::new()),
             decl_ty_resolver: resolver,
             return_stack: Vec::new(),
-            local_tys: HashMap::new(),
-            stdlib_values: HashMap::new(),
-            local_stdlib_values: HashMap::new(),
+            local_tys: IndexMap::new(),
+            stdlib_values: IndexMap::new(),
+            local_stdlib_values: IndexMap::new(),
             null_chains: NullChains::default(),
-            absent_scrutinees: HashMap::new(),
+            absent_scrutinees: IndexMap::new(),
             key_generics: Vec::new(),
             enclosing_owner: None,
-            enclosing_bounded: HashMap::new(),
-            rewritten: HashSet::new(),
-            local_type_exprs: HashMap::new(),
-            let_initializers: HashMap::new(),
-            awaited_calls: HashSet::new(),
-            written_literal_calls: HashMap::new(),
-            refused_lambdas: HashSet::new(),
-            either_kind_literals: HashSet::new(),
-            lambda_return_contexts: HashMap::new(),
-            call_result_contexts: HashMap::new(),
-            fresh_result_contexts: HashSet::new(),
-            written_literal_lambdas: HashSet::new(),
-            literal_kept_calls: HashSet::new(),
-            comparison_contexts: HashMap::new(),
+            enclosing_bounded: IndexMap::new(),
+            rewritten: IndexSet::new(),
+            local_type_exprs: IndexMap::new(),
+            let_initializers: IndexMap::new(),
+            awaited_calls: IndexSet::new(),
+            written_literal_calls: IndexMap::new(),
+            refused_lambdas: IndexSet::new(),
+            either_kind_literals: IndexSet::new(),
+            lambda_return_contexts: IndexMap::new(),
+            call_result_contexts: IndexMap::new(),
+            fresh_result_contexts: IndexSet::new(),
+            written_literal_lambdas: IndexSet::new(),
+            literal_kept_calls: IndexSet::new(),
+            comparison_contexts: IndexMap::new(),
             sql_facts: sql_query::SqlFacts::default(),
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
@@ -31948,11 +31977,11 @@ component View(props: { s: Status }) -> Component {
             fn_value_slots: RefCell::new(Vec::new()),
             value_slots: RefCell::new(Vec::new()),
             reassigned: OnceCell::new(),
-            narrowed_consts: HashMap::new(),
-            lambda_contexts: HashMap::new(),
-            judged_literal_keys: HashSet::new(),
-            judged_literal_values: HashSet::new(),
-            judged_type_parameter_patterns: HashSet::new(),
+            narrowed_consts: IndexMap::new(),
+            lambda_contexts: IndexMap::new(),
+            judged_literal_keys: IndexSet::new(),
+            judged_literal_values: IndexSet::new(),
+            judged_type_parameter_patterns: IndexSet::new(),
         };
         f(&assigner)
     }

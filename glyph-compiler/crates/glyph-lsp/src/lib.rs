@@ -82,7 +82,7 @@ pub fn call_mcp_tool(
     mcp::call_tool_once(root, tool, arguments)
 }
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -165,7 +165,7 @@ enum Sink {
 struct Publisher {
     sink: Sink,
     ws: Arc<Mutex<Workspace>>,
-    docs: Arc<Mutex<HashMap<Url, DocState>>>,
+    docs: Arc<Mutex<IndexMap<Url, DocState>>>,
     /// The editor's workspace folder, shared with the [`Backend`], which sets
     /// it at `initialize`.
     workspace: Arc<Mutex<Option<PathBuf>>>,
@@ -178,7 +178,7 @@ struct Publisher {
     gate: Arc<tokio::sync::Mutex<()>>,
     /// The manifests last published with an `E0116` on them, so a fix (or a
     /// project dropping out of the live set) clears them.
-    config_published: Arc<Mutex<std::collections::HashSet<Url>>>,
+    config_published: Arc<Mutex<indexmap::IndexSet<Url>>>,
 }
 
 impl Publisher {
@@ -219,7 +219,7 @@ impl Publisher {
     /// Called with the workspace lock held. A run that was already past its
     /// generation check finds no document at its publish and drops itself.
     fn forget(&self, uri: &Url) -> Option<Option<i32>> {
-        let state = self.docs.lock().expect("docs mutex").remove(uri)?;
+        let state = self.docs.lock().expect("docs mutex").shift_remove(uri)?;
         if let Some(run) = state.pending {
             run.abort();
         }
@@ -374,7 +374,7 @@ impl Publisher {
         let mut sends: Vec<(Url, Vec<Diagnostic>)> = Vec::new();
         {
             let mut published = self.config_published.lock().expect("config mutex");
-            let mut now = std::collections::HashSet::new();
+            let mut now = indexmap::IndexSet::new();
             for (uri, text, list) in lists {
                 if list.is_empty() {
                     if published.contains(&uri) {
@@ -480,10 +480,10 @@ impl Backend {
             workspace: Arc::clone(&root),
             sink: Sink::Client(client.clone()),
             ws: Arc::clone(&ws),
-            docs: Arc::new(Mutex::new(HashMap::new())),
+            docs: Arc::new(Mutex::new(IndexMap::new())),
             generations: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             gate: Arc::new(tokio::sync::Mutex::new(())),
-            config_published: Arc::new(Mutex::new(std::collections::HashSet::new())),
+            config_published: Arc::new(Mutex::new(indexmap::IndexSet::new())),
         };
         Backend {
             client,
@@ -1071,14 +1071,14 @@ impl LanguageServer for Backend {
                 start: Position { line: sl, character: sc },
                 end: Position { line: el, character: ec },
             };
-            let mut changes = HashMap::new();
+            let mut changes = IndexMap::new();
             changes.insert(uri.clone(), vec![TextEdit { range, new_text: String::new() }]);
             actions.push(CodeActionOrCommand::CodeAction(CodeAction {
                 title: "Remove unused import".to_string(),
                 kind: Some(CodeActionKind::QUICKFIX),
                 diagnostics: None,
                 edit: Some(WorkspaceEdit {
-                    changes: Some(changes),
+                    changes: Some(changes.into_iter().collect()),
                     ..Default::default()
                 }),
                 ..Default::default()
@@ -1317,7 +1317,7 @@ impl LanguageServer for Backend {
                 analysis.symbol_target(offset, text, &this_module)
             {
                 validate_rename_name(&params.new_name).map_err(rename_error)?;
-                let mut changes: HashMap<Url, Vec<TextEdit>> = HashMap::new();
+                let mut changes: IndexMap<Url, Vec<TextEdit>> = IndexMap::new();
                 for u2 in ws.workspace_docs(&root) {
                     let Some(fm) = u2
                         .to_file_path()
@@ -1343,7 +1343,7 @@ impl LanguageServer for Backend {
                     }
                 }
                 return Ok(Some(WorkspaceEdit {
-                    changes: Some(changes),
+                    changes: Some(changes.into_iter().collect()),
                     document_changes: None,
                     change_annotations: None,
                 }));
@@ -1358,10 +1358,10 @@ impl LanguageServer for Backend {
             .into_iter()
             .map(|(s, e)| text_edit(&index, text, s, e, &params.new_name))
             .collect();
-        let mut changes = HashMap::new();
+        let mut changes = IndexMap::new();
         changes.insert(uri, edits);
         Ok(Some(WorkspaceEdit {
-            changes: Some(changes),
+            changes: Some(changes.into_iter().collect()),
             document_changes: None,
             change_annotations: None,
         }))
@@ -2534,10 +2534,10 @@ mod tests {
             sink: Sink::Record(Arc::clone(&log)),
             workspace: Arc::new(Mutex::new(None)),
             ws: Arc::new(Mutex::new(Workspace::new())),
-            docs: Arc::new(Mutex::new(HashMap::new())),
+            docs: Arc::new(Mutex::new(IndexMap::new())),
             generations: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             gate: Arc::new(tokio::sync::Mutex::new(())),
-            config_published: Arc::new(Mutex::new(std::collections::HashSet::new())),
+            config_published: Arc::new(Mutex::new(indexmap::IndexSet::new())),
         };
         (publisher, log)
     }

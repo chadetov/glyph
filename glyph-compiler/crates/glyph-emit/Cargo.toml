@@ -9,6 +9,7 @@ repository.workspace = true
 description = "AST-to-TypeScript visitor. Dumb visitor, no IR (Q5 hybrid). D6 JSX directive lowering happens as AST rewrite before emission."
 
 [dependencies]
+indexmap.workspace = true
 glyph-ast.workspace = true
 glyph-formatter.workspace = true
 glyph-resolver.workspace = true

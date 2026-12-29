@@ -32,7 +32,7 @@
 //! as a wildcard, so a column the pass cannot judge hides a dead arm and
 //! never invents one.
 
-use std::collections::HashSet;
+use indexmap::IndexSet;
 
 use glyph_ast::{Ident, LiteralPattern, MatchArm, Pattern, TypeExpr};
 
@@ -1041,7 +1041,7 @@ pub(super) fn pattern_text(p: &Pattern) -> String {
 /// A literal of `kind` that no arm names, written as source. Strings are
 /// taken in order from "a", numbers from 0.
 fn fresh_literal(kind: Lit, taken: &[&str]) -> String {
-    let taken: HashSet<&str> = taken.iter().copied().collect();
+    let taken: IndexSet<&str> = taken.iter().copied().collect();
     match kind {
         Lit::Str => {
             for c in 'a'..='z' {

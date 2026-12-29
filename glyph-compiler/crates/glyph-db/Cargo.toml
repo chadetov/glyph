@@ -9,6 +9,7 @@ repository.workspace = true
 description = "Incremental query database for Glyph. Wraps parse + resolve + assign as salsa-tracked queries (I4). Per-file inputs; per-declaration intermediates land in week 2 day 6+."
 
 [dependencies]
+indexmap.workspace = true
 glyph-ast.workspace = true
 glyph-formatter.workspace = true
 glyph-lexer.workspace = true

@@ -14,7 +14,7 @@
 //! can only be reassigned from inside its own scope, which this walk covers
 //! in full.
 
-use std::collections::HashSet;
+use indexmap::IndexSet;
 
 use glyph_ast::{visit, Block, Decl, Expr, JsxAttr, JsxChild, JsxElement, Module, MutKind, Stmt};
 use glyph_resolver::{ResolvedModule, ResolvedRef, SymbolKind};
@@ -24,7 +24,7 @@ use glyph_resolver::{ResolvedModule, ResolvedRef, SymbolKind};
 /// reassigns.
 #[derive(Debug, Default, Clone)]
 pub struct Reassigned {
-    locals: HashSet<u32>,
+    locals: IndexSet<u32>,
 }
 
 impl Reassigned {
@@ -32,7 +32,7 @@ impl Reassigned {
     pub fn of(module: &Module, resolved: &ResolvedModule) -> Self {
         let mut w = Walk {
             resolved,
-            locals: HashSet::new(),
+            locals: IndexSet::new(),
         };
         for decl in &module.items {
             match decl {
@@ -64,7 +64,7 @@ impl Reassigned {
 
 struct Walk<'a> {
     resolved: &'a ResolvedModule,
-    locals: HashSet<u32>,
+    locals: IndexSet<u32>,
 }
 
 impl Walk<'_> {

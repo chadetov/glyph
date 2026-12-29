@@ -1010,8 +1010,8 @@ pub fn lower_type_expr(te: &TypeExpr, resolved: &ResolvedModule, prelude: &Prelu
 pub(crate) fn written_bounds(
     generics: &[GenericParam],
     lower: &dyn Fn(&TypeExpr) -> Ty,
-) -> std::collections::HashMap<Ident, Option<Ty>> {
-    let lowered: std::collections::HashMap<Ident, Ty> = generics
+) -> indexmap::IndexMap<Ident, Option<Ty>> {
+    let lowered: indexmap::IndexMap<Ident, Ty> = generics
         .iter()
         .filter_map(|g| Some((g.name.clone(), lower(g.bounds.first()?))))
         .collect();

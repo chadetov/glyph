@@ -85,7 +85,7 @@ use glyph_ast::{
     Block, Decl, Expr, JsxAttr, JsxChild, JsxElement, LetBinding, LetStmt, Module, MutKind, Span, Stmt,
 };
 use glyph_resolver::{ResolvedModule, ResolvedRef};
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 /// Report every read-await-write on one place inside an `async` function or
 /// an `async` lambda.
@@ -286,7 +286,7 @@ impl From<Read> for Origin {
 
 /// The tracked `let` bindings of one block (keyed by definition-site span
 /// start, as `ResolvedRef::Local` keys them) and the reads each one carries.
-type Carried = HashMap<u32, Vec<Origin>>;
+type Carried = IndexMap<u32, Vec<Origin>>;
 
 impl Straddle<'_> {
     /// Whether a write to `target`, the place `place` names, can reach memory
@@ -315,7 +315,7 @@ impl Straddle<'_> {
     /// body) starts clean, which under-reports across block boundaries and never
     /// over-reports inside one.
     fn block(&mut self, b: &Block) {
-        let mut carried: Carried = HashMap::new();
+        let mut carried: Carried = IndexMap::new();
         for stmt in &b.stmts {
             self.stmt(stmt, &mut carried);
         }

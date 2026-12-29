@@ -13,7 +13,7 @@
 //! unparseable line, a trailing "Found N errors." summary) pass through
 //! verbatim, so nothing is ever dropped.
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 use glyph_ast::Span;
 use glyph_emit::{MappedKind, MappedRange};
@@ -169,7 +169,7 @@ pub fn remap_tsc_to_diagnostics(raw: &str, maps: &[ModuleMap]) -> Vec<Diagnostic
     // is the same relation every other stage reports; the module's own source
     // is right here, so it is a parse away rather than unknowable. Parse each
     // module at most once, and only when an error actually lands in it.
-    let mut parsed: HashMap<usize, Option<glyph_ast::Module>> = HashMap::new();
+    let mut parsed: IndexMap<usize, Option<glyph_ast::Module>> = IndexMap::new();
     for line in raw.lines() {
         let Some(err) = parse_tsc_line(line) else {
             continue;

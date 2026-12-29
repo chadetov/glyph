@@ -32,7 +32,7 @@
 //! walk does not have. The CLI computes that one external fact and calls it
 //! directly (E0112).
 
-use std::collections::HashSet;
+use indexmap::IndexSet;
 
 use glyph_ast::{
     ArrayElem, Block, Decl, Expr, MatchArmBody, Module, ObjectField, Span, Stmt, Pattern, TemplatePart, TypeExpr,
@@ -44,11 +44,11 @@ use crate::symbol::{SymbolId, SymbolKind};
 
 /// Compute the warning-tier lints for a cleanly-resolved module.
 pub fn module_lints(module: &Module, resolved: &ResolvedModule) -> Vec<ResolveError> {
-    let mut used_modules: HashSet<u32> = HashSet::new();
-    let mut used_locals: HashSet<u32> = HashSet::new();
+    let mut used_modules: IndexSet<u32> = IndexSet::new();
+    let mut used_locals: IndexSet<u32> = IndexSet::new();
     // A bare type name such as `string` under `import std/string` resolves to
     // the import but is the prelude type (G225), so it is not a use (G825).
-    let prelude_spellings: HashSet<(u32, u32)> = resolved
+    let prelude_spellings: IndexSet<(u32, u32)> = resolved
         .prelude_type_spellings
         .iter()
         .map(|s| (s.start, s.end))
@@ -118,8 +118,8 @@ pub fn module_lints(module: &Module, resolved: &ResolvedModule) -> Vec<ResolveEr
 /// example alone uses out of the unused-import check (G106): a malformed
 /// `@example` that fails to parse contributes nothing and is left for the
 /// CLI to report on its own.
-fn example_identifiers(module: &Module) -> HashSet<Box<str>> {
-    let mut names = HashSet::new();
+fn example_identifiers(module: &Module) -> IndexSet<Box<str>> {
+    let mut names = IndexSet::new();
     for item in &module.items {
         for ann in decl_annotations(item) {
             if ann.name.as_ref() != "example" {
@@ -154,7 +154,7 @@ fn decl_annotations(d: &Decl) -> &[glyph_ast::Annotation] {
 /// [`collect_pattern_idents`], and the types an example writes (a lambda's
 /// parameter and return types, a block `let`'s annotation) through
 /// [`collect_type_idents`] (G801).
-fn collect_idents(e: &Expr, out: &mut HashSet<Box<str>>) {
+fn collect_idents(e: &Expr, out: &mut IndexSet<Box<str>>) {
     match e {
         Expr::Ident { name, .. } => {
             out.insert(name.as_ref().into());
@@ -252,7 +252,7 @@ fn collect_idents(e: &Expr, out: &mut HashSet<Box<str>>) {
 /// The bare names a type expression mentions. A type argument in a call is a
 /// reference like any other, and a name used only there was being reported
 /// unused.
-fn collect_type_idents(t: &TypeExpr, out: &mut HashSet<Box<str>>) {
+fn collect_type_idents(t: &TypeExpr, out: &mut IndexSet<Box<str>>) {
     match t {
         TypeExpr::Path { segments, .. } => {
             if let Some(first) = segments.first() {
@@ -287,7 +287,7 @@ fn collect_type_idents(t: &TypeExpr, out: &mut HashSet<Box<str>>) {
 /// The names a match-arm pattern references. Only the head of a constructor
 /// path counts: `Ok(x)` uses `Ok` and binds `x`, and a binding is not a use of
 /// anything.
-fn collect_pattern_idents(p: &Pattern, out: &mut HashSet<Box<str>>) {
+fn collect_pattern_idents(p: &Pattern, out: &mut IndexSet<Box<str>>) {
     match p {
         Pattern::Constructor { path, args, .. } => {
             if let Some(head) = path.first() {
@@ -313,7 +313,7 @@ fn collect_pattern_idents(p: &Pattern, out: &mut HashSet<Box<str>>) {
     }
 }
 
-fn collect_block_idents(b: &Block, out: &mut HashSet<Box<str>>) {
+fn collect_block_idents(b: &Block, out: &mut IndexSet<Box<str>>) {
     for s in &b.stmts {
         match s {
             Stmt::Let(l) => {
@@ -348,7 +348,7 @@ fn collect_block_idents(b: &Block, out: &mut HashSet<Box<str>>) {
 }
 
 struct LintWalk<'a> {
-    used_locals: &'a HashSet<u32>,
+    used_locals: &'a IndexSet<u32>,
     resolved: &'a ResolvedModule,
     out: Vec<ResolveError>,
 }

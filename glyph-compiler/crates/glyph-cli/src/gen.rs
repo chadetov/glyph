@@ -1002,7 +1002,7 @@ struct Generator {
     /// first type is rendered. A `$ref` to any other name is replaced by
     /// `unknown` (D101), so no generated file names what it never declares.
     /// `None` only for a renderer called outside a module (unit tests).
-    written: Option<std::collections::HashSet<String>>,
+    written: Option<indexmap::IndexSet<String>>,
     /// The D101 replacements made since the last declaration was finished:
     /// where, the source type, and why. Each becomes a comment above its
     /// declaration and a note.
@@ -3670,10 +3670,10 @@ mod helper_race_tests {
     /// of running the real tests and hoping.
     #[test]
     fn concurrent_helper_runs_do_not_share_a_temp_path() {
-        use std::collections::HashSet;
+        use indexmap::IndexSet;
         use std::sync::{Arc, Mutex};
 
-        let seen: Arc<Mutex<HashSet<String>>> = Arc::new(Mutex::new(HashSet::new()));
+        let seen: Arc<Mutex<IndexSet<String>>> = Arc::new(Mutex::new(IndexSet::new()));
         let mut handles = Vec::new();
         for _ in 0..16 {
             let seen = Arc::clone(&seen);

@@ -792,7 +792,7 @@ fn omitted_lambda_param_note(module: &Module, resolved: &ResolvedModule, offset:
     let ResolvedRef::Local(def) = innermost_ref(resolved, offset)? else {
         return None;
     };
-    let mut omitted = std::collections::HashSet::new();
+    let mut omitted = indexmap::IndexSet::new();
     for decl in &module.items {
         match decl {
             Decl::Fn(f) => omitted_params_in_block(&f.body, &mut omitted),
@@ -808,14 +808,14 @@ fn omitted_lambda_param_note(module: &Module, resolved: &ResolvedModule, offset:
 
 /// The definition-site span starts of every lambda parameter in `b` written
 /// without an annotation, at any depth.
-fn omitted_params_in_block(b: &Block, out: &mut std::collections::HashSet<u32>) {
+fn omitted_params_in_block(b: &Block, out: &mut indexmap::IndexSet<u32>) {
     for s in &b.stmts {
         glyph_ast::visit::stmt_exprs(s, &mut |e| omitted_params_in_expr(e, out));
         glyph_ast::visit::stmt_blocks(s, &mut |b| omitted_params_in_block(b, out));
     }
 }
 
-fn omitted_params_in_expr(e: &Expr, out: &mut std::collections::HashSet<u32>) {
+fn omitted_params_in_expr(e: &Expr, out: &mut indexmap::IndexSet<u32>) {
     match e {
         Expr::Lambda { params, .. } => {
             out.extend(params.iter().filter(|p| p.ty.is_none()).map(|p| p.span.start));
@@ -830,7 +830,7 @@ fn omitted_params_in_expr(e: &Expr, out: &mut std::collections::HashSet<u32>) {
     glyph_ast::visit::child_blocks(e, &mut |b| omitted_params_in_block(b, out));
 }
 
-fn omitted_params_in_jsx(j: &JsxElement, out: &mut std::collections::HashSet<u32>) {
+fn omitted_params_in_jsx(j: &JsxElement, out: &mut indexmap::IndexSet<u32>) {
     for a in &j.attrs {
         if let JsxAttr::Expr { value, .. } | JsxAttr::Spread { value, .. } = a {
             omitted_params_in_expr(value, out);

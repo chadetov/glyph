@@ -1065,7 +1065,7 @@ fn react_resolves_jsx_runtime(react: &Path, manifest: &serde_json::Value) -> boo
 /// `.types/`); never touches `.d.ts`, the `glyph run` entrypoint, or any
 /// non-emitted file the user placed alongside the output.
 fn prune_stale_outputs(out: &Path, kept: &[String]) -> Result<(), BuildError> {
-    let kept: std::collections::HashSet<&str> = kept.iter().map(String::as_str).collect();
+    let kept: indexmap::IndexSet<&str> = kept.iter().map(String::as_str).collect();
     let mut found = Vec::new();
     collect_ts_outputs(out, out, &mut found)?;
     for (abs, rel) in found {
@@ -1280,7 +1280,7 @@ fn collect_files_with_suffix(
     follow_symlinks: bool,
     out: &mut Vec<PathBuf>,
 ) -> Result<(), BuildError> {
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = indexmap::IndexSet::new();
     collect_files_with_suffix_inner(dir, suffix, follow_symlinks, &mut seen, out)
 }
 
@@ -1290,7 +1290,7 @@ fn collect_files_with_suffix_inner(
     dir: &Path,
     suffix: &str,
     follow_symlinks: bool,
-    seen: &mut std::collections::HashSet<PathBuf>,
+    seen: &mut indexmap::IndexSet<PathBuf>,
     out: &mut Vec<PathBuf>,
 ) -> Result<(), BuildError> {
     if follow_symlinks {

@@ -6,7 +6,7 @@
 //! expressions all starting at byte 0. Salsa wraps this cleanly in week 2
 //! day-3+; until then it's a plain hash map.
 
-use std::collections::HashMap;
+use indexmap::IndexMap;
 
 use glyph_ast::Span;
 
@@ -34,51 +34,51 @@ pub enum IdentPattern {
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct TypeMap {
-    by_span: HashMap<(u32, u32), Ty>,
+    by_span: IndexMap<(u32, u32), Ty>,
     /// The expressions whose value may be absent (D45, D102): a plain-dot
     /// read of a field declared `f?:`, and every link of a `?.` chain. Their
     /// type is the field's, and hover says the value may be absent.
-    maybe_absent: std::collections::HashSet<(u32, u32)>,
+    maybe_absent: indexmap::IndexSet<(u32, u32)>,
     /// The checker's classification of every `Pattern::Ident` node inside a
     /// `match` arm, keyed by the node's span. See `IdentPattern`.
-    ident_patterns: HashMap<(u32, u32), IdentPattern>,
+    ident_patterns: IndexMap<(u32, u32), IdentPattern>,
     /// The function type a built-in `Array<T>` method expects for the lambda
     /// argument at a span (D55). The generated method rows model those
     /// callbacks as `unknown`, so a pass that reads the callee's signature
     /// (the E0238 help's choice of rewrite) reads the slot from here, the
     /// same answer the checker typed the lambda's parameters from.
-    callback_slots: HashMap<(u32, u32), Ty>,
+    callback_slots: IndexMap<(u32, u32), Ty>,
     /// A call that changes a built-in receiver and does not stand as the
     /// whole call of a `mut` statement (G380). The checker records it with
     /// what the help needs; the pending pass, whose walk knows the position
     /// each expression stands in, decides where it stands and reports E0240.
-    mutating_calls: HashMap<(u32, u32), crate::mutation::MutatingCall>,
+    mutating_calls: IndexMap<(u32, u32), crate::mutation::MutatingCall>,
     /// The return a callable body is declared to give, keyed by the body's
     /// span, for a `fn` or lambda with a written return type and for every
     /// `component` (D19). The checker lowers it once; the pending pass, which
     /// already walks every body in its return frame, judges whether the body
     /// can end without that value (E0266, G424).
-    declared_returns: HashMap<(u32, u32), Ty>,
+    declared_returns: IndexMap<(u32, u32), Ty>,
     /// The type an unannotated `let` binds its name to, keyed by the `let`
     /// statement's span: the initializer's type after every widening rule
     /// (D92, D98, record 254), which is what each read of the name is checked
     /// against and what an inlay hint shows.
-    let_bindings: HashMap<(u32, u32), Ty>,
+    let_bindings: IndexMap<(u32, u32), Ty>,
     /// The generic calls whose result took a literal from a written one
     /// (G658): `id(3)`, never `id(a)`. Read by the widening of an integer
     /// literal inside an object or array literal (D31, records 255 and 256),
     /// which the `const` rule applies from a finished map.
-    literal_bound_calls: std::collections::HashSet<(u32, u32)>,
+    literal_bound_calls: indexmap::IndexSet<(u32, u32)>,
     /// The `int` expressions that are written without being literal syntax
     /// (D31, records 259 and 260): a name for an unannotated `const` holding
     /// a written value (G758), and an operator whose operands are all
     /// written (G723). They widen wherever a written integer literal does.
-    written_ints: HashMap<(u32, u32), Written>,
+    written_ints: IndexMap<(u32, u32), Written>,
     /// G755 (record 259, section 4): what a `match`'s arms or an array
     /// literal's elements join to field by field, each row widened as it
     /// would be alone at an inferred binding, where their own types do not
     /// agree. Read only by the widening of an unannotated binding.
-    row_joins: HashMap<(u32, u32), Ty>,
+    row_joins: IndexMap<(u32, u32), Ty>,
     /// G531: where the checker compared a function value against a function
     /// type through `fn_mismatch`, keyed by the span of the value expression
     /// it compared (`width`, or `api.width` read through a namespace), with
@@ -88,21 +88,21 @@ pub struct TypeMap {
     /// method's callback) or a pairing the relation decides before it reaches
     /// the function rule writes nothing. Read by impact, which decides a
     /// value read only where this holds an entry.
-    fn_value_slots: HashMap<(u32, u32), FnValueSlot>,
+    fn_value_slots: IndexMap<(u32, u32), FnValueSlot>,
     /// G735: the tagged union a `match` recovers from its arm patterns when
     /// its scrutinee's type is undecided, keyed by the scrutinee's span. It
     /// is not the scrutinee's type: no argument or declaration gave it, so
     /// `get` never answers with it and hover shows nothing. Exhaustiveness,
     /// the arms' payload bindings and the emitter's variant-or-binding
     /// classification fall back to it through `scrutinee_ty`.
-    recovered_scrutinees: HashMap<(u32, u32), Ty>,
+    recovered_scrutinees: IndexMap<(u32, u32), Ty>,
     /// Every value the checker compared at a slot whose declared type is a
     /// declared name, keyed by the value expression's span, with the kind
     /// of slot and the chain of second names the type was written through
     /// (D46). Written where `value_refusal_by_type` runs, so an entry exists
     /// exactly where the checker held that value to that type. Read by
     /// `glyph_implementations`.
-    value_slots: HashMap<(u32, u32), Vec<ValueSlot>>,
+    value_slots: IndexMap<(u32, u32), Vec<ValueSlot>>,
     /// G783: for an object literal with a spread whose type the checker
     /// merged, keyed by the literal's span, the span of the written value
     /// each field of the merged record takes its value from, in the record's
@@ -111,7 +111,7 @@ pub struct TypeMap {
     /// supplies, or one an optional later source may replace. The widening of
     /// written fields reads it to pair a merged field with the value written
     /// for it.
-    spread_origins: HashMap<(u32, u32), Vec<Option<Span>>>,
+    spread_origins: IndexMap<(u32, u32), Vec<Option<Span>>>,
 }
 
 /// A declaration named by its module key and its name: the identity D49

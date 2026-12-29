@@ -12566,7 +12566,7 @@ fn decl_annotations(d: &glyph_ast::Decl) -> &[glyph_ast::Annotation] {
 fn declared_as<'m>(
     module_ast: &'m glyph_ast::Module,
     symbols: &glyph_resolver::SymbolTable,
-    by_name: &std::collections::HashMap<glyph_ast::Ident, SymbolId>,
+    by_name: &indexmap::IndexMap<glyph_ast::Ident, SymbolId>,
     module: &str,
     name: &str,
 ) -> Result<DeclaredAs<'m>, String> {

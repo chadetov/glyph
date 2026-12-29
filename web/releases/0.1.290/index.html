@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Index a TypeScript record by key with the dot's rules · Glyph 0.1.290</title>
-    <meta name="description" content="Glyph 0.1.290 reads r["name"] exactly as r.name, with number keys, optional fields and null receivers, and accepts a callback outside a bound." />
+    <meta name="description" content="Glyph 0.1.290 reads a record field by key exactly as by dot, for number keys, optional fields and null values, and accepts a callback outside a bound." />
     <link rel="canonical" href="https://glyphlang.io/releases/0.1.290/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Glyph" />
     <meta property="og:url" content="https://glyphlang.io/releases/0.1.290/" />
     <meta property="og:title" content="Index a TypeScript record by key with the dot&#x27;s rules · Glyph 0.1.290" />
-    <meta property="og:description" content="Glyph 0.1.290 reads r[&quot;name&quot;] exactly as r.name, with number keys, optional fields and null receivers, and accepts a callback outside a bound." />
+    <meta property="og:description" content="Glyph 0.1.290 reads a record field by key exactly as by dot, for number keys, optional fields and null values, and accepts a callback outside a bound." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://glyphlang.io/og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/versions.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.290/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.290","item":"https://glyphlang.io/releases/0.1.290/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.290/#article","headline":"Index a TypeScript record by key with the dot's rules","description":"Glyph 0.1.290 reads r[\"name\"] exactly as r.name, with number keys, optional fields and null receivers, and accepts a callback outside a bound.","url":"https://glyphlang.io/releases/0.1.290/","inLanguage":"en","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.290/#breadcrumb"},"version":"0.1.290","datePublished":"2026-12-29"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/releases/0.1.290/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Releases","item":"https://glyphlang.io/releases/"},{"@type":"ListItem","position":3,"name":"0.1.290","item":"https://glyphlang.io/releases/0.1.290/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/releases/0.1.290/#article","headline":"Index a TypeScript record by key with the dot's rules","description":"Glyph 0.1.290 reads a record field by key exactly as by dot, for number keys, optional fields and null values, and accepts a callback outside a bound.","url":"https://glyphlang.io/releases/0.1.290/","inLanguage":"en","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/releases/0.1.290/#breadcrumb"},"version":"0.1.290","datePublished":"2026-12-29"}]}</script>
 
   </head>
   <body>
@@ -394,7 +394,7 @@
         <span class="rel-tag breaking">Breaking</span>
         <time class="rel-date" datetime="2026-12-29">29 Dec 2026</time>
       </div>
-      <p class="short-answer">Glyph 0.1.290 reads r["name"] exactly as r.name, with number keys, optional fields and null receivers, and accepts a callback outside a bound.</p>
+      <p class="short-answer">Glyph 0.1.290 reads a record field by key exactly as by dot, for number keys, optional fields and null values, and accepts a callback outside a bound.</p>
       <div class="detail rel-notes">
 <h2 class="block-label" id="what">What changed<a class="h-anchor" href="#what" aria-label="Link to this section">#</a></h2>
             <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release removes one false refusal in generic calls and finishes the rule that an index on a record means what the dot read means.</p>

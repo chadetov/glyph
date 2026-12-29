@@ -86,9 +86,9 @@ variant names**.
 `Object`, `Promise`, `Number` and `Error` used to be on this list, because a
 union with an `Error` variant emits `export function Error(...)` at module top
 level and the `new Error(...)` the compiler writes below it then called the
-variant. They are free now. A module that declares one of them captures the real
-global first (`const __glyph_Error = globalThis.Error;`) and the emitter's own
-references go through that alias, so a spreadsheet cell can be
+variant. They are free now. A module that declares one of them, or `Math`,
+captures the real global first (`const __glyph_Error = globalThis.Error;`) and
+the emitter's own references go through that alias, so a spreadsheet cell can be
 `Number | Text | Empty | Error` and read the way its domain reads.
 
 Nothing changes for a module that shadows nothing, which is almost all of them:

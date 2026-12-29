@@ -6992,6 +6992,9 @@ fn array_range_and_range_from_drive_counted_loops() {
     // `i` as a `number`,
     // not `Unknown`, or the stdlib version would be a typing regression against
     // the hand-rolled `upto(n) -> Array<int>` it replaces.
+    // A loop over the call counts instead of walking the array, and visits what
+    // the array would hold: a fractional bound is truncated, and an inner loop
+    // that reuses the name reads the outer value in its bound.
     if !js_toolchain_available() {
         eprintln!("skipping array range run: node/tsx not available");
         return;
@@ -7017,6 +7020,24 @@ fn array_range_and_range_from_drive_counted_loops() {
          \x20 return out\n\
          }\n\
          \n\
+         fn triangle(n: number) -> number {\n\
+         \x20 let seen = 0\n\
+         \x20 for i in array.range(n) {\n\
+         \x20\x20\x20 for i in array.range(i + 1) {\n\
+         \x20\x20\x20\x20\x20 mut seen = seen + 1\n\
+         \x20\x20\x20 }\n\
+         \x20 }\n\
+         \x20 return seen\n\
+         }\n\
+         \n\
+         fn between(a: number, b: number) -> Array<number> {\n\
+         \x20 let out: Array<number> = []\n\
+         \x20 for i in array.range_from(a, b) {\n\
+         \x20\x20\x20 mut out.push(i)\n\
+         \x20 }\n\
+         \x20 return out\n\
+         }\n\
+         \n\
          fn main(argv: Array<string>) -> number {\n\
          \x20 let empty = len(range(0)) == 0 && len(range(0 - 2)) == 0\n\
          \x20 let three = range(3)\n\
@@ -7026,6 +7047,9 @@ fn array_range_and_range_from_drive_counted_loops() {
          \x20 let backwards = len(range_from(3, 3)) == 0 && len(range_from(5, 3)) == 0\n\
          \x20 let doubled = double_each(4)\n\
          \x20 let looped = sum(range(4)) == 6 && len(doubled) == 4 && doubled[3] == 6\n\
+         \x20 let nested = triangle(3) == 6 && triangle(5 / 2) == 3\n\
+         \x20 let halves = between(3 / 2, 7 / 2)\n\
+         \x20 let whole = sum(halves) == 3 && len(halves) == len(range_from(3 / 2, 7 / 2))\n\
          \x20 return match empty {\n\
          \x20\x20\x20 false => 1,\n\
          \x20\x20\x20 true => match counted {\n\
@@ -7034,7 +7058,10 @@ fn array_range_and_range_from_drive_counted_loops() {
          \x20\x20\x20\x20\x20\x20\x20 false => 3,\n\
          \x20\x20\x20\x20\x20\x20\x20 true => match looped {\n\
          \x20\x20\x20\x20\x20\x20\x20\x20\x20 false => 4,\n\
-         \x20\x20\x20\x20\x20\x20\x20\x20\x20 true => 0,\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20 true => match nested && whole {\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20 false => 5,\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20 true => 0,\n\
+         \x20\x20\x20\x20\x20\x20\x20\x20\x20 },\n\
          \x20\x20\x20\x20\x20\x20\x20 },\n\
          \x20\x20\x20\x20\x20 },\n\
          \x20\x20\x20 },\n\

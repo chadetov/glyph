@@ -4196,15 +4196,22 @@ impl<'a> Emitter<'a> {
                     // team's benchmark recommended for a hot path (G117). It
                     // lowers to a counting `for` instead, which allocates
                     // nothing and is what a reader already assumes it is.
+                    //
+                    // The counter is a temporary, and the loop variable a
+                    // `const` in the body. A bound that reads an outer `i` then
+                    // reads that one and not the loop's own, and `mut i` is
+                    // refused as it is in a `for...of`.
                     [v] => {
                         let v = &v.name;
                         match self.counting_range(&f.iter)? {
                             Some(bounds) => {
-                                let end = self.fresh_temp("end");
-                                format!(
-                                    "for (let {v} = {}, {end} = {}; {v} < {end}; {v}++) ",
+                                let at = self.fresh_temp("__i");
+                                let end = self.fresh_temp("__end");
+                                let header = format!(
+                                    "for (let {at} = {}, {end} = {}; {at} < {end}; {at}++) ",
                                     bounds.start, bounds.end
-                                )
+                                );
+                                return self.emit_loop(&header, Some((v, &at)), &f.body);
                             }
                             None => format!("for (const {v} of {iter}) "),
                         }
@@ -4247,10 +4254,10 @@ impl<'a> Emitter<'a> {
                         })
                     }
                 };
-                self.emit_loop(&header, &f.body)?;
+                self.emit_loop(&header, None, &f.body)?;
             }
             Stmt::Loop(l) => {
-                self.emit_loop("while (true) ", &l.body)?;
+                self.emit_loop("while (true) ", None, &l.body)?;
             }
             // A user `break`/`continue` always targets the enclosing loop. When
             // that loop is labeled (the jump is buried in a `match`, i.e. a
@@ -4291,7 +4298,16 @@ impl<'a> Emitter<'a> {
     /// the labeled jump reaches the loop instead of breaking only the switch.
     /// The label (or `None`) is pushed for the body so `break`/`continue` read
     /// it, then popped.
-    fn emit_loop(&mut self, header: &str, body: &Block) -> Result<(), EmitError> {
+    ///
+    /// `binding` is a loop variable the body declares from a counter, as
+    /// `(name, counter)`. A `let` of the same name in the body shadows it, so
+    /// the body is then a block of its own inside that declaration.
+    fn emit_loop(
+        &mut self,
+        header: &str,
+        binding: Option<(&Ident, &str)>,
+        body: &Block,
+    ) -> Result<(), EmitError> {
         let label = if loop_body_needs_label(body) {
             Some(self.fresh_temp("__loop"))
         } else {
@@ -4303,7 +4319,30 @@ impl<'a> Emitter<'a> {
         }
         self.out.push_str(header);
         self.loop_labels.push(label);
-        let r = self.emit_block(body);
+        let r = match binding {
+            None => self.emit_block(body),
+            Some((name, counter)) => {
+                self.out.push_str("{\n");
+                self.indent += 1;
+                self.line(&format!("const {name} = {counter};"));
+                let shadowed = body
+                    .stmts
+                    .iter()
+                    .any(|s| matches!(s, Stmt::Let(l) if let_binds_name(&l.binding, name)));
+                let r = if shadowed {
+                    self.pad();
+                    let r = self.emit_block(body);
+                    self.out.push('\n');
+                    r
+                } else {
+                    self.emit_void_stmts(&body.stmts)
+                };
+                self.indent -= 1;
+                self.pad();
+                self.out.push('}');
+                r
+            }
+        };
         self.loop_labels.pop();
         r?;
         self.out.push('\n');
@@ -4630,6 +4669,10 @@ impl<'a> Emitter<'a> {
     /// Both bounds are emitted once, into the loop's own initializer, so a call
     /// in either position is evaluated exactly as often as `range` would have
     /// evaluated it. Emitting `i < f()` instead would call `f` every iteration.
+    ///
+    /// A bound is truncated as `range` truncates it, unless it is written so
+    /// that it can only be whole. Its type does not say so: an `int` place
+    /// accepts a `number` (D31).
     fn counting_range(&self, iter: &Expr) -> Result<Option<CountingRange>, EmitError> {
         let Expr::Call { callee, args, .. } = iter else {
             return Ok(None);
@@ -4646,13 +4689,53 @@ impl<'a> Emitter<'a> {
         match (field.as_ref(), args.len()) {
             ("range", 1) => Ok(Some(CountingRange {
                 start: "0".to_string(),
-                end: self.expr(&args[0])?,
+                end: self.range_bound(&args[0])?,
             })),
             ("range_from", 2) => Ok(Some(CountingRange {
-                start: self.expr(&args[0])?,
-                end: self.expr(&args[1])?,
+                start: self.range_bound(&args[0])?,
+                end: self.range_bound(&args[1])?,
             })),
             _ => Ok(None),
+        }
+    }
+
+    /// A bound of a counting loop, truncated unless it is plainly whole. A
+    /// negative count needs no clamp: the loop does not start.
+    fn range_bound(&self, e: &Expr) -> Result<String, EmitError> {
+        let bound = self.expr(e)?;
+        Ok(if self.is_plainly_whole(e) {
+            bound
+        } else {
+            format!("{}.trunc({bound})", self.g("Math"))
+        })
+    }
+
+    /// Whether `e` is a whole number by how it is written: a whole literal, a
+    /// length, or a sum, difference or product of those.
+    fn is_plainly_whole(&self, e: &Expr) -> bool {
+        match e {
+            Expr::Number { raw, .. } => raw.chars().all(|c| c.is_ascii_digit() || c == '_'),
+            Expr::Unary {
+                op: UnaryOp::Neg,
+                operand,
+                ..
+            } => self.is_plainly_whole(operand),
+            Expr::Binary {
+                op: BinOp::Add | BinOp::Sub | BinOp::Mul,
+                left,
+                right,
+                ..
+            } => self.is_plainly_whole(left) && self.is_plainly_whole(right),
+            Expr::Member { object, field, .. } if field.as_ref() == "length" => {
+                let ty = self.types.get(object.span());
+                matches!(ty, Ty::Prim(Primitive::String))
+                    || prelude_app(self.prelude, ty, "Array").is_some()
+            }
+            Expr::Call { callee, .. } => {
+                self.is_std_export_ref(callee, "std/array", "len")
+                    || self.is_std_export_ref(callee, "std/string", "len")
+            }
+            _ => false,
         }
     }
 
@@ -13663,7 +13746,7 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
              }\n",
         );
         assert!(
-            ts.contains("for (let i = 0, ") && ts.contains("; i < ") && ts.contains("i++)"),
+            ts.contains("for (let __i0 = 0, __end1 = array.len(xs); __i0 < __end1; __i0++) {\n    const i = __i0;\n"),
             "a direct `array.range` must count, not walk an array; got:\n{ts}"
         );
         assert!(!ts.contains("of array.range("), "got:\n{ts}");
@@ -13672,6 +13755,32 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
             ts.matches("array.len(xs)").count() == 1,
             "the bound must be hoisted, not re-evaluated each step; got:\n{ts}"
         );
+
+        // The bound of an inner loop reads the outer loop's `i`, so nothing in
+        // the header may declare one, and it is truncated as `range` does. The
+        // loop variable is a `const`, as in a `for...of`; a `let` of its name
+        // in the body still shadows it.
+        let ts = emit(
+            "module m\n\
+             import std/array\n\
+             pub fn f(end0: number) -> number {\n\
+             \x20 let n = 0\n\
+             \x20 for i in array.range(end0 / 2) {\n\
+             \x20   for i in array.range(i + 1) { mut n = n + 1 }\n\
+             \x20 }\n\
+             \x20 for i in array.range(3) {\n\
+             \x20   let i = 7\n\
+             \x20   mut n = n + i\n\
+             \x20 }\n\
+             \x20 return n\n\
+             }\n",
+        );
+        assert!(ts.contains("__end1 = Math.trunc((end0 / 2));"), "got:\n{ts}");
+        assert!(
+            ts.contains("__end3 = Math.trunc((i + 1)); __i2 < __end3; __i2++) {\n      const i = __i2;\n"),
+            "got:\n{ts}"
+        );
+        assert!(ts.contains("    const i = __i4;\n    {\n      let i = 7;\n"), "got:\n{ts}");
     }
 
     #[test]
@@ -13701,8 +13810,10 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
              \x20 for i in array.range_from(2, 7) { io.println(number.to_string(i)) }\n\
              }\n",
         );
-        assert!(ts.contains("for (let i = 2, "), "got:\n{ts}");
-        assert!(ts.contains("; i < ") && ts.contains("i++)"), "got:\n{ts}");
+        assert!(
+            ts.contains("for (let __i0 = 2, __end1 = 7; __i0 < __end1; __i0++) {\n    const i = __i0;\n"),
+            "got:\n{ts}"
+        );
     }
 
     #[test]

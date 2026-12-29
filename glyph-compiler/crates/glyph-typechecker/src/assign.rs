@@ -11913,6 +11913,15 @@ impl Assigner<'_> {
                 if !args.iter().any(|a| markers.iter().any(|m| ty_mentions(a, m))) {
                     return;
                 }
+                // A prelude container's arguments are read covariantly. That
+                // is `tsc`'s measure for `Array`, `Nullable` (`T | null`) and
+                // `Promise`, and the payload position of `Option` and
+                // `Result`, all probed. A `Record`'s key is contravariant to
+                // `tsc`, a mapped type over it, but keys are invariant in
+                // Glyph (G373), so it counts as invariant here and binds
+                // covariantly, as `tsc`'s rule does for an invariant
+                // parameter; binding the narrower key would refuse the map
+                // argument under that same rule.
                 if self.prelude_container(ty).is_some() {
                     for a in args {
                         self.variance_walk(a, positive, markers, out, seen);

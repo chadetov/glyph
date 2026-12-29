@@ -15494,6 +15494,20 @@ and is the owner's to confirm.
   and `number` are two key domains, so `c/u` is E0204 at the `let` and
   prints `Record<int, int>`.
 
+  A decided consequence, recorded at 0.1.291: in inference, a key parameter
+  bound from a map argument binds to that map's whole key set, because keys
+  are invariant. `tsc` reads the key contravariantly and may bind a narrower
+  key, so a use of the result that needs the narrower key is refused by
+  Glyph alone. With `type AB = "a" | "b"`, `m: Record<AB, number>` and `k:
+  "a"`, `g(m, k)` with `fn g<K: string>(m: Record<K, number>, k: K) -> K`
+  binds `AB` where `tsc` binds `"a"`; so do `g2(k, m)` with the parameters
+  the other way round, and `h(bx, k)` with `type Box<K: string> = { m:
+  Record<K, number> }` and `bx: Box<AB>`. `let x: "a" = g(m, k)` is
+  therefore E0204 under Glyph and accepted by `tsc`. Binding `"a"` instead
+  would refuse the map argument itself under the invariant key rule, which
+  `tsc` accepts as well, so the whole key set is the binding. Published
+  0.1.290 binds the same way.
+
 - **G374. A generic record whose `Record` field is keyed by a type parameter
   cannot be checked.** With `type Idx<K: string> = { m: Record<K, int>, }`,
   0.1.147 returned `Ok` for `json.parse<Idx<Tier>>` on `{"m":{"zzz":1}}`;

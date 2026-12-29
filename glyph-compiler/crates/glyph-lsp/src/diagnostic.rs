@@ -1120,6 +1120,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NonExhaustiveArrayMatch { .. }
         | T::MemberOnUnion { .. }
         | T::StringKeyIndex { .. }
+        | T::SpreadOfNonRecord { .. }
         | T::MapFieldAccess { .. }
         | T::ArgumentTypeMismatch { .. }
         | T::JsxSpreadCarriesKey { .. }

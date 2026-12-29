@@ -1080,6 +1080,17 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G783: a spread in an object literal of a value that is not a record:
+    /// a tagged union (the prelude `Option` and `Result` among them), an
+    /// `Array` or a primitive. None has fields to copy under Glyph's types.
+    /// Underlined at the spread's value.
+    #[error("{}", spread_of_non_record_message(.type_name, *.kind))]
+    SpreadOfNonRecord {
+        type_name: String,
+        kind: NotSpreadable,
+        span: Span,
+    },
+
     /// `r.name` where `r` is a `Record<K, V>` map.
     ///
     /// A map's keys are arbitrary, so the compiler cannot know the key is
@@ -2360,6 +2371,27 @@ pub enum MemberlessParam {
     ParamBound,
 }
 
+/// The kind of value a spread is refused for (G783, `SpreadOfNonRecord`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NotSpreadable {
+    /// A tagged union, the prelude `Option` and `Result` among them.
+    TaggedUnion,
+    /// An `Array`.
+    Array,
+    /// A primitive or a string-literal union.
+    Primitive,
+}
+
+/// E0210's message for a spread of a value that is not a record (G783).
+fn spread_of_non_record_message(type_name: &str, kind: NotSpreadable) -> String {
+    let why = match kind {
+        NotSpreadable::TaggedUnion => "a tagged union has no fields to spread; `match` it first",
+        NotSpreadable::Array => "an array is not a record, so it has no fields to spread",
+        NotSpreadable::Primitive => "a primitive is not a record, so it has no fields to spread",
+    };
+    format!("`{type_name}` cannot be spread into an object literal: {why}")
+}
+
 /// The receiver a `string` key is refused on (G899, `StringKeyIndex`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StringKeyReceiver {
@@ -2927,6 +2959,7 @@ impl TypeError {
             TypeError::UnknownField { span, .. } => *span,
             TypeError::MemberOnUnion { span, .. } => *span,
             TypeError::StringKeyIndex { span, .. } => *span,
+            TypeError::SpreadOfNonRecord { span, .. } => *span,
             TypeError::MapFieldAccess { span, .. } => *span,
             TypeError::UnknownTopUse { span, .. } => *span,
             TypeError::PatternOnMemberlessParam { span, .. } => *span,
@@ -3011,6 +3044,7 @@ impl TypeError {
             TypeError::UnknownField { .. } => "E0210",
             TypeError::MemberOnUnion { .. } => "E0210",
             TypeError::StringKeyIndex { .. } => "E0210",
+            TypeError::SpreadOfNonRecord { .. } => "E0210",
             TypeError::MapFieldAccess { .. } => "E0224",
             TypeError::UnknownTopUse { .. } => "E0265",
             TypeError::PatternOnMemberlessParam { .. } => "E0210",
@@ -3471,6 +3505,15 @@ impl TypeError {
             TypeError::StringKeyIndex { receiver: StringKeyReceiver::Union, .. } => {
                 "Open the value with a `match` and read the payload in the arm that holds it."
             }
+            TypeError::SpreadOfNonRecord { kind: NotSpreadable::TaggedUnion, .. } => {
+                "Open the value with a `match` and spread the record payload in the arm that holds it."
+            }
+            TypeError::SpreadOfNonRecord { kind: NotSpreadable::Array, .. } => {
+                "Write the fields the object needs by name, or build it from the elements with `array` functions."
+            }
+            TypeError::SpreadOfNonRecord { kind: NotSpreadable::Primitive, .. } => {
+                "Write the value as a field (`{ value: v, }`) instead of spreading it."
+            }
             TypeError::PatternOnMemberlessParam { .. } => unreachable!("PatternOnMemberlessParam's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
@@ -3791,6 +3834,9 @@ impl TypeError {
             ),
             TypeError::UnknownLiteralPattern { .. } => Some(
                 "A string-literal union is a closed set of values (D30), so a value outside it never reaches the match and the arm is dead code.",
+            ),
+            TypeError::SpreadOfNonRecord { .. } => Some(
+                "A spread copies a record's fields into the literal. A tagged union has no members (D49), and an array or a primitive is not a record, so nothing typed can be copied from it.",
             ),
             TypeError::StringKeyIndex { .. } => Some(
                 "An index with a key the checker cannot name reads a member the type may not have. A record's members are its declared fields, a string is indexed by a position, and a tagged union has no members (D49).",

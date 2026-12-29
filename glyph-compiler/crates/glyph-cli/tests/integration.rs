@@ -6285,6 +6285,12 @@ fn task_pool_settled_keeps_going_past_a_failure() {
     // queue regardless; JS cannot cancel them). `pool_settled` bounds concurrency
     // the same way but reports one outcome per task, so the failure costs exactly
     // one result. Task 1 of 4 throws here and the other three still produce values.
+    //
+    // `all_settled` and the fail-fast joins make the same promises when a plain
+    // `fn` is what throws. It throws while the tasks are being started, so the
+    // join has to turn that into the task's outcome itself: the tasks after it
+    // still start, and the ones before it are still joined, so a sibling that
+    // fails later is not an unhandled rejection that ends the process.
     if !js_toolchain_available() {
         eprintln!("skipping task.pool_settled run: node/tsx not available");
         return;
@@ -6297,6 +6303,7 @@ fn task_pool_settled_keeps_going_past_a_failure() {
 
 import std/task
 import std/array
+import std/string
 import std/time
 
 async fn boom() -> number {
@@ -6312,6 +6319,77 @@ async fn work(i: number) -> number {
   }
 }
 
+fn plain_boom() -> number {
+  let _ = extern_ts("(() => { throw new Error('plain boom') })()")
+  return 0
+}
+
+fn plain() -> number {
+  return 7
+}
+
+async fn quick() -> number {
+  return 1
+}
+
+async fn late_boom() -> number {
+  let _ = await time.sleep(time.Duration.ms(5))
+  return await boom()
+}
+
+async fn settles_all() -> bool {
+  let results = await task.all_settled([late_boom, plain_boom, plain])
+  return match results {
+    [a, b, c] => !a.ok && !b.ok && c.ok && c.value == 7,
+    else => false,
+  }
+}
+
+// The message `join` rejects with, or "" when it does not reject. The sleep
+// leaves the abandoned siblings time to fail before the program ends.
+async fn failure(join: async fn() -> number) -> string {
+  let results = await task.all_settled([join])
+  await time.sleep(time.Duration.ms(20))
+  return match results {
+    [a] => match a.ok {
+      true => "",
+      false => string.from(a.error),
+    },
+    else => "",
+  }
+}
+
+async fn joined() -> number {
+  return array.len(await task.all([late_boom, plain_boom, late_boom]))
+}
+
+async fn raced() -> number {
+  return await task.race([late_boom, plain_boom, late_boom])
+}
+
+async fn pooled() -> number {
+  return array.len(await task.pool(3, [late_boom, plain_boom, late_boom]))
+}
+
+async fn joins_a_plain_throw() -> number {
+  let settled = await settles_all()
+  let all_error = await failure(joined)
+  let race_error = await failure(raced)
+  let pool_error = await failure(pooled)
+  let first = await task.race([quick, plain, plain_boom])
+  let want = "Error: plain boom"
+  return match settled {
+    false => 5,
+    true => match all_error == want && race_error == want && pool_error == want {
+      false => 6,
+      true => match first == 1 {
+        false => 7,
+        true => 0,
+      },
+    },
+  }
+}
+
 async fn main(argv: Array<string>) -> number {
   let thunks = array.map([0, 1, 2, 3], fn(i: number) {
     async fn() -> number { await work(i) }
@@ -6323,7 +6401,7 @@ async fn main(argv: Array<string>) -> number {
       true => match b.ok {
         true => 2,
         false => match a.value == 0 && c.value == 20 && d.value == 30 {
-          true => 0,
+          true => await joins_a_plain_throw(),
           false => 3,
         },
       },
@@ -6339,7 +6417,7 @@ async fn main(argv: Array<string>) -> number {
         .outcome
     {
         glyph_cli::run::RunOutcome::Ran(code) => {
-            assert_eq!(code, 0, "1 = a sibling of the failing task was abandoned, 2 = the failure was reported as ok, 3 = the surviving values are wrong");
+            assert_eq!(code, 0, "1 = a sibling of the failing task was abandoned, 2 = the failure was reported as ok, 3 = the surviving values are wrong, 5 = all_settled lost an outcome to a plain fn that throws, 6 = a fail-fast join did not reject with that error, 7 = race let a later task beat one that had already settled");
         }
         glyph_cli::run::RunOutcome::TsxNotFound => {
             tool_missing("tsx");

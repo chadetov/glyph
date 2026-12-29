@@ -11783,20 +11783,23 @@ fn destructure_target(p: &Pattern) -> String {
 ///
 /// Three sources of binders are walked: the arm patterns, a top-level `let` in a
 /// block arm body (the same collision through a different door), and a nested
-/// `match` that *is* the arm body, since that one lowers into the same case block
-/// rather than a nested scope. A `for` binder is not a source: it lowers to
-/// `for (const i of ...)`, whose binding is scoped to the loop head and cannot
-/// reach the case block the assignment sits in.
+/// `match` that *is* the arm body or a block arm's last statement, since that one
+/// assigns the same target from inside its own arms. A `for` binder is not a
+/// source: it lowers to `for (const i of ...)`, whose binding is scoped to the
+/// loop head and cannot reach the case block the assignment sits in.
 fn match_binds_name(arms: &[MatchArm], name: &str) -> bool {
     arms.iter().any(|a| {
         pattern_binds_name(&a.pattern, name)
             || match &a.body {
                 MatchArmBody::Expr(Expr::Match { arms, .. }) => match_binds_name(arms, name),
                 MatchArmBody::Expr(_) => false,
-                MatchArmBody::Block(b) => b
-                    .stmts
-                    .iter()
-                    .any(|s| matches!(s, Stmt::Let(l) if let_binds_name(&l.binding, name))),
+                MatchArmBody::Block(b) => {
+                    b.stmts
+                        .iter()
+                        .any(|s| matches!(s, Stmt::Let(l) if let_binds_name(&l.binding, name)))
+                        || matches!(b.stmts.last(), Some(Stmt::Expr(Expr::Match { arms, .. }))
+                            if match_binds_name(arms, name))
+                }
             }
     })
 }
@@ -15423,6 +15426,30 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
         assert!(!ts.contains("text = text;"), "{ts}");
         assert!(ts.contains("let __a0;"), "{ts}");
         assert!(ts.contains("let text = __a0;"), "{ts}");
+
+        // A `match` ending a block arm assigns the same target, so a `let` or a
+        // pattern in one of its arms collides from two levels down, for a `let`
+        // and for a `mut`.
+        for inner in [
+            "Some(r) => {\n          let text = r\n          text\n        }",
+            "Some(text) => text",
+            "Some(r) => match r == word {\n          true => {\n            let text = r\n            text\n          },\n          false => r,\n        }",
+        ] {
+            let tail = format!(
+                "match t {{\n    TPunct({{ text: p }}) => p,\n    TWord({{ word }}) => {{\n      match o {{\n        {inner},\n        None => word,\n      }}\n    }},\n  }}\n"
+            );
+            for (head, copied) in [
+                ("let text = ", "let text = __a0;"),
+                ("let text = \"\"\n  mut text = ", "\n  text = __a0;"),
+            ] {
+                let ts = emit(&format!(
+                    "{TOK_UNION}pub fn f(t: Tok, o: Option<string>) -> string {{\n  {head}{tail}  return text\n}}\n"
+                ));
+                assert!(!ts.contains("text = text;"), "{ts}");
+                assert!(ts.contains("__a0 = text;"), "{ts}");
+                assert!(ts.contains(copied), "{ts}");
+            }
+        }
     }
 
     #[test]

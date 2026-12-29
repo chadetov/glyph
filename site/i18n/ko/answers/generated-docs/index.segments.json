@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ko",
-  "source_hash": "6e1dd38d324d2b31",
+  "source_hash": "b2063209d63d51dd",
   "segments": [
     {
       "id": "title",
@@ -203,10 +203,10 @@
       "tr": "prelude, stdlib, 그리고 결정들"
     },
     {
-      "id": "h-c722e947",
+      "id": "h-ede51ff5",
       "kind": "html",
-      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 371 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "prelude는 resolver가 해석에 쓰는 이름 25개와 각각이 무엇인지입니다. stdlib는 모듈 42개와 export 371개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다."
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 42 modules and 372 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "prelude는 resolver가 해석에 쓰는 이름 25개와 각각이 무엇인지입니다. stdlib는 모듈 42개와 export 372개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "자세히 <span class=\"hint\">export가 나뉘는 방식</span>"
     },
     {
-      "id": "h-8738a359",
+      "id": "h-5915dbf6",
       "kind": "html",
-      "en": "The exports split three ways: 306 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "export는 세 가지로 나뉩니다. 306개는 모든 위치가 모델링된 시그니처입니다. 12개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 53개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다."
+      "en": "The exports split three ways: 307 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "export는 세 가지로 나뉩니다. 307개는 모든 위치가 모델링된 시그니처입니다. 12개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 53개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다."
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "자세히"
     },
     {
-      "id": "h-ac189b03",
+      "id": "h-91187df2",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 371 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 107개(그중 62개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 25개, export 371개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 85개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열여덟 개입니다."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 42 stdlib modules with 372 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 107개(그중 62개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 25개, export 372개를 가진 stdlib 모듈 42개, 명세에서 파싱한 언어 결정 85개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열여덟 개입니다."
     },
     {
       "id": "h-4b53aa9d",
@@ -467,22 +467,22 @@
       "tr": "0.1.229에서 코드 32개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 그 코드들을 짚어 줍니다."
     },
     {
-      "id": "h-7f458914",
+      "id": "h-6d5bfd28",
       "kind": "html",
-      "en": "53 of the 371 stdlib exports come back with no signature",
-      "tr": "stdlib export 371개 중 53개는 시그니처 없이 돌아옵니다"
+      "en": "53 of the 372 stdlib exports come back with no signature",
+      "tr": "stdlib export 372개 중 53개는 시그니처 없이 돌아옵니다"
     },
     {
-      "id": "h-a54cbb73",
+      "id": "h-b0ae3e46",
       "kind": "html",
-      "en": "53 of the 371 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
-      "tr": "371개의 stdlib export 중 53개는 시그니처 없이 돌아옵니다. 대부분은 <code>std/schema::MAX_DEPTH</code> 같은 타입과 상수이고, 그중 하나에 대한 <code>glyph_symbol</code>는 그 이유와 함께 <code>kind: null</code>를 보고합니다. <code>std/schema::schema</code>도 그중 하나입니다. 체커는 모든 호출을 거부하고, <code>glyph_symbol</code>는 그 이유를 말하며 <code>T.schema</code>를 가리킵니다."
+      "en": "53 of the 372 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "372개의 stdlib export 중 53개는 시그니처 없이 돌아옵니다. 대부분은 <code>std/schema::MAX_DEPTH</code> 같은 타입과 상수이고, 그중 하나에 대한 <code>glyph_symbol</code>는 그 이유와 함께 <code>kind: null</code>를 보고합니다. <code>std/schema::schema</code>도 그중 하나입니다. 체커는 모든 호출을 거부하고, <code>glyph_symbol</code>는 그 이유를 말하며 <code>T.schema</code>를 가리킵니다."
     },
     {
-      "id": "h-cfa448e3",
+      "id": "h-69012d9c",
       "kind": "html",
-      "en": "Of the 318 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "시그니처가 있는 318개 중 12개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다."
+      "en": "Of the 319 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "시그니처가 있는 319개 중 12개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다."
     },
     {
       "id": "h-8ba5c2ac",

@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","item":"https://glyphlang.io/tr/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/generated-docs/#article","headline":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","description":"glyph llms --json, diagnostic'leri, prelude'u, stdlib imzalarını ve dil kararlarını derleyicinin kendi tablolarından üretir; bu yüzden gerçeklikten sapamazlar.","url":"https://glyphlang.io/tr/answers/generated-docs/","inLanguage":"tr","dateModified":"2026-12-28","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","item":"https://glyphlang.io/tr/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/generated-docs/#article","headline":"Ajanımın okuduğu dokümantasyon üretiliyor mu?","description":"glyph llms --json, diagnostic'leri, prelude'u, stdlib imzalarını ve dil kararlarını derleyicinin kendi tablolarından üretir; bu yüzden gerçeklikten sapamazlar.","url":"https://glyphlang.io/tr/answers/generated-docs/","inLanguage":"tr","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -558,7 +558,7 @@
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">Prelude, stdlib ve kararlar<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Prelude, resolver'ın çözümleme yaptığı 25 isimden ve her birinin ne olduğundan oluşur. Stdlib 42 modül ve 371 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir.
+        Prelude, resolver'ın çözümleme yaptığı 25 isimden ve her birinin ne olduğundan oluşur. Stdlib 42 modül ve 372 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir.
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -574,7 +574,7 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">306</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"modeled"</span>: <span class="n">307</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
 <span class="pk">"unmodeled"</span>: <span class="n">53</span></pre>
         </div>
         <div class="code">
@@ -596,7 +596,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">export'ların nasıl ayrıldığı</span></summary><div class="body">
         <p>
-          Export'lar üçe ayrılır: 306 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 53'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
+          Export'lar üçe ayrılır: 307 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 53'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint"><code>duplicate_numbers</code> neden var</span></summary><div class="body">
@@ -680,7 +680,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 62'ı derlenmiş bir karşı örnekle gelen 107 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 371 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç.</p>
+                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 62'ı derlenmiş bir karşı örnekle gelen 107 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 372 export'lu 42 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> ve başlangıç dokümanının diagnostic tablosu derleyicinin kendi kod tablosundan yazılır</span></span>
@@ -707,17 +707,17 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt onları adıyla söyler.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">371 stdlib export'unun 53'i imzasız gelir</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">372 stdlib export'unun 53'i imzasız gelir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>371 stdlib export'unun 53'ü imzasız döner. Çoğu <code>std/schema::MAX_DEPTH</code> gibi tipler ve sabitlerdir, ve bunlardan biri üzerinde <code>glyph_symbol</code> bu gerekçeyle <code>kind: null</code> bildirir. <code>std/schema::schema</code> de bunlardan biri: checker ona yapılan her çağrıyı reddeder, <code>glyph_symbol</code> de nedenini söyler ve <code>T.schema</code> adresini gösterir.</p>
+                <p>372 stdlib export'unun 53'ü imzasız döner. Çoğu <code>std/schema::MAX_DEPTH</code> gibi tipler ve sabitlerdir, ve bunlardan biri üzerinde <code>glyph_symbol</code> bu gerekçeyle <code>kind: null</code> bildirir. <code>std/schema::schema</code> de bunlardan biri: checker ona yapılan her çağrıyı reddeder, <code>glyph_symbol</code> de nedenini söyler ve <code>T.schema</code> adresini gösterir.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İmzası olan 318 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İmzası olan 319 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Doküman, indirdiğiniz bir anlık görüntüdür. Üzerinde bir retrieval katmanı, embedding'ler ya da bir sohbet arayüzü yoktur.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.292 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-28">28 Ara 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.292 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-29">29 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/repair-protocol/">
           <span class="dir">&larr; Önceki</span>

@@ -1,7 +1,7 @@
 ---
 title: A documentação que meu agente lê é gerada? · Glyph
 description: O glyph llms --json emite os diagnósticos, o prelude, as assinaturas da stdlib e as decisões da linguagem a partir das tabelas do próprio compilador, então não podem ficar defasados.
-source_hash: 6e1dd38d324d2b31
+source_hash: b2063209d63d51dd
 prev: /answers/repair-protocol/ | &larr; Anterior | Quando o build falha, o compilador diz ao meu agente como consertar?
 next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente importe a biblioteca crua quando temos um wrapper para ela?
 ---
@@ -79,7 +79,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">O prelude, a stdlib e as decisões<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Link para esta seção"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        O prelude são os 25 nomes contra os quais o resolver resolve, com o que cada um é. A stdlib tem 42 módulos e 371 exports, e cada assinatura é lida das tabelas do próprio verificador e impressa pelo mesmo printer de tipos que um diagnóstico usa, então a assinatura no documento é a assinatura que o verificador vai cobrar de você.
+        O prelude são os 25 nomes contra os quais o resolver resolve, com o que cada um é. A stdlib tem 42 módulos e 372 exports, e cada assinatura é lida das tabelas do próprio verificador e impressa pelo mesmo printer de tipos que um diagnóstico usa, então a assinatura no documento é a assinatura que o verificador vai cobrar de você.
       </p>
       <div class="two-up">
         <div class="code">
@@ -95,7 +95,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 306, "partially_modeled": 12,
+"modeled": 307, "partially_modeled": 12,
 "unmodeled": 53</pre>
         </div>
         <div class="code">
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes <span class="hint">como os exports se dividem</span></summary><div class="body">
         <p>
-          Os exports se dividem em três grupos: 306 assinaturas são modeladas em todas as posições, 12 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 53 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa.
+          Os exports se dividem em três grupos: 307 assinaturas são modeladas em todas as posições, 12 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 53 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Histórico <span class="hint">por que <code>duplicate_numbers</code> existe</span></summary><div class="body">
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>glyph llms --json</code> emite sete seções a partir do compilador</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 107 códigos de diagnóstico, 62 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 42 módulos da stdlib com 371 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
+                <p>O <code>glyph llms --json</code> emite sete seções a partir do compilador: 107 códigos de diagnóstico, 62 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 42 módulos da stdlib com 372 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">O <code>docs/error-codes.md</code> e a tabela de diagnósticos do bootstrap são escritos a partir da tabela de códigos do próprio compilador</span></span>
@@ -228,12 +228,12 @@ next: /answers/banned-imports/ | Próxima &rarr; | Posso impedir que um agente i
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Na 0.1.229, 32 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 dos 371 exports da stdlib voltam sem assinatura</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 dos 372 exports da stdlib voltam sem assinatura</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalhes</summary><div class="body">
-                <p>53 dos 371 exports da stdlib voltam sem assinatura. A maioria são tipos e constantes, como <code>std/schema::MAX_DEPTH</code>, e <code>glyph_symbol</code> sobre um deles informa <code>kind: null</code> com esse motivo. <code>std/schema::schema</code> também é um: o checker recusa toda chamada a ele, e <code>glyph_symbol</code> diz por quê e aponta para <code>T.schema</code>.</p>
+                <p>53 dos 372 exports da stdlib voltam sem assinatura. A maioria são tipos e constantes, como <code>std/schema::MAX_DEPTH</code>, e <code>glyph_symbol</code> sobre um deles informa <code>kind: null</code> com esse motivo. <code>std/schema::schema</code> também é um: o checker recusa toda chamada a ele, e <code>glyph_symbol</code> diz por quê e aponta para <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dos 318 que têm assinatura, 12 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Dos 319 que têm assinatura, 12 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">O documento é um snapshot que você baixa. Não há camada de busca, embeddings nem interface de chat sobre ele.</span></span></li>
           </ul>
         </section>

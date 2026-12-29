@@ -39054,6 +39054,11 @@ pub fn f() -> number {
              fn litbad() -> string {{\n  return label({{ title: \"x\", }})\n}}\n"
         );
         let diags = bound_diags(&src);
+        // Two mistakes in two calls, one diagnostic each (record 148). Line 15
+        // is `label(o)`: `Other` lacks the required `name`, which the E0211's
+        // note names. Line 21 is `label({ title: "x", })`: `title` is a key
+        // `HasName` does not declare, one E0210, with no E0211 for the
+        // literal as a whole.
         assert_eq!(
             diags.iter().map(|(l, c, _)| (*l, *c)).collect::<Vec<_>>(),
             vec![(15, "E0211"), (21, "E0210")],

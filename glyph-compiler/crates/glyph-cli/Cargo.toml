@@ -35,3 +35,8 @@ thiserror.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 serde_yaml = "0.9"
+
+# `glyph run` on Unix: safe calls for what the standard library leaves out,
+# signals to the program and the user it runs as.
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true

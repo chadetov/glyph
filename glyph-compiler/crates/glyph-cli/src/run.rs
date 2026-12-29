@@ -491,20 +491,103 @@ pub fn run_file(
     // entrypoint shim and the runtime have no `.glyph` behind them and print
     // as they are; nothing here edits stack text.
     let tsconfig = out.join("tsconfig.json");
-    match Command::new("tsx")
+    let mut command = Command::new("tsx");
+    command
         .arg("--enable-source-maps")
         .arg("--tsconfig")
         .arg(&tsconfig)
         .arg(&entry)
-        .args(args)
-        .status()
-    {
+        .args(args);
+    match status_passing_signals(command) {
         Ok(status) => Ok(diags.into_result(RunOutcome::Ran(status.code().unwrap_or(1)))),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             Ok(diags.into_result(RunOutcome::TsxNotFound))
         }
         Err(e) => Err(RunError::Io(e)),
     }
+}
+
+/// Run `command` to its end, passing on a signal that asks this process to
+/// stop.
+///
+/// A supervisor stops the process it started, which is `glyph`. Dying of the
+/// signal left the program running and holding its port, with nobody waiting
+/// for it. Passed on, the signal stops the program, and the run then ends as
+/// any other does: with the program's exit code and the diagnostics after it.
+///
+/// Ctrl-C needs no passing on. The terminal sends it to the whole foreground
+/// group, so the program has its own already, and a second one makes many
+/// programs drop what they were finishing.
+///
+/// `tsx` passes SIGTERM and SIGINT on to the program but dies of SIGHUP by
+/// itself, so a hangup is passed on as SIGTERM.
+#[cfg(unix)]
+fn status_passing_signals(command: Command) -> std::io::Result<std::process::ExitStatus> {
+    use rustix::process::{kill_process, Pid, Signal};
+    use tokio::signal::unix::{signal, SignalKind};
+
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    runtime.block_on(async {
+        // Listened for before the program starts, so none is missed.
+        let mut terminate = signal(SignalKind::terminate())?;
+        let mut interrupt = signal(SignalKind::interrupt())?;
+        let mut hangup = if hangup_would_stop_us() {
+            Some(signal(SignalKind::hangup())?)
+        } else {
+            None
+        };
+        let mut child = tokio::process::Command::from(command).spawn()?;
+        loop {
+            let passed_on = tokio::select! {
+                status = child.wait() => return status,
+                _ = terminate.recv() => Some(Signal::TERM),
+                _ = interrupt.recv() => (!in_terminal_foreground()).then_some(Signal::INT),
+                _ = async {
+                    match &mut hangup {
+                        Some(hangup) => hangup.recv().await,
+                        None => std::future::pending().await,
+                    }
+                } => Some(Signal::TERM),
+            };
+            let pid = child.id().and_then(|id| Pid::from_raw(id as i32));
+            if let (Some(signal), Some(pid)) = (passed_on, pid) {
+                // It can only fail when the program has just ended, and then
+                // the next turn of the loop sees that.
+                let _ = kill_process(pid, signal);
+            }
+        }
+    })
+}
+
+#[cfg(not(unix))]
+fn status_passing_signals(mut command: Command) -> std::io::Result<std::process::ExitStatus> {
+    command.status()
+}
+
+/// Whether this process is in the group a terminal sends Ctrl-C to.
+#[cfg(unix)]
+fn in_terminal_foreground() -> bool {
+    std::fs::File::open("/dev/tty")
+        .ok()
+        .and_then(|tty| rustix::termios::tcgetpgrp(tty).ok())
+        == Some(rustix::process::getpgrp())
+}
+
+/// Whether a hangup ends this process. Under `nohup` it is ignored, and
+/// listening for it would undo that. Only Linux can be asked; elsewhere the
+/// answer is no, and a hangup does what it always did.
+#[cfg(unix)]
+fn hangup_would_stop_us() -> bool {
+    const SIGHUP_BIT: u64 = 1;
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| {
+            let ignored = status.lines().find_map(|l| l.strip_prefix("SigIgn:"))?;
+            u64::from_str_radix(ignored.trim(), 16).ok()
+        })
+        .is_some_and(|ignored| ignored & SIGHUP_BIT == 0)
 }
 
 /// The entry file for one target: `__glyph_run.{key}.ts`, where `key` is a

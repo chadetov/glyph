@@ -121,6 +121,102 @@ fn is_narrowing_note(code: &str, glyph_source: &str, span: Span) -> Option<&'sta
     )
 }
 
+/// The stable name `tsc` output uses for the runtime a build stages into its
+/// output, in place of the directory it was staged in (G914).
+pub const RUNTIME_NAME: &str = "<glyph-runtime>";
+
+/// Rewrite every path under the throwaway build directory `out` in `tsc`'s
+/// output so no output depends on where that directory was (G914).
+///
+/// `glyph check` builds into a temp directory named by its process id, and
+/// `tsc` names files there in two spellings: relative to the working
+/// directory (`../../var/folders/../glyph-check-scratch-86340-0/x.ts`) and
+/// absolute, inside a message (`Module '"/var/../glyph-check-scratch-86433-0/ui"'`).
+/// Either way a run of the same program printed different bytes, in the JSON
+/// `file` field, the message and the text output. A path into the staged
+/// runtime is written under [`RUNTIME_NAME`] (`<glyph-runtime>/internal/react.ts`),
+/// and any other path under `out` is written relative to it, which is where
+/// the emitted module sits relative to the project (`generic_component.ts`,
+/// `ui`). The temp directory may be spelled through a symlink (`/var` and
+/// `/private/var` on macOS), so both spellings are rewritten. A path outside
+/// `out` is left as `tsc` printed it.
+pub fn relativize_build_paths(raw: &str, out: &std::path::Path) -> String {
+    let mut needles: Vec<String> = Vec::new();
+    let mut push = |p: &std::path::Path| {
+        let text = p.to_string_lossy().replace('\\', "/");
+        let text = text.trim_end_matches('/').trim_start_matches('/').to_string();
+        if !text.is_empty() && !needles.contains(&text) {
+            needles.push(text);
+        }
+    };
+    if let Ok(canon) = out.canonicalize() {
+        push(&canon);
+    }
+    push(out);
+    // The longer spelling first: `/private/var/x` holds `var/x` inside it.
+    needles.sort_by_key(|n| std::cmp::Reverse(n.len()));
+    let mut text = raw.to_string();
+    for needle in &needles {
+        text = replace_build_prefix(&text, needle);
+    }
+    text
+}
+
+/// [`relativize_build_paths`] over the text a structured `tsc` diagnostic
+/// carries: its file, message, help and note.
+pub fn relativize_diagnostic(mut d: Diagnostic, out: &std::path::Path) -> Diagnostic {
+    d.file = relativize_build_paths(&d.file, out);
+    d.message = relativize_build_paths(&d.message, out);
+    d.help = d.help.map(|h| relativize_build_paths(&h, out));
+    d.note = d.note.map(|n| relativize_build_paths(&n, out));
+    d
+}
+
+/// One pass of [`relativize_build_paths`] for one spelling of the directory,
+/// written without its leading `/`.
+fn replace_build_prefix(text: &str, needle: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(needle) {
+        let end = at + needle.len();
+        let after = &rest[end..];
+        // The directory itself, not a longer name that begins with it.
+        let bounded = after
+            .chars()
+            .next()
+            .is_none_or(|c| !(c.is_alphanumeric() || c == '-' || c == '_' || c == '.'));
+        if !bounded {
+            out.push_str(&rest[..end]);
+            rest = after;
+            continue;
+        }
+        // What leads up to it: a chain of `../` for a path relative to the
+        // working directory, or one `/` for an absolute path.
+        let mut start = at;
+        while rest[..start].ends_with("../") {
+            start -= 3;
+        }
+        if start == at && rest[..start].ends_with('/') {
+            start -= 1;
+        }
+        out.push_str(&rest[..start]);
+        let runtime = "/.glyph-runtime/";
+        let consumed = if after.starts_with(runtime) {
+            out.push_str(RUNTIME_NAME);
+            out.push('/');
+            runtime.len()
+        } else if after.starts_with('/') {
+            1
+        } else {
+            out.push('.');
+            0
+        };
+        rest = &after[consumed..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// Rewrite `tsc`'s output, mapping each error whose file is one of our generated
 /// modules back onto its Glyph source. Lines that don't parse as a located error
 /// or don't belong to a known module are kept as-is.
@@ -472,6 +568,61 @@ mod tests {
             is_narrowing_note("TS2322", no_is, span(0, no_is.len() as u32)).is_none(),
             "no `is` arm, no note"
         );
+    }
+
+    #[test]
+    fn a_scratch_path_is_written_under_the_runtime_name_or_relative_to_the_build() {
+        let out = std::path::Path::new("/var/folders/xy/T/glyph-check-scratch-86340-0");
+        let raw = "../../../../var/folders/xy/T/glyph-check-scratch-86340-0/.glyph-runtime/internal/react.ts(33,26): \
+                   error TS2307: Cannot find module 'react/jsx-runtime'.\n\
+                   ../../var/folders/xy/T/glyph-check-scratch-86340-0/lib/main.ts(9,24): error TS2307: Cannot find module 'react'.\n\
+                   src/main.ts(3,1): error TS1192: Module '\"/var/folders/xy/T/glyph-check-scratch-86340-0/ui\"' has no default export.\n";
+        let got = relativize_build_paths(raw, out);
+        assert_eq!(
+            got,
+            "<glyph-runtime>/internal/react.ts(33,26): error TS2307: Cannot find module 'react/jsx-runtime'.\n\
+             lib/main.ts(9,24): error TS2307: Cannot find module 'react'.\n\
+             src/main.ts(3,1): error TS1192: Module '\"ui\"' has no default export.\n"
+        );
+        assert!(!got.contains("glyph-check-scratch"), "{got}");
+    }
+
+    #[test]
+    fn a_path_outside_the_build_or_a_longer_name_is_left_alone() {
+        let out = std::path::Path::new("/tmp/glyph-check-scratch-7-1");
+        let raw = "/tmp/glyph-check-scratch-7-10/x.ts(1,1): error TS1: a\n\
+                   ../node_modules/react/index.d.ts(1,1): error TS2: b\n\
+                   /tmp/glyph-check-scratch-7-1(1,1): error TS3: c\n";
+        let got = relativize_build_paths(raw, out);
+        assert_eq!(
+            got,
+            "/tmp/glyph-check-scratch-7-10/x.ts(1,1): error TS1: a\n\
+             ../node_modules/react/index.d.ts(1,1): error TS2: b\n\
+             .(1,1): error TS3: c\n"
+        );
+    }
+
+    #[test]
+    fn a_module_path_maps_onto_its_glyph_source_before_it_is_relativized() {
+        let glyph = "module main\nfn bad() -> string { return 2 }\n";
+        let ts = "export function bad(): string {\n  return 2;\n}\n";
+        let ret = ts.find("return 2").unwrap();
+        let start = glyph.find("return 2").unwrap() as u32;
+        let maps = vec![ModuleMap {
+            ts_rel: "glyph-check-scratch-1-0/main.ts".into(),
+            glyph_path: "main".into(),
+            glyph_source: glyph.into(),
+            ts_source: ts.into(),
+            source_map: vec![stmt(ret, ret + 9, span(start, start + 8))],
+        }];
+        let out = std::path::Path::new("/var/folders/xy/T/glyph-check-scratch-1-0");
+        let raw = "../../var/folders/xy/T/glyph-check-scratch-1-0/main.ts(2,3): error TS2322: Type 'number' is not assignable to type 'string'.\n";
+        let diags: Vec<Diagnostic> = remap_tsc_to_diagnostics(raw, &maps)
+            .into_iter()
+            .map(|d| relativize_diagnostic(d, out))
+            .collect();
+        assert_eq!(diags.len(), 1);
+        assert_eq!(diags[0].file, "main.glyph");
     }
 
     #[test]

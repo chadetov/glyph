@@ -408,7 +408,12 @@ pub fn run_file(
                 let _ = std::fs::write(&tsc_marker, b"");
             }
             TscOutcome::Failed(msg) => {
-                let remapped = crate::tscmap::remap_tsc_output(&msg, &module_maps, with_color);
+                // The build sits in a temp directory, under a fingerprint or
+                // the process id, so no path under it reaches the output (G914).
+                let remapped = crate::tscmap::relativize_build_paths(
+                    &crate::tscmap::remap_tsc_output(&msg, &module_maps, with_color),
+                    &out,
+                );
                 return Ok(diags.into_result(RunOutcome::TypeCheckFailed(remapped)));
             }
             TscOutcome::NotFound => {

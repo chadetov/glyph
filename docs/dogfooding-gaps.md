@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-777 entries, 581 are fixed, 22 are partly fixed, 24 are decided, and
-150 are open. G144, the D28 boundary cast that never reached the returns a
+777 entries, 582 are fixed, 22 are partly fixed, 24 are decided, and
+149 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27308,7 +27308,7 @@ and is the owner's to confirm.
   both are this entry's position, found by the agreement check's first run
   on the published 0.1.296.
 
-- **G914. `glyph check` writes its per-process scratch directory into
+- **G914. [FIXED] `glyph check` writes its per-process scratch directory into
   diagnostics.** A `tsc` error that lands in the runtime's internal files
   names the file by the scratch directory full `check` builds in, which
   holds the process id: `glyph check --json generic_component.glyph`, on
@@ -27332,6 +27332,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.296 (the published package): the two programs above
   print `glyph-check-scratch-<pid>-0` paths in the JSON `file` field, the JSON
   message and the text output, with a new pid on each run.*
+
+  Fixed in 0.1.297. `check` writes every path under its scratch directory
+  relative to it once the `tsc` output has been mapped onto Glyph source, and
+  a path into the staged runtime under the stable name `<glyph-runtime>`:
+  the TS2307 above is in `<glyph-runtime>/internal/react.ts`, the module the
+  emitter wrote is `generic_component.ts`, and G267's TS1192 reads `Module
+  '"ui"' has no default export.` The rewrite covers the JSON `file`,
+  message, help and note, and the text output, in both spellings `tsc` uses
+  (relative to the working directory, and absolute through the `/var` or
+  `/private/var` route to the temp directory). `glyph run`, which builds in
+  a temp cache, writes its `tsc` output the same way. A path outside the
+  build is left as `tsc` printed it. G912's determinism test runs full
+  `check`, in text and in JSON, five times on both programs and requires the
+  same bytes with no scratch name in them. The stored probe is deleted.
 
 - **G915. An object pattern under a variant whose payload is a named record
   reads the tag object.** With `type Receipt = { transaction_id: string,

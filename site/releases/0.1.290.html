@@ -1,0 +1,75 @@
+---
+version: 0.1.290
+month: 2026-12
+date: 2026-12-29
+tags: breaking
+headline: A callback outside a generic's bound is accepted, and a record read by key matches the dot read
+title: Index a TypeScript record by key with the dot's rules
+description: Glyph 0.1.290 reads r["name"] exactly as r.name, with number keys, optional fields and null receivers, and accepts a callback outside a bound.
+related: /releases/0.1.288/, /diary/reading-a-record-by-key/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release removes one false refusal in generic calls and finishes the rule that an index on a record means what the dot read means.</p>
+            <p>The false refusal was a callback whose parameter is wider than the type parameter's bound. Glyph bound <code>T</code> to <code>string</code>, found it outside <code>Mode</code>, and refused the call:</p>
+<pre data-check="ok"><code>module main
+
+type Mode = "read" | "write"
+
+fn each&lt;T: Mode&gt;(f: fn(T) -&gt; void) -&gt; void {
+}
+
+pub fn main() -&gt; void {
+  each(fn(x: string) { print(x) })
+  print("done")
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+glyph check: 1 module(s) checked, no diagnostics.</code></pre>
+            <p>0.1.289 gave E0211 "expected `Mode`, found `string`" here. TypeScript accepts it: when the type it infers from a callback breaks the bound, it uses the bound, and a function that takes any <code>string</code> can take a <code>Mode</code>.</p>
+            <p>The index rule gets its last five shapes. A number key on a record is refused, as a <code>string</code> key already was:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+type User = { name: string, age: number }
+
+fn first(u: User) -&gt; string {
+  return u[0]
+}
+
+pub fn main() -&gt; void {
+  let ada: User = { name: "Ada", age: 36, }
+  print(first(ada))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0210] Error: typecheck: type `User` cannot be indexed by a `number`: a record has no number index; read a field, or use a `Record` map
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>An optional field read by key may be absent, as <code>u.nick</code> may:</p>
+<pre data-check="expect-error E0235"><code>module main
+
+type User = { name: string, nick?: string }
+
+fn nick(u: User) -&gt; string {
+  return u["nick"]
+}
+
+pub fn main() -&gt; void {
+  let ada: User = { name: "Ada", }
+  print(nick(ada))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0235] Error: typecheck: `u["nick"]` may be absent (`nick` is declared `nick?: string`), and it is returned where the declared return is `string`. A read that may be absent stands only at the left of `??`, as an operand of `==` or `!=`, as the receiver of `?.`, as the whole call of a `mut` statement, or as the argument of `option.from_optional`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p><code>u["nick"] ?? ""</code> is accepted, and so is <code>option.from_optional(u["nick"])</code>, which 0.1.289 refused with E0267. The other three shapes: an index on a <code>Nullable</code> value is E0235, as a dot read is; a write through a key that can name several fields must fit each of them; and <code>o["map"](f)</code> on a <code>Result</code> has the type <code>o.map(f)</code> has.</p>
+
+<h2 id="why">Why</h2>
+            <p>The false refusal blocked a correct program, and TypeScript accepted it. False refusals go first.</p>
+            <p>Each index shape passed the checker and failed at a full build, with TS7053, TS2322 or TS18047. A reviewer reading the editor, or an agent using the tools, saw nothing until <code>tsc</code> ran. Under <code>glyph run --no-tsc</code> on 0.1.285, <code>u[0]</code> prints <code>undefined</code>, and the optional read above throws a <code>TypeError</code> once it is used. The <a href="/diary/reading-a-record-by-key/">diary post</a> explains the rule and the options we turned down.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G902: a binding the contravariant candidates give that the bound refuses falls back, as <code>tsc</code>'s inference does. It takes the covariant choice when the bound accepts it, and the bound otherwise, with the other bindings put in (D72 amended). Every argument is then compared with its slot. A callback whose parameter takes nothing in the bound, such as <code>fn(x: number)</code> under <code>T: Mode</code>, is still E0211, against <code>fn(Mode) -&gt; void</code>.</p>
+            <p>G899's open half (D77, D79, D102): a key typed <code>number</code> on a record is E0210. A field declared <code>f?:</code> read by key has the field's type and may be absent. A write through a key typed as a union of fields is judged against each field, and the first refusal is E0204. An index on a <code>Nullable</code> is E0235 whatever the key. A <code>Result</code>'s <code>map</code> and <code>map_err</code> called by key are typed as the dot call is (G810), and every other key stays E0210. G899 and G902 are closed.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>A generic call that passes a callback with a wider parameter type now checks. If a new E0210 appears on <code>r[i]</code>, the record has no number index; read the field by name, or keep the values in an <code>Array</code> or a <code>Record&lt;number, V&gt;</code> map. If a new E0235 appears on an index, give the absent case a default with <code>??</code>, or open the <code>Nullable</code> with <code>nullable.to_option</code> and <code>match</code> on it.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.289 and this build on the smallest program for each shape and compared exit codes under <code>--no-tsc</code>. The callback program goes from 1 to 0. The five index shapes go from 0 to 1, and full <code>check</code> already refused each through <code>tsc</code>. Two refusals are Glyph's alone, because they follow the dot read's rules: an optional field read by key in a place <code>tsc</code> accepts, such as <code>let n = u["nick"]</code>, and an index on a <code>Nullable</code> of an <code>extern_ts("any")</code> type.</p>
+            <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, 61 calls Glyph left undecided now get the type TypeScript infers, and no verdict moves.</p>

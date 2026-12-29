@@ -8,6 +8,13 @@
   <updated>2026-12-29T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.290 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.290/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.290</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Glyph 0.1.290 reads r["name"] exactly as r.name, with number keys, optional fields and null receivers, and accepts a callback outside a bound.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.289 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.289/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.289</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.261</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <summary>Glyph 0.1.261 lists every value implementing a record-of-functions or function type, and a call hierarchy, through the language server and MCP.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.260</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.260/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.260</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <summary>Glyph 0.1.260 adds glyph_verify, which checks edited files and every module importing them in about 40 ms, so a broken caller shows up right away.</summary>
   </entry>
 </feed>

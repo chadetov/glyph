@@ -26928,6 +26928,28 @@ and is the owner's to confirm.
   and `app-v1.1` give the same output and exit codes with their examples
   on. Not breaking: it removes a refusal.
 
+  Extended in 0.1.294 to its general form. Any literal G744 widens counts
+  as a widened binding, as `getInferredType` reads it, not only where the
+  bound refused the result context. So `g({ kind: "a", })` with `fn g<T:
+  K>(p0: T) -> T` and `type K = { kind: "a" | "b" }` binds `K` and is
+  accepted, where 0.1.293 gave E0211 and `tsc` accepts it. Where the
+  parameter took its bound this way, an object literal with an E0210 at
+  one of its own keys draws no E0211 at the literal as a whole, so
+  `label({ title: "x", })` under `T: HasName` is one E0210 at `title`, as
+  `tsc` gives one TS2353 (record 148). A mismatch at a field's own value is
+  still E0211. The pinned D72 unit test keeps one diagnostic on that line,
+  now E0210, and is renamed to say so. Measured alone against the published
+  0.1.293: in the binding sweep over seed 236's 5000 programs, 73 programs
+  move from undecided to equal to `tsc`'s type, 3 stay equal with the union
+  printed in another order, and none moves into a differing class. No fuzz
+  verdict moves at seed 236, seed 254 or seed 254's `int` population. Among
+  programs both tools refuse, 91 at seed 236 and 88 at seed 254 change
+  their Glyph diagnostics, and every new diagnostic sits on a line where
+  `tsc` refuses something or pairs with its TS2678. The corpus, the 32 apps
+  and `app-v1.1` give the same output and exit codes with their examples
+  on. Not breaking: every program it changes was already refused by
+  0.1.293's E0211 at the argument, and the `K` program moves from 1 to 0.
+
 - **G905. [FIXED] The covariant preference ignores a dependent bound `U:
   T`.** With
   `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o: Other` and

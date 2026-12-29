@@ -1168,12 +1168,17 @@ keeps the rule above. A binding from the result context that the bound
 refuses gives the bound in its place, as `tsc`'s return mapper falls back to
 the constraint (G904). So `takes(g({ v: "a", }))` with `fn g<T: Mode>(p1:
 Box<T>) -> Array<T>` and `takes(x: Array<string>)` gives the field `Mode`,
-keeps its `"a"` and is accepted, as `tsc` accepts it. A literal that widens
-because the bound refused the context gives a widened binding, so a bound
-that refuses it binds the bound, as the same literal at the top would: `let
-x: Array<"c"> = g("c", { v: "a", })` with `fn g<T: Rec>(p0: T, p1: Box<T>)
--> Array<T>` binds `Array<Rec>` and refuses `"c"` against `Rec`, as `tsc`
-does (TS2345).
+keeps its `"a"` and is accepted, as `tsc` accepts it. Any literal that
+widens there gives a widened binding, so a bound that refuses it binds the
+bound, as the same literal at the top would and as `getInferredType` reads
+it: `let x: Array<"c"> = g("c", { v: "a", })` with `fn g<T: Rec>(p0: T, p1:
+Box<T>) -> Array<T>` binds `Array<Rec>` and refuses `"c"` against `Rec`, as
+`tsc` does (TS2345), and `g({ kind: "a", })` with `fn g<T: K>(p0: T) -> T`
+and `type K = { kind: "a" | "b" }` binds `K` and is accepted. Where the
+literal then has a key the bound does not declare, that key is one E0210,
+as `tsc` gives one TS2353, and the literal draws no E0211 for it:
+`label({ title: "x", })` under `T: HasName`. A mismatch at one of the
+literal's own fields is still E0211.
 
 ```glyph
 module main

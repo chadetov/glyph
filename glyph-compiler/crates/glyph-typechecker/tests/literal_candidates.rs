@@ -241,3 +241,19 @@ fn g<T: Rec>(p0: T, p1: Box<T>) -> Array<T> {\n  return []\n}\n\n\
 pub fn f() -> void {\n  let _a: Array<\"c\"> = g(\"c\", { v: \"a\", })\n}\n";
     assert_eq!(ty_at(src, "g(\"c\", { v: \"a\", })"), "Array<Rec>");
 }
+
+// G904's general form: any literal G744 widens counts as a widened binding,
+// as `tsc`'s `getInferredType` reads it, with or without a result context
+// the bound refuses. `{ name: "x", n: 2, }` gives `T` the widened `{ name:
+// string, n: number }` and `xs` gives `Array<string>`; `Rec` refuses the
+// choice, so `T` binds `Rec`, as `tsc` falls back to the constraint.
+
+#[test]
+fn a_widened_field_literal_binds_the_bound_without_a_refused_context() {
+    let src = "module main\n\n\
+pub type Rec = { name: string, n: number }\n\n\
+fn g<T: Rec>(p0: T, p1: T) -> T {\n  return p0\n}\n\n\
+fn takes(x: Rec) -> void {\n}\n\n\
+pub fn f(xs: Array<string>) -> void {\n  takes(g({ name: \"x\", n: 2, }, xs))\n}\n";
+    assert_eq!(ty_at(src, "g({ name: \"x\", n: 2, }, xs)"), "Rec");
+}

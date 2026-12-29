@@ -1018,11 +1018,13 @@ type Option<T>              // constructors: Some(value), None
 option.from_optional(r.f)   // a read that may be absent, as an Option (D102)
 option.map(o, f)            // Some(f(value)), or None
 option.unwrap_or(o, d)      // the Some value, or d
+option.ok_or(o, err)        // Ok(value), or Err(err): a Result<T, E>
 ```
 
 `Option` has no methods: `o.map(f)` is E0210, and its help names
 `option.map(o, f)`. `option.unwrap_or` takes a default of the option's own
 type, so `option.unwrap_or(o, "x")` on an `Option<int>` is E0211.
+`option.ok_or(o, "missing")?` reads the value or returns the `Err`.
 
 `option.from_optional` takes a field declared `f?:` read with a plain dot, or a
 `?.` chain, and nothing else: `undefined` becomes `None` and any other value

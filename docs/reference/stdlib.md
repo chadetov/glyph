@@ -82,11 +82,14 @@ None                                            // the absent value (a constant)
 option.from_optional(r.f)                       // a read that may be absent, as an Option (D102)
 option.map(o: Option<T>, f: fn(T) -> U) -> Option<U>   // Some(f(value)), or None
 option.unwrap_or(o: Option<T>, d: T) -> T       // the Some value, or d
+option.ok_or(o: Option<T>, err: E) -> Result<T, E>   // Ok(value), or Err(err)
 ```
 
-`Option` has no methods, so these two are module functions: `o.map(f)` is
+`Option` has no methods, so these are module functions: `o.map(f)` is
 E0210. `map`'s callback is synchronous, so an `async fn` there is E0211, and
-`unwrap_or`'s default has the option's own type.
+`unwrap_or`'s default has the option's own type. `ok_or` turns a missing value
+into an error, so `option.ok_or(o, "missing")?` reads the value or returns the
+`Err`.
 
 `option.from_optional` takes a field declared `f?:` read with a plain dot, or a
 `?.` chain, and nothing else. `undefined` becomes `None` and any other value

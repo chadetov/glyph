@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-764 entries, 570 are fixed, 18 are partly fixed, 23 are decided or resolved, and
-153 are open. G144, the D28 boundary cast that never reached the returns a
+764 entries, 570 are fixed, 19 are partly fixed, 23 are decided or resolved, and
+152 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -25347,7 +25347,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.286 (the dev build): the literal above is E0204 "expected `string`, found `Option<string>`" under `check --no-tsc`.*
 
-- **G873. An `Option` has no `ok_or`, and an early return has no statement
+- **G873. [HALF FIXED] An `Option` has no `ok_or`, and an early return has no statement
   form.** Two parts. (a) `option.ok_or(o, "missing")` is E0105 "`ok_or` is
   not exported by `std/option`", so turning an `Option<T>` into a
   `Result<T, E>` takes a `match` or a helper each project writes for
@@ -25367,6 +25367,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.280 (the dev build): `option.ok_or(o, "missing")` is E0105 under `check --no-tsc` (`std/option` exports None, Option, Some, from_optional, map, unwrap_or), and the `match` form above checks clean.*
 
   *Reproduced against 0.1.286 (the dev build): `option.ok_or(o, "missing")` is E0105 under `check --no-tsc` (`std/option` exports None, Option, Some, from_optional, map, unwrap_or).*
+
+  Part (a) fixed in 0.1.292: `option.ok_or(o: Option<T>, err: E) ->
+  Result<T, E>` is in `std/option`, with `T` bound from the option and `E`
+  from the error, so `let v = option.ok_or(o, "missing")?` checks clean and
+  a `Result` of another type is refused at its annotation. Its row in the
+  signature gate matches the runtime both ways. Part (b), a statement form
+  for an early return, is a language change and stays open for phase 4.
 
 - **G874. A string-literal union must fit on one line, and its members
   cannot be listed as a value.** `type Kind =` followed by `| "created"` and

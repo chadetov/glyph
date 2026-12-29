@@ -135,12 +135,13 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         });
     }
 
-    // `std/option`'s two transforms, module functions rather than methods on
+    // `std/option`'s transforms, module functions rather than methods on
     // `Option` (record 281). `map`'s callback is synchronous, as
     // `array.map`'s is (G99), so an `async fn` is refused at the argument.
     // `unwrap_or` binds `T` from the option, so a default of another type is
-    // refused rather than widening the result.
-    if module_key == "std/option" && matches!(field, "map" | "unwrap_or") {
+    // refused rather than widening the result. `ok_or` binds `T` from the
+    // option and `E` from the error it is given (G873).
+    if module_key == "std/option" && matches!(field, "map" | "ok_or" | "unwrap_or") {
         let param = |name: &str| Ty::Param {
             name: Ident::from(name),
             owner: ParamOwner::std_callable(module_key, field),
@@ -157,6 +158,10 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
                     },
                 ],
                 option_ty(prelude, param("U"))?,
+            ),
+            "ok_or" => (
+                vec![option_ty(prelude, param("T"))?, param("E")],
+                result_ty(prelude, param("T"), param("E"))?,
             ),
             _ => (vec![option_ty(prelude, param("T"))?, param("T")], param("T")),
         };

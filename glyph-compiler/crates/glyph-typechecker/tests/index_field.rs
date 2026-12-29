@@ -61,11 +61,13 @@ fn g889_probe() {
 }
 
 /// A key the record declares, optional or not, is accepted, through an
-/// interface and through a type parameter's record bound as well.
+/// interface and through a type parameter's record bound as well. An
+/// optional field read by index is held to D102 as `r.opt` is, so it is
+/// given its default with `??`.
 #[test]
 fn a_declared_key_is_accepted() {
     let src = format!(
-        "{DECLS}pub fn f<T: Rec>(r: Rec, i: Named, x: T) -> void {{\n  let _a = r[\"name\"]\n  let _b = r[\"opt\"]\n  let _c = i[\"name\"]\n  let _d = x[\"n\"]\n}}\n"
+        "{DECLS}pub fn f<T: Rec>(r: Rec, i: Named, x: T) -> void {{\n  let _a = r[\"name\"]\n  let _b = r[\"opt\"] ?? \"\"\n  let _c = i[\"name\"]\n  let _d = x[\"n\"]\n}}\n"
     );
     assert_eq!(diags(&src), vec![]);
 }

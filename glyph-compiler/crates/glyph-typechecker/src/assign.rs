@@ -4179,7 +4179,7 @@ impl Assigner<'_> {
                             let obj_ty = self.read_through_bound(self.tm.get(object.span()));
                             // A key naming no member of a decided receiver
                             // is refused on a write as on a read (G899).
-                            self.judge_index_access(object, index, &obj_ty, true);
+                            self.judge_index_access(object, index, &obj_ty, true, *span);
                             if let Some(hook_pair::PairSlot::PastEnd) = self.hook_pair_slot(&obj_ty, index) {
                                 self.report_hook_index_past_end(object, index, &obj_ty, *span);
                             }
@@ -4215,6 +4215,7 @@ impl Assigner<'_> {
                     // checker does not hold judges nothing.
                     match self.mut_place(target) {
                         Some((place_ty, origin)) => self.judge_mut_value(target, value, &place_ty, origin),
+                        None if self.judge_union_key_write(target, value) => {}
                         None => {
                             // A name whose type is not its own (a loop
                             // binding, an arm's payload) still has a written
@@ -4391,8 +4392,11 @@ impl Assigner<'_> {
                     return Some((ty, MutPlaceOrigin::Element { container, map: false }));
                 }
                 // A record's field named by the key holds the field's type
-                // (G899), the place `r.f` is.
-                if let Some((ty, field)) = self.index_field_place(object, index, &obj_ty) {
+                // (G899), the place `r.f` is. A union key that can name
+                // several fields has no one place; `judge_union_key_write`
+                // holds the value to each of them.
+                if let Some(places) = self.index_field_places(object, index, &obj_ty) {
+                    let [(ty, field)] = <[_; 1]>::try_from(places).ok()?;
                     return Some((ty, MutPlaceOrigin::Field { field }));
                 }
                 // The same lookup a read of the slot uses (D77, record 203).
@@ -4403,6 +4407,30 @@ impl Assigner<'_> {
             }
             _ => None,
         }
+    }
+
+    /// G899's open half: `mut r[k] = v` with `k` typed as a union of
+    /// several fields writes whichever field `k` holds, so the value is held
+    /// to every one of them, as `tsc` holds it to their intersection
+    /// (TS2322). Each field is judged as `mut r.f = v` would be, and the
+    /// first one that refuses the value is reported. Returns whether the
+    /// target is such a write.
+    fn judge_union_key_write(&mut self, target: &Expr, value: &Expr) -> bool {
+        let Expr::Index { object, index, .. } = target else {
+            return false;
+        };
+        let obj_ty = self.read_through_bound(self.tm.get(object.span()));
+        let Some(places) = self.index_field_places(object, index, &obj_ty).filter(|p| p.len() > 1) else {
+            return false;
+        };
+        for (ty, field) in places {
+            let before = self.errors.len();
+            self.judge_mut_value(target, value, &ty, MutPlaceOrigin::Field { field });
+            if self.errors.len() > before {
+                break;
+            }
+        }
+        true
     }
 
     /// Compare the value a `mut` writes with its place's type, as an
@@ -5198,13 +5226,33 @@ impl Assigner<'_> {
                 // naming no member is E0210.
                 let access = match method_read {
                     true => index_key::IndexAccess::NotJudged,
-                    false => self.judge_index_access(object, index, &obj_ty, false),
+                    false => self.judge_index_access(object, index, &obj_ty, false, *span),
                 };
                 // A hook result read by position (G591).
                 let pair_slot = self.hook_pair_slot(&obj_ty, index);
                 let (refused, typed) = match access {
                     index_key::IndexAccess::Refused => (true, None),
-                    index_key::IndexAccess::Typed(ty) => (false, Some(ty)),
+                    index_key::IndexAccess::Typed { ty, absent } => {
+                        // D102, as the dot form: a read of a field declared
+                        // `f?:` may be absent, so it opens a chain here
+                        // unless one already runs through this link.
+                        if let Some((field, declared)) = absent.filter(|(_, d)| !self.renders_undefined(d)) {
+                            if self.null_chains.root_at(*span).is_none() {
+                                self.null_chains.open(
+                                    *span,
+                                    ChainRoot {
+                                        field,
+                                        type_name: ty_display(&declared),
+                                        optional_read: true,
+                                        short_circuits: false,
+                                        text: crate::pending::expr_source(e),
+                                    },
+                                );
+                                self.tm.mark_maybe_absent(*span);
+                            }
+                        }
+                        (false, Some(ty))
+                    }
                     index_key::IndexAccess::NotJudged => (false, None),
                 };
                 let ty = match typed {

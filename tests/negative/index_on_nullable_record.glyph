@@ -1,0 +1,21 @@
+module neg
+
+// An index on a record that may be null, which throws when it is, reached
+// only `tsc` (G899).
+
+import std/nullable
+
+type Rec = { name: string, n: number }
+
+fn find(found: bool) -> Nullable<Rec> {
+  return match found {
+    true => nullable.of({ name: "a", n: 1, }),
+    false => nullable.none(),
+  }
+}
+
+pub fn main() -> void {
+  let r = find(false)
+  let name = r["name"]
+  print("${name}")
+}

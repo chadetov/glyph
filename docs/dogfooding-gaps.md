@@ -25896,6 +25896,11 @@ and is the owner's to confirm.
   removes none: 281 `glyph_mcp_*`, 33 `glyph_refactor_*`, 12
   `glyph_plan_*` and 9 `glyph_hierarchy_*`.*
 
+  *Reproduced against 0.1.294 (the dev build): one run of `cargo test -p
+  glyph-lsp --lib` (441 tests) adds 335 directories under the temp dir and
+  removes none: 281 `glyph_mcp_*`, 33 `glyph_refactor_*`, 12
+  `glyph_plan_*` and 9 `glyph_hierarchy_*`.*
+
 - **G883. [FIXED] Two instances of a generic record are compared by their type
   arguments alone, whatever position the parameter holds.** With `type K<T>
   = { key: fn(T) -> string }` and `const KB: K<B>`, where `type B = {

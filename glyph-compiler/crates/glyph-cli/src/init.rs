@@ -326,6 +326,44 @@ pub fn scaffold_template(dir: &Path, template: Template) -> Result<InitReport, I
     })
 }
 
+/// What the `package.json` already in `dir` lacks of what a scaffolded one has,
+/// as text for the user, or `None` when it lacks nothing. `scaffold` never
+/// edits an existing manifest, so without this the project looks complete.
+pub fn missing_from_manifest(dir: &Path) -> Option<String> {
+    let path = dir.join("package.json");
+    let manifest = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    let Some(manifest) = manifest else {
+        return Some(format!("{} could not be read as JSON", path.display()));
+    };
+    let mut missing = Vec::new();
+    if manifest.get("glyph").is_none() {
+        missing.push("add `\"glyph\": { \"src\": \"src\" }` to it to mark the project".to_string());
+    }
+    let has = |package: &str| {
+        ["dependencies", "devDependencies"]
+            .iter()
+            .any(|key| manifest[key].get(package).is_some())
+    };
+    let packages: Vec<String> = [
+        ("@glyphlang/glyph", SCAFFOLD_GLYPH),
+        ("typescript", SCAFFOLD_TYPESCRIPT),
+        ("tsx", SCAFFOLD_TSX),
+    ]
+    .iter()
+    .filter(|(package, _)| !has(package))
+    .map(|(package, version)| format!("\"{package}@{version}\""))
+    .collect();
+    if !packages.is_empty() {
+        missing.push(format!(
+            "run `npm install --save-dev --save-exact {}` for the toolchain",
+            packages.join(" ")
+        ));
+    }
+    (!missing.is_empty()).then(|| format!("{} was kept; {}", path.display(), missing.join(", and ")))
+}
+
 /// A filesystem-safe npm package name derived from the directory name.
 fn project_name(dir: &Path) -> String {
     let raw = dir

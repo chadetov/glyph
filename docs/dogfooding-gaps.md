@@ -22784,6 +22784,10 @@ and is the owner's to confirm.
   exactly its members, and its runtime validator refuses any other key.
   The spread form of G903's call, `put(D, { ...a, status: "b", })` with
   `type C<T> = { key: fn(T) -> string }`, is accepted, as `tsc` accepts it.
+  A spread of a value that is not a record is E0210 at the spread: a tagged
+  union, `Option` or `Result` ("a tagged union has no fields to spread;
+  `match` it first"), an `Array`, or a primitive. `tsc` refuses the
+  primitive (TS2698) and accepts the other two, which emit as objects.
   Unit
   tests, a negative case and an exact-or-absent case go with it, and the
   probe is deleted.

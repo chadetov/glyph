@@ -56,7 +56,7 @@ use crate::ty::{
 use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
 use crate::type_map::{DeclaredName, FnSlotKind, FnValueSlot, IdentPattern, TypeMap, ValueSlot, Written};
 use crate::{
-    MutPlaceOrigin, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
+    MutPlaceOrigin, NotSpreadable, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
     PropsRefusal, TypeError,
 };
 
@@ -6120,6 +6120,20 @@ impl Assigner<'_> {
                 // A key a later spread always overwrites (G645) reads the
                 // spreads' types, so it waits for the walk above.
                 self.check_keys_before_spreads(fields);
+                // A spread of a value that is not a record (G783): a tagged
+                // union, `Option`, `Result`, an `Array` or a primitive has no
+                // fields to copy under Glyph's types.
+                for f in fields {
+                    let ObjectField::Spread { value, .. } = f else { continue };
+                    let found = self.tm.get(value.span()).clone();
+                    if let SpreadSource::NotRecord(kind) = self.spread_source(&found) {
+                        self.errors.push(TypeError::SpreadOfNonRecord {
+                            type_name: ty_display(&found),
+                            kind,
+                            span: value.span(),
+                        });
+                    }
+                }
                 // Synthesize the record type the literal writes, so the value
                 // is compared against what it was written for (G232). Until
                 // this, an object literal was `Ty::Unknown`: `let g: string =
@@ -7870,7 +7884,7 @@ impl Assigner<'_> {
                             Some(prev) if *prev != v => return (Ty::Unknown, None),
                             _ => string_map = Some(v),
                         },
-                        SpreadSource::Undecided | SpreadSource::NotRecord => return (Ty::Unknown, None),
+                        SpreadSource::Undecided | SpreadSource::NotRecord(_) => return (Ty::Unknown, None),
                     }
                 }
             }
@@ -7958,28 +7972,28 @@ impl Assigner<'_> {
                     ),
                     _ => SpreadSource::Undecided,
                 },
-                ("Option" | "Result", _) => SpreadSource::NotRecord,
-                ("Array", _) => SpreadSource::NotRecord,
+                ("Option" | "Result", _) => SpreadSource::NotRecord(NotSpreadable::TaggedUnion),
+                ("Array", _) => SpreadSource::NotRecord(NotSpreadable::Array),
                 _ => SpreadSource::Undecided,
             };
         }
         let canonical = self.canonicalize_aliases(ty);
         match &canonical {
-            Ty::Union { .. } => return SpreadSource::NotRecord,
+            Ty::Union { .. } => return SpreadSource::NotRecord(NotSpreadable::TaggedUnion),
             Ty::Prim(Primitive::Void) => return SpreadSource::Undecided,
             Ty::Prim(_) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
-                return SpreadSource::NotRecord
+                return SpreadSource::NotRecord(NotSpreadable::Primitive)
             }
             _ => {}
         }
         if stdlib_union_variants(ty).is_some() {
-            return SpreadSource::NotRecord;
+            return SpreadSource::NotRecord(NotSpreadable::TaggedUnion);
         }
         if stdlib_type_fields(self, ty).is_some() {
             return SpreadSource::Undecided;
         }
         match self.declared_record_shape(ty) {
-            Some(None) => SpreadSource::NotRecord,
+            Some(None) => SpreadSource::NotRecord(NotSpreadable::TaggedUnion),
             Some(Some((_, fields))) => SpreadSource::Fields(fields),
             None => SpreadSource::Undecided,
         }
@@ -22136,8 +22150,9 @@ enum SpreadSource {
     /// A value whose fields the checker does not read.
     Undecided,
     /// A value that is not a record: a tagged union, `Option`, `Result`, an
-    /// `Array` or a primitive. The literal is left undecided.
-    NotRecord,
+    /// `Array` or a primitive. E0210 at the spread, and the literal is left
+    /// undecided.
+    NotRecord(NotSpreadable),
 }
 
 /// Merge one source's field into an object literal's merged field set
@@ -34678,6 +34693,37 @@ fn f(a: Answer) -> number {
              fn f() -> void {\n  let a: B = { status: \"a\" }\n  put(D, { ...a, status: \"b\" })\n}\n",
         );
         assert!(codes.is_empty(), "{codes:?}");
+    }
+
+    /// A spread of a value that is not a record is E0210 at the spread
+    /// (G783): a tagged union, `Option`, `Result`, an `Array` and a
+    /// primitive. A record, a `Record` map and an opaque value are not.
+    #[test]
+    fn a_spread_of_a_non_record_is_refused() {
+        let codes = codes_of(
+            "module m\n\
+             type Shape = Circle(number) | Empty\n\
+             type Rec = { n: int }\n\
+             fn f(s: Shape, o: Option<Rec>, r: Result<Rec, string>, xs: Array<int>, n: number) -> void {\n\
+             \x20 let a = { ...s }\n\
+             \x20 let b = { ...o }\n\
+             \x20 let c = { ...r }\n\
+             \x20 let d = { ...xs }\n\
+             \x20 let e = { ...n }\n\
+             }\n",
+        );
+        assert_eq!(codes.iter().filter(|c| **c == "E0210").count(), 5, "{codes:?}");
+        let codes = codes_of(
+            "module m\n\
+             type Rec = { n: int }\n\
+             type E = extern_ts(\"any\")\n\
+             fn f(r: Rec, m: Record<string, int>, e: E) -> void {\n\
+             \x20 let a = { ...r }\n\
+             \x20 let b = { ...m }\n\
+             \x20 let c = { ...e }\n\
+             }\n",
+        );
+        assert!(!codes.contains(&"E0210"), "{codes:?}");
     }
 
     /// A field arriving through a spread is not an excess key (D57), so a

@@ -1,0 +1,12 @@
+module neg
+
+// A tagged union has no members, so it has no fields to spread into an
+// object literal; it is opened with `match` first (G783).
+
+type Shape = Circle({ r: number, }) | Empty
+
+pub fn main() -> void {
+  let s: Shape = Circle({ r: 1, })
+  let copy = { ...s, }
+  print("${copy}")
+}

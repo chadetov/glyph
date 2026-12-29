@@ -672,6 +672,12 @@ pub fn explain(code: &str) -> Option<&'static str> {
             is refused too. Any key on a tagged union, an `Option` or a \
             `Result` is refused, apart from a `Result`'s `map` and `map_err`, \
             which an index calls as the dot form does.\n\n\
+            A spread in an object literal copies a record's fields, so a \
+            spread of a value that is not a record is this error at the \
+            spread: `{ ...s }` on a tagged union, an `Option` or a `Result` \
+            (a tagged union has no fields to spread; `match` it first and \
+            spread the record payload in its arm), on an `Array`, or on a \
+            primitive.\n\n\
             Check the field name, or add the field to the type. Only a value whose \
             type resolves to a concrete record, an array, a string or a number is checked; \
             access on an unknown-typed value, a generic parameter or an interop \

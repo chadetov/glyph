@@ -208,3 +208,72 @@ fn a_contravariant_candidate_is_not_held_to_the_bound_here() {
         vec![("E0211", "argument type mismatch: expected `Mode`, found `string`".to_string())]
     );
 }
+
+// ----- G902: a contravariant binding the bound refuses falls back to it -----
+
+/// The callback's `string` is the only candidate. The bound refuses it, so
+/// `tsc` binds the bound, and `fn(string) -> void` fits `fn(Mode) -> void`
+/// because a parameter is compared the other way. The fallback reaches a
+/// bound that names another parameter, and a record bound alike.
+#[test]
+fn a_contravariant_candidate_outside_the_bound_binds_the_bound() {
+    for (decl, c) in [
+        ("fn g<T: Mode>(a: fn(T) -> void) -> Option<T> {\n  return None\n}", "g(fn(x: string) { })"),
+        (
+            "fn g<T: Mode, U: T>(a: fn(T) -> void, b: fn(U) -> void) -> Option<U> {\n  return None\n}",
+            "g(fn(x: string) { }, fn(y: string) { })",
+        ),
+        ("fn g<T: Rec>(a: fn(T) -> void) -> Option<T> {\n  return None\n}", "g(fn(x: { name: string }) { })"),
+    ] {
+        let src = call(decl, c);
+        assert_eq!(diags(&src), vec![], "{c}");
+    }
+}
+
+/// The call's result names the bound, so a value outside it is refused
+/// where the result is held, as `tsc` refuses it.
+#[test]
+fn the_result_of_a_fallen_back_call_holds_the_bound() {
+    let src = format!(
+        "{PRE}fn g<T: Mode>(a: fn(T) -> void) -> Option<T> {{\n  return None\n}}\n\npub fn site() -> Option<\"a\"> {{\n  return g(fn(x: string) {{ }})\n}}\n"
+    );
+    assert_eq!(
+        diags(&src),
+        vec![("E0204", "type mismatch: expected `Option<\"a\">`, found `Option<Mode>`".to_string())]
+    );
+}
+
+/// A callback whose parameter takes nothing the bound holds is refused
+/// against the slot instantiated at the bound (TS2345).
+#[test]
+fn a_contravariant_candidate_that_fits_nothing_at_the_bound_is_refused() {
+    let src = call("fn g<T: Mode>(a: fn(T) -> void) -> Option<T> {\n  return None\n}", "g(fn(x: number) { })");
+    assert_eq!(
+        diags(&src),
+        vec![(
+            "E0211",
+            "argument type mismatch: expected `fn(Mode) -> void`, found `fn(number) -> void`: parameter 1: the slot passes a `Mode`, which the function's `number` parameter does not take"
+                .to_string()
+        )]
+    );
+}
+
+/// With a covariant candidate the callback's parameter does not take, the
+/// contravariant one binds first; the bound refuses it, and the covariant
+/// choice, which the bound takes, binds instead, as `tsc` picks its
+/// fallback before the bound. The callback is refused against `fn("a") ->
+/// void` (TS2345), and the result is `Array<"a">`.
+#[test]
+fn a_refused_contravariant_binding_falls_back_to_the_covariant_choice_first() {
+    let src = format!(
+        "{PRE}fn g<T: Mode>(p0: fn(T) -> void, p1: Box<T>) -> Array<T> {{\n  return []\n}}\n\npub fn site() -> Array<\"b\"> {{\n  return g(fn(x: bool) {{ }}, {{ v: \"a\", }})\n}}\n"
+    );
+    let codes: Vec<_> = diags(&src).into_iter().map(|(c, m)| (c, m.split(':').take(2).collect::<Vec<_>>().join(":"))).collect();
+    assert_eq!(
+        codes,
+        vec![
+            ("E0211", "argument type mismatch: expected `fn(\"a\") -> void`, found `fn(bool) -> void`".to_string()),
+            ("E0204", "type mismatch: expected `Array<\"b\">`, found `Array<\"a\">`".to_string()),
+        ]
+    );
+}

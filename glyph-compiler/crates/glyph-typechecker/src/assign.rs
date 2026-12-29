@@ -11595,6 +11595,11 @@ impl Assigner<'_> {
                 self.instantiated_bound(key, &one)
                     .is_some_and(|(_, applied)| self.assign_incompatible(t, &applied))
             }),
+            bound_fallback: Box::new(move |key, t, subst| {
+                let (_, applied) = self.instantiated_bound(key, subst)?;
+                let open = ty_has_param(&applied) || applied.is_unknown() || t.is_unknown();
+                (!open && self.assign_incompatible(t, &applied)).then_some(applied)
+            }),
             fits: Box::new(move |found, expected| !self.assign_incompatible(found, expected)),
             accepts: Box::new(move |found, expected| {
                 found == expected
@@ -22034,13 +22039,52 @@ impl Candidates {
             .chain(self.contra_undecided.iter())
             .chain(self.weak_undecided.iter())
             .collect();
+        let mut contravariant: Vec<(ParamKey, Option<Ty>)> = Vec::new();
         for key in keys {
             match self.resolve_one(key, reads) {
                 Choice::Bound(t) => {
                     out.insert(key.clone(), t);
                 }
+                Choice::Contravariant { ty, covariant } => {
+                    out.insert(key.clone(), ty);
+                    contravariant.push((key.clone(), covariant));
+                }
                 Choice::Undecided => undecided.push(key.clone()),
                 Choice::Unbound => {}
+            }
+        }
+        // G902, `getInferredType`'s constraint branch: a binding the
+        // contravariant inference gave that the bound refuses falls back to
+        // the covariant choice where the bound takes that, and otherwise to
+        // the bound, instantiated with the other bindings, as G721 does for
+        // a covariant one. So `g(fn(x: string) { })` against `fn g<T:
+        // Mode>(a: fn(T) -> void)` binds `Mode`, and the callback is then
+        // compared with `fn(Mode) -> void`, which it fits. One whose
+        // parameter takes nothing in the bound (`fn(x: number) { }`) is
+        // refused there, as `tsc` refuses it. A bound that rests on an
+        // undecided parameter is left to the loop below. Repeated, so a
+        // bound naming another fallen-back parameter reads its final
+        // binding.
+        for _ in 0..contravariant.len() {
+            let mut moved = false;
+            for (key, covariant) in &contravariant {
+                if (reads.bound_params)(key).iter().any(|b| undecided.contains(b)) {
+                    continue;
+                }
+                let Some(t) = out.get(key) else { continue };
+                if let Some(applied) = (reads.bound_fallback)(key, t, &out) {
+                    let chosen = match covariant {
+                        Some(c) if (reads.bound_fallback)(key, c, &out).is_none() && !c.is_unknown() => c.clone(),
+                        _ => applied,
+                    };
+                    if out.get(key) != Some(&chosen) {
+                        out.insert(key.clone(), chosen);
+                        moved = true;
+                    }
+                }
+            }
+            if !moved {
+                break;
             }
         }
         // A bound that names another parameter (`U: T`) is read against
@@ -22201,7 +22245,10 @@ impl Candidates {
                 chosen = c;
             }
         }
-        Choice::Bound(chosen.clone())
+        Choice::Contravariant {
+            ty: chosen.clone(),
+            covariant: chosen_co.map(|i| put_back(reduced[i].0.clone())),
+        }
     }
 }
 
@@ -22273,6 +22320,10 @@ enum StrictFold {
 
 enum Choice {
     Bound(Ty),
+    /// The contravariant candidates' common subtype, with the covariant
+    /// choice where there is one. Where the bound refuses the first, the
+    /// second binds if the bound takes it, and the bound otherwise (G902).
+    Contravariant { ty: Ty, covariant: Option<Ty> },
     Undecided,
     Unbound,
 }
@@ -22452,6 +22503,10 @@ struct BinderReads<'a> {
     opaque: Box<TypeTest<'a>>,
     /// Whether a parameter's bound (D72) refuses a binding.
     bound_refuses: Box<BoundRefuses<'a>>,
+    /// The bound a binding falls back to (G902): the parameter's bound
+    /// instantiated with the other bindings, when it refuses the binding
+    /// and names no parameter left open. `None` otherwise.
+    bound_fallback: Box<BoundFallback<'a>>,
     fits: Box<TypeRelation<'a>>,
     accepts: Box<TypeRelation<'a>>,
 }
@@ -22475,6 +22530,9 @@ type TypeTest<'a> = dyn Fn(&Ty) -> bool + 'a;
 
 /// Whether a type parameter's bound refuses a binding (D72).
 type BoundRefuses<'a> = dyn Fn(&ParamKey, &Ty) -> bool + 'a;
+
+/// The bound a refused binding falls back to (G902).
+type BoundFallback<'a> = dyn Fn(&ParamKey, &Ty, &Subst) -> Option<Ty> + 'a;
 
 /// What one step of the binder's read through second names gives (G817).
 #[derive(Debug, Clone, PartialEq)]

@@ -27511,7 +27511,7 @@ and is the owner's to confirm.
   `g(l, r)?.name ?? "x"` is the repair, and the inference fuzzer's
   allowlist carries the row (D45, record 251).
 
-- **G728. An argument is not compared with the binding once `T` is bound.**
+- **G728. [HALF FIXED] An argument is not compared with the binding once `T` is bound.**
   Four shapes, one defect: an argument in a nested slot (`Option<T>`, `fn()
   -> T`, an array element) beside a binding from another argument; a bound
   (`unknown`, a literal set, a record) checked only against the whole-slot
@@ -27596,6 +27596,17 @@ and is the owner's to confirm.
   T` and `r: Rec` is E0210 naming `Rec`, where `tsc` gives TS2353. A literal
   that binds `T` by itself keeps its keys, and `Some({ .. })` and a lambda's
   return are not judged against the binding, as `tsc` judges neither.
+
+  The second half closes on 0.1.289 too. Where the arguments give a bounded
+  parameter candidates that are all decided but have no binding Glyph
+  chooses (G725), the bound is held to each value in a covariant position:
+  `g([m, s])` with `fn g<T: Mode>(a: Array<T>) -> T` and `s: string` is
+  E0211 at `s`, expected `Mode`, where `tsc` gives TS2322, and a fresh
+  object literal there has its keys judged against the bound (TS2353). A
+  candidate Glyph cannot read leaves the bound unjudged, as an `any` among
+  them makes `tsc`'s binding `any`. What stays open is the opaque class
+  above, which is out of scope (D29, D32); the stored probe keeps 1442,
+  2958, 4716 and 2721 as its record.
 
 - **G729. [FIXED] A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than

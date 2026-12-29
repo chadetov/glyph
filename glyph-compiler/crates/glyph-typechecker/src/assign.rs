@@ -5771,7 +5771,7 @@ impl Assigner<'_> {
                         }
                     }
                     let refused_bounds =
-                        self.check_call_bounds(callee, &keys, &subst, &bound_by, &written_args, args);
+                        self.check_call_bounds(callee, &keys, &subst, &bound_by, &written_args, params, args);
                     // G851: a call the fixed binding refuses reports the
                     // binding of the inference that skipped the
                     // context-sensitive arguments, where that binding refuses
@@ -14630,6 +14630,7 @@ impl Assigner<'_> {
         subst: &Subst,
         bound_by: &HashMap<ParamKey, Vec<(usize, Ty)>>,
         written: &[(ParamKey, &TypeExpr)],
+        params: &[FnParam],
         args: &[Expr],
     ) -> Vec<Ident> {
         let mut refused = Vec::new();
@@ -14679,6 +14680,9 @@ impl Assigner<'_> {
             // relation decides everything else, an imported type and the
             // body's own parameter included.
             let Some(arg_ty) = subst.get(key).filter(|t| !t.is_unknown()) else {
+                if named[i].is_empty() && !written.iter().any(|(k, _)| k == key) {
+                    self.check_undecided_bound(callee, key, params, args);
+                }
                 continue;
             };
             let Some((bound, applied)) = self.instantiated_bound(key, subst) else {
@@ -14752,6 +14756,154 @@ impl Assigner<'_> {
             });
         }
         refused
+    }
+
+    /// G728's second half, record 395: a bound held to every argument when
+    /// the candidates the arguments give `key` are all decided and the call
+    /// still leaves it undecided, because they have no binding Glyph chooses
+    /// (G725). `tsc` binds such a parameter to its bound once its inferred
+    /// type is outside it, so every value in a covariant position of `key`
+    /// must be inside the bound whatever `tsc` infers: `g([m, s])` with `fn
+    /// g<T: Mode>(a: Array<T>) -> T` and `s: string` is refused at `s`
+    /// (TS2322), where nothing was judged before. The first value outside the
+    /// bound is E0211 with the bound's note, and a fresh object literal
+    /// standing for `key` then has its keys judged against the bound
+    /// (TS2353). A candidate the checker cannot read (an `extern_ts`, a
+    /// `typeof`, a value with no type) leaves `tsc`'s choice unknown, so the
+    /// parameter is not judged; a contravariant candidate puts no limit on
+    /// the binding, so it is not compared. The parameter stays undecided in
+    /// the result, as it was.
+    fn check_undecided_bound(&mut self, callee: &Expr, key: &ParamKey, params: &[FnParam], args: &[Expr]) {
+        let Some((bound, applied)) = self.instantiated_bound(key, &HashMap::new()) else {
+            return;
+        };
+        if ty_has_param(&applied) || applied.is_unknown() {
+            return;
+        }
+        let keys = std::slice::from_ref(key);
+        let mut sites: Vec<(&Expr, Ty)> = Vec::new();
+        for (p, a) in params.iter().zip(args.iter()) {
+            if !self.covariant_sites(&p.ty, a, key, keys, &mut sites) {
+                return;
+            }
+        }
+        let Some((site, found)) = sites
+            .iter()
+            .find(|(_, t)| self.assign_incompatible(t, &applied))
+            .map(|(e, t)| (*e, t.clone()))
+        else {
+            return;
+        };
+        let missing = self.bound_missing_members(&found, &applied);
+        // A literal is shown as its literal against a literal set (`"z"`
+        // against `Mode`), and anything else widened, as `tsc` shows a
+        // record written with literals.
+        let keeps = self.declares_string_literal_union(&applied) && self.string_literal_union_values(&found).is_some();
+        let found = match keeps {
+            true => self.named_params(&found),
+            false => widen_literals(&self.named_params(&found)),
+        };
+        let shown = ty_display_fields(&found);
+        self.errors.push(TypeError::ArgumentTypeMismatch {
+            expected: ty_display_fields(&self.named_params(&applied)),
+            found: shown.clone(),
+            accepted: None,
+            missing_fields: Vec::new(),
+            no_common_field: false,
+            sql_escape: false,
+            record_key: None,
+            unknown_value: false,
+            interface_reason: None,
+            fn_cause: None,
+            kind_help: None,
+            bound: Some(Box::new(crate::BoundBinding {
+                param: key.1.to_string(),
+                found: shown,
+                bound: ty_display(&params_by_name(&bound)),
+                missing,
+            })),
+            non_whole: None,
+            declared_by: self.callee_decl(callee),
+            span: site.span(),
+        });
+        for (e, _) in &sites {
+            self.judge_bound_literal_keys(e, &applied);
+        }
+    }
+
+    /// The values an argument puts in covariant positions of `key`, each
+    /// with its own type, for `check_undecided_bound`. A written array or
+    /// object literal is read element by element and field by field, since
+    /// its own type joins what its parts give; any other argument gives the
+    /// candidates the binder collects from it. `false` when a candidate is
+    /// undecided or a spread hides one.
+    fn covariant_sites<'e>(
+        &self,
+        slot: &Ty,
+        arg: &'e Expr,
+        key: &ParamKey,
+        keys: &[ParamKey],
+        out: &mut Vec<(&'e Expr, Ty)>,
+    ) -> bool {
+        if !any_param(slot, &|name, owner| owner == &key.0 && name == &key.1) {
+            return true;
+        }
+        let reads = self.binder_reads();
+        if let Ty::Param { name, owner } = slot {
+            if owner == &key.0 && name == &key.1 {
+                let found = self.tm.get(arg.span()).clone();
+                if found.is_unknown() || (reads.undecided)(&found) {
+                    return false;
+                }
+                out.push((arg, found));
+                return true;
+            }
+        }
+        let canonical = self.canonicalize_aliases(slot);
+        match arg {
+            Expr::Array { elements, .. } => {
+                if let Some(elem) = self.prelude_app(&canonical, "Array").and_then(|a| a.first().cloned()) {
+                    drop(reads);
+                    return elements.iter().all(|el| match el {
+                        ArrayElem::Expr(e) => self.covariant_sites(&elem, e, key, keys, out),
+                        _ => false,
+                    });
+                }
+            }
+            Expr::Object { fields, .. } => {
+                if let Some(declared) = self.record_fields_of(&canonical) {
+                    drop(reads);
+                    if fields.iter().any(|f| matches!(f, ObjectField::Spread { .. })) {
+                        return false;
+                    }
+                    return declared.iter().all(|d| {
+                        let written = fields.iter().find_map(|f| match f {
+                            ObjectField::KeyValue { key: k, value, .. } if *k == d.name => Some(value),
+                            _ => None,
+                        });
+                        match written {
+                            Some(v) => self.covariant_sites(&d.ty, v, key, keys, out),
+                            None => true,
+                        }
+                    });
+                }
+            }
+            _ => {}
+        }
+        let found = self.tm.get(arg.span()).clone();
+        // A generic function value binds in the call's second pass (G814).
+        if is_generic_fn_value(&found) {
+            return false;
+        }
+        let mut own = Candidates::default();
+        collect_type_param_bindings(slot, &found, &mut own, keys, &reads, literal_candidate(slot, arg), Some(arg));
+        if own.co_undecided.contains(key) || own.contra_undecided.contains(key) || own.weak_undecided.contains(key) {
+            return false;
+        }
+        for (t, _, _) in own.co.remove(key).unwrap_or_default() {
+            out.push((arg, t));
+        }
+        true
     }
 
     /// The bound of one of the enclosing body's own parameters, when it

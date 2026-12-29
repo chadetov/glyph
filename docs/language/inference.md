@@ -303,8 +303,7 @@ the callback, `Rec` fits it and stands, and `["a", "c"]` is E0211, as `tsc`
 refuses it (TS2345).
 
 With no contravariant candidate and no common supertype, the first candidate
-stands (rule 7 lists, as G728, the slots where a later one is not compared
-yet):
+stands, and every argument is compared with it:
 
 ```glyph expect-error E0211
 module main
@@ -1519,25 +1518,45 @@ pub fn first<T>(x: T) -> unknown {
 
 Glyph: exit 0. `tsc`: TS7053. A call, `x()`, is TS2349.
 
-G728. An argument in a nested slot is not compared with a binding another
-argument made, and a bound is checked only against a whole-slot argument.
+G728, out of scope. An argument of opaque type is not compared with the
+binding: a `LooseArr` (`extern_ts("any[]")`, D29) or a `typeof` type (D32)
+given where `T` is bound to `Mode` passes `check --no-tsc`, and `tsc`, which
+reads both, refuses it. Every argument Glyph can read is compared with the
+binding in every slot, and since 0.1.289 a fresh object literal's keys are
+judged against the slot the binding instantiates:
+
+```glyph expect-error E0210
+module main
+
+type Rec = { name: string, n: number }
+
+fn pick<T>(a: T, b: T) -> T {
+  return a
+}
+
+pub fn call(r: Rec) -> Rec {
+  return pick(r, { name: "a", n: 1, extra: 2, })
+}
+```
+
+Glyph: E0210 "type `Rec` has no field `extra`". `tsc`: TS2353. A bound is
+held to every value when the candidates have no binding Glyph chooses:
 
 ```glyph expect-error E0211
 module main
 
-fn g<T>(p0: T, p1: Option<T>) -> T {
-  return p0
+type Mode = "a" | "b"
+
+fn first<T: Mode>(xs: Array<T>) -> T {
+  return xs[0]
 }
 
-pub fn call() -> string {
-  return g("s", Some(1))
+pub fn call(m: Mode, s: string) -> Mode {
+  return first([m, s])
 }
 ```
 
-Glyph: exit 0 before 0.1.255. Since 0.1.255 a constructor is typed (G344), so
-`Some(1)` is an `Option<int>` compared with the binding: E0211 "expected
-`Option<"s">`, found `Option<int>`", where `tsc` gives TS2345 against the same
-`Option<"s">`. The gap remains for slots whose argument has no type of its own.
+Glyph: E0211 at `s`, "expected `Mode`, found `string`". `tsc`: TS2322.
 
 G747. `nullable.none()` in a `Nullable<T>` slot leaves `T` undecided, where
 `tsc` infers nothing from `null` and binds from the other arguments.

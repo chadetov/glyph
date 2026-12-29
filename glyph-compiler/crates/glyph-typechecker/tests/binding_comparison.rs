@@ -1,8 +1,10 @@
 //! G728: once a call has bound its type parameters, every argument is held to
 //! the slot that binding instantiates. A fresh object literal's keys are
 //! judged against the instantiated slot (D57), where `tsc` 6.0.3 gives
-//! TS2353. Each refusal here is one `tsc` makes on the emitted TypeScript,
-//! and each acceptance one it makes too.
+//! TS2353. A bound is held to every value in a covariant position of its
+//! parameter when the call cannot choose a binding, where `tsc` falls back
+//! to the bound (TS2322, TS2741, TS2353). Each refusal here is one `tsc`
+//! makes on the emitted TypeScript, and each acceptance one it makes too.
 
 use glyph_resolver::{build_prelude, collect_module_symbols, resolve_module};
 use glyph_typechecker::{assign_types, TypeError};
@@ -31,6 +33,24 @@ type Rec = { name: string, n: number }
 type Box<T> = { v: T }
 
 const R: Rec = { name: "r", n: 1, }
+
+type Mode = "a" | "b"
+
+type Loose = extern_ts("any")
+
+fn mode_a() -> Mode {
+  return "a"
+}
+
+fn loose() -> Loose {
+  return extern_ts("1")
+}
+
+const M: Mode = mode_a()
+
+const S: string = "s"
+
+const N: number = 1
 
 "#;
 
@@ -120,4 +140,71 @@ fn a_parameter_bounded_by_another_binds_the_literal_itself() {
         "g(R, { name: \"a\", n: 1, extra: 2, })",
     );
     assert_eq!(diags(&src), vec![]);
+}
+
+// ----- the second half: a bound held to every value -----
+
+#[test]
+fn an_element_outside_the_bound_is_refused_when_the_elements_have_no_binding() {
+    let src = call("fn g<T: Mode>(a: Array<T>) -> T {\n  return a[0]\n}", "g([M, S])");
+    assert_eq!(
+        diags(&src),
+        vec![("E0211", "argument type mismatch: expected `Mode`, found `string`".to_string())]
+    );
+    let lit = call("fn g<T: Mode>(a: Array<T>) -> T {\n  return a[0]\n}", "g([M, \"z\"])");
+    assert_eq!(
+        diags(&lit),
+        vec![("E0211", "argument type mismatch: expected `Mode`, found `\"z\"`".to_string())]
+    );
+}
+
+#[test]
+fn a_record_element_missing_a_bound_field_is_refused_and_a_fresh_one_has_its_keys_judged() {
+    let src = call(
+        "fn g<T: Rec>(a: Array<T>) -> T {\n  return a[0]\n}",
+        "g([{ name: \"a\", }, { name: \"b\", n: 1, extra: 2, }])",
+    );
+    assert_eq!(
+        diags(&src),
+        vec![
+            ("E0211", "argument type mismatch: expected `Rec`, found `{ name: string }`".to_string()),
+            ("E0210", "type `Rec` has no field `extra`".to_string()),
+        ]
+    );
+}
+
+/// With no bound nothing limits the binding, and with every element inside
+/// the bound `tsc` binds one of them.
+#[test]
+fn elements_inside_the_bound_or_under_no_bound_are_accepted() {
+    for (decl, c) in [
+        ("fn g<T>(a: Array<T>) -> T {\n  return a[0]\n}", "g([S, N])"),
+        ("fn g<T: Rec>(a: Array<T>) -> T {\n  return a[0]\n}", "g([R, { name: \"a\", n: 1, extra: 2, }])"),
+        ("fn g<T: string>(a: Array<T>) -> T {\n  return a[0]\n}", "g([M, S])"),
+    ] {
+        let src = call(decl, c);
+        assert_eq!(diags(&src), vec![], "{c}");
+    }
+}
+
+/// An `any` among the candidates makes `tsc`'s binding `any`, which every
+/// bound admits, so a value Glyph cannot read leaves the bound unjudged.
+#[test]
+fn an_unread_candidate_leaves_the_bound_unjudged() {
+    let src = call("fn g<T: Mode>(a: Array<T>) -> T {\n  return a[0]\n}", "g([M, loose(), \"z\"])");
+    assert_eq!(diags(&src), vec![]);
+}
+
+/// A callback's parameter is a contravariant candidate, which puts no limit
+/// on the binding, so it is not held to the bound by this rule.
+#[test]
+fn a_contravariant_candidate_is_not_held_to_the_bound_here() {
+    let src = call(
+        "fn g<T: Mode>(a: Array<T>, f: fn(T) -> void) -> T {\n  return a[0]\n}",
+        "g([M, S], fn(x: string) { })",
+    );
+    assert_eq!(
+        diags(&src),
+        vec![("E0211", "argument type mismatch: expected `Mode`, found `string`".to_string())]
+    );
 }

@@ -14758,7 +14758,10 @@ pub fn decode_b32(encoded: string) -> Result<string, number> {
 }
 
 // Every decode round-trips, and every malformed input is an `Err` naming where.
+// A byte order mark at the start is not part of the text; anywhere else it is.
 @example decode_hex("666f6f") == Ok("foo")
+@example decode_hex("efbbbf666f6f") == Ok("foo")
+@example decode_hex("666f6fefbbbf") == Ok("foo\u{feff}")
 @example decode_hex("zz") == Err(0)
 @example decode_hex("abc") == Err(3)
 pub fn decode_hex(encoded: string) -> Result<string, number> {
@@ -14811,7 +14814,7 @@ pub fn rejects_at(xs: Array<int>) -> number {
         "every published vector should hold: {:?}",
         report.failures
     );
-    assert_eq!(report.total, 28, "every @example above ran");
+    assert_eq!(report.total, 30, "every @example above ran");
 }
 
 /// The two programs the round could not write. The TOTP is checked against the

@@ -83,6 +83,10 @@ export function from_text(text: string): Bytes {
 // substitutes U+FFFD for a malformed sequence and reports success, which turns
 // a truncated read into plausible-looking text; this returns the position of the
 // first byte that cannot start or continue a valid sequence instead.
+//
+// A byte order mark at the start is left out, as in a browser or `fetch`: it
+// marks the encoding and is not part of the text, and `json.parse` refuses a
+// text that still has one.
 export function to_text(b: Bytes): Result<string, BytesError> {
   try {
     return Ok(new TextDecoder("utf-8", { fatal: true }).decode(b));

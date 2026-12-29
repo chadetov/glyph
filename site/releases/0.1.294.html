@@ -1,0 +1,45 @@
+---
+version: 0.1.294
+month: 2026-12
+date: 2026-12-29
+headline: An object literal passed to a bounded generic function is no longer refused when its strings fit the bound
+title: Fix a false type error on object literals in generic calls
+description: Glyph 0.1.294 accepts an object literal passed to a bounded type parameter when TypeScript does, and reports a misspelled key once instead of twice.
+related: /releases/0.1.293/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This is a small release. It removes one false refusal from that checker and drops a duplicate error.</p>
+            <p>The false refusal is an object literal passed to a function whose type parameter has a record bound with a string-literal field:</p>
+<pre data-check="ok"><code>module main
+
+type Request = { method: "get" | "post", path: string }
+
+fn send&lt;T: Request&gt;(r: T) -&gt; T {
+  print("${r.method} ${r.path}")
+  return r
+}
+
+pub fn main() -&gt; void {
+  let sent = send({ method: "get", path: "/health", })
+  print(sent.path)
+}</code></pre>
+<pre><code>$ glyph run .
+get /health
+/health</code></pre>
+            <p>0.1.293 refused it with E0211 "expected `Request`, found `{ method: string, path: string }`". The checker widened <code>"get"</code> to <code>string</code> while it inferred <code>T</code>, and the bound refused the widened type. TypeScript checks the widened type against the bound too, and when the bound refuses it, it uses the bound. <code>T</code> is then <code>Request</code>, and the literal fits it. Glyph now does the same. Since 0.1.293 it did this only when the call sat inside another call.</p>
+            <p>The duplicate error came from the same path. <code>label({ title: "x", })</code>, with <code>fn label&lt;T: HasName&gt;(x: T)</code>, now gives one E0210 for the key <code>title</code>, which <code>HasName</code> does not declare. TypeScript gives one error there too. A wrong value inside such a literal is still reported on its own.</p>
+
+<h2 id="why">Why</h2>
+            <p>A false refusal teaches people to ignore the editor. This shape is common: a request, an event or a config object written inline and passed to a generic helper whose bound fixes some fields to a few strings. We found it by generating thousands of small programs, checking each with Glyph and with <code>tsc</code>, and reading every program where the two disagreed.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G904, extended: any string literal that widens inside an object or array argument gives a widened binding, so a bound that refuses it binds the bound (D92 amended). In 0.1.293 this applied only when the call's position had given the parameter a type the bound refused.</p>
+            <p>Where a parameter took its bound this way, an object literal with an unknown key gets the E0210 for that key and no E0211 for the literal as a whole. A plain call to a function that declares the parameter type keeps both, since a missing field and an extra key can be two separate mistakes there.</p>
+            <p>Four other binder changes planned for this release, G906 to G909, move to 0.1.295. They give some calls a decided type, and one of those types exposes a missing check on <code>match</code> over a value that may be null (G739), which goes first.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you annotated a variable or wrote a type argument such as <code>send&lt;Request&gt;(..)</code> to get past this error, you can remove it. A misspelled key in such a call now shows one error that names the key.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. We ran the published 0.1.293 and this build on the same programs and compared exit codes. The example above goes from 1 to 0 under <code>check --no-tsc</code> and full <code>check</code>. Every other program the change touches was already refused by 0.1.293, so none goes from 0 to 1.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, 73 more bindings that Glyph left undecided now match TypeScript's, and none moves away from it.</p>

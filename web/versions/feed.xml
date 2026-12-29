@@ -8,6 +8,13 @@
   <updated>2026-12-29T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.294</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.294/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.294</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Glyph 0.1.294 accepts an object literal passed to a bounded type parameter when TypeScript does, and reports a misspelled key once instead of twice.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.293</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.293/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.293</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.265</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.265 resolves MCP tool paths against the project root it finds, and an any argument no longer stops a literal from widening as tsc does.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.264</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.264/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.264</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.264 extends glyph refactor to add a member to every implementation and to add or remove a function parameter at every call site.</summary>
   </entry>
 </feed>

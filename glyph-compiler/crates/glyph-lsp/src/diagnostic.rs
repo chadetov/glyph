@@ -955,6 +955,12 @@ fn type_next(err: &TypeError, module_path: &str) -> Option<NextSubject> {
         TypeError::SchemaNeedsPredicate { .. } => Some(NextSubject::Exports { module: "std/schema".to_string() }),
         // G729: the type an arm that can never match was written against,
         // when the scrutinee's type is a declaration.
+        // G911: a variant head or an array pattern over a `Nullable`, whose
+        // repair is a function of `std/nullable`.
+        TypeError::ImpossibleArm {
+            kind: glyph_typechecker::ImpossibleArmKind::NullableVariant | glyph_typechecker::ImpossibleArmKind::NullableArray,
+            ..
+        } => Some(NextSubject::Exports { module: "std/nullable".to_string() }),
         TypeError::ImpossibleArm { .. } => {
             let (module, name) = declared(err.cause()?)?;
             Some(NextSubject::Shape { module, name })
@@ -1133,7 +1139,6 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::UncalledBuiltinMethod { .. }
         | T::MutateConst { .. }
         | T::NonExhaustiveBoolMatch { .. }
-        | T::NullNotMatched { .. }
         | T::NonExhaustiveValueMatch { .. }
         | T::UnseenMatchType { .. }
         | T::NonExhaustiveFieldMatch { .. }

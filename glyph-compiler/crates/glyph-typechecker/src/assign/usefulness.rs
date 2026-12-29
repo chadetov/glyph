@@ -77,9 +77,6 @@ enum Shape {
         decl: Option<DiagnosticDecl>,
         ty: Ty,
         variants: Vec<Ident>,
-        /// A `Nullable` of the union: null is one more constructor, which
-        /// no pattern names and only a catch-all takes (D45, G739).
-        nullable: bool,
     },
     Bool,
     Values {
@@ -103,7 +100,6 @@ enum Shape {
 #[derive(Clone, PartialEq, Eq)]
 enum Ctor {
     Variant(usize),
-    Null,
     Bool(bool),
     Value(String),
     Lit(String),
@@ -142,7 +138,6 @@ enum GapKind {
         kind: Lit,
         nullable: bool,
     },
-    Null,
     Length {
         len: usize,
         open: bool,
@@ -193,7 +188,6 @@ impl Assigner<'_> {
         match_span: glyph_ast::Span,
     ) -> Coverage {
         let ty = self.coverage_root(scrutinee_ty, arms);
-        let nullable_top = self.nullable_union_inner(&ty).is_some();
         let rows: Vec<Vec<Cell>> = arms.iter().map(|a| vec![Cell::Pat(&a.pattern)]).collect();
         let cols = [Col {
             ty,
@@ -214,12 +208,11 @@ impl Assigner<'_> {
             };
         };
         // A gap at the top is the top-level checks' to report. This pass
-        // speaks only below the top, and at the top of a `Nullable` of a
-        // union, which those checks do not count (G739).
-        let Some(gap) = found.gap.filter(|g| !g.path.is_empty() || nullable_top) else {
+        // speaks only below the top.
+        let Some(gap) = found.gap.filter(|g| !g.path.is_empty()) else {
             return Coverage::Unsure;
         };
-        let within = (!gap.path.is_empty()).then(|| NestedGap {
+        let within = Some(NestedGap {
             path: render_path(&gap.path),
             witness: render_wit(found.wit.first().unwrap_or(&Wit::Wild)),
         });
@@ -249,11 +242,6 @@ impl Assigner<'_> {
                 union: decl,
                 missing_variants: missing,
                 variants: all,
-                within,
-                span: match_span,
-            },
-            GapKind::Null => TypeError::NullNotMatched {
-                type_name: crate::display_ty(scrutinee_ty),
                 within,
                 span: match_span,
             },
@@ -492,7 +480,6 @@ impl Assigner<'_> {
                                     (!nullary).then(|| Box::new(payload)),
                                 )
                             }
-                            Ctor::Null => Wit::Lit("null".to_string()),
                             Ctor::Bool(b) => Wit::Lit(b.to_string()),
                             Ctor::Value(v) => Wit::Lit(format!("\"{v}\"")),
                             Ctor::Lit(l) => Wit::Lit(l.clone()),
@@ -564,7 +551,6 @@ impl Assigner<'_> {
                 decl,
                 ty,
                 variants,
-                ..
             } => {
                 let missing: Vec<&Ident> = variants
                     .iter()
@@ -572,11 +558,7 @@ impl Assigner<'_> {
                     .filter(|(i, _)| !present.contains(&Ctor::Variant(*i)))
                     .map(|(_, v)| v)
                     .collect();
-                // Every variant has an arm, so what is missing is the null
-                // of a `Nullable` (G739).
-                let Some(&first) = missing.first() else {
-                    return (Wit::Lit("null".to_string()), gap(GapKind::Null));
-                };
+                let first = missing[0];
                 let wit = Wit::Variant(
                     first.to_string(),
                     self.variant_payload(ty, first).map(|_| Box::new(Wit::Wild)),
@@ -636,14 +618,6 @@ impl Assigner<'_> {
         }
     }
 
-    /// The tagged union inside a `Nullable`, read through second names (D46):
-    /// `Shape` for `Nullable<Shape>`. `None` for a `Nullable` of anything
-    /// else, which keeps its own reading below.
-    fn nullable_union_inner(&self, ty: &Ty) -> Option<Ty> {
-        let inner = self.coverage_end(&self.nullable_inner(&self.coverage_end(ty))?);
-        self.required_variants(&inner).map(|_| inner)
-    }
-
     /// The constructors a column's type gives it. `cells` is read only where
     /// the type alone does not decide: the domain of a `Nullable` the arms
     /// test with literals, and the union a pattern under `tsc`'s `any` names.
@@ -655,22 +629,7 @@ impl Assigner<'_> {
                 decl: Some(DiagnosticDecl::from(&union)),
                 ty,
                 variants,
-                nullable: false,
             };
-        }
-        // A `Nullable` of a tagged union is the union's variants and null
-        // (D45). The arms name the variants, and only a catch-all takes the
-        // null, which the emitted `switch` on the tag never reaches (G739).
-        if let Some(inner) = self.nullable_union_inner(&ty) {
-            if let Some((union, variants)) = self.required_variants(&inner) {
-                return Shape::Union {
-                    name: format!("Nullable<{}>", union.display()),
-                    decl: Some(DiagnosticDecl::from(&union)),
-                    ty: inner,
-                    variants,
-                    nullable: true,
-                };
-            }
         }
         if let Some(("Array", args)) = self.container_through_aliases(&ty, 0) {
             return Shape::Array {
@@ -980,12 +939,7 @@ fn present_ctors(heads: &[Head]) -> Vec<Ctor> {
 /// Every constructor of a column with a finite set of them.
 fn signature(shape: &Shape) -> Option<Vec<Ctor>> {
     match shape {
-        Shape::Union { variants, nullable, .. } => Some(
-            (0..variants.len())
-                .map(Ctor::Variant)
-                .chain(nullable.then_some(Ctor::Null))
-                .collect(),
-        ),
+        Shape::Union { variants, .. } => Some((0..variants.len()).map(Ctor::Variant).collect()),
         Shape::Bool => Some(vec![Ctor::Bool(true), Ctor::Bool(false)]),
         Shape::Values { values, .. } => Some(values.iter().cloned().map(Ctor::Value).collect()),
         _ => None,

@@ -139,6 +139,23 @@ def case_s1_bool_and_tag():
     assert not any("missed" in p for p in judge(report(t2), report(g2), src).problems)
 
 
+def case_s1_nullable_read():
+    src = "\n".join(["module main", "type Shape = Circle(number) | Empty",
+                     "pub fn f(ns: Nullable<Shape>) -> number {", "  return match ns {",
+                     "    Circle(k) => k,", "    else => 1,", "  }", "}"])
+    g = diag("E0274", 5, "the arm `Circle` matches a value of type `Nullable<Shape>` by variant: a "
+             "`Nullable` cannot be matched by variant; use `??` or `nullable.to_option(x)` and match the `Option`")
+    t = diag("TS18047", 4, "'__m0' is possibly 'null'.")
+    assert not any("missed" in p for p in judge(report(t, tsc="failed"), report(g), src).problems)
+    # Another line, or an arm diagnostic of another kind, does not pair.
+    elsewhere = diag("TS18047", 3, "'__m0' is possibly 'null'.")
+    v = judge(report(elsewhere, tsc="failed"), report(g), src)
+    assert v.problems[0].startswith("missed refusal [F] TS18047"), v.problems
+    other = diag("E0274", 5, "the arm `Circle` can never match a value of type `Rec`, which is not a tagged union")
+    v = judge(report(t, tsc="failed"), report(other), src)
+    assert v.problems[0].startswith("missed refusal [F] TS18047"), v.problems
+
+
 def case_uncovered_tsc_error_fails():
     v = judge(report(TS_ON_LINE_11, tsc="failed"), report(), OPAQUE_SRC)
     assert v.problems == ["missed refusal [F] TS2322 main.glyph:11:7 Type 'number' is not assignable to type 'string'."], v.problems

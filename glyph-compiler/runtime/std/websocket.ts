@@ -269,6 +269,19 @@ const OPCODE_CLOSE = 0x8;
 const OPCODE_PING = 0x9;
 const OPCODE_PONG = 0xa;
 
+/**
+ * The largest message this server will hold in memory, in one frame or put
+ * together from fragments.
+ *
+ * The same eight megabytes `std/http` allows a request body, and for the same
+ * reason: a frame says how long it is before it arrives, and without a limit
+ * one client could have the server collect until the process ran out of memory.
+ */
+const MAX_MESSAGE_BYTES = 8 * 1024 * 1024;
+
+/** The largest handshake request, which is what node allows an HTTP header. */
+const MAX_HANDSHAKE_BYTES = 16 * 1024;
+
 type Listener = (event: unknown) => void;
 
 /**
@@ -312,22 +325,31 @@ export function on_stop(server: Server, handler: () => void): void {
 // One accepted TCP connection, from raw bytes to a `Socket`.
 function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void {
   let handshaken = false;
-  let pending: Uint8Array = new Uint8Array(0);
+  // Set once this end has refused the peer. What it still sends is dropped.
+  let refused = false;
+  const pending = byte_queue();
   const listeners: Record<string, Listener[]> = {};
   // The frame codec is written against octets, so the handshake is read from
   // the same stream rather than from a text handler: a client is entitled to
   // put the first frame in the same packet as the request.
   net.on_data(conn, (chunk) => {
-    pending = concat(pending, chunk);
+    if (refused) return;
+    pending.append(chunk);
     if (!handshaken) {
-      const end = header_end(pending);
+      const received = pending.bytes();
+      // Only the new octets, and the three before them a split could have cut
+      // the terminator at.
+      const end = header_end(received, received.length - chunk.length);
+      if (end > MAX_HANDSHAKE_BYTES || (end < 0 && received.length > MAX_HANDSHAKE_BYTES)) {
+        refuse("HTTP/1.1 431 Request Header Fields Too Large\r\n\r\n");
+        return;
+      }
       if (end < 0) return;
-      const request = latin1(pending.subarray(0, end));
-      pending = pending.subarray(end);
+      const request = latin1(received.subarray(0, end));
+      pending.drop(end);
       const key = header_value(request, "sec-websocket-key");
       if (key === null) {
-        net.send(conn, "HTTP/1.1 400 Bad Request\r\n\r\n");
-        net.close(conn);
+        refuse("HTTP/1.1 400 Bad Request\r\n\r\n");
         return;
       }
       const accept_key = createHash("sha1").update(key + GUID).digest("base64");
@@ -355,7 +377,30 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
   // so a handler never sees half of one, which is the guarantee that lets
   // `on_message` take a `string` rather than a chunk.
   let fragment_opcode = 0;
-  let fragments: Uint8Array = new Uint8Array(0);
+  const fragments = byte_queue();
+
+  // Answer a handshake that will not become a connection.
+  function refuse(answer: string): void {
+    refused = true;
+    pending.clear();
+    net.send(conn, answer);
+    net.close(conn);
+  }
+
+  // The rest of an oversized message is not read, so nothing after it can be
+  // either: the frames have lost their place, and the connection ends here.
+  function too_large(): void {
+    refused = true;
+    pending.clear();
+    fragments.clear();
+    if (!closing) {
+      closing = true;
+      // 1009 is "message too big" (RFC 6455 §7.4.1).
+      write_frame(conn, OPCODE_CLOSE, close_payload(1009));
+    }
+    net.close(conn);
+    emit("error", {});
+  }
 
   function emit(type: string, event: unknown): void {
     for (const l of listeners[type] ?? []) l(event);
@@ -363,9 +408,13 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
 
   function drain(): void {
     for (;;) {
-      const frame = parse_frame(pending);
+      const frame = parse_frame(pending.bytes(), fragments.bytes().length);
       if (frame === null) return;
-      pending = pending.subarray(frame.size);
+      if (frame === "too_large") {
+        too_large();
+        return;
+      }
+      pending.drop(frame.size);
       const op = frame.opcode;
       if (op === OPCODE_CLOSE) {
         // Echo the close and let the TCP close deliver the event, with what
@@ -390,15 +439,14 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
         continue;
       }
       if (op === OPCODE_PONG) continue;
-      if (op === OPCODE_CONTINUATION) {
-        fragments = concat(fragments, frame.payload);
-      } else {
+      if (op !== OPCODE_CONTINUATION) {
         fragment_opcode = op;
-        fragments = frame.payload;
+        fragments.clear();
       }
+      fragments.append(frame.payload);
       if (!frame.fin) continue;
-      const body = fragments;
-      fragments = new Uint8Array(0);
+      const body = fragments.bytes();
+      fragments.clear();
       emit("message", {
         data: fragment_opcode === OPCODE_TEXT ? utf8(body) : body,
       });
@@ -443,8 +491,10 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
 type Frame = { fin: boolean; opcode: number; payload: Uint8Array; size: number };
 
 // `null` when the buffer does not hold a whole frame yet, which is the normal
-// case on a stream: TCP splits wherever it likes.
-function parse_frame(b: Uint8Array): Frame | null {
+// case on a stream: TCP splits wherever it likes. `"too_large"` as soon as the
+// length says the message will not fit, before its payload is waited for;
+// `fragmented` is how much of that message earlier frames already brought.
+function parse_frame(b: Uint8Array, fragmented: number): Frame | "too_large" | null {
   if (b.length < 2) return null;
   const first = b[0] as number;
   const second = b[1] as number;
@@ -459,15 +509,17 @@ function parse_frame(b: Uint8Array): Frame | null {
     at += 2;
   } else if (len === 127) {
     if (b.length < at + 8) return null;
-    // The high four octets would mean a payload past 4 GiB, which nothing here
-    // can hold anyway; reading them as a float keeps the arithmetic honest
-    // rather than silently wrapping.
+    // The high four octets would mean a payload past 4 GiB, far over the
+    // limit; reading them as a float keeps the arithmetic honest rather than
+    // silently wrapping.
     let big = 0;
     for (let i = 0; i < 8; i++) big = big * 256 + (b[at + i] as number);
-    if (big > Number.MAX_SAFE_INTEGER) return null;
     len = big;
     at += 8;
   }
+  // A control frame can arrive between two fragments and is no part of them.
+  const before = opcode === OPCODE_CONTINUATION ? fragmented : 0;
+  if (before + len > MAX_MESSAGE_BYTES) return "too_large";
   let mask: Uint8Array | null = null;
   if (masked) {
     if (b.length < at + 4) return null;
@@ -516,15 +568,58 @@ function close_payload(code: number): Uint8Array {
   return new Uint8Array([(code >> 8) & 0xff, code & 0xff]);
 }
 
-function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
-  const out = new Uint8Array(a.length + b.length);
-  out.set(a, 0);
-  out.set(b, a.length);
-  return out;
+type ByteQueue = {
+  append(chunk: Uint8Array): void;
+  // What is held, as a view. The octets in it are never written again.
+  bytes(): Uint8Array;
+  drop(count: number): void;
+  clear(): void;
+};
+
+// Octets waiting for the rest of themselves. A new buffer is twice what it has
+// to hold, so a message arriving in many packets is copied a constant number of
+// times rather than once per packet.
+function byte_queue(): ByteQueue {
+  let buffer: Uint8Array = new Uint8Array(0);
+  let start = 0;
+  let end = 0;
+  function clear(): void {
+    buffer = new Uint8Array(0);
+    start = 0;
+    end = 0;
+  }
+  return {
+    append(chunk) {
+      if (start === end) {
+        // Most packets hold whole frames, and those need no copy at all.
+        buffer = chunk;
+        start = 0;
+        end = chunk.length;
+        return;
+      }
+      if (end + chunk.length > buffer.length) {
+        const held = buffer.subarray(start, end);
+        buffer = new Uint8Array(2 * (held.length + chunk.length));
+        buffer.set(held, 0);
+        start = 0;
+        end = held.length;
+      }
+      buffer.set(chunk, end);
+      end += chunk.length;
+    },
+    bytes: () => buffer.subarray(start, end),
+    drop(count) {
+      start += count;
+      // Empty again, so an idle connection holds on to nothing.
+      if (start === end) clear();
+    },
+    clear,
+  };
 }
 
-function header_end(b: Uint8Array): number {
-  for (let i = 3; i < b.length; i++) {
+// The index after the blank line that ends a header, looking from `from`.
+function header_end(b: Uint8Array, from: number): number {
+  for (let i = Math.max(3, from); i < b.length; i++) {
     if (b[i - 3] === 13 && b[i - 2] === 10 && b[i - 1] === 13 && b[i] === 10) return i + 1;
   }
   return -1;

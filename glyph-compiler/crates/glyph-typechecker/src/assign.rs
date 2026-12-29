@@ -11655,6 +11655,118 @@ impl Assigner<'_> {
                         && (self.accepting_rule(found, expected).is_some()
                             || self.accepts_as_structure(found, expected)))
             }),
+            contravariant_args: Box::new(move |base, arity| {
+                self.param_variances(base, arity, &mut Vec::new())
+                    .map(|v| v.iter().map(|v| v.contra && !v.co).collect())
+            }),
+        }
+    }
+
+    /// The variance of each type parameter of the declaration `base` names,
+    /// a generic record, tagged union or function type the program declares,
+    /// read off its body as `tsc`'s alias variance measures it (G903): a
+    /// parameter is covariant where it occurs in a field, a payload or a
+    /// function's return, and contravariant where it occurs in a function's
+    /// parameter, each flipped under a further parameter. A nested
+    /// application of another such declaration reads that one's variances;
+    /// a prelude container's arguments are covariant; anything else that
+    /// mentions a parameter (a stdlib type, an interface, an opaque body, a
+    /// declaration met again on the way) counts it both ways. `None` where
+    /// `base` has no body to read.
+    fn param_variances(&self, base: &Ty, arity: usize, seen: &mut Vec<Ty>) -> Option<Vec<ParamVariance>> {
+        if arity == 0 || seen.contains(base) || seen.len() > 8 {
+            return None;
+        }
+        let end = self.resolve_alias_chain(base);
+        if !matches!(end, Ty::Named { .. } | Ty::Imported { .. }) {
+            return None;
+        }
+        let markers: Vec<Ty> = (0..arity)
+            .map(|i| Ty::Param {
+                name: Ident::from(format!("\u{E001}v{i}").as_str()),
+                owner: ParamOwner::Unresolved,
+            })
+            .collect();
+        let probe = Ty::App {
+            base: Arc::new(base.clone()),
+            args: markers.clone(),
+        };
+        if self.prelude_container(&probe).is_some() {
+            return None;
+        }
+        let body = self.alias_body(base, &markers)?;
+        if body == end {
+            return None;
+        }
+        seen.push(base.clone());
+        let mut out = vec![ParamVariance::default(); arity];
+        self.variance_walk(&body, true, &markers, &mut out, seen);
+        seen.pop();
+        Some(out)
+    }
+
+    fn variance_walk(&self, ty: &Ty, positive: bool, markers: &[Ty], out: &mut [ParamVariance], seen: &mut Vec<Ty>) {
+        let mark_all = |t: &Ty, out: &mut [ParamVariance]| {
+            for (i, m) in markers.iter().enumerate() {
+                if ty_mentions(t, m) {
+                    out[i].co = true;
+                    out[i].contra = true;
+                }
+            }
+        };
+        match ty {
+            Ty::Param { .. } => {
+                if let Some(i) = markers.iter().position(|m| m == ty) {
+                    match positive {
+                        true => out[i].co = true,
+                        false => out[i].contra = true,
+                    }
+                }
+            }
+            Ty::Record { fields } => {
+                for f in fields {
+                    self.variance_walk(&f.ty, positive, markers, out, seen);
+                }
+            }
+            Ty::Union { variants } => {
+                for v in variants {
+                    if let Some(p) = &v.payload {
+                        self.variance_walk(p, positive, markers, out, seen);
+                    }
+                }
+            }
+            Ty::Fn { params, return_ty, .. } => {
+                for p in params {
+                    self.variance_walk(&p.ty, !positive, markers, out, seen);
+                }
+                self.variance_walk(return_ty, positive, markers, out, seen);
+            }
+            Ty::Pending(inner) => self.variance_walk(inner, positive, markers, out, seen),
+            Ty::App { base, args } => {
+                if !args.iter().any(|a| markers.iter().any(|m| ty_mentions(a, m))) {
+                    return;
+                }
+                if self.prelude_container(ty).is_some() {
+                    for a in args {
+                        self.variance_walk(a, positive, markers, out, seen);
+                    }
+                    return;
+                }
+                match self.param_variances(base, args.len(), seen) {
+                    Some(inner) => {
+                        for (a, v) in args.iter().zip(inner.iter()) {
+                            if v.co {
+                                self.variance_walk(a, positive, markers, out, seen);
+                            }
+                            if v.contra {
+                                self.variance_walk(a, !positive, markers, out, seen);
+                            }
+                        }
+                    }
+                    None => mark_all(ty, out),
+                }
+            }
+            _ => mark_all(ty, out),
         }
     }
 
@@ -21797,10 +21909,23 @@ fn bind_candidates(
                 }
             }
         }
+        // Two applications of one declaration bind argument by argument,
+        // each at the variance its declaration reads it with (G903), as
+        // `tsc` infers between two references to one alias: an argument the
+        // body reads only in a function's parameter gives a contravariant
+        // candidate. So `put(D, { status: "b", })` with `type C<T> = { key:
+        // fn(T) -> string }`, `D: C<B>` and `fn put<T>(c: C<T>, items: T)`
+        // reads `B` as contravariant, and the covariant `{ status: string }`,
+        // which does not fit it, gives way to it.
         (Ty::App { base: pbase, args: pargs }, Ty::App { base: abase, args: aargs }) => {
             bind_candidates(pbase, abase, out, keys, reads, flipped, literal, None);
-            for (p, a) in pargs.iter().zip(aargs.iter()) {
-                bind_candidates(p, a, out, keys, reads, flipped, literal, None);
+            let contra = match pbase == abase {
+                true => (reads.contravariant_args)(pbase, pargs.len()),
+                false => None,
+            };
+            for (i, (p, a)) in pargs.iter().zip(aargs.iter()).enumerate() {
+                let flip = contra.as_ref().is_some_and(|c| c.get(i).copied().unwrap_or(false));
+                bind_candidates(p, a, out, keys, reads, flipped != flip, literal, None);
             }
         }
         // G864. An `any` (an `extern_ts("any")` declaration) gives a
@@ -22360,6 +22485,31 @@ fn strict_fold(
     StrictFold::Ends(s)
 }
 
+/// Where a declaration's body reads one of its type parameters (G903).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct ParamVariance {
+    co: bool,
+    contra: bool,
+}
+
+/// Whether `ty` holds `needle` anywhere inside it.
+fn ty_mentions(ty: &Ty, needle: &Ty) -> bool {
+    if ty == needle {
+        return true;
+    }
+    match ty {
+        Ty::App { base, args } => ty_mentions(base, needle) || args.iter().any(|a| ty_mentions(a, needle)),
+        Ty::Record { fields } => fields.iter().any(|f| ty_mentions(&f.ty, needle)),
+        Ty::Fn { params, return_ty, .. } => {
+            params.iter().any(|p| ty_mentions(&p.ty, needle)) || ty_mentions(return_ty, needle)
+        }
+        Ty::Union { variants } => variants.iter().any(|v| v.payload.as_ref().is_some_and(|p| ty_mentions(p, needle))),
+        Ty::LiteralJoin(members) => members.iter().any(|m| ty_mentions(m, needle)),
+        Ty::Pending(inner) => ty_mentions(inner, needle),
+        _ => false,
+    }
+}
+
 enum StrictFold {
     Empty,
     Unsettled,
@@ -22557,7 +22707,16 @@ struct BinderReads<'a> {
     bound_fallback: Box<BoundFallback<'a>>,
     fits: Box<TypeRelation<'a>>,
     accepts: Box<TypeRelation<'a>>,
+    /// For an application of a generic record, tagged union or function
+    /// type the program declares, whether each of its type parameters
+    /// occurs only in contravariant positions of the declaration's body
+    /// (G903). `None` where the base is not one of those.
+    contravariant_args: Box<ContravariantArgs<'a>>,
 }
+
+/// Which arguments of an application its declaration reads only in
+/// contravariant positions (G903).
+type ContravariantArgs<'a> = dyn Fn(&Ty, usize) -> Option<Vec<bool>> + 'a;
 
 type LiteralSets<'a> = dyn Fn(&Ty) -> Option<Vec<String>> + 'a;
 
@@ -37997,6 +38156,32 @@ pub fn f() -> number {
             got,
             vec![("E0204", "type mismatch: expected `Mode`, found `unknown`".to_string())]
         );
+    }
+
+    /// G903: an argument of an application of a declared generic is read at
+    /// the variance its declaration gives it. `C<T>` reads `T` only in a
+    /// function's parameter, so `D: C<B>` gives `B` as a contravariant
+    /// candidate, the widened `{ status: string }` does not fit it, and `T`
+    /// binds `B`, as `tsc` binds it. With a field that reads `T` covariantly
+    /// as well, `T` is read covariantly and the call is refused, as `tsc`
+    /// refuses it.
+    #[test]
+    fn an_application_argument_binds_at_its_declared_variance() {
+        let head = "module m\n\
+             type Status = \"a\" | \"b\"\n\
+             type B = { status: Status }\n";
+        let tail = "fn put<T>(c: C<T>, items: T) -> void {}\n\
+             fn f() -> void {\n  put(D, { status: \"b\" })\n}\n";
+        let only_param = format!(
+            "{head}type C<T> = {{ key: fn(T) -> string }}\n\
+             const D: C<B> = {{ key: fn(x: B) -> string {{ x.status }} }}\n{tail}"
+        );
+        assert!(codes_of(&only_param).is_empty(), "{:?}", codes_of(&only_param));
+        let both = format!(
+            "{head}type C<T> = {{ key: fn(T) -> string, all: Array<T> }}\n\
+             const D: C<B> = {{ key: fn(x: B) -> string {{ x.status }}, all: [] }}\n{tail}"
+        );
+        assert_eq!(codes_of(&both), vec!["E0211"], "{both}");
     }
 
     /// G726, record 248's probes 6 to 8 and 10. With no common supertype

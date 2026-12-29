@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-763 entries, 568 are fixed, 19 are partly fixed, 22 are decided or resolved, and
+764 entries, 569 are fixed, 19 are partly fixed, 22 are decided or resolved, and
 154 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -26520,6 +26520,43 @@ and is the owner's to confirm.
   after it run. The corpus changes only in this entry's probe. The 32 apps
   and `app-v1.1` give the same output and exit codes with their examples
   on. Not breaking: it removes a refusal.
+
+- **G903. [FIXED] The binder reads every argument of a declared generic's
+  application as covariant.** With `type Status = "a" | "b"`, `type B = {
+  status: Status }`, `type C<T> = { key: fn(T) -> string }`, `const D: C<B>`
+  and `fn put<T>(c: C<T>, items: T)`, `put(D, { status: "b", })` is E0211
+  "expected `C<{ status: string }>`, found `C<B>`", and `tsc` accepts it.
+  `tsc` infers between two references to one alias at the variance it
+  measures for each parameter. `C` reads `T` only in a function's
+  parameter, so `B` is a contravariant candidate. The widened covariant
+  candidate `{ status: string }` does not fit `B`, so `T` binds `B`, and
+  `{ status: "b" }` fits it. Glyph paired the two applications' arguments
+  covariantly, chose `{ status: string }`, and refused `D` against it. The
+  spread form, `put(D, { ...a, status: "b", })`, fails the same way once a
+  literal with a spread is typed (G783). A false refusal. Found while
+  measuring G783.
+
+  The comparison of the covariant choice with the contravariant candidates
+  already runs after G744's widening, as `getInferredType` runs it. The
+  missing step was the contravariant candidate itself.
+
+  *Reproduced against 0.1.290 (the published package): `put(D, { status:
+  "b", })` is E0211 under `check --no-tsc` and under full `check`, and the
+  same program with the call written in TypeScript passes `tsc --strict`.*
+
+  Fixed in 0.1.291. Two applications of one generic record, tagged union
+  or function type the program declares bind argument by argument at the
+  variance the declaration's body reads each parameter with. A parameter
+  is covariant in a field, a payload or a function's return, and
+  contravariant in a function's parameter. A nested application of another
+  declaration reads that one's variances, and a prelude container's
+  arguments are covariant. A stdlib type, an interface, an opaque body or a
+  recursive reference counts the parameter both ways. Only a parameter read
+  in contravariant positions alone gives a contravariant candidate, as in
+  `tsc`, and G902's fallback and the argument comparison then run as before.
+  `put(D, { status: "b", })` binds `B` and is accepted. With `schema:
+  Schema<T>` beside `key`, as in G783's probe, `T` is read both ways, so the
+  call is still E0211, as `tsc` gives TS2345. A unit test goes with it.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

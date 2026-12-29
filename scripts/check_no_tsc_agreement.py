@@ -38,7 +38,8 @@ Population
     `classify_probe` (below). One program per folder that shows the gap. A
     probe is judged by its gap's status, not by the outcome it expects. Every
     other probe (queries, fixes, the formatter, MCP, emit checks, tooling) is
-    excluded with its reason, and so is a probe that installs npm packages;
+    excluded with its reason. A probe that declares npm packages gets them at
+    exactly its pinned versions, from an offline cache (see `--npm-cache`);
   * app-v1.1, the frozen application, from `--app-v1 PATH`;
   * the documentation fences `check_docs_compile.py` would compile, from the
     English sources only: docs/, site/pages/ and AGENTS.md (whose cuts are the
@@ -102,6 +103,14 @@ files, a summary and PASS or FAIL. Inputs are sorted and nothing is timed;
     python3 scripts/check_no_tsc_agreement.py --binary PATH --app-v1 PATH [--out FILE] [--jobs N]
     python3 scripts/check_no_tsc_agreement.py --binary PATH --app-v1 PATH --self-check
     python3 scripts/check_no_tsc_agreement.py --list
+    python3 scripts/check_no_tsc_agreement.py --prepare-npm-cache DIR      # once, with the network
+
+The npm probes need `--npm-cache DIR`. `--prepare-npm-cache DIR` resolves each
+pinned set once (with the network) and keeps its lockfile; the run installs
+each set with `npm ci --offline` from that lockfile into a scratch folder.
+A version that is not exact, or a set the cache does not hold, stops the run
+before any compiler runs. A probe whose result changes with what the network
+returns shows up as nondeterministic, a finding about the probe.
 
 Exit status: 0 on PASS, 1 on FAIL, 2 when the run could not be made (no `tsc`,
 a missing fixture, an unreadable Glyph-only list).
@@ -641,6 +650,7 @@ class Program:
     declares: frozenset = frozenset()  # D and G numbers the program is written against
     copies: int = 1
     probe_kind: str | None = None      # `missed-refusal` or `false-refusal` for a probe
+    npm: dict = field(default_factory=dict)  # probe folder -> {package: exact version}
 
 
 def findings(full: Mode, notsc: Mode, sources: dict[str, str], class_b: ClassB,
@@ -984,9 +994,6 @@ def probe_programs(excluded: list[tuple[str, str]], ambiguous: list[tuple[str, s
         if k.kind == "other":
             excluded.append((name, f"not condition 3's subject: {k.why}"))
             continue
-        if probe.get("npm"):
-            excluded.append((name, f"a {k.kind} probe that installs npm packages, which this run does not"))
-            continue
         if probe.get("malformed_manifest"):
             excluded.append((name, f"a {k.kind} probe whose malformed manifest is its point"))
             continue
@@ -998,7 +1005,7 @@ def probe_programs(excluded: list[tuple[str, str]], ambiguous: list[tuple[str, s
                 _copy_dir(folder, dest)
                 return dest / cwd, target
             out.append(Program(pid, "probe", stage, None, gap=gap, declares=frozenset({gap}),
-                               probe_kind=k.kind))
+                               probe_kind=k.kind, npm=dict(probe.get("npm") or {})))
     return out
 
 
@@ -1161,6 +1168,115 @@ def population(app_v1: pathlib.Path | None, require_fixtures: bool = True,
     return sorted(progs, key=lambda p: p.id), sorted(excluded)
 
 
+# ------------------------------------------------------------ npm dependencies
+#
+# A probe may declare npm packages per folder at exact versions. They are
+# installed from an offline cache made once, before the run, by
+# `--prepare-npm-cache DIR`: for each distinct set it resolves the tree with
+# the network, keeps the lockfile, and fills npm's cache. The run then installs
+# each set with `npm ci --offline` from that lockfile into a scratch folder and
+# links it into the probe's copy, so the whole tree, transitive packages
+# included, is the one prepared, and nothing reaches the network. A version that
+# is not exact, a set missing from the cache, or an installed version that is
+# not the one declared stops the run before any compiler runs.
+
+EXACT = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?")
+Installer = Callable[[pathlib.Path, list[str]], tuple[int, str]]
+
+
+def npm_installer(cwd: pathlib.Path, args: list[str]) -> tuple[int, str]:
+    if shutil.which("npm") is None:
+        raise RunError("npm is not on PATH; the npm probes cannot be installed")
+    p = subprocess.run(["npm", *args], cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
+    return p.returncode, p.stdout + p.stderr
+
+
+def npm_key(deps: dict[str, str]) -> str:
+    import hashlib
+    return hashlib.sha256(json.dumps(deps, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def unpinned(progs: list[Program]) -> list[str]:
+    """`probe: package@version` for every declared version that is not exact."""
+    out = []
+    for p in progs:
+        for where, deps in sorted(p.npm.items()):
+            for name, version in sorted(deps.items()):
+                if not EXACT.fullmatch(str(version)):
+                    out.append(f"{p.id} ({where}): {name}@{version} is not an exact version")
+    return sorted(set(out))
+
+
+def npm_sets(progs: list[Program]) -> dict[str, dict[str, str]]:
+    return {npm_key(d): d for p in progs for d in p.npm.values()}
+
+
+def _installed_mismatches(modules: pathlib.Path, deps: dict[str, str]) -> list[str]:
+    bad = []
+    for name, version in sorted(deps.items()):
+        try:
+            got = json.loads((modules / name / "package.json").read_text()).get("version")
+        except (OSError, ValueError):
+            got = None
+        if got != version:
+            bad.append(f"{name}@{version} installed as {got}")
+    return bad
+
+
+def prepare_npm_cache(cache: pathlib.Path, progs: list[Program], installer: Installer = npm_installer) -> list[str]:
+    """Resolve and cache every dependency set the probes declare. Returns one
+    line per set; raises RunError when a version cannot be pinned."""
+    bad = unpinned(progs)
+    if bad:
+        raise RunError("these npm versions cannot be pinned:\n" + "\n".join(f"  {b}" for b in bad))
+    lines = []
+    for key, deps in sorted(npm_sets(progs).items()):
+        d = cache / "sets" / key
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+        (d / "package.json").write_text(json.dumps(
+            {"name": f"probe-deps-{key}", "private": True, "dependencies": deps}, indent=2, sort_keys=True) + "\n")
+        code, out = installer(d, ["install", "--no-audit", "--no-fund", "--loglevel=error",
+                                  "--cache", str(cache / "npm")])
+        if code != 0 or not (d / "package-lock.json").exists():
+            raise RunError(f"npm install of {deps} failed:\n{out}")
+        wrong = _installed_mismatches(d / "node_modules", deps)
+        if wrong:
+            raise RunError(f"npm did not install the pinned versions: {', '.join(wrong)}")
+        shutil.rmtree(d / "node_modules")
+        lines.append(f"{key} {json.dumps(deps, sort_keys=True)}")
+    return lines
+
+
+def install_npm_sets(cache: pathlib.Path, progs: list[Program], into: pathlib.Path,
+                     installer: Installer = npm_installer) -> dict[str, pathlib.Path]:
+    """Install every set the population needs, offline, from the prepared
+    cache, into `into`. Returns set key -> its node_modules."""
+    bad = unpinned(progs)
+    if bad:
+        raise RunError("these npm versions cannot be pinned:\n" + "\n".join(f"  {b}" for b in bad))
+    out = {}
+    for key, deps in sorted(npm_sets(progs).items()):
+        src = cache / "sets" / key
+        if not (src / "package-lock.json").exists():
+            raise RunError(f"npm set {json.dumps(deps, sort_keys=True)} is not in {cache}; "
+                           f"run --prepare-npm-cache first")
+        d = into / key
+        d.mkdir(parents=True)
+        shutil.copy2(src / "package.json", d / "package.json")
+        shutil.copy2(src / "package-lock.json", d / "package-lock.json")
+        code, text = installer(d, ["ci", "--offline", "--no-audit", "--no-fund", "--loglevel=error",
+                                   "--cache", str(cache / "npm")])
+        if code != 0:
+            raise RunError(f"offline npm ci of {deps} failed (the cache is incomplete):\n{text}")
+        wrong = _installed_mismatches(d / "node_modules", deps)
+        if wrong:
+            raise RunError(f"the cached set does not hold the pinned versions: {', '.join(wrong)}")
+        out[key] = d / "node_modules"
+    return out
+
+
 # ------------------------------------------------------------ running
 
 
@@ -1223,12 +1339,21 @@ def glyph_sources(root: pathlib.Path, scratch: list[str]) -> dict[str, str]:
 
 
 def evaluate_program(binary: str, prog: Program, class_b: ClassB, ledger: dict,
-                     runner: Callable[[str, pathlib.Path, str, bool], Raw] = run_raw) -> Verdict:
+                     runner: Callable[[str, pathlib.Path, str, bool], Raw] = run_raw,
+                     modules: dict[str, pathlib.Path] | None = None) -> Verdict:
     """Run both modes twice on one staged copy. A mode whose two runs differ
     makes the program nondeterministic, a finding of its own, and it is not
     judged further."""
     with tempfile.TemporaryDirectory(prefix="no-tsc-agree-") as tmp:
         cwd, target = prog.stage(pathlib.Path(tmp))
+        for where, deps in sorted(prog.npm.items()):
+            nm = (modules or {}).get(npm_key(deps))
+            if nm is None:
+                raise RunError(f"{prog.id} needs npm packages and none were installed (pass --npm-cache)")
+            link = pathlib.Path(tmp) / "u" / where / "node_modules"
+            if link.is_symlink() or link.exists():
+                link.unlink() if link.is_symlink() else shutil.rmtree(link)
+            link.symlink_to(nm, target_is_directory=True)
         unit = cwd.resolve()
         scratch = sorted({str(cwd), str(unit), os.path.realpath(str(cwd))}, key=len, reverse=True)
         runs = {flag: [runner(binary, cwd, target, flag)] for flag in (False, True)}
@@ -1290,10 +1415,18 @@ def render(verdicts: list[Verdict], counts: dict[str, int], excluded: list[tuple
 
 
 def run_all(binary: str, progs: list[Program], excluded: list[tuple[str, str]], class_b: ClassB,
-            ledger: dict, jobs: int) -> str:
+            ledger: dict, jobs: int, npm_cache: pathlib.Path | None = None,
+            installer: Installer = npm_installer) -> str:
     counts = collections.Counter(p.kind for p in progs)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        verdicts = list(pool.map(lambda p: evaluate_program(binary, p, class_b, ledger), progs))
+    with tempfile.TemporaryDirectory(prefix="no-tsc-agree-npm-") as npm_tmp:
+        modules: dict[str, pathlib.Path] = {}
+        if any(p.npm for p in progs):
+            if npm_cache is None:
+                raise RunError("some probes declare npm packages; pass --npm-cache DIR "
+                               "(made by --prepare-npm-cache DIR)")
+            modules = install_npm_sets(npm_cache, progs, pathlib.Path(npm_tmp), installer)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+            verdicts = list(pool.map(lambda p: evaluate_program(binary, p, class_b, ledger, run_raw, modules), progs))
     version = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout.strip()
     return render(verdicts, dict(counts), excluded, version or "glyph")
 
@@ -1306,12 +1439,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jobs", type=int, default=1, help="programs checked at once (default 1)")
     ap.add_argument("--self-check", action="store_true", help="run twice and compare the reports byte for byte")
     ap.add_argument("--list", action="store_true", help="print the population and stop; runs no compiler")
+    ap.add_argument("--npm-cache", type=pathlib.Path, help="the offline npm cache --prepare-npm-cache made")
+    ap.add_argument("--prepare-npm-cache", type=pathlib.Path, metavar="DIR",
+                    help="resolve the npm probes' pinned packages into DIR (uses the network) and stop")
     ap.add_argument("--class-b", type=pathlib.Path, default=CLASS_B, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
 
     try:
         class_b = load_class_b(a.class_b)
         ledger = load_ledger()
+        if a.prepare_npm_cache:
+            progs, _ = population(None, require_fixtures=False)
+            a.prepare_npm_cache.mkdir(parents=True, exist_ok=True)
+            for line in prepare_npm_cache(a.prepare_npm_cache.resolve(), [p for p in progs if p.npm]):
+                print(line)
+            return 0
         if a.list:
             ambiguous: list[tuple[str, str]] = []
             progs, excluded = population(a.app_v1, require_fixtures=False, ambiguous=ambiguous)
@@ -1324,6 +1466,9 @@ def main(argv: list[str] | None = None) -> int:
                 elif p.gap:
                     kind = f"{p.probe_kind}, " if p.probe_kind else ""
                     tags.append(f"{kind}gap {p.gap} ({gap_state(p.gap, ledger)})")
+                if p.npm:
+                    tags.append("npm " + ", ".join(f"{w}: " + " ".join(f"{n}@{v}" for n, v in sorted(d.items()))
+                                                   for w, d in sorted(p.npm.items())))
                 if p.copies > 1:
                     tags.append(f"{p.copies} copies")
                 print(p.id + (f"  [{'; '.join(tags)}]" if tags else ""))
@@ -1344,9 +1489,9 @@ def main(argv: list[str] | None = None) -> int:
             raise RunError(f"--app-v1 {a.app_v1} is not a directory")
         binary = str(pathlib.Path(a.binary).resolve())
         progs, excluded = population(a.app_v1.resolve())
-        report = run_all(binary, progs, excluded, class_b, ledger, a.jobs)
+        report = run_all(binary, progs, excluded, class_b, ledger, a.jobs, a.npm_cache)
         if a.self_check:
-            again = run_all(binary, progs, excluded, class_b, ledger, a.jobs)
+            again = run_all(binary, progs, excluded, class_b, ledger, a.jobs, a.npm_cache)
             if again != report:
                 sys.stdout.write(report)
                 print("self-check: the two runs differ; the report is not deterministic")

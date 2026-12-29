@@ -1,0 +1,308 @@
+---
+title: Why r["name"] means exactly what r.name means · Glyph
+description: TypeScript types r["name"] as the field and refuses keys a record does not have. How Glyph gives an index on a record the same meaning as a dot read.
+layout: article
+nav: diary
+date: 2026-12-29
+covers: 0.1.286, 0.1.287, 0.1.288, 0.1.290
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.288/ | file | The 0.1.288 release notes | Index access typed and judged by the receiver's members.
+  /releases/0.1.290/ | file | The 0.1.290 release notes | Number keys, optional fields, union writes and null receivers.
+  /diary/a-tagged-union-has-no-members/ | file | A tagged union has no members | The rule the index spelling follows on unions.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why <code>r["name"]</code> means exactly what <code>r.name</code> means</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. Until
+        0.1.286 its checker read a record field with a dot and left the same field read by key
+        alone. <code>u.nmae</code> was a typo it caught. <code>u["nmae"]</code> went through to
+        <code>tsc</code>, or, under <code>glyph check --no-tsc</code>, to run time, where it printed
+        <code>undefined</code>. Over four releases we gave both spellings one meaning. This post
+        covers where TypeScript starts, the options, what it cost and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          <code>tsc</code> types <code>u["name"]</code> as the field, the same type
+          <code>u.name</code> has. A key that is not a field is an error (TS7053). So is a key typed
+          <code>string</code> on a type with no index signature, because <code>tsc</code> cannot
+          tell which field it reads.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">user.ts</span>
+<pre>type User = { name: string; age: number };
+
+export function nameOf(u: User): string {
+  return u["name"];
+}
+
+export function typo(u: User): string {
+  return u["nmae"];
+}
+
+export function field(u: User, k: string): string {
+  return u[k];
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">tsc --strict --noEmit user.ts (exit 2)</span>
+<pre>user.ts(8,10): error TS7053: Element implicitly has an 'any' type because expression of type '"nmae"' can't be used to index type 'User'.
+  Property 'nmae' does not exist on type 'User'.
+user.ts(12,10): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'User'.
+  No index signature with a parameter of type 'string' was found on type 'User'.</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          Glyph runs <code>tsc --strict</code> on the code it emits, so a full
+          <code>glyph check</code> refused the same programs. The gap was in Glyph's own checker,
+          the one the editor, <code>glyph check --no-tsc</code> and the query tools use. It typed a
+          dot read and gave an index read no type at all. Here is the typo in both spellings on
+          0.1.285:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">typo.glyph</span>
+<pre data-check="expect-error E0210">module main
+
+import std/io
+
+type User = { name: string, age: number }
+
+fn name_of(u: User) -&gt; string {
+  return u["nmae"]
+}
+
+pub fn main() -&gt; void {
+  let ada: User = { name: "Ada", age: 36, }
+  io.println(name_of(ada))
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.285, u.nmae, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `User` has no field `nmae`; did you mean `name`?</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.285, u["nmae"], glyph run --no-tsc</span>
+<pre>undefined</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          A read with no type also checks nothing after it. This one returns a <code>string</code>
+          from a function declared <code>-&gt; number</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">read.glyph</span>
+<pre data-check="expect-error E0204">module main
+
+import std/io
+
+type User = { name: string, age: number }
+
+fn age_of(u: User) -&gt; number {
+  return u["name"]
+}
+
+pub fn main() -&gt; void {
+  let ada: User = { name: "Ada", age: 36, }
+  io.println("${age_of(ada) + 1}")
+}</pre>
+      </div>
+      <div class="detail">
+        <p>
+          On 0.1.285, <code>glyph check --no-tsc</code> passes it and <code>glyph run --no-tsc</code>
+          prints <code>Ada1</code>. Full <code>glyph check</code> refuses it with TS2322.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Leave index reads untyped</td><td>An index read has no type, and <code>tsc</code> judges it later</td><td>Every read by key loses its type, and so does everything built from it</td></tr>
+              <tr><td>An index accepts more than a dot</td><td>Type a key that names a field, and let any other key through</td><td>One field read, two meanings, picked by spelling</td></tr>
+              <tr><td>One rule for both</td><td>An index on a record is read exactly as the dot read is</td><td>Every receiver kind needs its index rule written out</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first row is what we had. It fails the reader who uses the editor or the query tools
+          and never sees <code>tsc</code>'s answer.
+        </p>
+        <p>
+          The second row is the cheap half of the third. A key that names a field gets the field's
+          type, and anything else passes. We turned it down because it makes the spelling decide
+          the check. A reviewer who sees <code>u.nmae</code> refused would expect
+          <code>u["nmae"]</code> to be refused too, and an index that quietly accepted it would teach
+          them the wrong thing about both.
+        </p>
+
+        <h2 class="block-label">What Glyph checks now</h2>
+        <p>
+          We took the third row. An index on a record, read or written, means what the dot read
+          means:
+        </p>
+        <ul>
+          <li>A key written as a literal that names a field has that field's type (0.1.288). A
+            literal that names no field is E0210 with a did-you-mean (0.1.286).</li>
+          <li>A key typed as a string-literal union must name fields, and the read has the join of
+            their types. A write through it must fit every field the key can name (0.1.288, 0.1.290).</li>
+          <li>A key typed <code>string</code> is E0210 (0.1.288), and so is a key typed
+            <code>number</code> (0.1.290). A record has no string or number index.</li>
+          <li>An optional field read by key may be absent, exactly as <code>u.nick</code> may
+            (0.1.290).</li>
+          <li>An index on a value that may be null is E0235, as a dot read over it is (0.1.290).</li>
+          <li><code>Option</code>, <code>Result</code> and tagged unions have no members to index
+            (0.1.288). A <code>Result</code>'s <code>map</code> called by key has the type the dot
+            call has (0.1.290).</li>
+        </ul>
+        <p>
+          0.1.287 applied the same member rule to <code>match</code> arms. A variant arm over a type
+          parameter with no members was accepted while <code>x.tag</code> on the same value was
+          E0210. It is now E0210 too.
+        </p>
+        <p>
+          A key typed <code>string</code> gets its own message, since the fix is usually a map:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">key.glyph, 0.1.290, glyph check --no-tsc (exit 1)</span>
+<pre>[E0210] Error: typecheck: type `User` cannot be indexed by a `string`: a record has no string index; read a field, or use a `Record` map
+   ╭─[ main:8:12 ]
+   │
+ 8 │   return u[k]
+   │            ┬
+   │            ╰── type `User` cannot be indexed by a `string`: a record has no string index; read a field, or use a `Record` map
+   │
+   │ Help: Read the field by name (`r.name`, or `r["name"]`), or match on the key and read one field in each arm. A value whose keys are not known ahead belongs in a `Record&lt;string, V&gt;` map.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The optional field is the case that threw. On 0.1.288 the key was typed, but an optional
+          field was still left alone, so this program passed <code>glyph check --no-tsc</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">optional.glyph</span>
+<pre data-check="expect-error E0235">module main
+
+import std/io
+
+type User = { name: string, nick?: string }
+
+fn nick(u: User) -&gt; string {
+  return u["nick"]
+}
+
+pub fn main() -&gt; void {
+  let ada: User = { name: "Ada", }
+  io.println(nick(ada).toUpperCase())
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.285, glyph run --no-tsc (first line)</span>
+<pre>TypeError: Cannot read properties of undefined (reading 'toUpperCase')</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.290, glyph check --no-tsc (exit 1)</span>
+<pre>[E0235] Error: typecheck: `u["nick"]` may be absent (`nick` is declared `nick?: string`), and it is returned where the declared return is `string`. A read that may be absent stands only at the left of `??`, as an operand of `==` or `!=`, as the receiver of `?.`, as the whole call of a `mut` statement, or as the argument of `option.from_optional`</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          The help offers <code>u["nick"] ?? default</code>, the same fix the dot read gets.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran six programs under the published 0.1.285 and 0.1.288 and under the 0.1.290 build.
+          Each cell is the exit code of <code>glyph check --no-tsc</code>, then of full
+          <code>glyph check</code>:
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>The key</th><th>0.1.285</th><th>0.1.288</th><th>0.1.290</th></tr></thead>
+            <tbody>
+              <tr><td><code>typo.glyph</code></td><td><code>u["nmae"]</code></td><td>0 / 1</td><td>1 / 1, E0210</td><td>1 / 1, E0210</td></tr>
+              <tr><td><code>read.glyph</code></td><td><code>u["name"]</code> under <code>-&gt; number</code></td><td>0 / 1</td><td>1 / 1, E0204</td><td>1 / 1, E0204</td></tr>
+              <tr><td><code>key.glyph</code></td><td><code>u[k]</code>, <code>k: string</code></td><td>0 / 1</td><td>1 / 1, E0210</td><td>1 / 1, E0210</td></tr>
+              <tr><td><code>union.glyph</code></td><td><code>u[k]</code>, <code>k: "name" | "email"</code></td><td>0 / 1</td><td>1 / 1, E0210</td><td>1 / 1, E0210</td></tr>
+              <tr><td><code>optional.glyph</code></td><td><code>u["nick"]</code>, optional</td><td>0 / 1</td><td>0 / 1</td><td>1 / 1, E0235</td></tr>
+              <tr><td><code>number.glyph</code></td><td><code>u[0]</code></td><td>0 / 1</td><td>0 / 1</td><td>1 / 1, E0210</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Full <code>glyph check</code> refused all six on every version, through <code>tsc</code>.
+          What moved is the checker's own answer, which now matches it. Under
+          <code>glyph run --no-tsc</code> on 0.1.285, four of them print <code>undefined</code>,
+          <code>read.glyph</code> prints <code>Ada1</code>, and <code>optional.glyph</code> throws.
+        </p>
+        <p>
+          The rule also removed two false refusals. Before 0.1.288, <code>xs["length"]</code> on
+          an array was typed as the element, so returning it from a <code>-&gt; number</code> was
+          E0204. And before 0.1.290, <code>option.from_optional(u["nick"])</code> was refused with
+          E0267, "it is always present", because the index read was not known to be optional.
+        </p>
+        <p>
+          Each release was measured against the one before it. Our 32 sample apps and our largest
+          application, 78 modules with 1,304 examples, gave the same output and exit codes each
+          time. None of them indexes a record
+          in a way the rule refuses.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          A few refusals are Glyph's alone, and <code>tsc</code> accepts the programs. They follow
+          from the dot read's rules, which the index now shares:
+        </p>
+        <ul>
+          <li><code>o["tag"]</code> on an <code>Option</code> or a tagged union. <code>tsc</code>
+            reads the emitted <code>tag</code> field. Glyph says a union has no members, and you
+            read it with <code>match</code>.</li>
+          <li>An optional field read by key in a position <code>tsc</code> accepts, such as
+            <code>let n = u["nick"]</code>. Glyph has no type for <code>undefined</code>, so the read
+            stands only where the absent case is handled.</li>
+          <li>An index on a <code>Nullable</code> of an <code>extern_ts("any")</code> type.
+            <code>tsc</code> reads <code>any | null</code> as <code>any</code>. Glyph refuses it as
+            it refuses the dot read.</li>
+        </ul>
+        <p>
+          The messages are the other open part. A key that can never be a member is E0204 on an
+          array and E0210 on a string or a record, each with its own wording. One wording across
+          the three, each keeping its code, is scheduled with the message work.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The rules are D77 (what an index read is typed as), D79 (what a key is held to) and D102
+          (optional fields) in the
+          <a href="https://github.com/chadetov/glyph/blob/main/docs/language/spec.md">spec</a>.
+          <code>glyph --explain E0210</code> and <code>E0235</code> print them with examples. The
+          release notes for <a href="/releases/0.1.286/">0.1.286</a>,
+          <a href="/releases/0.1.288/">0.1.288</a> and <a href="/releases/0.1.290/">0.1.290</a> have
+          the full measurements. The 0.1.285 and 0.1.288 output above came from the published
+          package, <code>@glyphlang/glyph</code>, installed from npm, on Node 22. The TypeScript
+          example ran on <code>tsc</code> 6.0.3.
+        </p>
+      </div>

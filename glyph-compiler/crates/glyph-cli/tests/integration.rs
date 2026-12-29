@@ -15536,8 +15536,10 @@ fn websocket_server_and_client_exchange_text_and_binary() {
 import std/array
 import std/bytes
 import std/io
+import std/net
 import std/result {{ Ok, Err }}
 import std/store
+import std/string
 import std/websocket
 import std/websocket {{ Server, Socket }}
 
@@ -15556,6 +15558,10 @@ pub async fn main() -> void {{
       let head = bytes.to_hex(bytes.slice(b, 0, 4))
       io.println("server_bin=${{n}}:${{head}}")
       websocket.send_bytes(peer, b)
+    }})
+    websocket.on_close(peer, fn(code: int, reason: string) {{
+      let open = websocket.is_open(peer) || websocket.send(peer, "late")
+      io.println("server_close=${{number.to_string(code)}}:${{reason}}:${{string.from(open)}}")
     }})
   }}) {{
     Err(why) => io.eprintln("cannot bind: ${{why.message}}"),
@@ -15598,13 +15604,45 @@ fn drive(server: Server) -> void {{
       true => websocket.send_bytes(c, payload(index_size(next))),
       false => {{
         websocket.close(c)
-        websocket.stop(server)
+        leave_without_closing(server)
       }},
     }}
   }})
   websocket.on_close(c, fn(code: int, reason: string) {{
     io.println("client_close=${{number.to_string(code)}}")
   }})
+}}
+
+// Peers that write their own frames: one that says why it closes, one whose
+// close says nothing, and one that hangs up without a close.
+fn leave_without_closing(server: Server) -> void {{
+  let left = store.create<int>(3)
+  for last in ["88870000000013896c61746572", "888000000000", ""] {{
+    let peer = net.connect("127.0.0.1", PORT)
+    net.on_connect(peer, fn() {{
+      net.send(peer, "GET / HTTP/1.1\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n")
+    }})
+    net.on_data(peer, fn(b: bytes.Bytes) {{
+      // The answer to the handshake, and not the echo of the close after it.
+      match bytes.starts_with(b, bytes.from_text("HTTP")) {{
+        true => {{
+          match bytes.from_hex(last) {{
+            Ok(frame) => net.send_bytes(peer, frame),
+            Err(e) => io.eprintln(e.message),
+          }}
+          net.close(peer)
+        }},
+        false => {{}},
+      }}
+    }})
+    net.on_close(peer, fn() {{
+      mut left.update(fn(n: int) {{ n - 1 }})
+      match left.get() {{
+        0 => websocket.stop(server),
+        else => {{}},
+      }}
+    }})
+  }}
 }}
 
 fn index_size(i: int) -> int {{
@@ -15639,6 +15677,18 @@ fn index_size(i: int) -> int {{
         assert!(
             stdout.contains(&format!("client_bin={n}:030a1118")),
             "and came back intact: {stdout}"
+        );
+    }
+    // The server hears how each peer left, and by then the connection is not
+    // open. Two closes carry nothing (the host client's `close()` and one of
+    // the peers), one a code with a reason, and one peer sends no close at all.
+    for (close, times) in [("1005:", 2), ("5001:later", 1), ("1006:", 1)] {
+        assert_eq!(
+            stdout
+                .matches(&format!("server_close={close}:false"))
+                .count(),
+            times,
+            "a peer left with {close}: {stdout}"
         );
     }
     // 1000 is a deliberate close. 1005 would mean the close frame carried no

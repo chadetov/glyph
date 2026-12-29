@@ -1018,11 +1018,13 @@ type Option<T>              // constructors: Some(value), None
 option.from_optional(r.f)   // a read that may be absent, as an Option (D102)
 option.map(o, f)            // Some(f(value)), or None
 option.unwrap_or(o, d)      // the Some value, or d
+option.ok_or(o, err)        // Ok(value), or Err(err): a Result<T, E>
 ```
 
 `Option` has no methods: `o.map(f)` is E0210, and its help names
 `option.map(o, f)`. `option.unwrap_or` takes a default of the option's own
 type, so `option.unwrap_or(o, "x")` on an `Option<int>` is E0211.
+`option.ok_or(o, "missing")?` reads the value or returns the `Err`.
 
 `option.from_optional` takes a field declared `f?:` read with a plain dot, or a
 `?.` chain, and nothing else: `undefined` becomes `None` and any other value
@@ -1296,6 +1298,30 @@ pub fn handle(body: unknown) -> string {
     Ok(user) => user.name,
     Err(_) => "invalid",
   }
+}
+```
+
+A type parameter has no runtime check, so `json.parse<T>` inside `fn
+decode<T>` is E0304. Take the schema as an argument instead, and the caller
+passes the one its type has:
+
+```glyph
+module decode
+
+import std/array
+import std/json
+
+type User = { id: number, name: string }
+
+fn decode<T>(text: string, schema: Schema<T>) -> Result<T, string> {
+  return match json.parse_with(text, schema) {
+    Ok(value) => Ok(value),
+    Err(issues) => Err("${array.len(issues)} issue(s)"),
+  }
+}
+
+pub fn user(text: string) -> Result<User, string> {
+  return decode(text, User.schema)
 }
 ```
 

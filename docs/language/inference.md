@@ -145,6 +145,14 @@ The choice goes in this order:
      string) { })` with `fn g<T: Mode>(a: fn(T) -> void)` binds `Mode` and
      is accepted, and `g(fn(x: number) { })` is E0211 against `fn(Mode) ->
      void`, where `tsc` gives TS2345.
+   - The covariant choice is preferred only where every other parameter
+     whose bound is this one (`U: T`) has candidates it takes, as `tsc`'s
+     preference rule reads them; otherwise the contravariant candidates
+     bind as above, with G902's fallback (G905). So `g(fn(x: unknown) { },
+     o, m)` with `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o:
+     Other` and `m: Mode` binds `T = unknown` and is accepted. Without the
+     callback there is nothing to fall back to, so `T` binds `Other` and
+     `m` is refused, as `tsc` refuses it (TS2345).
 
 The binding is then compared with the bound, if there is one (D72).
 

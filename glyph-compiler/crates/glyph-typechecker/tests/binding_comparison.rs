@@ -277,3 +277,50 @@ fn a_refused_contravariant_binding_falls_back_to_the_covariant_choice_first() {
         ]
     );
 }
+
+// ----- G905: the covariant preference reads a dependent bound -----
+
+const HEAD905: &str = r#"module main
+
+type Mode = "a" | "b"
+
+type Other = "x" | "y"
+
+fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U {
+  return p2
+}
+
+fn h<T, U: T>(p1: T, p2: U) -> U {
+  return p2
+}
+
+"#;
+
+/// `U`'s candidate `Mode` is not an `Other`, so `tsc` does not prefer the
+/// covariant `Other` for `T`: the callback's `unknown` binds, and `U =
+/// Mode` satisfies it.
+#[test]
+fn a_dependent_bound_that_refuses_the_covariant_choice_binds_the_contravariant_one() {
+    let src = format!("{HEAD905}pub fn site(o: Other, m: Mode) -> Mode {{\n  return g(fn(x: unknown) {{ }}, o, m)\n}}\n");
+    assert_eq!(diags(&src), vec![]);
+}
+
+/// Without a contravariant candidate there is nothing to fall back to, so
+/// `T` binds `Other` and `m` is refused against it, as `tsc` refuses it
+/// (TS2345).
+#[test]
+fn without_a_contravariant_candidate_the_covariant_choice_stands() {
+    let src = format!("{HEAD905}pub fn site(o: Other, m: Mode) -> Mode {{\n  return h(o, m)\n}}\n");
+    let found: Vec<_> = diags(&src).into_iter().map(|(c, m)| (c, m.split(':').take(2).collect::<Vec<_>>().join(":"))).collect();
+    assert_eq!(found[0], ("E0211", "argument type mismatch: expected `Other`, found `Mode`".to_string()));
+}
+
+/// Where `U`'s candidate fits the covariant choice, it is preferred as
+/// before: `T` binds `Mode`, and the result `"a"` is refused against
+/// `Other` (TS2322).
+#[test]
+fn a_dependent_bound_that_takes_the_covariant_choice_keeps_it() {
+    let src = format!("{HEAD905}pub fn site(m: Mode) -> Other {{\n  return g(fn(x: unknown) {{ }}, m, \"a\")\n}}\n");
+    let found: Vec<_> = diags(&src).into_iter().map(|(c, _)| c).collect();
+    assert_eq!(found, vec!["E0204"]);
+}

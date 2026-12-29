@@ -655,6 +655,13 @@ substitutes U+FFFD for a malformed sequence and reports success, which turns a
 truncated read into plausible-looking text; `to_text` returns the index of the
 first byte that cannot be part of a valid sequence.
 
+One valid sequence does not reach the text. `to_text` leaves out a UTF-8 byte
+order mark (`EF BB BF`) at the start, which some Windows programs write in front
+of a file, so `json.parse` reads such a file through `fs.read_bytes` and
+`to_text`. `fs.read_text` keeps the mark as the first character, and `json.parse`
+refuses it. When the exact octets matter, keep the `Bytes`: encoding the text
+again does not bring the mark back.
+
 **A `Bytes` that came off the network is a view, not a copy.** `net.on_data` and
 `websocket.on_binary` hand over a window onto node's pooled read buffer, which is
 8 KiB whatever the frame's size, so keeping a 20-byte frame keeps the whole pool

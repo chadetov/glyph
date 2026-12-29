@@ -1,0 +1,560 @@
+---
+source: crates/glyph-emit/tests/conformance.rs
+expression: ts
+---
+import "./.glyph-runtime/glyph-bootstrap";
+
+import { Ok as __glyph_ok, Err as __glyph_err, type Result as __GlyphResult } from "./.glyph-runtime/std/result";
+
+import { schema as __glyph_schema } from "./.glyph-runtime/std/schema";
+
+import { MAX_DEPTH as __glyph_MAX_DEPTH, depth_issue as __glyph_depth_issue, depth_refused as __glyph_depth_refused, too_deep as __glyph_too_deep } from "./.glyph-runtime/internal/depth";
+
+import * as io from "./.glyph-runtime/std/io";
+
+import * as array from "./.glyph-runtime/std/array";
+
+import * as record from "./.glyph-runtime/std/record";
+
+import { type Option, Some, None } from "./.glyph-runtime/std/option";
+
+import { type Result, Ok, Err } from "./.glyph-runtime/std/result";
+
+type Step = { name: string; mode: "fast" | "slow"; n: number };
+const Step = {
+  is(value: unknown): value is Step {
+    try {
+      return Step.__is(value, 1);
+    } catch (__caught) {
+      return __glyph_depth_refused(__caught);
+    }
+  },
+  __is(value: unknown, __d: number): value is Step {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      && (__d <= __glyph_MAX_DEPTH || __glyph_too_deep())
+      && typeof (value as Record<string, unknown>).name === "string"
+      && ((value as Record<string, unknown>).mode === "fast" || (value as Record<string, unknown>).mode === "slow")
+      && (typeof (value as Record<string, unknown>).n === "number" && Number.isInteger((value as Record<string, unknown>).n))
+      && Object.keys(value as object).every((__k: string) => __k === "name" || __k === "mode" || __k === "n");
+  },
+  parse(value: unknown): __GlyphResult<Step, Issue[]> {
+    return Step.__parse(value, 1);
+  },
+  __parse(value: unknown, __d: number): __GlyphResult<Step, Issue[]> {
+    if (Array.isArray(value)) {
+      return __glyph_err([{ path: [], message: "expected Step (an object), got an array", code: "type" }]);
+    }
+    if (typeof value !== "object" || value === null) {
+      return __glyph_err([{ path: [], message: "expected Step (an object)", code: "type" }]);
+    }
+    if (__d > __glyph_MAX_DEPTH) {
+      return __glyph_err([__glyph_depth_issue([])]);
+    }
+    const __issues: Issue[] = [];
+    if ((value as Record<string, unknown>).name === undefined) {
+      __issues.push({ path: ["name"], message: "field `name` is required", code: "missing" });
+    } else if (!(typeof (value as Record<string, unknown>).name === "string")) {
+      __issues.push({ path: ["name"], message: "field `name` must be string", code: "type" });
+    }
+    if ((value as Record<string, unknown>).mode === undefined) {
+      __issues.push({ path: ["mode"], message: "field `mode` is required", code: "missing" });
+    } else if (!(((value as Record<string, unknown>).mode === "fast" || (value as Record<string, unknown>).mode === "slow"))) {
+      __issues.push({ path: ["mode"], message: "field `mode` must be \"fast\" | \"slow\"", code: "type" });
+    }
+    if ((value as Record<string, unknown>).n === undefined) {
+      __issues.push({ path: ["n"], message: "field `n` is required", code: "missing" });
+    } else if (!((typeof (value as Record<string, unknown>).n === "number" && Number.isInteger((value as Record<string, unknown>).n)))) {
+      __issues.push({ path: ["n"], message: "field `n` must be int", code: "type" });
+    }
+    for (const __k of Object.keys(value as object)) {
+      if (!(__k === "name" || __k === "mode" || __k === "n")) __issues.push({ path: [__k], message: "unexpected field `" + __k + "`", code: "unexpected" });
+    }
+    return __issues.length === 0 ? __glyph_ok(value as Step) : __glyph_err(__issues);
+  },
+  schema: __glyph_schema<Step>("Step", (v: unknown, d: number): v is Step => Step.__is(v, d), (v: unknown, d: number): __GlyphResult<Step, Issue[]> => Step.__parse(v, d)),
+};
+
+type Plan =
+  | { tag: "Run"; value: Step }
+  | { tag: "Idle" };
+
+function Run(value: Step): Plan { return { tag: "Run", value }; }
+const Idle: Plan = { tag: "Idle" };
+const Plan = {
+  is(value: unknown): value is Plan {
+    try {
+      return Plan.__is(value, 1);
+    } catch (__caught) {
+      return __glyph_depth_refused(__caught);
+    }
+  },
+  __is(value: unknown, __d: number): value is Plan {
+    if (typeof value !== "object" || value === null) {
+      return false;
+    }
+    if (__d > __glyph_MAX_DEPTH) __glyph_too_deep();
+    switch ((value as { tag?: unknown }).tag) {
+      case "Run": return Step.__is((value as Record<string, unknown>).value, __d + 1);
+      case "Idle": return true;
+      default: return false;
+    }
+  },
+  parse(value: unknown): __GlyphResult<Plan, Issue[]> {
+    return Plan.__parse(value, 1);
+  },
+  __parse(value: unknown, __d: number): __GlyphResult<Plan, Issue[]> {
+    try {
+      return Plan.__is(value, __d)
+        ? __glyph_ok(value)
+        : __glyph_err([{ path: [], message: "expected Plan" }]);
+    } catch (__caught) {
+      __glyph_depth_refused(__caught);
+      return __glyph_err([__glyph_depth_issue([])]);
+    }
+  },
+  schema: __glyph_schema<Plan>("Plan", (v: unknown, d: number): v is Plan => Plan.__is(v, d), (v: unknown, d: number): __GlyphResult<Plan, Issue[]> => Plan.__parse(v, d)),
+};
+
+type Pace = { mode?: "fast" | "slow" };
+const Pace = {
+  is(value: unknown): value is Pace {
+    try {
+      return Pace.__is(value, 1);
+    } catch (__caught) {
+      return __glyph_depth_refused(__caught);
+    }
+  },
+  __is(value: unknown, __d: number): value is Pace {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      && (__d <= __glyph_MAX_DEPTH || __glyph_too_deep())
+      && (!Object.prototype.hasOwnProperty.call(value, "mode") || ((value as Record<string, unknown>).mode !== undefined && ((value as Record<string, unknown>).mode === "fast" || (value as Record<string, unknown>).mode === "slow")))
+      && Object.keys(value as object).every((__k: string) => __k === "mode");
+  },
+  parse(value: unknown): __GlyphResult<Pace, Issue[]> {
+    return Pace.__parse(value, 1);
+  },
+  __parse(value: unknown, __d: number): __GlyphResult<Pace, Issue[]> {
+    if (Array.isArray(value)) {
+      return __glyph_err([{ path: [], message: "expected Pace (an object), got an array", code: "type" }]);
+    }
+    if (typeof value !== "object" || value === null) {
+      return __glyph_err([{ path: [], message: "expected Pace (an object)", code: "type" }]);
+    }
+    if (__d > __glyph_MAX_DEPTH) {
+      return __glyph_err([__glyph_depth_issue([])]);
+    }
+    const __issues: Issue[] = [];
+    if (Object.prototype.hasOwnProperty.call(value, "mode")) {
+      if ((value as Record<string, unknown>).mode === undefined) {
+        __issues.push({ path: ["mode"], message: "field `mode` is undefined; omit the key", code: "type" });
+      } else if (!(((value as Record<string, unknown>).mode === "fast" || (value as Record<string, unknown>).mode === "slow"))) {
+        __issues.push({ path: ["mode"], message: (value as Record<string, unknown>).mode === null ? "field `mode` is null; declare it `mode?: Nullable<\"fast\" | \"slow\">` to accept null" : "field `mode` must be \"fast\" | \"slow\"", code: "type" });
+      }
+    }
+    for (const __k of Object.keys(value as object)) {
+      if (!(__k === "mode")) __issues.push({ path: [__k], message: "unexpected field `" + __k + "`", code: "unexpected" });
+    }
+    return __issues.length === 0 ? __glyph_ok(value as Pace) : __glyph_err(__issues);
+  },
+  schema: __glyph_schema<Pace>("Pace", (v: unknown, d: number): v is Pace => Pace.__is(v, d), (v: unknown, d: number): __GlyphResult<Pace, Issue[]> => Pace.__parse(v, d)),
+};
+
+type Box = { n: number };
+const Box = {
+  is(value: unknown): value is Box {
+    try {
+      return Box.__is(value, 1);
+    } catch (__caught) {
+      return __glyph_depth_refused(__caught);
+    }
+  },
+  __is(value: unknown, __d: number): value is Box {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      && (__d <= __glyph_MAX_DEPTH || __glyph_too_deep())
+      && (typeof (value as Record<string, unknown>).n === "number" && Number.isInteger((value as Record<string, unknown>).n))
+      && Object.keys(value as object).every((__k: string) => __k === "n");
+  },
+  parse(value: unknown): __GlyphResult<Box, Issue[]> {
+    return Box.__parse(value, 1);
+  },
+  __parse(value: unknown, __d: number): __GlyphResult<Box, Issue[]> {
+    if (Array.isArray(value)) {
+      return __glyph_err([{ path: [], message: "expected Box (an object), got an array", code: "type" }]);
+    }
+    if (typeof value !== "object" || value === null) {
+      return __glyph_err([{ path: [], message: "expected Box (an object)", code: "type" }]);
+    }
+    if (__d > __glyph_MAX_DEPTH) {
+      return __glyph_err([__glyph_depth_issue([])]);
+    }
+    const __issues: Issue[] = [];
+    if ((value as Record<string, unknown>).n === undefined) {
+      __issues.push({ path: ["n"], message: "field `n` is required", code: "missing" });
+    } else if (!((typeof (value as Record<string, unknown>).n === "number" && Number.isInteger((value as Record<string, unknown>).n)))) {
+      __issues.push({ path: ["n"], message: "field `n` must be int", code: "type" });
+    }
+    for (const __k of Object.keys(value as object)) {
+      if (!(__k === "n")) __issues.push({ path: [__k], message: "unexpected field `" + __k + "`", code: "unexpected" });
+    }
+    return __issues.length === 0 ? __glyph_ok(value as Box) : __glyph_err(__issues);
+  },
+  schema: __glyph_schema<Box>("Box", (v: unknown, d: number): v is Box => Box.__is(v, d), (v: unknown, d: number): __GlyphResult<Box, Issue[]> => Box.__parse(v, d)),
+};
+
+type Node = { id: string; find: (a0: string) => string };
+const Node = {
+  is(value: unknown): value is Node {
+    try {
+      return Node.__is(value, 1);
+    } catch (__caught) {
+      return __glyph_depth_refused(__caught);
+    }
+  },
+  __is(value: unknown, __d: number): value is Node {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      && (__d <= __glyph_MAX_DEPTH || __glyph_too_deep())
+      && typeof (value as Record<string, unknown>).id === "string"
+      && typeof (value as Record<string, unknown>).find === "function"
+      && Object.keys(value as object).every((__k: string) => __k === "id" || __k === "find");
+  },
+  parse(value: unknown): __GlyphResult<Node, Issue[]> {
+    return Node.__parse(value, 1);
+  },
+  __parse(value: unknown, __d: number): __GlyphResult<Node, Issue[]> {
+    if (Array.isArray(value)) {
+      return __glyph_err([{ path: [], message: "expected Node (an object), got an array", code: "type" }]);
+    }
+    if (typeof value !== "object" || value === null) {
+      return __glyph_err([{ path: [], message: "expected Node (an object)", code: "type" }]);
+    }
+    if (__d > __glyph_MAX_DEPTH) {
+      return __glyph_err([__glyph_depth_issue([])]);
+    }
+    const __issues: Issue[] = [];
+    if ((value as Record<string, unknown>).id === undefined) {
+      __issues.push({ path: ["id"], message: "field `id` is required", code: "missing" });
+    } else if (!(typeof (value as Record<string, unknown>).id === "string")) {
+      __issues.push({ path: ["id"], message: "field `id` must be string", code: "type" });
+    }
+    if ((value as Record<string, unknown>).find === undefined) {
+      __issues.push({ path: ["find"], message: "field `find` is required", code: "missing" });
+    } else if (!(typeof (value as Record<string, unknown>).find === "function")) {
+      __issues.push({ path: ["find"], message: "field `find` must be a function", code: "type" });
+    }
+    for (const __k of Object.keys(value as object)) {
+      if (!(__k === "id" || __k === "find")) __issues.push({ path: [__k], message: "unexpected field `" + __k + "`", code: "unexpected" });
+    }
+    return __issues.length === 0 ? __glyph_ok(value as Node) : __glyph_err(__issues);
+  },
+  schema: __glyph_schema<Node>("Node", (v: unknown, d: number): v is Node => Node.__is(v, d), (v: unknown, d: number): __GlyphResult<Node, Issue[]> => Node.__parse(v, d)),
+};
+
+function say(s: string): number {
+  io.println(s);
+  return s.length;
+}
+
+function key(s: string): string {
+  io.println(s);
+  return s;
+}
+
+function num(s: string): Result<number, string> {
+  io.println(`try ${s}`);
+  const __m0 = ((s === "bad") as boolean);
+  switch (__m0) {
+    case true: {
+      return Err("bad input");
+    }
+    case false: {
+      return Ok(s.length);
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+}
+
+function yes(s: string): Result<boolean, string> {
+  io.println(`try ${s}`);
+  const __m1 = ((s === "bad") as boolean);
+  switch (__m1) {
+    case true: {
+      return Err("bad input");
+    }
+    case false: {
+      return Ok(true);
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+}
+
+async function later(s: string): Promise<Result<boolean, string>> {
+  io.println(`await ${s}`);
+  return yes(s);
+}
+
+function bump(b: Box): Result<number, string> {
+  b.n = (b.n + 1);
+  return Ok(b.n);
+}
+
+function add(a: number, b: number, c: number): number {
+  return ((a + (b * 10)) + (c * 100));
+}
+
+function plan(a: Plan, b: number): Plan {
+  return a;
+}
+
+export function and_or(a: boolean, b: boolean): Result<boolean, string> {
+  let __t2 = false;
+  if (a) {
+    const __r3 = yes("and");
+    if (__r3.tag === "Err") { return __glyph_err(__r3.value); }
+    __t2 = __r3.value;
+  }
+  let x = __t2;
+  let __t4 = true;
+  if (!b) {
+    const __r5 = yes("or");
+    if (__r5.tag === "Err") { return __glyph_err(__r5.value); }
+    __t4 = __r5.value;
+  }
+  let y = __t4;
+  let __t6 = false;
+  if ((a && b)) {
+    const __r7 = yes("one");
+    if (__r7.tag === "Err") { return __glyph_err(__r7.value); }
+    let __t8 = true;
+    if (!__r7.value) {
+      const __r9 = yes("two");
+      if (__r9.tag === "Err") { return __glyph_err(__r9.value); }
+      __t8 = __r9.value;
+    }
+    __t6 = __t8;
+  }
+  let z = (__t6 && y);
+  let __t10 = true;
+  if (!x) {
+    let __t11 = false;
+    if (y) {
+      const __r12 = yes("last");
+      if (__r12.tag === "Err") { return __glyph_err(__r12.value); }
+      __t11 = __r12.value;
+    }
+    __t10 = __t11;
+  }
+  return Ok((__t10 || z));
+}
+
+export function fallback(n: number | null, s: Step | null): Result<number, string> {
+  let __t13;
+  if (n === null || n === undefined) {
+    const __r14 = num("n");
+    if (__r14.tag === "Err") { return __glyph_err(__r14.value); }
+    __t13 = __r14.value;
+  } else { __t13 = n; }
+  let a = __t13;
+  let __t15: typeof s & {};
+  if (s === null || s === undefined) {
+    const __r16 = num("step");
+    if (__r16.tag === "Err") { return __glyph_err(__r16.value); }
+    __t15 = { name: "made", mode: "fast", n: __r16.value };
+  } else { __t15 = s; }
+  let b = __t15;
+  return Ok((a + b.n));
+}
+
+export function chained(n: Node | null, arg: string): Result<string, string> {
+  let __t17;
+  if (n !== null && n !== undefined) {
+    const __r18 = num(arg);
+    if (__r18.tag === "Err") { return __glyph_err(__r18.value); }
+    __t17 = n.find(`k${__r18.value}`);
+  }
+  return Ok((__t17 ?? "none"));
+}
+
+export function calls(): Result<number, string> {
+  const __t19 = say("a");
+  const __r20 = num("bb");
+  if (__r20.tag === "Err") { return __glyph_err(__r20.value); }
+  return Ok(add(__t19, __r20.value, say("c")));
+}
+
+export function list(): Result<Array<number>, string> {
+  const __t21 = say("first");
+  const __r22 = num("second");
+  if (__r22.tag === "Err") { return __glyph_err(__r22.value); }
+  const __t23 = say("third");
+  const __r24 = num("bad");
+  if (__r24.tag === "Err") { return __glyph_err(__r24.value); }
+  return Ok([__t21, __r22.value, 3, __t23, __r24.value]);
+}
+
+export function records(b: Box, t: string, u: string): Result<string, string> {
+  const __t25 = { ...b };
+  const __t26 = b.n;
+  const __r27 = bump(b);
+  if (__r27.tag === "Err") { return __glyph_err(__r27.value); }
+  let r = { ...__t25, m: __t26, k: __r27.value, l: b.n };
+  let xs = [1, 2];
+  const __t28 = [...xs];
+  const __r29 = num("x");
+  if (__r29.tag === "Err") { return __glyph_err(__r29.value); }
+  let ys = [...__t28, __r29.value];
+  const __t30 = r.n;
+  const __t31 = r.m;
+  const __t32 = r.k;
+  const __t33 = r.l;
+  const __t34 = ys.length;
+  const __t35 = say(t);
+  const __r36 = num(u);
+  if (__r36.tag === "Err") { return __glyph_err(__r36.value); }
+  return Ok(`${__t30} ${__t31} ${__t32} ${__t33} ${__t34} ${__t35} ${__r36.value}`);
+}
+
+export function literals(b: Box): Result<Plan, string> {
+  const __t37 = b.n;
+  const __r38 = bump(b);
+  if (__r38.tag === "Err") { return __glyph_err(__r38.value); }
+  return Ok(plan(Run({ name: "go", mode: "slow", n: __t37 }), __r38.value));
+}
+
+function empty<T>(): Array<T> {
+  return [];
+}
+
+function pick<T>(xs: Array<T>, i: number): T {
+  return xs[__glyph_key(xs, i)];
+}
+
+function count(a: Array<Step>, b: Array<number>, c: Step, d: Step): number {
+  return ((((a.length * 100) + (b.length * 10)) + c.n) + d.n);
+}
+
+export function placed(xs: Array<number>, p: Pace): Result<number, string> {
+  const __t39 = xs.map((n) => {
+    return { name: "each", mode: "fast", n: n };
+  });
+  const __t40 = empty();
+  const __t41 = (() => {
+    const __m41 = ((xs.length > 1) as boolean);
+    switch (__m41) {
+      case true: {
+        return { name: "a", mode: "slow", n: 2 };
+      }
+      case false: {
+        return { name: "b", mode: "fast", n: 1 };
+      }
+      default: throw new Error("non-exhaustive match");
+    }
+  })();
+  const __t43 = p.mode;
+  let __t42: typeof __t43 & {};
+  if (__t43 === null || __t43 === undefined) {
+    const __r44 = num("m");
+    if (__r44.tag === "Err") { return __glyph_err(__r44.value); }
+    __t42 = pick(["fast", "slow"], __r44.value);
+  } else { __t42 = __t43; }
+  const __r45 = num("last");
+  if (__r45.tag === "Err") { return __glyph_err(__r45.value); }
+  return Ok(count((0 ? xs.map((n) => {
+    return { name: "each", mode: "fast", n: n };
+  }) : __t39 as never), (0 ? empty() : __t40 as never), (0 ? (() => {
+    const __m41 = ((xs.length > 1) as boolean);
+    switch (__m41) {
+      case true: {
+        return { name: "a", mode: "slow", n: 2 };
+      }
+      case false: {
+        return { name: "b", mode: "fast", n: 1 };
+      }
+      default: throw new Error("non-exhaustive match");
+    }
+  })() : __t41 as never), { name: "last", mode: __t42, n: __r45.value }));
+}
+
+export function operators(b: Box): Result<number, string> {
+  const __t46 = (b.n * 100);
+  const __r47 = bump(b);
+  if (__r47.tag === "Err") { return __glyph_err(__r47.value); }
+  let total = (__t46 + __r47.value);
+  let xs = [10, 20, 30];
+  let m: Record<string, number> = {};
+  const __t48 = key("i");
+  const __r49 = num("four");
+  if (__r49.tag === "Err") { return __glyph_err(__r49.value); }
+  m[__t48] = __r49.value;
+  io.println(`${record.keys(m).length}`);
+  const __t50 = (total + xs[__glyph_key(xs, 0)]);
+  const __r51 = num("a");
+  if (__r51.tag === "Err") { return __glyph_err(__r51.value); }
+  return Ok((__t50 + xs[__glyph_key(xs, __r51.value)]));
+}
+
+export function captured(): Result<number, string> {
+  let n = 1;
+  let grow = (): Result<number, string> => {
+    n = (n + 1);
+    return Ok(n);
+  };
+  const __t52 = (n * 10);
+  const __r53 = grow();
+  if (__r53.tag === "Err") { return __glyph_err(__r53.value); }
+  return Ok((__t52 + __r53.value));
+}
+
+export function nested(s: string): Result<number, string> {
+  const __t54 = say("x");
+  const __r55 = num(s);
+  if (__r55.tag === "Err") { return __glyph_err(__r55.value); }
+  const __r56 = num(`n${__r55.value}`);
+  if (__r56.tag === "Err") { return __glyph_err(__r56.value); }
+  return Ok(add(__t54, __r56.value, say("yy")));
+}
+
+export function in_arm(k: Option<boolean>): Result<boolean, string> {
+  const __m57 = k;
+  switch (__m57.tag) {
+    case "Some": {
+      const on = __m57.value;
+      let __t58 = false;
+      if (on) {
+        const __r59 = yes("arm");
+        if (__r59.tag === "Err") { return __glyph_err(__r59.value); }
+        __t58 = __r59.value;
+      }
+      return Ok(__t58);
+    }
+    case "None": {
+      return Ok(false);
+    }
+    default: throw new Error("non-exhaustive match");
+  }
+}
+
+export function unchanged(a: number, on: boolean): Result<number, string> {
+  const __r60 = num("b");
+  if (__r60.tag === "Err") { return __glyph_err(__r60.value); }
+  const __t61 = add(a, 2, __r60.value);
+  const __r62 = num("c");
+  if (__r62.tag === "Err") { return __glyph_err(__r62.value); }
+  return Ok((__t61 + array.sum([a, (-1), __r62.value])));
+}
+
+export async function waits(on: boolean): Promise<Result<boolean, string>> {
+  let __t63 = false;
+  if (on) {
+    const __r64 = (await later("w1"));
+    if (__r64.tag === "Err") { return __glyph_err(__r64.value); }
+    __t63 = __r64.value;
+  }
+  let first = __t63;
+  let __t65 = true;
+  if (!first) {
+    const __r66 = (await later("w2"));
+    if (__r66.tag === "Err") { return __glyph_err(__r66.value); }
+    __t65 = __r66.value;
+  }
+  return Ok(__t65);
+}

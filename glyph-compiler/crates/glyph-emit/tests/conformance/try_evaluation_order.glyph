@@ -1,0 +1,160 @@
+// D3: `?` is hoisted in front of its statement, and evaluation stays left to
+// right: an operand before the `?` that has an effect, or that the `?` could
+// change, is held first, and an operand `&&`, `||`, `??` or `?.` may skip is
+// evaluated inside an `if`. An operand that is a name or a literal stays put,
+// and one whose type comes from its place is still typed there.
+module x
+
+import std/io
+import std/array
+import std/record
+import std/option { Option, Some, None }
+import std/result { Result, Ok, Err }
+
+type Step = { name: string, mode: "fast" | "slow", n: int }
+type Plan = | Run(Step) | Idle
+type Pace = { mode?: "fast" | "slow" }
+type Box = { n: int }
+type Node = { id: string, find: fn(string) -> string }
+
+fn say(s: string) -> int {
+  io.println(s)
+  return s.length
+}
+
+fn key(s: string) -> string {
+  io.println(s)
+  return s
+}
+
+fn num(s: string) -> Result<int, string> {
+  io.println("try ${s}")
+  return match s == "bad" {
+    true => Err("bad input"),
+    false => Ok(s.length),
+  }
+}
+
+fn yes(s: string) -> Result<bool, string> {
+  io.println("try ${s}")
+  return match s == "bad" {
+    true => Err("bad input"),
+    false => Ok(true),
+  }
+}
+
+async fn later(s: string) -> Result<bool, string> {
+  io.println("await ${s}")
+  return yes(s)
+}
+
+fn bump(b: Box) -> Result<int, string> {
+  mut b.n = b.n + 1
+  return Ok(b.n)
+}
+
+fn add(a: int, b: int, c: int) -> int {
+  return a + b * 10 + c * 100
+}
+
+fn plan(a: Plan, b: int) -> Plan {
+  return a
+}
+
+pub fn and_or(a: bool, b: bool) -> Result<bool, string> {
+  let x = a && yes("and")?
+  let y = b || yes("or")?
+  let z = a && b && (yes("one")? || yes("two")?) && y
+  return Ok(x || (y && yes("last")?) || z)
+}
+
+pub fn fallback(n: Nullable<int>, s: Nullable<Step>) -> Result<int, string> {
+  let a = n ?? num("n")?
+  let b = s ?? { name: "made", mode: "fast", n: num("step")? }
+  return Ok(a + b.n)
+}
+
+pub fn chained(n: Nullable<Node>, arg: string) -> Result<string, string> {
+  return Ok(n?.find("k${num(arg)?}") ?? "none")
+}
+
+pub fn calls() -> Result<int, string> {
+  return Ok(add(say("a"), num("bb")?, say("c")))
+}
+
+pub fn list() -> Result<Array<int>, string> {
+  return Ok([say("first"), num("second")?, 3, say("third"), num("bad")?])
+}
+
+pub fn records(b: Box, t: string, u: string) -> Result<string, string> {
+  let r = { ...b, m: b.n, k: bump(b)?, l: b.n }
+  let xs = [1, 2]
+  let ys = [...xs, num("x")?]
+  return Ok("${r.n} ${r.m} ${r.k} ${r.l} ${ys.length} ${say(t)} ${num(u)?}")
+}
+
+pub fn literals(b: Box) -> Result<Plan, string> {
+  return Ok(plan(Run({ name: "go", mode: "slow", n: b.n }), bump(b)?))
+}
+
+fn empty<T>() -> Array<T> {
+  return []
+}
+
+fn pick<T>(xs: Array<T>, i: int) -> T {
+  return xs[i]
+}
+
+fn count(a: Array<Step>, b: Array<int>, c: Step, d: Step) -> int {
+  return a.length * 100 + b.length * 10 + c.n + d.n
+}
+
+pub fn placed(xs: Array<int>, p: Pace) -> Result<int, string> {
+  return Ok(count(
+    xs.map(fn(n) { { name: "each", mode: "fast", n: n } }),
+    empty(),
+    match xs.length > 1 {
+      true => { name: "a", mode: "slow", n: 2 },
+      false => { name: "b", mode: "fast", n: 1 },
+    },
+    { name: "last", mode: p.mode ?? pick(["fast", "slow"], num("m")?), n: num("last")? },
+  ))
+}
+
+pub fn operators(b: Box) -> Result<int, string> {
+  let total = b.n * 100 + bump(b)?
+  let xs = [10, 20, 30]
+  let m: Record<string, int> = {}
+  mut m[key("i")] = num("four")?
+  io.println("${record.keys(m).length}")
+  return Ok(total + xs[0] + xs[num("a")?])
+}
+
+pub fn captured() -> Result<int, string> {
+  let n = 1
+  let grow = fn() -> Result<int, string> {
+    mut n = n + 1
+    return Ok(n)
+  }
+  return Ok(n * 10 + grow()?)
+}
+
+pub fn nested(s: string) -> Result<int, string> {
+  return Ok(add(say("x"), num("n${num(s)?}")?, say("yy")))
+}
+
+pub fn in_arm(k: Option<bool>) -> Result<bool, string> {
+  return match k {
+    Some(on) => Ok(on && yes("arm")?),
+    None => Ok(false),
+  }
+}
+
+pub fn unchanged(a: int, on: bool) -> Result<int, string> {
+  return Ok(add(a, 2, num("b")?) + array.sum([a, -1, num("c")?]))
+}
+
+pub async fn waits(on: bool) -> Result<bool, string> {
+  let first = on && (await later("w1")?)
+  return Ok(first || (await later("w2")?))
+}

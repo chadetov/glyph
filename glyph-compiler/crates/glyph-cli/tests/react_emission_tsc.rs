@@ -136,7 +136,9 @@ fn every_pinned_negative_still_draws_its_tsc_refusal() {
 /// The intended change: a required `children` filled by text written between
 /// the tags compiles, under `tsc` as under Glyph. So do the shapes beside it
 /// that must keep compiling: two children through `jsxs`, a keyed `<for>`, a
-/// fragment and a bounded generic component.
+/// fragment, a bounded generic component, and a `data-*` attribute of any
+/// value on an HTML element, which React's own table does not list. A
+/// misspelled attribute beside one is still refused.
 #[test]
 fn required_children_written_between_tags_pass_tsc() {
     if !react_available() {
@@ -146,9 +148,18 @@ fn required_children_written_between_tags_pass_tsc() {
         type HasLabel = { label: string }\n\
         component Card(props: { title: string, children: Component }) {\n  return <div>{props.title}{props.children}</div>\n}\n\
         component Show<T: HasLabel>(p: T) {\n  return <p>{p.label}</p>\n}\n\
-        pub component App(props: { xs: Array<string> }) {\n  return <>\n    <Card title=\"x\">hello</Card>\n    <Card title=\"y\"><b>a</b> and more</Card>\n    <ul>\n      <for x in={props.xs} key={x}>\n        <li>{x}</li>\n      </for>\n    </ul>\n    <Show label=\"s\" />\n  </>\n}\n";
+        pub component App(props: { xs: Array<string> }) {\n  return <>\n    <Card title=\"x\">hello</Card>\n    <Card title=\"y\"><b>a</b> and more</Card>\n    <ul>\n      <for x in={props.xs} key={x}>\n        <li>{x}</li>\n      </for>\n    </ul>\n    <Show label=\"s\" />\n  </>\n}\n\
+        pub component Row(props: { id: string, n: int, on: bool }) {\n  return <li data-id={props.id} data-testid=\"row\" class=\"r\" on_click={fn(e) { e.preventDefault() }}>\n    <b data-n={props.n} data-on={props.on}>{props.id}</b>\n    text\n  </li>\n}\n";
     let (ok, text) = tsc_on("positive", &[("app".to_string(), src.to_string())]);
     assert!(ok, "{text}");
+
+    for attr in ["titel", "aria-lable", "dat-id"] {
+        let src = format!(
+            "module app\npub component Row(props: {{ id: string }}) {{\n  return <li data-id={{props.id}} {attr}=\"x\">{{props.id}}</li>\n}}\n"
+        );
+        let (ok, text) = tsc_on("misspelled", &[("app".to_string(), src)]);
+        assert!(!ok && text.contains("error TS2769"), "{attr}:\n{text}");
+    }
 }
 
 /// A build that renders an element needs `react/jsx-runtime`, which React has

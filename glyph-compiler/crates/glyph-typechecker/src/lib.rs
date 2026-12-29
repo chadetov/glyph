@@ -665,12 +665,13 @@ fn memberless_pattern_message(head: &str, within: Option<&str>, type_name: &str,
 
 /// E0210's message for a `string` key (G899).
 fn string_key_index_message(type_name: &str, receiver: StringKeyReceiver) -> String {
-    let why = match receiver {
-        StringKeyReceiver::Record => "a record has no string index; read a field, or use a `Record` map",
-        StringKeyReceiver::Text => "a string is indexed by a number",
-        StringKeyReceiver::Union => "a tagged union has no members",
+    let (key, why) = match receiver {
+        StringKeyReceiver::Record => ("string", "a record has no string index; read a field, or use a `Record` map"),
+        StringKeyReceiver::RecordByNumber => ("number", "a record has no number index; read a field, or use a `Record` map"),
+        StringKeyReceiver::Text => ("string", "a string is indexed by a number"),
+        StringKeyReceiver::Union => ("string", "a tagged union has no members"),
     };
-    format!("type `{type_name}` cannot be indexed by a `string`: {why}")
+    format!("type `{type_name}` cannot be indexed by a `{key}`: {why}")
 }
 
 /// E0265's message: the value, its type as written, and the use refused.
@@ -2294,6 +2295,9 @@ pub enum PropsRefusal {
 pub enum NullableReadKind {
     /// `n.f` with the plain dot, where `n` may be null.
     Dot,
+    /// `n["f"]` or any other index, where `n` may be null (G899's open
+    /// half). `field` holds the whole index as written.
+    Index,
     /// The value of `n?.f` (or a chain it starts) held somewhere other than
     /// the left of `??` or an operand of `==`/`!=`.
     ChainEscapes,
@@ -2362,6 +2366,9 @@ pub enum StringKeyReceiver {
     /// A record or an interface, which has its declared fields and no string
     /// index.
     Record,
+    /// A record or an interface indexed by a `number` (G899's open half):
+    /// it has no number index either.
+    RecordByNumber,
     /// A `string`, which is indexed by a position.
     Text,
     /// A tagged union, the prelude `Option` and `Result` among them, which
@@ -2543,6 +2550,9 @@ fn nullable_read_message(kind: NullableReadKind, field: &str, type_name: &str) -
     match kind {
         NullableReadKind::Dot => format!(
             "`.{field}` reads through a `{type_name}`, which may be null"
+        ),
+        NullableReadKind::Index => format!(
+            "`{field}` indexes a `{type_name}`, which may be null"
         ),
         NullableReadKind::ChainEscapes => format!(
             "`?.{field}` over a `{type_name}` is `undefined` when the value is null, and it is not given a default with `??` or compared with `==`/`!=`"
@@ -3452,6 +3462,9 @@ impl TypeError {
             TypeError::StringKeyIndex { receiver: StringKeyReceiver::Record, .. } => {
                 "Read the field by name (`r.name`, or `r[\"name\"]`), or match on the key and read one field in each arm. A value whose keys are not known ahead belongs in a `Record<string, V>` map."
             }
+            TypeError::StringKeyIndex { receiver: StringKeyReceiver::RecordByNumber, .. } => {
+                "Read the field by name (`r.name`, or `r[\"name\"]`). Values read by position belong in an `Array`, and values keyed by a number in a `Record<number, V>` map."
+            }
             TypeError::StringKeyIndex { receiver: StringKeyReceiver::Text, .. } => {
                 "Index a string by a number (`s[0]`), or read its length with `string.len(s)`."
             }
@@ -3461,6 +3474,9 @@ impl TypeError {
             TypeError::PatternOnMemberlessParam { .. } => unreachable!("PatternOnMemberlessParam's help is computed above"),
             TypeError::NullableRead { kind: NullableReadKind::Dot, .. } => {
                 "Read the field with `?.` and give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."
+            }
+            TypeError::NullableRead { kind: NullableReadKind::Index, .. } => {
+                "Convert the value with `nullable.to_option(n)` and `match` on it, and index the payload in the `Some` arm."
             }
             TypeError::NullableRead { kind: NullableReadKind::ChainEscapes, .. } => {
                 "Give the absent case a value with `??` (`n?.name ?? \"none\"`), or convert the whole value with `nullable.to_option(n)` and `match` on it."

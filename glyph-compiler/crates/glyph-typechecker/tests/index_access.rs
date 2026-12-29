@@ -97,11 +97,20 @@ fn a_write_is_judged() {
     assert_eq!(codes("pub fn f(r: Named) -> void { mut r[\"age\"] = \"a\" }"), ["E0204"]);
 }
 
-/// A field declared `f?:` is not typed on a read, since the read may be
-/// absent (D102).
+/// A field declared `f?:` read by index is read as `r.opt` is (D102): it
+/// has the field's type and may be absent, so it stands only where a read
+/// that may be absent stands. `tsc` gives TS2322 against the return.
 #[test]
-fn an_optional_field_read_is_left_undecided() {
-    assert_eq!(codes("pub fn f(r: Rec) -> number { return r[\"opt\"] ?? 0 }"), Vec::<&str>::new());
+fn an_optional_field_read_by_index_is_the_dot_read() {
+    assert_eq!(codes("pub fn f(r: Rec) -> string { return r[\"opt\"] ?? \"\" }"), Vec::<&str>::new());
+    assert_eq!(codes("pub fn f(r: Rec) -> number { return r[\"opt\"] ?? 0 }"), ["E0204"]);
+    assert_eq!(codes("pub fn f(r: Rec) -> string { return r[\"opt\"] }"), ["E0235"]);
+    assert_eq!(codes("pub fn f(r: Rec) -> string { return r.opt }"), ["E0235"]);
+    assert_eq!(codes("pub fn f(r: Rec) -> bool { return r[\"opt\"] == \"a\" }"), Vec::<&str>::new());
+    assert_eq!(
+        codes("import std/option\npub fn f(r: Rec) -> Option<string> { return option.from_optional(r[\"opt\"]) }"),
+        Vec::<&str>::new()
+    );
 }
 
 /// A string: `"length"` is a `number`, a numeric name is a position, and any
@@ -148,5 +157,66 @@ fn a_union_receiver_is_refused() {
 fn undecided_receivers_and_keys_are_left_alone() {
     assert!(!codes("pub fn f(m: Record<string, number>, k: string) -> void { mut m[k] = 1 }").contains(&"E0210"));
     assert_eq!(codes("pub fn f<T>(x: T, k: string) -> void { print(\"x\") }"), Vec::<&str>::new());
-    assert_eq!(codes("pub fn f(r: Rec, i: number) -> void { let _v = r[i] }"), Vec::<&str>::new());
+}
+
+/// A key typed `number` on a record is E0210, as a `string` key is (TS7053),
+/// read and written. A position on an array or a string stays as it was.
+#[test]
+fn a_number_key_on_a_record_is_refused() {
+    let want = "type `Rec` cannot be indexed by a `number`: a record has no number index; read a field, or use a `Record` map";
+    assert_eq!(diags("pub fn f(r: Rec) -> void { let _v = r[0] }"), vec![("E0210", want.to_string())]);
+    assert_eq!(codes("pub fn f(r: Rec, i: number) -> void { let _v = r[i] }"), ["E0210"]);
+    assert_eq!(codes("pub fn f(r: Named, i: int) -> void { mut r[i] = 1 }"), ["E0210"]);
+    assert_eq!(codes("pub fn f(xs: Array<string>, i: number) -> string { return xs[i] }"), Vec::<&str>::new());
+    assert_eq!(codes("pub fn f(m: Record<number, string>) -> void { mut m[0] = \"a\" }"), Vec::<&str>::new());
+}
+
+/// A write through a key that can name several fields is held to every one
+/// of them, as `tsc` holds it to their intersection (TS2322 against
+/// `never` when they differ).
+#[test]
+fn a_write_through_a_union_key_is_held_to_every_field() {
+    assert_eq!(
+        codes("pub fn f(r: Rec, k: Key) -> void { mut r[k] = \"x\" }"),
+        ["E0204"]
+    );
+    assert_eq!(codes("pub fn f(r: Rec, k: Key) -> void { mut r[k] = 1 }"), ["E0204"]);
+    assert_eq!(
+        codes("type Two = { a: number, b: number, }\npub fn f(r: Two, k: \"a\" | \"b\") -> void { mut r[k] = 1 }"),
+        Vec::<&str>::new()
+    );
+}
+
+/// An index on a value that may be null is E0235, read or written, as the
+/// dot read over it is (TS18047).
+#[test]
+fn an_index_on_a_nullable_is_refused() {
+    assert_eq!(
+        diags("pub fn f(r: Nullable<Rec>) -> string { return r[\"name\"] }"),
+        vec![("E0235", "`r[\"name\"]` indexes a `Nullable<Rec>`, which may be null".to_string())]
+    );
+    assert_eq!(codes("pub fn f(r: Nullable<Rec>) -> void { mut r[\"name\"] = \"a\" }"), ["E0235"]);
+    assert_eq!(codes("pub fn f(xs: Nullable<Array<string>>) -> void { let _v = xs[0] }"), ["E0235"]);
+    assert_eq!(codes("pub fn f(r: Nullable<Rec>) -> string { return r.name }"), ["E0235"]);
+}
+
+/// `o["map"]` on a `Result`, called, has the type `o.map` has (G810), so a
+/// mismatch downstream is E0204 as the dot call's is. Other keys stay
+/// refused (G731).
+#[test]
+fn a_result_member_read_by_index_is_the_dot_member() {
+    let decl = "fn double(x: number) -> number {\n  return x * 2\n}\n";
+    assert_eq!(
+        codes(&format!("{decl}pub fn f(o: Result<number, string>) -> number {{ return o[\"map\"](double) }}")),
+        ["E0204"]
+    );
+    assert_eq!(
+        codes(&format!("{decl}pub fn f(o: Result<number, string>) -> number {{ return o.map(double) }}")),
+        ["E0204"]
+    );
+    assert_eq!(
+        codes(&format!("{decl}pub fn f(o: Result<number, string>) -> Result<number, string> {{ return o[\"map\"](double) }}")),
+        Vec::<&str>::new()
+    );
+    assert_eq!(codes("pub fn f(o: Result<number, string>) -> void { let _v = o[\"mapp\"] }"), ["E0210"]);
 }

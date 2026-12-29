@@ -265,7 +265,26 @@ impl Assigner<'_> {
     /// An `Array<E>` and a `Record<K, V>` map keep G511's key rule, with
     /// `"length"` on an array typed as a `number`. A field declared `f?:` is
     /// not typed on a read, since the read may be absent (D102).
-    pub(super) fn judge_index_access(&mut self, object: &Expr, index: &Expr, obj_ty: &Ty, write: bool) -> IndexAccess {
+    pub(super) fn judge_index_access(
+        &mut self,
+        object: &Expr,
+        index: &Expr,
+        obj_ty: &Ty,
+        write: bool,
+        span: Span,
+    ) -> IndexAccess {
+        // G899's open half: a receiver that may be null is refused as the
+        // dot read over it is (D102, E0235), whatever the key; `tsc` gives
+        // TS18047.
+        if self.nullable_inner(obj_ty).is_some() {
+            self.errors.push(TypeError::NullableRead {
+                kind: crate::NullableReadKind::Index,
+                field: format!("{}[{}]", expr_source(object), expr_source(index)),
+                type_name: ty_display(obj_ty),
+                span,
+            });
+            return IndexAccess::Refused;
+        }
         let Some(key) = self.index_access_key(index) else {
             return IndexAccess::NotJudged;
         };
@@ -277,6 +296,7 @@ impl Assigner<'_> {
             let tagged = self.tagged_receiver(object, obj_ty).is_some();
             let names = match key {
                 AccessKey::Names(names) => names,
+                AccessKey::Number => return IndexAccess::NotJudged,
                 AccessKey::Text => {
                     self.errors.push(TypeError::StringKeyIndex {
                         type_name: ty_display(obj_ty),
@@ -286,7 +306,7 @@ impl Assigner<'_> {
                     return IndexAccess::Refused;
                 }
             };
-            for name in names {
+            for name in &names {
                 let field: glyph_ast::Ident = std::sync::Arc::from(name.as_str());
                 let refused = match tagged {
                     true => self.refuse_member_on_tagged(object, obj_ty, &field, key_span),
@@ -296,15 +316,28 @@ impl Assigner<'_> {
                     return IndexAccess::Refused;
                 }
             }
+            // G899's open half: a `Result`'s member named by the key, called,
+            // has the type the dot call gives it (G810), so `o["map"](f)`
+            // agrees with `o.map(f)`.
+            if let [name] = names.as_slice() {
+                let field: glyph_ast::Ident = std::sync::Arc::from(name.as_str());
+                if let Some(ty) = self.result_method_ty(obj_ty, &field, span).filter(|_| !write) {
+                    return IndexAccess::Typed { ty, absent: None };
+                }
+            }
             return IndexAccess::NotJudged;
         }
         if let Some(shape) = self.record_shape_of(obj_ty) {
             let names = match key {
                 AccessKey::Names(names) => names,
-                AccessKey::Text => {
+                AccessKey::Text | AccessKey::Number => {
+                    let receiver = match key {
+                        AccessKey::Number => StringKeyReceiver::RecordByNumber,
+                        _ => StringKeyReceiver::Record,
+                    };
                     self.errors.push(TypeError::StringKeyIndex {
                         type_name: crate::ty::field_owner_display(obj_ty),
-                        receiver: StringKeyReceiver::Record,
+                        receiver,
                         span: key_span,
                     });
                     return IndexAccess::Refused;
@@ -331,13 +364,19 @@ impl Assigner<'_> {
                 });
                 return IndexAccess::Refused;
             }
+            // A field declared `f?:` is read as the dot form reads it (D102):
+            // the field's type, and a read that may be absent.
             let mut joined: Option<Ty> = None;
+            let mut absent: Option<(String, Ty)> = None;
             for name in &names {
                 let Some(f) = shape.fields.iter().find(|f| f.name.as_ref() == name.as_str()) else {
                     return IndexAccess::NotJudged;
                 };
-                if (f.optional && !write) || !ty_is_decidable(&f.ty) || f.ty.is_unknown() {
+                if !ty_is_decidable(&f.ty) || f.ty.is_unknown() {
                     return IndexAccess::NotJudged;
+                }
+                if f.optional && absent.is_none() {
+                    absent = Some((name.clone(), f.ty.clone()));
                 }
                 joined = Some(match joined {
                     None => f.ty.clone(),
@@ -345,21 +384,24 @@ impl Assigner<'_> {
                 });
             }
             return match joined {
-                Some(ty) if !ty.is_unknown() => IndexAccess::Typed(ty),
+                Some(ty) if !ty.is_unknown() => IndexAccess::Typed { ty, absent },
                 _ => IndexAccess::NotJudged,
             };
         }
         match self.builtin_receiver_elem(obj_ty) {
             Some((BuiltinReceiver::Array, _)) => match key {
                 // G511 judges every other key on an array.
-                AccessKey::Names(names) if names.iter().all(|n| n == "length") => {
-                    IndexAccess::Typed(Ty::Prim(Primitive::Number))
-                }
+                AccessKey::Names(names) if names.iter().all(|n| n == "length") => IndexAccess::Typed {
+                    ty: Ty::Prim(Primitive::Number),
+                    absent: None,
+                },
                 _ => IndexAccess::NotJudged,
             },
             Some((BuiltinReceiver::String, _)) => {
                 let names = match key {
                     AccessKey::Names(names) => names,
+                    // A position.
+                    AccessKey::Number => return IndexAccess::NotJudged,
                     AccessKey::Text => {
                         self.errors.push(TypeError::StringKeyIndex {
                             type_name: ty_display(obj_ty),
@@ -390,7 +432,10 @@ impl Assigner<'_> {
                     return IndexAccess::Refused;
                 }
                 match !write && names.iter().all(|n| n == "length") {
-                    true => IndexAccess::Typed(Ty::Prim(Primitive::Number)),
+                    true => IndexAccess::Typed {
+                        ty: Ty::Prim(Primitive::Number),
+                        absent: None,
+                    },
                     false => IndexAccess::NotJudged,
                 }
             }
@@ -398,30 +443,37 @@ impl Assigner<'_> {
         }
     }
 
-    /// The place `r[k] = v` writes on a record or an interface (G899): the
-    /// type of the field the key names, with the field's name, when the key
-    /// can name one field only. A union key of several fields writes
-    /// whichever one it holds, and is not judged here. `None` for every
-    /// other receiver and key.
-    pub(super) fn index_field_place(&self, object: &Expr, index: &Expr, obj_ty: &Ty) -> Option<(Ty, String)> {
+    /// The places `r[k] = v` writes on a record or an interface (G899): the
+    /// type of each field the key can name, with the field's name. A key
+    /// that names one field writes that field; a union key of several
+    /// writes whichever one it holds, so the value must fit every one of
+    /// them, as `tsc` requires. `None` for every other receiver and key, and
+    /// where a field the key names is missing or undecided.
+    pub(super) fn index_field_places(&self, object: &Expr, index: &Expr, obj_ty: &Ty) -> Option<Vec<(Ty, String)>> {
         let AccessKey::Names(names) = self.index_access_key(index)? else {
             return None;
         };
-        let [name] = names.as_slice() else { return None };
-        if self.resolves_to_map(obj_ty)
+        if self.nullable_inner(obj_ty).is_some()
+            || self.resolves_to_map(obj_ty)
             || self.tagged_receiver(object, obj_ty).is_some()
             || self.union_receiver(obj_ty).is_some()
         {
             return None;
         }
         let shape = self.record_shape_of(obj_ty)?;
-        let field = shape.fields.iter().find(|f| f.name.as_ref() == name.as_str())?;
-        (ty_is_decidable(&field.ty) && !field.ty.is_unknown()).then(|| (field.ty.clone(), name.clone()))
+        names
+            .iter()
+            .map(|name| {
+                let field = shape.fields.iter().find(|f| f.name.as_ref() == name.as_str())?;
+                (ty_is_decidable(&field.ty) && !field.ty.is_unknown()).then(|| (field.ty.clone(), name.clone()))
+            })
+            .collect()
     }
 
     /// The key of an index as G899 reads it: the names a written string
-    /// literal or a string-literal union key can be, or a `string` key.
-    /// `None` for any other key and for one whose type is not decided.
+    /// literal or a string-literal union key can be, a `string` key, or a
+    /// `number` key (an `int` among them). `None` for any other key and for
+    /// one whose type is not decided.
     fn index_access_key(&self, index: &Expr) -> Option<AccessKey> {
         if let Expr::String { value, .. } = index {
             return Some(AccessKey::Names(vec![value.clone()]));
@@ -434,7 +486,11 @@ impl Assigner<'_> {
         if let Some(values) = self.string_literal_union_values(&found) {
             return (!values.is_empty()).then_some(AccessKey::Names(values));
         }
-        matches!(found, Ty::Prim(Primitive::String)).then_some(AccessKey::Text)
+        match found {
+            Ty::Prim(Primitive::String) => Some(AccessKey::Text),
+            Ty::Prim(Primitive::Number | Primitive::Int) => Some(AccessKey::Number),
+            _ => None,
+        }
     }
 
     /// The key domain of a container type: an array, or a `Record` map whose
@@ -467,8 +523,9 @@ pub(super) enum IndexAccess {
     /// Refused, with the error written: the read is left untyped.
     Refused,
     /// The key names a member: the read has this type, and a write is held
-    /// to it.
-    Typed(Ty),
+    /// to it. `absent` is the first field declared `f?:` the key can name,
+    /// with its declared type: the read may be absent (D102).
+    Typed { ty: Ty, absent: Option<(String, Ty)> },
 }
 
 /// The key of an index as G899 reads it.
@@ -478,6 +535,8 @@ enum AccessKey {
     Names(Vec<String>),
     /// A key typed `string`.
     Text,
+    /// A key typed `number` or `int` (G899's open half).
+    Number,
 }
 
 /// A method an index key names (G425).

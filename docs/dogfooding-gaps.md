@@ -57,7 +57,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-763 entries, 567 are fixed, 20 are partly fixed, 22 are decided or resolved, and
+763 entries, 568 are fixed, 19 are partly fixed, 22 are decided or resolved, and
 154 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -26325,7 +26325,7 @@ and is the owner's to confirm.
   Breaking under `--no-tsc` only, class (a): each new refusal is one full
   `check` already made.
 
-- **G899. [HALF FIXED] Index access on a decided receiver is neither typed nor judged.**
+- **G899. [FIXED] Index access on a decided receiver is neither typed nor judged.**
   With `type Rec = { name: string, n: number }`, `return r["name"]` from a
   `fn count(r: Rec) -> number`, `let v = r[k]` with `k: string`, `mut
   r["zz"] = 1`, and `let c = s[k]` on `s: string, k: string` all pass
@@ -26392,6 +26392,37 @@ and is the owner's to confirm.
   `tests/gap-probes/G899` holds all five.
 
   *Reproduced against 0.1.288 (the stored probe): `r[0]` on a record, `return r["opt"]` for an optional field under `-> number`, `mut r[k] = "x"` with `k: "name" | "n"`, `r["name"]` on a `Nullable<Rec>` and `return o["map"](double)` under `-> number` pass `check --no-tsc`, and full `check` refuses them with TS7053, TS2322, TS2322, TS18047 and TS2322.*
+
+  The open half is fixed in 0.1.290, one rule per shape. (1) A key typed
+  `number` or `int` on a record or an interface, read or written, is E0210
+  "type `Rec` cannot be indexed by a `number`: a record has no number
+  index; read a field, or use a `Record` map". A position on an array or a
+  string and a `Record<number, V>` map keep their rules. (2) A field
+  declared `f?:` read by index has the field's type and opens D102's chain,
+  so `return r["opt"]` under `-> number` is E0235 naming `r["opt"]`, and
+  `r["opt"] ?? 0`, `r["opt"] == 1` and `option.from_optional(r["opt"])` are
+  accepted. The last was a false E0267 ("it is always present") before. A
+  union key that can name an optional field reads the same way. (3) A write
+  through a key typed as a union of several fields is held to each field as
+  `mut r.f = v` would be, and the first refusal is reported (E0204). (4) An
+  index on a value that may be null, read or written, is E0235 "`r["name"]`
+  indexes a `Nullable<Rec>`, which may be null", whatever the receiver
+  under the `Nullable` and whatever the key, as the dot read is. (5) A
+  `Result`'s `map` or `map_err` read by a literal key and called has the
+  type the dot call has (G810), so `return o["map"](double)` under `->
+  number` is E0204; any other key stays E0210. D77, D79, E0210 and E0235
+  in `docs/error-codes.md` and `--explain` say so. Unit tests and one
+  negative case go with it, and the probe is deleted.
+
+  Measured alone against the build before it: the binding sweep over seed
+  236's 5000 programs, the fuzz verdicts at seed 236 and seed 254, the 32
+  apps and `app-v1.1` with examples on do not move, and the corpus changes
+  only in the new negative case and this entry's probe. Breaking under
+  `--no-tsc`, class (a): `tsc` refuses shapes (1) to (5) (TS7053, TS2322,
+  TS2322 against `never`, TS18047, TS2322). Two follow from the dot read's
+  rules and are class (b), Glyph alone: an optional field read by index in
+  a position `tsc` accepts (`let n = r["opt"]`), and an index on a
+  `Nullable` of an `extern_ts("any")` type, which `tsc` reads as `any`.
 
 - **G900. [FIXED] An array arm over a `string` or a record with `length` passes.**
   With `type Sized = { length: number, name: string }`, `match s { [] =>

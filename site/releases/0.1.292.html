@@ -1,0 +1,64 @@
+---
+version: 0.1.292
+month: 2026-12
+date: 2026-12-29
+headline: option.ok_or turns a missing value into an error, and the validators guide shows a generic decoder
+title: Turn an Option into a Result with option.ok_or
+description: Glyph 0.1.292 adds option.ok_or, so a missing value becomes an Err you can return with ?, and shows how a generic function validates JSON.
+related: /releases/0.1.291/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This is a small release. It adds <code>option.ok_or</code> and points one error message at a working example.</p>
+            <p><code>std/option</code> gains <code>ok_or</code>. It turns an <code>Option&lt;T&gt;</code> into a <code>Result&lt;T, E&gt;</code>: the <code>Some</code> value becomes <code>Ok</code>, and <code>None</code> becomes <code>Err</code> with the error you pass. With <code>?</code>, a missing value returns from the function in one line:</p>
+<pre data-check="ok"><code>module main
+
+import std/option
+
+type Config = {
+  port: Option&lt;int&gt;,
+}
+
+@example port({ port: Some(8080), }) == Ok(8080)
+@example port({ port: None, }) == Err("port is missing")
+pub fn port(c: Config) -&gt; Result&lt;int, string&gt; {
+  let p = option.ok_or(c.port, "port is missing")?
+  return Ok(p)
+}</code></pre>
+<pre><code>$ glyph check .
+glyph check: 2 example(s) passed.
+glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</code></pre>
+            <p>Before this release the same function needed a <code>match</code> with a block arm, or a helper each project wrote for itself. <code>T</code> comes from the option and <code>E</code> from the error, so a declared <code>Result</code> of another type is refused (E0204), as TypeScript refuses it.</p>
+            <p>The second change is for E0304, which Glyph reports when code inside a generic function asks for a runtime check of a type parameter, such as <code>json.parse&lt;T&gt;(text)</code>. A type parameter is erased at run time, so nothing can check it. The fix is to take a <code>Schema&lt;T&gt;</code> argument, and the error's help now names the guide topic that shows it. <code>glyph llms --topic validators</code> has the example:</p>
+<pre data-check="ok"><code>module decode
+
+import std/array
+import std/json
+
+type User = { id: number, name: string }
+
+fn decode&lt;T&gt;(text: string, schema: Schema&lt;T&gt;) -&gt; Result&lt;T, string&gt; {
+  return match json.parse_with(text, schema) {
+    Ok(value) =&gt; Ok(value),
+    Err(issues) =&gt; Err("${array.len(issues)} issue(s)"),
+  }
+}
+
+pub fn user(text: string) -&gt; Result&lt;User, string&gt; {
+  return decode(text, User.schema)
+}</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>Both changes came from building a large application in Glyph. Turning a missing value into an error is one of the most common steps in request handling and config loading. Without <code>ok_or</code> it took six lines after formatting, and the long form hides the one thing the line does. The E0304 help already described the <code>Schema&lt;T&gt;</code> pattern in words, but there was no example to copy, so the working code was found by trial.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G873, part (a): <code>option.ok_or(o: Option&lt;T&gt;, err: E) -&gt; Result&lt;T, E&gt;</code> is a module function, like <code>option.map</code> and <code>option.unwrap_or</code>, because <code>Option</code> has no methods. Its signature is checked against the runtime both ways by the standard library signature gate. Part (b), a statement form for an early return, is a language change and stays open.</p>
+            <p>G875: E0304's help for a type parameter names <code>glyph llms --topic validators</code>, and that topic has the example above. A <code>next:</code> line, which the gap also asks for, is not in this release. A diagnostic's <code>next</code> names a query and the agent tool that answers it, and no tool answers a guide topic yet.</p>
+            <p>G735 is decided. When a <code>match</code> scrutinee's type is undecided, for example a generic call whose only argument is an <code>extern_ts</code> type (D29), Glyph cannot know whether the value is the union the arms name. TypeScript refuses such a program only where it reads a type Glyph does not read, the class G901 records. The arms recover the union for coverage (D9) and for the emitted code, and hover on the scrutinee answers nothing. Refusing the arms would refuse programs TypeScript accepts.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>Replace a hand-written <code>match</code> that turns an <code>Option</code> into a <code>Result</code> with <code>option.ok_or</code>, or keep it: both check the same way. If you write a generic decoder, take a <code>Schema&lt;T&gt;</code> and pass <code>User.schema</code> from the caller. Nothing else in your project changes.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is not breaking. We ran the published 0.1.291 and this build on the same programs and compared exit codes. The <code>ok_or</code> program above goes from 1 (E0105, <code>ok_or</code> is not exported) to 0, and no program goes from 0 to 1.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs no binding moves, and over 5,000 at each of two seeds no verdict moves.</p>

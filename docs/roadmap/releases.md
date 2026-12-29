@@ -157,6 +157,8 @@ Published 2026-12-28: "Why a `match` that passed the checker could still throw" 
 
 Published 2026-12-28: "Standard-library calls, checked against the runtime" (0.1.280, 0.1.281, 0.1.282, 0.1.283, 0.1.284, 0.1.285; G895, G402, G770, G898, G562, G564, D51, E0211, E0204, E0238).
 
+Published 2026-12-29: "Why `r["name"]` means exactly what `r.name` means" (0.1.286, 0.1.287, 0.1.288, 0.1.290; G889, G893, G899, D77, D79, D102, E0210, E0235).
+
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - A type keeps its identity through an import cycle: `a`'s own `Choice`, read back through `b`, is still `a`'s `Choice` (0.1.237; G796).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

@@ -199,3 +199,45 @@ fn a_call_at_the_top_of_its_return_widens_a_fresh_literal_it_is_given() {
     let src = program852("pub fn f() -> void {\n  let _a = g5([M], \"c\", [jn(M, \"d\")])\n}\n");
     assert_eq!(ty_at(&src, "g5([M], \"c\", [jn(M, \"d\")])"), "Array<string>");
 }
+
+// G904: a binding the result context gives that the parameter's bound refuses
+// gives the bound in its place, as `tsc`'s return mapper reads each parameter
+// through `getInferredType`. The field of a literal in a record slot then
+// keeps its `"a"`, as it does without the outer call.
+
+const HEAD904: &str = "module main\n\n\
+pub type Mode = \"a\" | \"b\"\n\
+pub type Box<T> = { v: T }\n\n\
+fn g<T: Mode>(p1: Box<T>) -> Array<T> {\n  return []\n}\n\n\
+fn takes(x: Array<string>) -> void {\n}\n\n\
+fn takes_mode(x: Array<Mode>) -> void {\n}\n\n";
+
+#[test]
+fn an_outer_context_the_bound_refuses_keeps_a_field_literal() {
+    let src = format!("{HEAD904}pub fn f() -> void {{\n  takes(g({{ v: \"a\", }}))\n  takes_mode(g({{ v: \"b\", }}))\n}}\n");
+    assert_eq!(codes(&src), vec![]);
+    assert_eq!(ty_at(&src, "g({ v: \"a\", })"), "Array<\"a\">");
+}
+
+#[test]
+fn a_field_literal_outside_the_bound_is_still_refused() {
+    // The bound reads `"c"` against `Mode` with or without the outer call,
+    // where `tsc` gives TS2322.
+    let src = format!("{HEAD904}pub fn f() -> void {{\n  takes(g({{ v: \"c\", }}))\n}}\n");
+    let line = HEAD904.matches('\n').count() + 2;
+    assert_eq!(codes(&src), vec![("E0211", line)]);
+}
+
+#[test]
+fn a_field_literal_widened_under_a_record_bound_binds_the_bound() {
+    // The context's `"c"` is refused by `Rec`, so the field reads `Rec` and
+    // its `"a"` widens to `string`, which `Rec` refuses too. `T` binds `Rec`,
+    // as the same literal at the top would, and as `tsc` falls back to the
+    // constraint (TS2345 on `"c"`, TS2322 on the declaration).
+    let src = "module main\n\n\
+pub type Rec = { name: string, n: number }\n\
+pub type Box<T> = { v: T }\n\n\
+fn g<T: Rec>(p0: T, p1: Box<T>) -> Array<T> {\n  return []\n}\n\n\
+pub fn f() -> void {\n  let _a: Array<\"c\"> = g(\"c\", { v: \"a\", })\n}\n";
+    assert_eq!(ty_at(src, "g(\"c\", { v: \"a\", })"), "Array<Rec>");
+}

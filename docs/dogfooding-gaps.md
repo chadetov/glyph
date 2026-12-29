@@ -26664,8 +26664,8 @@ and is the owner's to confirm.
   Schema<T>` beside `key`, as in G783's probe, `T` is read both ways, so the
   call is still E0211, as `tsc` gives TS2345. A unit test goes with it.
 
-- **G904. An outer context does not reach a field of an object literal in a
-  `Box<T>` slot under a bound.** With `type Mode = "a" | "b"`, `type Box<T> =
+- **G904. [FIXED] An outer context does not reach a field of an object
+  literal in a `Box<T>` slot under a bound.** With `type Mode = "a" | "b"`, `type Box<T> =
   { v: T }`, `fn g<T: Mode>(p1: Box<T>) -> Array<T>` and `fn takes(x:
   Array<string>)`, `takes(g({ v: "a", }))` is E0211 "expected `Mode`, found
   `string`" at `{ v: "a", }`. `tsc` accepts it: `T` takes `"a"` from the
@@ -26679,6 +26679,32 @@ and is the owner's to confirm.
   population.
 
   *Reproduced against 0.1.292 (the stored probe): `takes(g({ v: "a", }))` with `fn g<T: Mode>(p1: Box<T>) -> Array<T>` and `takes(x: Array<string>)` is E0211 "expected `Mode`, found `string`" under `check --no-tsc`, and seed 254 program 168 is a false refusal (`python3 scripts/fuzz_inference.py --seed 254 --only 168`).*
+
+  Fixed in 0.1.293. A binding the result context gives that the
+  parameter's bound refuses gives the bound in its place, instantiated with
+  the context's other bindings, as `tsc`'s return mapper reads each
+  parameter through `getInferredType`. So the field in `takes(g({ v: "a",
+  }))` reads `Mode` and keeps its `"a"`, and the call is accepted. Where
+  the bound refused the context, a literal that G744 then widens inside an
+  object or array literal gives a widened binding, as the same literal at
+  the top of its slot does under G721, so a bound that refuses it binds the
+  bound: `let x: Array<"c"> = g("c", { v: "a", })` with `fn g<T: Rec>(p0: T,
+  p1: Box<T>) -> Array<T>` binds `Array<Rec>` and refuses `"c"` against
+  `Rec`, where `tsc` gives TS2345. Without that half, the first change moved
+  seed 236 program 4409 from equal to undecided. Unit tests go with it, and
+  the probe is deleted.
+
+  Measured alone against the published 0.1.292: in the binding sweep over
+  seed 236's 5000 programs, 38 programs move from undecided to equal to
+  `tsc`'s type, 4 stay equal with the union printed in another order, and
+  none moves into a differing class. Seed 254 program 168 moves from a
+  false refusal to agreement, and no other fuzz verdict moves at seed 236,
+  seed 254 or seed 254's `int` population. Among programs both tools
+  refuse, 42 at seed 236 and 68 at seed 254 change their Glyph
+  diagnostics, and every new diagnostic sits on a line where `tsc` refuses
+  something. The corpus changes only in this entry's probe. The 32 apps
+  and `app-v1.1` give the same output and exit codes with their examples
+  on. Not breaking: it removes a refusal.
 
 - **G905. The covariant preference ignores a dependent bound `U: T`.** With
   `fn g<T, U: T>(p0: fn(T) -> void, p1: T, p2: U) -> U`, `o: Other` and

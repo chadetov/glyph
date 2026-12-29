@@ -5614,8 +5614,29 @@ impl Assigner<'_> {
                         // context (G660, G721) or a bound that admits a
                         // primitive.
                         let context = self.literal_context_of_slot(&p.ty, &keys, &from_result);
+                        let written = found.clone();
                         let found = self.widen_fresh_strings_inside(a, &found, context.as_ref());
                         collect_type_param_bindings(&p.ty, &found, &mut own, &keys, &reads, literal, Some(a));
+                        // G904: where the bound refused the result context's
+                        // binding, a parameter whose candidate this widening
+                        // changed has a widened binding, as the same literal
+                        // at the top of its slot widens under G721, so a
+                        // bound that refuses it binds the bound
+                        // (`bound_fallback_for_widened`), as `tsc` falls back
+                        // to the constraint.
+                        if found != written {
+                            let mut plain = Candidates::default();
+                            collect_type_param_bindings(&p.ty, &written, &mut plain, &keys, &reads, literal, Some(a));
+                            widened.extend(
+                                own.co
+                                    .iter()
+                                    .filter(|(k, list)| {
+                                        plain.co.get(*k) != Some(*list)
+                                            && self.result_binding_refused(k, &from_result).is_some()
+                                    })
+                                    .map(|(k, _)| k.clone()),
+                            );
+                        }
                         owns.push((i, &p.ty, a, own));
                     }
                     // G721: a parameter that every slot naming it names at
@@ -16768,12 +16789,37 @@ impl Assigner<'_> {
     /// a literal under it is kept only when its bound admits a primitive, as
     /// `tsc`'s `isLiteralOfContextualType` reads a type parameter through its
     /// constraint.
+    ///
+    /// G904: a binding from the result context that the parameter's bound
+    /// refuses gives the bound in its place, instantiated with the result
+    /// context's other bindings, as `tsc`'s return mapper reads each
+    /// parameter through `getInferredType`. So `takes(g({ v: "a", }))` with
+    /// `fn g<T: Mode>(p1: Box<T>) -> Array<T>` and `takes(x: Array<string>)`
+    /// gives the field `Mode`, not `string`, and its `"a"` stays a literal,
+    /// as it does without the outer call. A bound that names a parameter
+    /// the context leaves open is not read, and the binding stands.
     fn literal_context_of_slot(&self, slot: &Ty, keys: &[ParamKey], from_result: &Subst) -> Option<Ty> {
         let ctx: Subst = keys
             .iter()
-            .filter_map(|k| from_result.get(k).map(|t| (k.clone(), t.clone())))
+            .filter_map(|k| {
+                let t = from_result.get(k)?;
+                let t = self.result_binding_refused(k, from_result).unwrap_or_else(|| t.clone());
+                Some((k.clone(), t))
+            })
             .collect();
         Some(substitute_type_params(slot, &ctx))
+    }
+
+    /// G904: the bound `key` falls back to when the binding the result
+    /// context gives it is one the bound refuses, instantiated with the
+    /// context's other bindings. `None` where the context gives no binding,
+    /// the bound takes it, or the bound names a parameter the context
+    /// leaves open.
+    fn result_binding_refused(&self, key: &ParamKey, from_result: &Subst) -> Option<Ty> {
+        let t = from_result.get(key)?;
+        let (_, applied) = self.instantiated_bound(key, from_result)?;
+        let open = ty_has_param(&applied) || applied.is_unknown() || t.is_unknown();
+        (!open && self.assign_incompatible(t, &applied)).then_some(applied)
     }
 
     /// G744: `ty`, the type of the argument `value`, with every string

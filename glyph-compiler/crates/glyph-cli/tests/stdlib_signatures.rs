@@ -733,7 +733,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `time.debounce` gets its row, a type parameter that takes only a
         // function (record 391).
         // `option.ok_or` (G873) adds one row, modeled all the way down.
-        (307, 12, 53),
+        // `regex.escape`, `regex.replace_all_literal` and `html.escape` add
+        // three, each modeled (record 413 B).
+        (310, 12, 53),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

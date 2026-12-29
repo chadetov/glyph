@@ -64,6 +64,7 @@ pub const NAMES: &[(&str, &str)] = &[
     ("## The standard library", "stdlib"),
     ("### Prelude — available with no import", "prelude"),
     ("### Runtime validators (`T.parse` / `T.is` / `T.schema`)", "validators"),
+    ("### Untrusted text: patterns, replacements and pages", "untrusted-text"),
     ("## Importing external code (npm packages and Node builtins)", "imports"),
     ("## The `glyph` key in package.json", "package-json"),
     ("## The execution model", "execution"),

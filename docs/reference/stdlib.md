@@ -27,7 +27,7 @@ anywhere and fails at the call.
 
 | Host | Modules |
 |---|---|
-| Any host (a page, a worker, node) | `array`, `bigint`, `bytes`, `collections`, `console`, `decimal`, `fetch`, `intl`, `json`, `log`, `math`, `nullable`, `option`, `random`, `record`, `regex`, `result`, `schema`, `set`, `storage`, `store`, `stream`, `string`, `taint`, `task`, `test`, `time`, `timers`, `url` |
+| Any host (a page, a worker, node) | `array`, `bigint`, `bytes`, `collections`, `console`, `decimal`, `fetch`, `html`, `intl`, `json`, `log`, `math`, `nullable`, `option`, `random`, `record`, `regex`, `result`, `schema`, `set`, `storage`, `store`, `stream`, `string`, `taint`, `task`, `test`, `time`, `timers`, `url` |
 | A browser page | `dom` |
 | Node only | `crypto`, `dns`, `fs`, `http`, `io`, `net`, `path`, `sqlite`, `tls`, `websocket` import `node:` modules when they load; `process` and `encoding` load anywhere but call node's `process` and `Buffer` |
 
@@ -1013,9 +1013,22 @@ find_all(pattern: string, text: string) -> Array<string> // every match (global)
 find_first(pattern: string, text: string) -> string      // first match, or ""
 captures(pattern: string, text: string) -> Array<string> // capture groups of the first match
 captures_all(pattern: string, text: string) -> Array<Array<string>>  // capture groups of every match
-replace_all(pattern: string, text: string, replacement: string) -> string
+replace_all(pattern: string, text: string, replacement: string) -> string  // expands $&, $1, $$
+replace_all_literal(pattern: string, text: string, replacement: string) -> string  // inserts it as written
 split(pattern: string, text: string) -> Array<string>
+escape(text: string) -> string                           // a pattern that matches exactly text
 ```
+
+The pattern is the caller's: it is compiled as written, and a pattern that does
+not compile throws a `SyntaxError`. Text from a user is not a pattern. Build one
+from it with `regex.escape`, so `regex.matches(regex.escape(word), line)` asks
+whether `line` contains `word`, whatever characters `word` holds.
+
+`replace_all` reads its replacement as JavaScript's replacement template: `$&`
+is the match, `$1` a capture group and `$$` one dollar sign. A replacement that
+holds text from outside the program goes through `replace_all_literal`, which
+inserts it exactly as written, so `regex.replace_all_literal("o", "foo", "$&")`
+is `"f$&$&"`.
 
 `captures` and `captures_all` return groups 1 onward: the whole match is not in
 the array, so group 1 is at index 0. That differs from JavaScript's `matchAll`,
@@ -1044,6 +1057,20 @@ so `regex.replace_all(pattern, text, replacement)` and
 `regex.split(pattern, text)` and `string.split(s, separator)`. Every parameter
 in all four is a `string`, so a swapped call compiles, passes `tsc --strict`,
 and produces the wrong text.
+
+## std/html
+
+Text that goes into an HTML page.
+
+```
+escape(text: string) -> string   // & < > " ' written as &amp; &lt; &gt; &quot; &#39;
+```
+
+`http.html` serves its body exactly as given, so a page that puts in text it
+did not write itself (a name from a form, a line from a file) escapes that text:
+`"<p>Hello, ${html.escape(name)}</p>"`. The result is safe inside an element and
+inside a quoted attribute value. It is not a URL, a script or a style: a link's
+`href` built from user text still needs its scheme checked.
 
 ## std/set
 

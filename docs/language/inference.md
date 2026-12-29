@@ -1156,7 +1156,16 @@ where the type the slot gives its place admits literals: the binding the
 call's result context gives the parameter, through every `match` arm, block
 arm, nested `match`, `??` and lambda tail, and a type parameter whose bound
 admits a primitive. A literal a name supplies is not fresh, and an integer
-keeps the rule above.
+keeps the rule above. A binding from the result context that the bound
+refuses gives the bound in its place, as `tsc`'s return mapper falls back to
+the constraint (G904). So `takes(g({ v: "a", }))` with `fn g<T: Mode>(p1:
+Box<T>) -> Array<T>` and `takes(x: Array<string>)` gives the field `Mode`,
+keeps its `"a"` and is accepted, as `tsc` accepts it. A literal that widens
+because the bound refused the context gives a widened binding, so a bound
+that refuses it binds the bound, as the same literal at the top would: `let
+x: Array<"c"> = g("c", { v: "a", })` with `fn g<T: Rec>(p0: T, p1: Box<T>)
+-> Array<T>` binds `Array<Rec>` and refuses `"c"` against `Rec`, as `tsc`
+does (TS2345).
 
 ```glyph
 module main

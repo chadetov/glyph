@@ -8,6 +8,13 @@
   <updated>2026-12-29T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.289 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.289/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.289</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>Glyph 0.1.289 checks an object literal's keys against the type a generic call binds, and holds a type parameter's bound to every array element.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.288 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.288/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.288</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.260</id>
     <updated>2026-12-26T00:00:00Z</updated>
     <summary>Glyph 0.1.260 adds glyph_verify, which checks edited files and every module importing them in about 40 ms, so a broken caller shows up right away.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.259</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.259/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.259</id>
-    <updated>2026-12-26T00:00:00Z</updated>
-    <summary>Glyph 0.1.259 ends key errors with the exact query that lists every other affected site, and adds glyph_map, a one-call map of a project's modules.</summary>
   </entry>
 </feed>

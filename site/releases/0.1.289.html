@@ -1,0 +1,63 @@
+---
+version: 0.1.289
+month: 2026-12
+date: 2026-12-29
+tags: breaking
+headline: A generic call holds every argument to the type it binds, and to the bound
+title: TS2353 on a generic call's object literal, before tsc
+description: Glyph 0.1.289 checks an object literal's keys against the type a generic call binds, and holds a type parameter's bound to every array element.
+related: /releases/0.1.288/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release closes two gaps in how that checker reads a generic call once it has bound the type parameter.</p>
+            <p>The first is an object literal with a key the bound type does not have. Here <code>T</code> is <code>User</code>, taken from <code>saved</code>, and the literal beside it writes <code>admin</code>:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+type User = { name: string, visits: number }
+
+fn pick&lt;T&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+pub fn main() -&gt; void {
+  let saved: User = { name: "ada", visits: 3, }
+  let u = pick(saved, { name: "bob", visits: 1, admin: true, })
+  print(u.name)
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0210] Error: typecheck: type `User` has no field `admin`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+            <p>The key is checked where the literal stands: as the argument, as an element of an array literal, or as a field of another literal. A literal that sets <code>T</code> by itself keeps all its keys, so <code>pick</code> called with two literals of the same shape is fine.</p>
+            <p>The second is a bound the arguments cannot agree on. The two elements below give <code>T</code> a <code>Mode</code> and a <code>string</code>. Glyph used to leave <code>T</code> open there and say nothing:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+type Mode = "read" | "write"
+
+fn first&lt;T: Mode&gt;(xs: Array&lt;T&gt;) -&gt; T {
+  return xs[0]
+}
+
+pub fn main() -&gt; void {
+  let m: Mode = "read"
+  let typed: string = "exec"
+  print(first([m, typed]))
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0211] Error: typecheck: argument type mismatch: expected `Mode`, found `string`
+glyph check: 1 error(s) across 1 module(s)</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>Both programs passed the checker and failed only at a full build, with TS2353 and TS2322. An agent editing through the tools, or a developer reading the editor, saw no error until <code>tsc</code> ran. An extra key in a record is often a misspelled optional field, and its value is dropped without a word.</p>
+            <p>TypeScript binds a type parameter to its bound when what it inferred falls outside it. So every value in that position has to fit the bound, whatever TypeScript picked. That is the rule Glyph now applies.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G728, first half: a call argument's keys are judged against the parameter with the call's binding put in, where <code>tsc</code> keeps the literal fresh (D57 amended). <code>Some({ .. })</code> and a lambda's return are not judged against the binding, since <code>tsc</code> judges neither there. The code is E0210, the one a literal gets against a parameter declared <code>User</code>.</p>
+            <p>G728, second half: when the candidates for a bounded parameter are all known but have no binding Glyph chooses (G725), the first value outside the bound is E0211 with the bound's note, and a fresh literal there has its keys judged against the bound (D72 amended). A value Glyph cannot read, such as an <code>extern_ts</code> or a <code>typeof</code> type, leaves the bound unjudged, because an <code>any</code> among the candidates makes TypeScript's binding <code>any</code>.</p>
+            <p>The nested slots the gap first described, such as <code>Option&lt;T&gt;</code> and callbacks, were already compared with the binding. We probed them in both argument orders before writing code. What stays open is an argument of opaque type, which TypeScript reads and Glyph does not (D29, D32). The inference fuzzer keeps those seven programs as known, each labelled with that reason.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If a new E0210 appears in a generic call, the key is not in the type another argument fixed. Rename it, delete it, or add it to the type. If a new E0211 names a bound, one element does not fit it; narrow that value first, or widen the bound.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.288 and this build on the smallest program for each shape and compared exit codes. Both programs above go from 0 to 1 under <code>--no-tsc</code>. Full <code>check</code> already refused both, so a project that builds with <code>tsc</code> today keeps building.</p>
+            <p>The 32 sample apps give the same output with their examples on. The 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, two that Glyph left open and TypeScript refused are now refused by both, at the same argument.</p>

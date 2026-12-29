@@ -293,7 +293,7 @@ There is no `.types/zod.d.ts` and no adapter file. `glyph build` type-checks
 resolves the package for both `tsc` and the runtime). A call zod does not define
 is a real error, mapped back onto your Glyph source:
 
-```glyph needs-npm expect-error TS2339
+```glyph needs-npm expect-error TS2339 G913
 module main
 
 import zod { z }
@@ -588,7 +588,7 @@ both roots (a symlink is enough; the fingerprint follows it). A root that has no
 shim fails loudly: `tsc` reports `TS2307` and it is mapped back onto the
 `import extern/...` line.
 
-```glyph expect-error TS2307
+```glyph expect-error TS2307 G913
 module main
 
 import extern/web { serve_web }

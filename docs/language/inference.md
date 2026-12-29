@@ -730,7 +730,7 @@ though `tsc` types it. So this call is judged by `tsc` alone, and so is
 `g(true, fn(x: LooseArr) { })` under `T: Mode` with `type LooseArr =
 extern_ts("any[]")`:
 
-```glyph expect-error TS2345
+```glyph expect-error TS2345 G901
 module main
 
 type Mode = "a" | "b"
@@ -1564,7 +1564,7 @@ that closes the gap changes that verdict, and with it this page.
 G662. A function returning `void` stands where one returning a value is
 declared.
 
-```glyph expect-error TS2322
+```glyph expect-error TS2322 G662
 module main
 
 import std/io
@@ -1580,7 +1580,7 @@ Glyph: exit 0. `tsc`: TS2322, `() => void` into `() => number`.
 G679. An index or a call on an unbounded type parameter, or one bounded by
 `unknown`, is not judged.
 
-```glyph expect-error TS7053
+```glyph expect-error TS7053 G679
 module main
 
 pub fn first<T>(x: T) -> unknown {
@@ -1633,7 +1633,7 @@ Glyph: E0211 at `s`, "expected `Mode`, found `string`". `tsc`: TS2322.
 G747. `nullable.none()` in a `Nullable<T>` slot leaves `T` undecided, where
 `tsc` infers nothing from `null` and binds from the other arguments.
 
-```glyph expect-error TS2322
+```glyph expect-error TS2322 G747
 module main
 
 import std/nullable

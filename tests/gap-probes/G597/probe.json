@@ -1,5 +1,6 @@
 {
   "gap": "G597",
+  "kind": "other",
   "npm": {
     "gate": { "react": "18.3.1", "@types/react": "18.3.33" },
     "arm": { "react": "18.3.1", "@types/react": "18.3.33" }

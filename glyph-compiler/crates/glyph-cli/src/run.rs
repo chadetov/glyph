@@ -341,11 +341,13 @@ pub fn run_file(
     let build_cached = cached_diags.is_some();
 
     // We type-check unless a cached build already passed `tsc` (its marker
-    // exists). When we will type-check, the emitter's source maps are needed to
+    // exists) and every file `tsc` read then is as it was: the types of an
+    // installed package can change while the program's own files do not. When we
+    // will type-check, the emitter's source maps are needed to
     // remap any `tsc` error onto Glyph source — so build fresh even over a cache
     // hit if that hit has no passing-tsc marker (a prior build whose tsc failed),
     // rather than pass raw `.ts` errors through with no map.
-    let will_typecheck = check && !(build_cached && tsc_marker.exists());
+    let will_typecheck = check && !(build_cached && type_check_still_holds(&tsc_marker));
     let do_build = !build_cached || will_typecheck;
 
     let mut module_maps: Vec<crate::tscmap::ModuleMap> = Vec::new();
@@ -406,9 +408,13 @@ pub fn run_file(
     // `tsx` can still run the program.
     if will_typecheck {
         use crate::runtime::TscOutcome;
-        match crate::runtime::check_with_tsc(&out)? {
+        let (outcome, inputs) = crate::runtime::check_with_tsc_inputs(&out)?;
+        match outcome {
             TscOutcome::Passed => {
-                let _ = std::fs::write(&tsc_marker, b"");
+                let stamps: Vec<_> = inputs.into_iter().map(|f| (stamp(&f), f)).collect();
+                if let Ok(json) = serde_json::to_string(&stamps) {
+                    let _ = std::fs::write(&tsc_marker, json);
+                }
             }
             TscOutcome::Failed(msg) => {
                 // The build sits in a temp directory, under a fingerprint or
@@ -537,7 +543,64 @@ fn write_entry(dir: &Path, entry: &Path, source: &str) -> Result<(), RunError> {
     Ok(())
 }
 
-/// The run-cache key: the sources' fingerprint plus the absolute source root.
+/// When a file last changed, and its size. `None` for a file that is gone.
+///
+/// On Unix this is the inode's change time, which nothing can set. A
+/// modification time is no use here: npm gives every file it unpacks the same
+/// one, so a new version of a package keeps the old version's times.
+fn stamp(path: &Path) -> Option<(i64, i64, u64)> {
+    let meta = std::fs::metadata(path).ok()?;
+    #[cfg(unix)]
+    let (secs, nanos) = {
+        use std::os::unix::fs::MetadataExt;
+        (meta.ctime(), meta.ctime_nsec())
+    };
+    #[cfg(not(unix))]
+    let (secs, nanos) = {
+        let at = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
+        (at.as_secs() as i64, i64::from(at.subsec_nanos()))
+    };
+    Some((secs, nanos, meta.len()))
+}
+
+/// Whether the passing type check `marker` records would pass again: every file
+/// `tsc` read is unchanged. A marker that is missing or unreadable says no.
+///
+/// A file that was not there to be read cannot be in the list. The package
+/// manager's own record is in the cache key for that (`located_fingerprint`).
+fn type_check_still_holds(marker: &Path) -> bool {
+    type Stamped = (Option<(i64, i64, u64)>, PathBuf);
+    std::fs::read_to_string(marker)
+        .ok()
+        .and_then(|text| serde_json::from_str::<Vec<Stamped>>(&text).ok())
+        .is_some_and(|files| files.iter().all(|(then, file)| stamp(file) == *then))
+}
+
+/// What the build reads of the project beyond its sources: the manifest that
+/// holds the `glyph` key, and which packages are installed, by the record the
+/// package manager keeps in `node_modules`. `@types/node` is asked for by name
+/// because the generated config and the bundled Node shim depend on it.
+fn hash_packages(src: &Path, hasher: &mut impl std::hash::Hasher) {
+    use std::hash::Hash;
+    glyph_lsp::project_config::load_project_config(src).text.hash(hasher);
+    let Some(node_modules) = crate::runtime::find_project_node_modules(src) else {
+        return;
+    };
+    node_modules.hash(hasher);
+    node_modules.join("@types/node/package.json").is_file().hash(hasher);
+    // npm, Yarn 1, Yarn 2 and later, pnpm. Every folder above is asked, since a
+    // workspace keeps its record at the root while a member has a `node_modules`
+    // of its own. pnpm puts a new version beside the old one and moves a link,
+    // so there the files `tsc` read before are still as they were.
+    for dir in node_modules.ancestors().skip(1) {
+        for record in [".package-lock.json", ".yarn-integrity", ".yarn-state.yml", ".pnpm/lock.yaml"] {
+            std::fs::read(dir.join("node_modules").join(record)).ok().hash(hasher);
+        }
+    }
+}
+
+/// The run-cache key: the sources' fingerprint, the absolute source root, and
+/// the project's manifest and installed packages.
 fn located_fingerprint(fp: &str, src: &Path) -> String {
     use std::hash::{Hash, Hasher};
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -545,6 +608,7 @@ fn located_fingerprint(fp: &str, src: &Path) -> String {
     std::path::absolute(src)
         .unwrap_or_else(|_| src.to_path_buf())
         .hash(&mut hasher);
+    hash_packages(src, &mut hasher);
     format!("{:016x}", hasher.finish())
 }
 

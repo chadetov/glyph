@@ -16,6 +16,14 @@
     <summary>TypeScript types r["name"] as the field and refuses keys a record does not have. How Glyph gives an index on a record the same meaning as a dot read. Covers 0.1.286, 0.1.287, 0.1.288 and 0.1.290.</summary>
   </entry>
   <entry>
+    <title>Why { ...user, age: 37 } has a type in Glyph</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/an-object-spread-has-a-type/" />
+    <id>https://glyphlang.io/diary/an-object-spread-has-a-type/</id>
+    <published>2026-12-29T00:00:00Z</published>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <summary>TypeScript types an object spread as the merge of its sources. How Glyph's own checker came to type it the same way, and the two spreads it refuses. Covers 0.1.291.</summary>
+  </entry>
+  <entry>
     <title>Checking standard-library calls against the runtime's types</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/standard-library-calls-checked-against-the-runtime/" />
     <id>https://glyphlang.io/diary/standard-library-calls-checked-against-the-runtime/</id>

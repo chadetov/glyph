@@ -1,0 +1,56 @@
+---
+version: 0.1.295
+month: 2026-12
+date: 2026-12-29
+tags: breaking
+headline: A match over a value that may be null must handle null, and generic calls with a bounded type parameter infer what TypeScript infers
+title: Catch a null match and generic inference gaps without tsc
+description: Glyph 0.1.295 refuses a match that forgets null on a Nullable union, and infers bounded type parameters the way TypeScript does in four more cases.
+related: /releases/0.1.294/, /diary/an-object-spread-has-a-type/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release closes five places where that checker said nothing and <code>tsc</code> refused the program.</p>
+            <p>The first is a <code>match</code> over a <code>Nullable</code> of a tagged union. Variant arms never take null, and the emitted <code>switch</code> reads the tag of the value before any arm, so a null throws at run time. Glyph now refuses the match:</p>
+<pre data-check="expect-error E0200"><code>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn area(ns: Nullable&lt;Shape&gt;) -&gt; number {
+  return match ns {
+    Circle(k) =&gt; k,
+    Empty =&gt; 0,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0200] Error: typecheck: non-exhaustive match on `Nullable&lt;Shape&gt;`: `null` is not matched</code></pre>
+            <p>The same gap below a payload names the path and the value: "null in the payload of <code>Some</code>; <code>Some(null)</code> is not matched". The help points to <code>??</code> and to <code>nullable.to_option</code>.</p>
+            <p>The other four are generic calls. A type parameter with a bound that no argument gives a type now takes its bound, as TypeScript does:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+fn pick&lt;T, U: T&gt;(p0: T, p1: fn(U) -&gt; void) -&gt; U {
+  return extern_ts("p0")
+}
+
+pub fn site() -&gt; number {
+  return pick(true, fn(x) { })
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0204] Error: typecheck: type mismatch: expected `number`, found `bool`</code></pre>
+            <p>The lambda's parameter has no type written, so it gives <code>U</code> nothing. <code>U</code> takes its bound, <code>T</code>, which is <code>bool</code>. 0.1.294 left the call with no type and checked nothing after it. Once a parameter is decided this way, a parameter whose bound names it is inferred again and held to that bound. A literal union returned by a lambda is now kept rather than widened to <code>string</code>, and a string inside an array literal widens where the bound gives it no reason to stay a literal. Each of the four is what <code>tsc</code> 6.0.3 does with the same program.</p>
+
+<h2 id="why">Why</h2>
+            <p>A program the editor passes and the build refuses sends people back and forth. A program the editor passes that crashes at run time is worse, and the null match was one. We found all five by generating thousands of small programs, checking each with Glyph and with <code>tsc</code>, and reading every program where the two disagreed.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G739: the coverage check reads a <code>Nullable</code> of a tagged union as its variants and null (D45 amended, E0200). No pattern names null, so only an arm that takes every value covers it. A missing variant is still named first.</p>
+            <p>A catch-all next to the variant arms is accepted by this rule, but the emitted <code>switch</code> still reads the tag first, so a null still throws there. That is filed as G911 and needs a design decision before it is fixed.</p>
+            <p>G908 and G909: a bounded type parameter with no candidate takes its bound, with the binding the call's position gives it first where the bound accepts it. An unbounded one stays undecided, as before. A parameter bounded by one Glyph cannot read, such as a <code>typeof</code> type, also stays undecided, since a guess there could refuse a program <code>tsc</code> accepts (D92 amended).</p>
+            <p>G906 and G907: a lambda's return widens only when it is one literal, and a literal inside an array under a bound that is another open type parameter widens unless that parameter's bound admits a string.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you match on a <code>Nullable</code> union, the editor now tells you where null is not handled. Give the value a default with <code>??</code>, or convert it with <code>nullable.to_option</code> and match <code>Some</code> and <code>None</code>.</p>
+            <p>Generic helpers with bounded type parameters now get a type in more calls, so the checks after the call run too. Hover shows that type.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.294 and this build on the smallest program for each shape and compared exit codes. The null match, the bound fallback, the parameter inferred again, the open unbounded bound, the lambda's literal union and the array literal each go from 0 to 1 under <code>check --no-tsc</code>. Full <code>check</code> refused all six on both versions, through <code>tsc</code>.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, 29 more bindings that Glyph left undecided now match TypeScript's, and none moves away from it.</p>

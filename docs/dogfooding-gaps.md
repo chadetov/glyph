@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-774 entries, 580 are fixed, 22 are partly fixed, 23 are decided, and
-149 are open. G144, the D28 boundary cast that never reached the returns a
+774 entries, 580 are fixed, 22 are partly fixed, 24 are decided, and
+148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27249,7 +27249,7 @@ and is the owner's to confirm.
   gives it one output too, and two runs of fuzz at seeds 236 and 254 and
   the `int` population give byte-identical diagnostics.
 
-- **G913. A value from TypeScript Glyph does not read is judged by `tsc`
+- **G913. [DECIDED - checked by tsc alone, as G901] A value from TypeScript Glyph does not read is judged by `tsc`
   only.** Glyph's checker reads no `.d.ts` and no `.ts` (D82 says so for
   React, which it models instead). A call into an npm package, a node
   builtin module or an `extern/` shim is typed `Unknown` unless the
@@ -27262,9 +27262,15 @@ and is the owner's to confirm.
   is TS2307. Thirteen documentation fences show a program Glyph accepts and
   `tsc` refuses, and six of them are this case, so their markers name G913.
   React's hooks and contexts are modeled (D82, D100), and G404 is the
-  narrower case of a dropped promise. Whether this is a stance (the checker
-  reads no TypeScript, so `tsc` judges the seam) or a gap to close is not
-  decided; until it is, it is open. Filed at 0.1.296 from the fences.
+  narrower case of a dropped promise. Filed at 0.1.296 from the fences.
+
+  **Decided at 0.1.296, the same position as G901.** Values whose types come
+  from TypeScript declarations that Glyph does not read (npm packages, Node
+  modules, `extern/` shims) are checked by `tsc` alone. Glyph checks what it
+  reads: its own sources and its standard library's signatures. Reading
+  those declarations would need a reader of TypeScript's types inside the
+  checker, which is a design item for after the pin, not a fix. The six
+  fences that name G913 show this seam.
 
   *Reproduced against 0.1.296 (the dev build): the `path.join` program
   above exits 0 under `check --no-tsc` and 1 under full `check` with

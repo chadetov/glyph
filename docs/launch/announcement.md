@@ -291,7 +291,7 @@ the emitted TypeScript and maps the error back to your line. But the editor, the
 MCP tools and `glyph check --no-tsc` do not see it. For example, this passes
 `--no-tsc` and fails the full check with TS2322:
 
-```glyph expect-error TS2322
+```glyph expect-error TS2322 G913
 module m
 
 import path { join }

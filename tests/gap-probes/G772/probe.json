@@ -1,5 +1,6 @@
 {
   "gap": "G772",
+  "kind": "other",
   "commands": [
     {
       "args": ["check", "--no-tsc", "--no-test", "."],

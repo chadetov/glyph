@@ -1,5 +1,6 @@
 {
   "gap": "G341",
+  "kind": "other",
   "commands": [
     {
       "args": ["check", "--json", "--no-tsc", "--no-test", "."],

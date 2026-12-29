@@ -1,5 +1,6 @@
 {
   "gap": "G340",
+  "kind": "other",
   "commands": [
     {
       "args": ["fmt", "src/main.glyph"],

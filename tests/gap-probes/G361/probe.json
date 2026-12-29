@@ -1,5 +1,6 @@
 {
   "gap": "G361",
+  "kind": "other",
   "commands": [
     {
       "args": ["fix", "."],

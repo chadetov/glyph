@@ -1,5 +1,6 @@
 {
   "gap": "G428",
+  "kind": "other",
   "commands": [
     {
       "args": ["check", "--no-test", "."],

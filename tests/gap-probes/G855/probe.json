@@ -1,5 +1,6 @@
 {
   "gap": "G855",
+  "kind": "other",
   "commands": [
     {
       "args": ["query", "impact", "--entity", "main::width", "--change", "change_signature_type"],

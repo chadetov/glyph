@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-773 entries, 579 are fixed, 20 are partly fixed, 23 are decided, and
-151 are open. G144, the D28 boundary cast that never reached the returns a
+774 entries, 579 are fixed, 20 are partly fixed, 23 are decided, and
+152 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19739,6 +19739,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe), `return """${g("q${g("x")}")}"""`: E0002 at 6:10 with ``expected valid expression inside `${...}` template interpolation, found expected matching `}` ...`` and the help "Add the expected token".*
 
+  *Classified at 0.1.296: its probe is `"kind": "other"`. `tsc` cannot judge Glyph's own syntax, so this is not a disagreement between `check --no-tsc` and full `check`; it is a question about the language, kept for after the pin.*
+
 - **G453. A `"""` string cannot hold a literal `${`.** A `"""` string
   decodes no escapes, so `\${y}` inside one is a backslash followed by the
   interpolation `${y}`, not a literal `${y}`, and there is no other
@@ -19793,6 +19795,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): the `"""` string on line 7, which writes a backslash before the interpolation of `y` (the entry's `x`, `f("a\tb")`, `y`, `x` probe), is E0103, ``unresolved name `y` `` at 7:30.*
 
   *Reproduced against 0.1.293 (the stored probe): the `"""` string on line 7, which writes a backslash before the interpolation of `y` (the entry's `x`, `f("a\tb")`, `y`, `x` probe), is E0103, ``unresolved name `y` `` at 7:30.*
+
+  *Classified at 0.1.296: its probe is `"kind": "other"`. `tsc` cannot judge Glyph's own syntax, so this is not a disagreement between `check --no-tsc` and full `check`; it is a question about the language, kept for after the pin.*
 
 - **G455. A recursive type is compared by name, against its own shape and every other.** `type F =
   Array<F>` against `type G = Array<G>`, `type F = Option<F>` against `type
@@ -22784,6 +22788,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `pub type Code =` with `| "A"` and `| "B"` on their own lines is E0002 "expected variant name, found String("A")" at `main:4:5` under `check --no-tsc`, while a tagged union `Shape` in the same one-member-per-line form checks with no diagnostics.*
 
+  *Classified at 0.1.296: its probe is `"kind": "other"`. `tsc` cannot judge Glyph's own syntax, so this is not a disagreement between `check --no-tsc` and full `check`; it is a question about the language, kept for after the pin.*
+
 - **G778. Constant SQL is checked only for `std/sqlite`.** D52 holds a
   `sqlite.Sql` argument to constant text, and nothing else has the rule: a
   Postgres client taking `sql: string` accepts interpolated text. Ruled by
@@ -22818,6 +22824,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): `import std/sql` is E0104 "the standard library has no module `std/sql`"; a Postgres-style `pg_query(sql: string)` called with query text that interpolates the run-time `name` checks with no diagnostics, while the same call into a `text: sqlite.Sql` parameter is E0239, so only `std/sqlite` declares a constant-text type.*
 
   *Reproduced against 0.1.293 (the stored probe): `import std/sql` is E0104 "the standard library has no module `std/sql`"; a Postgres-style `pg_query(sql: string)` called with query text that interpolates the run-time `name` checks with no diagnostics, while the same call into a `text: sqlite.Sql` parameter is E0239, so only `std/sqlite` declares a constant-text type.*
+
+  *Classified at 0.1.296: its probe is `"kind": "other"`. Glyph and `tsc` both accept the case today, so it is not a disagreement between `check --no-tsc` and full `check`. It stays open in the normal order; extending the rule would add a refusal only Glyph makes.*
 
 - **G779. `is` on `Option`, `Result`, `Nullable` or `unknown` says "not
   implemented yet".** `match v { is Nullable<int> => true, else => false,
@@ -23047,6 +23055,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): `let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }` exits 0 under both `check --no-tsc` and full `check` (tsc --strict passed), while `{ n: 1.5 }` for a record field typed `int` and `[1, 1.5]` for an `Array<int>` are each E0204 "expected `int`, found `number`".*
 
   *Reproduced against 0.1.293 (the stored probe): `let r: Record<Cur, int> = { EUR: 1.5, USD: 2 }` exits 0 under both `check --no-tsc` and full `check` (tsc --strict passed), while `{ n: 1.5 }` for a record field typed `int` and `[1, 1.5]` for an `Array<int>` are each E0204 "expected `int`, found `number`".*
+
+  *Classified at 0.1.296: its probe is `"kind": "other"`. Glyph and `tsc` both accept the case today, so it is not a disagreement between `check --no-tsc` and full `check`. It stays open in the normal order; extending the rule would add a refusal only Glyph makes.*
 
 - **G785. [HALF FIXED] An undecided record-against-map pairing says "no rule", and an
   object literal prints as `record`.** For an `@open` declared record
@@ -27211,7 +27221,32 @@ and is the owner's to confirm.
   programs, every catch, every twentieth tracked `.glyph` file and every app
   five times, each in its own process, and requires byte-identical output and
   emitted bytes; a second test refuses `HashMap`, `HashSet` and
-  `RandomState` in the crates' sources. Fixed in 0.1.296.
+  `RandomState` in the crates' sources. Fixed in 0.1.296. Running the
+  published 0.1.295 twice over seed 254 found a fifth program of the same
+  shape, 417 (`fn g<T: Rec, U: T>(p0: T, p1: Box<T>, p2: U)`); the build
+  gives it one output too, and two runs of fuzz at seeds 236 and 254 and
+  the `int` population give byte-identical diagnostics.
+
+- **G913. A value from TypeScript Glyph does not read is judged by `tsc`
+  only.** Glyph's checker reads no `.d.ts` and no `.ts` (D82 says so for
+  React, which it models instead). A call into an npm package, a node
+  builtin module or an `extern/` shim is typed `Unknown` unless the
+  checker models it, so `check --no-tsc`, the editor and the agent tools
+  accept what full `check` refuses: `let n: number = join("a", "b")` with
+  `import path { join }` passes `--no-tsc` and is TS2322 under full `check`;
+  `z.string().nonexistent_method()` on zod is TS2339; `new Pool({ max:
+  "two", })` on pg is TS2322; reading `child.stdout` after `spawn(..., {
+  stdio: "inherit" })` is TS18047; and an `import extern/web` with no shim
+  is TS2307. Thirteen documentation fences show a program Glyph accepts and
+  `tsc` refuses, and six of them are this case, so their markers name G913.
+  React's hooks and contexts are modeled (D82, D100), and G404 is the
+  narrower case of a dropped promise. Whether this is a stance (the checker
+  reads no TypeScript, so `tsc` judges the seam) or a gap to close is not
+  decided; until it is, it is open. Filed at 0.1.296 from the fences.
+
+  *Reproduced against 0.1.296 (the dev build): the `path.join` program
+  above exits 0 under `check --no-tsc` and 1 under full `check` with
+  TS2322.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
@@ -27523,6 +27558,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`).*
 
   *Reproduced against 0.1.293 (the stored probe): in one module, `fn a(m: Record<string, string>, k: string) -> string { return m[k] }` is E0224 and `fn b(r: http.Response, k: string) -> string { return r.headers[k] }` passes, under `check --no-tsc` and full `check` (the same with `fetch.Response`).*
+
+  *Re-run at 0.1.296 (the dev build): the local `m[k]` is E0224 in both modules and `r.headers[k]` is still accepted, so it stays open. Its probe is `"kind": "other"`: Glyph and `tsc` both accept the header read, so it is not a disagreement between `check --no-tsc` and full `check`.*
 
 - **G719. A spread `Fetch` literal widens `redirect` to `string`, refused by
   `tsc` only.** `let f = { ...fetch.fetch_of(url, "GET"), redirect: "manual" }`
@@ -30248,6 +30285,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe), with `@types/react` 18.3.33: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check`, while the same call in a `match` arm is E0262.*
 
   *Reproduced against 0.1.293 (the stored probe), with `@types/react` 18.3.33: `let n = props.on && use_flag()`, where `use_flag` calls `useState`, exits 0 under `check --no-tsc` and full `check`, while the same call in a `match` arm is E0262.*
+
+  *Classified at 0.1.296: its probe is `"kind": "other"`. Glyph and `tsc` both accept the case today, so it is not a disagreement between `check --no-tsc` and full `check`. It stays open in the normal order; extending the rule would add a refusal only Glyph makes.*
 
 - **G598. A hook called from a function no component reaches is not
   refused.** Record 208's third case: a hook called from a function that is

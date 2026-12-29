@@ -1,5 +1,6 @@
 {
   "gap": "G343",
+  "kind": "missed-refusal",
   "commands": [
     {
       "args": ["check", "--no-tsc", "--no-test", "."],

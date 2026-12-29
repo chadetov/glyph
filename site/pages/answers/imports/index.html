@@ -85,7 +85,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">a call zod doesn't define</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -207,7 +207,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
 here and <code>TS18047</code> with the real typings:
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

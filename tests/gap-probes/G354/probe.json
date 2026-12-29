@@ -1,5 +1,6 @@
 {
   "gap": "G354",
+  "kind": "false-refusal",
   "commands": [
     {
       "args": ["check", "--no-tsc", "--no-test", "."],

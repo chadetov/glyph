@@ -17203,8 +17203,16 @@ impl Assigner<'_> {
                     ObjectField::Spread { .. } => false,
                 })
             }
+            // G906: a lambda's return widens where it is written only when
+            // it is one literal, as `tsc` widens a unit return type in
+            // `getReturnTypeFromBody`. A literal union arriving through the
+            // return is not fresh: `g(jn(m, "c"), fn() { jn(m, "c") })` with
+            // `fn g<T>(p0: T, p1: fn() -> T) -> Array<T>` binds `Array<Mode
+            // | "c">`, as `tsc` binds it.
             Expr::Lambda { span, return_ty: None, .. } => {
-                self.fn_return_of(slot).is_some_and(|r| is_key(&r)) && self.written_literal_lambdas.contains(span)
+                self.fn_return_of(slot).is_some_and(|r| is_key(&r))
+                    && self.written_literal_lambdas.contains(span)
+                    && self.string_literal_union_values(t).is_some_and(|v| v.len() == 1)
             }
             _ => false,
         }

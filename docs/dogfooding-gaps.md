@@ -27006,7 +27006,7 @@ and is the owner's to confirm.
   The 32 apps and `app-v1.1` give the same output and exit codes with
   their examples on. Not breaking: it removes a refusal.
 
-- **G906. A literal union returned by a lambda is treated as fresh.** With
+- **G906. [FIXED] A literal union returned by a lambda is treated as fresh.** With
   `fn jn<T>(a: T, b: T) -> T`, `fn g<T>(p0: T, p1: fn() -> T) -> Array<T>`
   and `m: Mode`, `let j = g(jn(m, "c"), fn() { jn(m, "c") })` hovers
   `Array<string>`, so `mut j = ["d"]` passes `check --no-tsc`. `tsc` binds
@@ -27019,6 +27019,21 @@ and is the owner's to confirm.
   G852's rule). Seed 254 program 3651 (record 404).
 
   *Reproduced against 0.1.292 (the stored probe): `let j = g(jn(m, "c"), fn() { jn(m, "c") })` then `mut j = ["d"]` passes `check --no-tsc`, and full `check` gives TS2322 "Type '"d"' is not assignable to type 'Mode | "c"'"; seed 254 program 3651 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 3651`).*
+
+  Fixed in 0.1.295. A lambda's return widens where it is written only when
+  it is one literal, as `tsc` widens a unit return type in
+  `getReturnTypeFromBody`. A literal union the lambda returns, written (a
+  `match` of literals) or reached through a call, is kept, and since the
+  lambda's slot holds `T` below its top, the top-level candidate is kept
+  too: the program above binds `Array<Mode | "c">` and `mut j = ["d"]` is
+  E0204, as `tsc` gives TS2322. Checked against `tsc` 6.0.3 on eight
+  shapes, six refused and two accepted, and Glyph now gives the same
+  answer on each. Measured against the G908 commit: the binding sweep does
+  not move, seed 254 program 3651 moves to agreement, no other fuzz verdict
+  moves, every changed diagnostic sits on a line `tsc` refuses, the corpus
+  changes only in the probe, and the 32 apps and `app-v1.1` are unchanged.
+  The inference guide says so, unit tests go with it, and the probe is
+  deleted. Breaking under `check --no-tsc`: refusals `tsc` makes.
 
 - **G907. A return context stops an array literal candidate from widening.**
   With `fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U`, `fn takes(x: "c")`

@@ -1,7 +1,7 @@
 ---
 title: TypeScript, JavaScript ve npm kodumu kullanabilir miyim? · Glyph
 description: Glyph sıradan TypeScript'e derlenir ve npm üzerinde çalışır: bir .glyph modülü herhangi bir paketi import eder ve mevcut .ts dosyalarınızdan import edilebilir. Onu dosya dosya benimseyin.
-source_hash: 7902e729238df5d2
+source_hash: 7d6d8404071a95a5
 prev: /answers/upgrades/ | &larr; Önceki | Yeni bir Glyph sürümü build'imi bozar mı?
 next: /answers/embedding/ | Sonraki &rarr; | Glyph'i mevcut uygulamamın içinde benimseyebilir miyim, yoksa ya hep ya hiç mi?
 ---
@@ -73,7 +73,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">zod'un tanımlamadığı bir çağrı</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -162,7 +162,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           Overload'lar <code>@types/node</code>'u izler. Böylece pipe'lar düz bir <code>spawn(command, args)</code>'tan non-null, <code>stdio</code> verdiğiniz anda nullable olarak gelir. <code>stdio: "inherit"</code>'ten sonra <code>child.stdout</code>'u okumak burada <code>TS18047</code>, gerçek tiplerle de <code>TS18047</code>'dir:
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

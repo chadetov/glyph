@@ -1,7 +1,7 @@
 ---
 title: Glyph は React 19、Context、カスタムフックをどうチェックするか · Glyph
 description: Glyph は React のフックを表で知っています。React 19 のプロジェクトがチェックされなかった理由、Context に型が付いた経緯、カスタムフックにキーワードが要らない理由を説明します。
-source_hash: 7e96f62faa3c493b
+source_hash: b657ac7c99dddd14
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
@@ -253,7 +253,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">consumer.glyph</span>
-<pre data-check="needs-react expect-error TS2769">module consumer
+<pre data-check="needs-react expect-error TS2769 D100">module consumer
 
 import react { createContext }
 

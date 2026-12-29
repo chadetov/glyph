@@ -1,7 +1,7 @@
 ---
 title: 기존 TypeScript, JavaScript, npm 코드를 쓸 수 있나요? · Glyph
 description: Glyph는 평범한 TypeScript로 컴파일되고 npm 위에서 동작합니다. .glyph 모듈은 어떤 패키지든 import하고, 기존 .ts에서 import할 수도 있습니다. 파일 하나씩 도입하세요.
-source_hash: 7902e729238df5d2
+source_hash: 7d6d8404071a95a5
 prev: /answers/upgrades/ | &larr; 이전 | 새 Glyph 릴리스가 내 빌드를 깨뜨리나요?
 next: /answers/embedding/ | 다음 &rarr; | 기존 앱 안에서 Glyph를 도입할 수 있나요, 아니면 전부 아니면 전무인가요?
 ---
@@ -73,7 +73,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">zod가 정의하지 않은 호출</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -162,7 +162,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           오버로드는 <code>@types/node</code>를 따릅니다. 그래서 평범한 <code>spawn(command, args)</code>에서는 파이프가 null이 아닌 값으로 돌아오고, <code>stdio</code>를 넘기면 null일 수 있게 됩니다. <code>stdio: "inherit"</code> 뒤에 <code>child.stdout</code>을 읽으면 여기서도 <code>TS18047</code>이고 실제 타입 정의에서도 <code>TS18047</code>입니다.
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

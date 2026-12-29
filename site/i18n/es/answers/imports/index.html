@@ -1,7 +1,7 @@
 ---
 title: ¿Puedo usar mi código de TypeScript, JavaScript y npm? · Glyph
 description: Glyph compila a TypeScript normal y se apoya en npm: un módulo .glyph importa cualquier paquete y se puede importar desde tu .ts existente. Lo adoptas archivo a archivo.
-source_hash: 7902e729238df5d2
+source_hash: 7d6d8404071a95a5
 prev: /answers/upgrades/ | &larr; Anterior | ¿Una nueva versión de Glyph va a romper mi build?
 next: /answers/embedding/ | Siguiente &rarr; | ¿Puedo adoptar Glyph dentro de mi app actual, o es todo o nada?
 ---
@@ -73,7 +73,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">una llamada que zod no define</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -162,7 +162,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           Las sobrecargas siguen a <code>@types/node</code>, así que las pipes vuelven no nulas con un <code>spawn(command, args)</code> simple y anulables en cuanto pasas <code>stdio</code>. Leer <code>child.stdout</code> después de <code>stdio: "inherit"</code> da <code>TS18047</code> aquí y <code>TS18047</code> con los tipos reales:
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

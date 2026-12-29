@@ -1,7 +1,7 @@
 ---
 title: 为什么 TypeScript 接受 v["1e+21"] 却拒绝 v["1e21"] · Glyph
 description: 在 TypeScript 中，只有当 String(Number(s)) === s 时，数组才接受字符串键。本文讲 Glyph 如何自己检查索引键，以及它否决的只读拒绝方案。
-source_hash: fa5d08aa3ba323e4
+source_hash: 148fc8d4d2260e76
 next_steps: |
   接下来去哪里
   推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
@@ -487,7 +487,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">pair.glyph</span>
-<pre data-check="expect-error TS2493">module pair
+<pre data-check="expect-error TS2493 G901">module pair
 
 type Pair = extern_ts("[number, string]")
 

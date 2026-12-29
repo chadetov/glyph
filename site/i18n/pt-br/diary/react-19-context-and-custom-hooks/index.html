@@ -1,7 +1,7 @@
 ---
 title: Como o Glyph verifica React 19, Context e hooks customizados · Glyph
 description: O Glyph conhece os hooks do React por uma tabela. Por que o React 19 ficava sem verificação, como o Context ganhou tipos e por que um hook dispensa keyword.
-source_hash: 7e96f62faa3c493b
+source_hash: b657ac7c99dddd14
 next_steps: |
   Por onde seguir
   Recomendado | /start/ | start | Instale o Glyph e rode um programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos. | Comece aqui
@@ -253,7 +253,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">consumer.glyph</span>
-<pre data-check="needs-react expect-error TS2769">module consumer
+<pre data-check="needs-react expect-error TS2769 D100">module consumer
 
 import react { createContext }
 

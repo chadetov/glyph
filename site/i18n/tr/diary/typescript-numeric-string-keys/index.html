@@ -1,7 +1,7 @@
 ---
 title: TypeScript neden v["1e+21"]'i kabul edip v["1e21"]'i reddediyor · Glyph
 description: TypeScript'te bir array string anahtarı yalnızca String(Number(s)) === s olduğunda kabul eder. Glyph index anahtarlarını nasıl kontrol ediyor, neyi reddetti.
-source_hash: fa5d08aa3ba323e4
+source_hash: 148fc8d4d2260e76
 next_steps: |
   Buradan sonra nereye
   Önerilen | /start/ | start | Glyph'i kurun ve bir program çalıştırın | Kurun, proje oluşturun, çalıştırın, bilerek bozun, hatayı okuyun. | Buradan başlayın
@@ -487,7 +487,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">pair.glyph</span>
-<pre data-check="expect-error TS2493">module pair
+<pre data-check="expect-error TS2493 G901">module pair
 
 type Pair = extern_ts("[number, string]")
 

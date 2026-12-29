@@ -1,0 +1,10 @@
+module main
+
+fn g<T, U: T>(p0: T, p1: fn(U) -> void) -> U {
+  return extern_ts("undefined as any")
+}
+
+pub fn site() -> number {
+  let j = g(true, fn(x) { })
+  return j
+}

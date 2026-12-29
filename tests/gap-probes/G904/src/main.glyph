@@ -1,0 +1,15 @@
+module main
+
+type Mode = "a" | "b"
+type Box<T> = { v: T }
+
+fn g<T: Mode>(p1: Box<T>) -> Array<T> {
+  return []
+}
+
+fn takes(x: Array<string>) -> void {
+}
+
+pub fn site() -> void {
+  takes(g({ v: "a", }))
+}

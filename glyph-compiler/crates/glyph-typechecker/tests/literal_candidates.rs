@@ -281,3 +281,19 @@ fn one_literal_returned_by_a_lambda_still_widens() {
     let src = format!("{HEAD906}pub fn f(m: Mode) -> void {{\n  let j = g(jn(m, \"c\"), fn() {{ \"c\" }})\n  mut j = [\"d\"]\n}}\n");
     assert_eq!(codes(&src), vec![]);
 }
+
+// G907: a result context does not keep a literal written inside an array
+// under a parameter whose bound is another parameter the context leaves
+// open. `tsc`'s return mapper falls back to that parameter, and keeps the
+// literal only when its own bound admits a primitive.
+
+#[test]
+fn a_bound_left_open_by_the_result_context_widens_an_array_literal() {
+    let src = "module main\n\n\
+fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U {\n  return p1[0]\n}\n\n\
+fn g2<T: string, U: T>(p0: Array<T>, p1: Array<U>) -> U {\n  return p1[0]\n}\n\n\
+fn g3<U>(p1: Array<U>) -> U {\n  return p1[0]\n}\n\n\
+fn takes(x: \"c\") -> void {\n}\n\n\
+pub fn site(u: unknown, s: string) -> void {\n  takes(g([u], [\"c\"]))\n  takes(g2([s], [\"c\"]))\n  takes(g3([\"c\"]))\n}\n";
+    assert_eq!(codes(src), vec![("E0211", 19)]);
+}

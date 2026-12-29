@@ -1203,7 +1203,13 @@ keeps the rule above. A binding from the result context that the bound
 refuses gives the bound in its place, as `tsc`'s return mapper falls back to
 the constraint (G904). So `takes(g({ v: "a", }))` with `fn g<T: Mode>(p1:
 Box<T>) -> Array<T>` and `takes(x: Array<string>)` gives the field `Mode`,
-keeps its `"a"` and is accepted, as `tsc` accepts it. Any literal that
+keeps its `"a"` and is accepted, as `tsc` accepts it. A bound that is
+another parameter the result context leaves open takes the binding's
+place the same way, and the literal is then kept only when that
+parameter's own bound admits a primitive (G907, 0.1.295): with `fn g<T, U:
+T>(p0: Array<T>, p1: Array<U>) -> U` and `takes(x: "c")`, `takes(g([u],
+["c"]))` widens the `"c"` and is E0211, as `tsc` gives TS2345, while under
+`T: string` the `"c"` is kept and the call is accepted. Any literal that
 widens there gives a widened binding, so a bound that refuses it binds the
 bound, as the same literal at the top would and as `getInferredType` reads
 it: `let x: Array<"c"> = g("c", { v: "a", })` with `fn g<T: Rec>(p0: T, p1:

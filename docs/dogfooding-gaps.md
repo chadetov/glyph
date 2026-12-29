@@ -27035,7 +27035,7 @@ and is the owner's to confirm.
   The inference guide says so, unit tests go with it, and the probe is
   deleted. Breaking under `check --no-tsc`: refusals `tsc` makes.
 
-- **G907. A return context stops an array literal candidate from widening.**
+- **G907. [FIXED] A return context stops an array literal candidate from widening.**
   With `fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U`, `fn takes(x: "c")`
   and `u: unknown`, `takes(g([u], ["c"]))` passes `check --no-tsc` with the
   call hovering `"c"`. `tsc` widens the `"c"` inside the array literal to
@@ -27047,6 +27047,22 @@ and is the owner's to confirm.
   (G744's order). Seed 254 program 4636 (record 404).
 
   *Reproduced against 0.1.292 (the stored probe): `takes(g([u], ["c"]))` with `fn g<T, U: T>(p0: Array<T>, p1: Array<U>) -> U` and `takes(x: "c")` passes `check --no-tsc`, and full `check` gives TS2345; seed 254 program 4636 reproduces it (`python3 scripts/fuzz_inference.py --seed 254 --only 4636`).*
+
+  Fixed in 0.1.295. Where a parameter's bound is another parameter the
+  result context leaves open, that parameter takes the binding's place in
+  the type the slot gives a literal, as `tsc`'s return mapper falls back to
+  it when the binding is not assignable to it. The literal is then kept
+  only when that parameter's own bound admits a primitive. The program
+  above widens the `"c"`, binds `string` and is E0211 at the call, as `tsc`
+  gives TS2345; under `T: string` the `"c"` is kept and the call is
+  accepted, and with no bound on the slot's parameter the result context
+  keeps it as before, each as `tsc` answers. Measured against the G906
+  commit: the binding sweep does not move, seed 254 program 4636 moves to
+  agreement, no other fuzz verdict moves, every changed diagnostic sits on
+  a line `tsc` refuses, the corpus changes only in the probe, and the 32
+  apps and `app-v1.1` are unchanged. The inference guide says so, a unit
+  test goes with it, and the probe is deleted. Breaking under `check
+  --no-tsc`: a refusal `tsc` makes.
 
 - **G908. [FIXED] A bounded parameter nothing binds stays undecided where `tsc` falls
   back to the bound.** With `fn g<T, U: T>(p0: T, p1: fn(U) -> void) -> U`,

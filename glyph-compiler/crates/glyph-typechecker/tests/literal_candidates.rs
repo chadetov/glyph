@@ -257,3 +257,27 @@ fn takes(x: Rec) -> void {\n}\n\n\
 pub fn f(xs: Array<string>) -> void {\n  takes(g({ name: \"x\", n: 2, }, xs))\n}\n";
     assert_eq!(ty_at(src, "g({ name: \"x\", n: 2, }, xs)"), "Rec");
 }
+
+// G906: a lambda's return widens where it is written only when it is one
+// literal, as `tsc` widens a unit return type. A literal union arriving
+// through the return is not fresh, so `T` keeps it, and the top-level
+// candidate is not widened either, since the lambda's slot holds `T` below
+// its top.
+
+const HEAD906: &str = "module main\n\n\
+type Mode = \"a\" | \"b\"\n\n\
+fn jn<T>(a: T, b: T) -> T {\n  return a\n}\n\n\
+fn g<T>(p0: T, p1: fn() -> T) -> Array<T> {\n  return [p0]\n}\n\n";
+
+#[test]
+fn a_literal_union_returned_by_a_lambda_is_not_widened() {
+    let src = format!("{HEAD906}pub fn f(m: Mode) -> void {{\n  let j = g(jn(m, \"c\"), fn() {{ jn(m, \"c\") }})\n  mut j = [\"d\"]\n}}\n");
+    assert_eq!(ty_at(&src, "g(jn(m, \"c\"), fn() { jn(m, \"c\") })"), "Array<Mode | \"c\">");
+    assert_eq!(codes(&src), vec![("E0204", 15)]);
+}
+
+#[test]
+fn one_literal_returned_by_a_lambda_still_widens() {
+    let src = format!("{HEAD906}pub fn f(m: Mode) -> void {{\n  let j = g(jn(m, \"c\"), fn() {{ \"c\" }})\n  mut j = [\"d\"]\n}}\n");
+    assert_eq!(codes(&src), vec![]);
+}

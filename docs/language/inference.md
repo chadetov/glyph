@@ -1094,8 +1094,12 @@ each of its conditions has to hold:
   argument gives no candidate does not count: `tsc` infers nothing from an
   `any` given for a function type, so `g(loose(), "a")` with `fn g<T>(p0:
   fn() -> T, p1: T) -> Array<T>` widens `"a"` (G850). A literal written
-  inside an array, an object field typed `T` or a lambda's return widens
-  where it is written.
+  inside an array or an object field typed `T` widens where it is written.
+  A lambda's return widens there only when it is one literal, as `tsc`
+  widens a unit return type; a literal union the lambda returns, written
+  or reached through a call, is kept (G906, 0.1.295), so `g(jn(m, "c"),
+  fn() { jn(m, "c") })` with `fn g<T>(p0: T, p1: fn() -> T) -> Array<T>`
+  binds `Array<Mode | "c">`.
 - A literal is fresh where it was written and no name supplies it too. A
   generic call whose own position kept its literal is not fresh where it is
   passed on, and an `int` keeps Glyph's own kind.

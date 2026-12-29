@@ -19,16 +19,30 @@
 // your task bodies and check it. The scope here bounds the *lifetime you await*,
 // which is what makes concurrent work joinable rather than detached.
 
+// Start one task. A plain `fn` that throws does it here, while the tasks are
+// still being started, so the throw becomes that task's rejection: the tasks
+// after it start all the same, and the join that is waiting on the ones before
+// it still handles whatever they do. A promise is handed on as it is: one
+// returned from an `async` wrapper settles a few turns later than its own, which
+// would change the task `race` sees first.
+function start<T>(task: () => Promise<T> | T): Promise<T> | T {
+  try {
+    return task();
+  } catch (error: unknown) {
+    return Promise.reject(error);
+  }
+}
+
 export async function all<T>(
   tasks: ReadonlyArray<() => Promise<T> | T>,
 ): Promise<T[]> {
-  return Promise.all(tasks.map((t) => t()));
+  return Promise.all(tasks.map((t) => start(t)));
 }
 
 export async function race<T>(
   tasks: ReadonlyArray<() => Promise<T> | T>,
 ): Promise<T> {
-  return Promise.race(tasks.map((t) => t()));
+  return Promise.race(tasks.map((t) => start(t)));
 }
 
 // `pool` runs the tasks with at most `limit` in flight at once, joining their
@@ -65,7 +79,7 @@ export type Settled<T> =
 export async function all_settled<T>(
   tasks: ReadonlyArray<() => Promise<T> | T>,
 ): Promise<Array<Settled<T>>> {
-  const results = await Promise.allSettled(tasks.map((t) => t()));
+  const results = await Promise.allSettled(tasks.map((t) => start(t)));
   return results.map((r) =>
     r.status === "fulfilled"
       ? { ok: true as const, value: r.value }

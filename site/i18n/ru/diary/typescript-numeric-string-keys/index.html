@@ -1,7 +1,7 @@
 ---
 title: Почему TypeScript принимает v["1e+21"] и отклоняет v["1e21"] · Glyph
 description: Массив в TypeScript принимает строковый ключ, только если String(Number(s)) === s. Как Glyph сам проверяет ключи индекса и от какого отказа на чтение он отказался.
-source_hash: fa5d08aa3ba323e4
+source_hash: 148fc8d4d2260e76
 next_steps: |
   Куда дальше
   Рекомендуем | /start/ | start | Установите Glyph и запустите программу | Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут. | Начать здесь
@@ -487,7 +487,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">pair.glyph</span>
-<pre data-check="expect-error TS2493">module pair
+<pre data-check="expect-error TS2493 G901">module pair
 
 type Pair = extern_ts("[number, string]")
 

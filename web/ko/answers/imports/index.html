@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"기존 TypeScript, JavaScript, npm 코드를 쓸 수 있나요?","item":"https://glyphlang.io/ko/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/imports/#article","headline":"기존 TypeScript, JavaScript, npm 코드를 쓸 수 있나요?","description":"Glyph는 평범한 TypeScript로 컴파일되고 npm 위에서 동작합니다. .glyph 모듈은 어떤 패키지든 import하고, 기존 .ts에서 import할 수도 있습니다. 파일 하나씩 도입하세요.","url":"https://glyphlang.io/ko/answers/imports/","inLanguage":"ko","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/imports/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ko/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ko/"},{"@type":"ListItem","position":2,"name":"답변","item":"https://glyphlang.io/ko/answers/"},{"@type":"ListItem","position":3,"name":"기존 TypeScript, JavaScript, npm 코드를 쓸 수 있나요?","item":"https://glyphlang.io/ko/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ko/answers/imports/#article","headline":"기존 TypeScript, JavaScript, npm 코드를 쓸 수 있나요?","description":"Glyph는 평범한 TypeScript로 컴파일되고 npm 위에서 동작합니다. .glyph 모듈은 어떤 패키지든 import하고, 기존 .ts에서 import할 수도 있습니다. 파일 하나씩 도입하세요.","url":"https://glyphlang.io/ko/answers/imports/","inLanguage":"ko","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ko/answers/imports/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/imports/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/imports/" />
@@ -556,7 +556,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">zod가 정의하지 않은 호출</span>
-<pre data-check="needs-npm expect-error TS2339"><span class="k">module</span> main
+<pre data-check="needs-npm expect-error TS2339 G913"><span class="k">module</span> main
 
 <span class="k">import</span> zod { z }
 
@@ -645,7 +645,7 @@ print(user.name)</pre>
           오버로드는 <code>@types/node</code>를 따릅니다. 그래서 평범한 <code>spawn(command, args)</code>에서는 파이프가 null이 아닌 값으로 돌아오고, <code>stdio</code>를 넘기면 null일 수 있게 됩니다. <code>stdio: "inherit"</code> 뒤에 <code>child.stdout</code>을 읽으면 여기서도 <code>TS18047</code>이고 실제 타입 정의에서도 <code>TS18047</code>입니다.
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047"><span class="k">module</span> main
+<pre data-check="expect-error TS18047 G913"><span class="k">module</span> main
 
 <span class="k">import</span> child_process { spawn }
 
@@ -769,7 +769,7 @@ exist in type 'WebResponse'.
           </ul>
         </section>
       </div>
-      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.296으로 검사합니다. 마지막 변경: <time datetime="2026-12-17">2026년 12월 17일</time>.</p>
+      <p class="page-stamp">이 페이지의 코드 예제는 빌드할 때마다 Glyph 0.1.296으로 검사합니다. 마지막 변경: <time datetime="2026-12-29">2026년 12월 29일</time>.</p>
       <nav class="prevnext" aria-label="이전과 다음">
         <a href="/ko/answers/upgrades/">
           <span class="dir">&larr; 이전</span>

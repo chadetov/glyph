@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ใช้โค้ด TypeScript, JavaScript และ npm ที่มีอยู่ได้ไหม?","item":"https://glyphlang.io/th/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/imports/#article","headline":"ใช้โค้ด TypeScript, JavaScript และ npm ที่มีอยู่ได้ไหม?","description":"Glyph คอมไพล์เป็น TypeScript ธรรมดาและใช้ npm ได้: module .glyph import แพ็กเกจไหนก็ได้ และ .ts ที่มีอยู่ import มันได้ นำมาใช้ทีละไฟล์","url":"https://glyphlang.io/th/answers/imports/","inLanguage":"th","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/imports/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/th/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/th/"},{"@type":"ListItem","position":2,"name":"คำตอบ","item":"https://glyphlang.io/th/answers/"},{"@type":"ListItem","position":3,"name":"ใช้โค้ด TypeScript, JavaScript และ npm ที่มีอยู่ได้ไหม?","item":"https://glyphlang.io/th/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/th/answers/imports/#article","headline":"ใช้โค้ด TypeScript, JavaScript และ npm ที่มีอยู่ได้ไหม?","description":"Glyph คอมไพล์เป็น TypeScript ธรรมดาและใช้ npm ได้: module .glyph import แพ็กเกจไหนก็ได้ และ .ts ที่มีอยู่ import มันได้ นำมาใช้ทีละไฟล์","url":"https://glyphlang.io/th/answers/imports/","inLanguage":"th","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/th/answers/imports/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/imports/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/imports/" />
@@ -556,7 +556,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">การเรียกที่ zod ไม่ได้นิยามไว้</span>
-<pre data-check="needs-npm expect-error TS2339"><span class="k">module</span> main
+<pre data-check="needs-npm expect-error TS2339 G913"><span class="k">module</span> main
 
 <span class="k">import</span> zod { z }
 
@@ -645,7 +645,7 @@ print(user.name)</pre>
           overload ทำตาม <code>@types/node</code> pipe จึงกลับมาเป็นค่าที่ไม่ใช่ null จาก <code>spawn(command, args)</code> ธรรมดา และเป็น nullable เมื่อคุณส่ง <code>stdio</code> การอ่าน <code>child.stdout</code> หลัง <code>stdio: "inherit"</code> เป็น <code>TS18047</code> ที่นี่ และเป็น <code>TS18047</code> กับ typing จริง:
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047"><span class="k">module</span> main
+<pre data-check="expect-error TS18047 G913"><span class="k">module</span> main
 
 <span class="k">import</span> child_process { spawn }
 
@@ -769,7 +769,7 @@ exist in type 'WebResponse'.
           </ul>
         </section>
       </div>
-      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.296 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-17">17 ธ.ค. 2026</time></p>
+      <p class="page-stamp">ตัวอย่างโค้ดในหน้านี้ถูกตรวจกับ Glyph 0.1.296 ทุกครั้งที่ build แก้ไขล่าสุด: <time datetime="2026-12-29">29 ธ.ค. 2026</time></p>
       <nav class="prevnext" aria-label="ก่อนหน้าและถัดไป">
         <a href="/th/answers/upgrades/">
           <span class="dir">&larr; ก่อนหน้า</span>

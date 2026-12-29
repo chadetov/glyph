@@ -1,7 +1,7 @@
 ---
 title: Как Glyph проверяет React 19, Context и пользовательские хуки · Glyph
 description: Glyph знает хуки React по таблице. Почему проект на React 19 оставался без проверки, как Context получил типы и почему пользовательскому хуку не нужно ключевое слово.
-source_hash: 7e96f62faa3c493b
+source_hash: b657ac7c99dddd14
 next_steps: |
   Куда дальше
   Рекомендуем | /start/ | start | Установите Glyph и запустите программу | Установите, создайте проект, запустите, намеренно сломайте, прочитайте ошибку. Около десяти минут. | Начать здесь
@@ -253,7 +253,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">consumer.glyph</span>
-<pre data-check="needs-react expect-error TS2769">module consumer
+<pre data-check="needs-react expect-error TS2769 D100">module consumer
 
 import react { createContext }
 

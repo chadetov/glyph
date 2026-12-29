@@ -1,7 +1,7 @@
 ---
 title: Por que o TypeScript aceita v["1e+21"] e rejeita v["1e21"] · Glyph
 description: No TypeScript, um array só aceita chave string quando String(Number(s)) === s. Como o Glyph verifica chaves de índice, e a recusa em leituras que ele rejeitou.
-source_hash: fa5d08aa3ba323e4
+source_hash: 148fc8d4d2260e76
 next_steps: |
   Por onde seguir
   Recomendado | /start/ | start | Instale o Glyph e rode um programa | Instale, crie o projeto, rode, quebre de propósito, leia o erro. Uns dez minutos. | Comece aqui
@@ -487,7 +487,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">pair.glyph</span>
-<pre data-check="expect-error TS2493">module pair
+<pre data-check="expect-error TS2493 G901">module pair
 
 type Pair = extern_ts("[number, string]")
 

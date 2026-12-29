@@ -1,7 +1,7 @@
 ---
 title: ใช้โค้ด TypeScript, JavaScript และ npm ที่มีอยู่ได้ไหม? · Glyph
 description: Glyph คอมไพล์เป็น TypeScript ธรรมดาและใช้ npm ได้: module .glyph import แพ็กเกจไหนก็ได้ และ .ts ที่มีอยู่ import มันได้ นำมาใช้ทีละไฟล์
-source_hash: 7902e729238df5d2
+source_hash: 7d6d8404071a95a5
 prev: /answers/upgrades/ | &larr; ก่อนหน้า | รุ่นใหม่ของ Glyph จะทำให้ build ของฉันพังไหม?
 next: /answers/embedding/ | ถัดไป &rarr; | นำ Glyph มาใช้ในแอปที่มีอยู่ได้ไหม หรือต้องเปลี่ยนทั้งหมด?
 ---
@@ -73,7 +73,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">การเรียกที่ zod ไม่ได้นิยามไว้</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -162,7 +162,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           overload ทำตาม <code>@types/node</code> pipe จึงกลับมาเป็นค่าที่ไม่ใช่ null จาก <code>spawn(command, args)</code> ธรรมดา และเป็น nullable เมื่อคุณส่ง <code>stdio</code> การอ่าน <code>child.stdout</code> หลัง <code>stdio: "inherit"</code> เป็น <code>TS18047</code> ที่นี่ และเป็น <code>TS18047</code> กับ typing จริง:
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

@@ -1,7 +1,7 @@
 ---
 title: Glyph가 React 19, Context, 커스텀 훅을 검사하는 방법 · Glyph
 description: Glyph는 React 훅을 테이블로 압니다. React 19 프로젝트가 검사되지 않았던 이유, Context가 타입을 얻은 방법, 커스텀 훅에 키워드가 필요 없는 이유를 다룹니다.
-source_hash: 7e96f62faa3c493b
+source_hash: b657ac7c99dddd14
 next_steps: |
   다음으로 볼 곳
   추천 | /start/ | start | Glyph를 설치하고 프로그램 실행하기 | 설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분. | 여기서 시작하기
@@ -253,7 +253,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">consumer.glyph</span>
-<pre data-check="needs-react expect-error TS2769">module consumer
+<pre data-check="needs-react expect-error TS2769 D100">module consumer
 
 import react { createContext }
 

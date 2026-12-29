@@ -1,7 +1,7 @@
 ---
 title: Glyph 如何检查 React 19、Context 和自定义 hooks · Glyph
 description: Glyph 通过一张表了解 React 的 hooks。为什么一个 React 19 项目没有得到检查，Context 怎么有了类型，以及为什么自定义 hook 不需要关键字。
-source_hash: 7e96f62faa3c493b
+source_hash: b657ac7c99dddd14
 next_steps: |
   接下来去哪里
   推荐 | /start/ | start | 安装 Glyph 并运行一个程序 | 安装、创建项目、运行、故意改错、读报错。大约十分钟。 | 从这里开始
@@ -253,7 +253,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">consumer.glyph</span>
-<pre data-check="needs-react expect-error TS2769">module consumer
+<pre data-check="needs-react expect-error TS2769 D100">module consumer
 
 import react { createContext }
 

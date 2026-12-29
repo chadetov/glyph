@@ -1,0 +1,78 @@
+---
+version: 0.1.296
+month: 2026-12
+date: 2026-12-29
+tags: breaking
+headline: The same program gives the same diagnostics on every run, a match by variant over a Nullable is refused, and regex and HTML get escape helpers
+title: Deterministic diagnostics and safe text helpers in Glyph
+description: Glyph 0.1.296 gives one set of diagnostics on every run, refuses a variant match over a Nullable, and adds regex.escape and html.escape for user text.
+related: /releases/0.1.295/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This release makes that checker give the same answer every time, closes one way a checked program could still throw on null, and adds three helpers for text a program did not write.</p>
+            <h3>The same diagnostics on every run</h3>
+            <p>A few generic calls got different diagnostics from one run to the next, from the same binary. All of them had a type parameter bounded by another one, as in <code>fn g&lt;T: Rec, U: T&gt;</code>. When the checker fell back to a bound, it read the parameters in the order a hash set happened to iterate, and that order changes from one process to the next. It now reads a parameter after the parameters its bound names, the way <code>tsc</code> does, so the answer is the same each time and matches TypeScript's.</p>
+            <p>The compiler also stopped iterating hash maps anywhere. Every map and set in it now iterates in the order its entries were added. A test in CI runs a sample of programs, every catch and every sample app five times in separate processes, and fails if any output or emitted byte differs. A second test fails the build if a hash map comes back.</p>
+            <h3>A Nullable is not matched by variant</h3>
+            <p>A <code>Nullable&lt;T&gt;</code> is <code>T | null</code> in TypeScript. A <code>match</code> with variant arms reads the value's tag before any arm runs, so a null throws, even with an <code>else</code> arm beside them. Glyph now refuses those arms, at the top and inside a payload:</p>
+<pre data-check="expect-error E0274"><code>module main
+
+type Shape = Circle(number) | Empty
+
+pub fn area(ns: Nullable&lt;Shape&gt;) -&gt; number {
+  return match ns {
+    Circle(k) =&gt; k,
+    Empty =&gt; 0,
+    else =&gt; -1,
+  }
+}</code></pre>
+<pre><code>$ glyph check --no-tsc .
+[E0274] Error: typecheck: the arm `Circle` matches a value of type `Nullable&lt;Shape&gt;` by variant: a `Nullable` cannot be matched by variant; use `??` or `nullable.to_option(x)` and match the `Option`</code></pre>
+            <p>The fix is one call. Match the <code>Option</code>, whose <code>None</code> arm is the null:</p>
+<pre><code>module main
+
+import std/nullable
+
+type Shape = Circle(number) | Empty
+
+pub fn area(ns: Nullable&lt;Shape&gt;) -&gt; number {
+  return match nullable.to_option(ns) {
+    Some(Circle(k)) =&gt; k,
+    Some(Empty) =&gt; 0,
+    None =&gt; -1,
+  }
+}</code></pre>
+            <h3>Helpers for text from outside the program</h3>
+            <p><code>regex.escape(text)</code> turns text into a pattern that matches exactly that text. <code>regex.replace_all_literal</code> inserts its replacement as written, where <code>regex.replace_all</code> expands <code>$&amp;</code> and <code>$1</code>. <code>html.escape(text)</code>, in the new <code>std/html</code>, writes <code>&amp; &lt; &gt; " '</code> as entities:</p>
+<pre><code>module page
+
+import std/html
+import std/regex
+
+pub fn mentions(line: string, word: string) -&gt; bool {
+  return regex.matches(regex.escape(word), line)
+}
+
+pub fn greeting(name: string) -&gt; string {
+  return "&lt;p&gt;Hello, ${html.escape(name)}&lt;/p&gt;"
+}</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>Every claim this project makes about Glyph rests on comparing its checker with <code>tsc</code> over thousands of programs. A checker whose output can change between two runs makes every such comparison noisy, and a diff of diagnostics stops meaning anything. So this came first.</p>
+            <p>The null match was the last case of the previous release's fix. That release required an arm that takes every value, and an <code>else</code> did, but the code it compiles to still read the tag of a null first. The language already says a <code>Nullable</code> has no <code>match</code>, so the checker now says it too.</p>
+            <p>A regex pattern and an HTML page both read text as instructions. User text passed to <code>regex.matches</code> can throw or match the wrong lines, and user text put into <code>http.html</code> can run as a script. There was no escaping helper for either in the standard library.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G912: the fallback to a bound reads parameters in the order of their bounds, and the compiler iterates only insertion-ordered maps and sets. A fixed hash seed would also have been deterministic, but the order would then depend on hashes of names, so renaming a type parameter could change a diagnostic. Insertion order follows the source.</p>
+            <p>G911: variant heads and array patterns over a <code>Nullable</code> are E0274 (D45). The other design was to test for null in the emitted code before reading the tag. It would have made a construct D45 rules out work, and added a second way to handle a missing value beside <code>??</code> and <code>nullable.to_option</code>. A <code>Nullable</code> whose inner type the checker does not know is left alone, since <code>tsc</code> reads <code>any | null</code> as <code>any</code>. This replaces the E0200 "<code>null</code> is not matched" from 0.1.295 (G739).</p>
+            <p>The escape helpers are additions and change no existing call. Whether <code>std/regex</code> and <code>http.html</code> should be safe by default is a larger question and is not decided here; the reference now says plainly that a pattern is compiled as written and that <code>http.html</code> does not escape.</p>
+            <p>The gap ledger now has four statuses: fixed, half fixed, decided, or open. Fifteen entries with older markers were read again and given one of them, and <code>check_gaps.py</code> refuses any other marker. G793, forwarding an optional prop, stays refused under D102 and is marked decided.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you run <code>glyph check</code> twice, you get the same output. An agent that compares diagnostics before and after an edit sees only what its edit changed.</p>
+            <p>If you match on a <code>Nullable</code> with variant arms, the editor now refuses it. Convert it with <code>nullable.to_option</code> and match <code>Some</code> and <code>None</code>, or give it a default with <code>??</code> first.</p>
+            <p>If your program builds a regex or a web page from input, use <code>regex.escape</code> and <code>html.escape</code>. The new <code>untrusted-text</code> topic in <code>glyph llms</code> shows all three helpers.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.295 and this build on the smallest program for each change and compared exit codes. The match above, with its <code>else</code>, goes from 0 to 1 under <code>check --no-tsc</code>. Full <code>check</code> refused it on both versions, with TS18047. The same match without the <code>else</code> was refused by both and only its message changed. The deterministic fix changes which diagnostics some already refused programs show and no exit code.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, no verdict moves.</p>

@@ -1,7 +1,7 @@
 ---
 title: TypeScript가 v["1e+21"]은 받아들이고 v["1e21"]은 거부하는 이유 · Glyph
 description: TypeScript에서 배열은 String(Number(s)) === s일 때만 문자열 키를 받습니다. Glyph가 인덱스 키를 직접 검사하는 방법과, 거절한 읽기 전용 거부를 다룹니다.
-source_hash: fa5d08aa3ba323e4
+source_hash: 148fc8d4d2260e76
 next_steps: |
   다음으로 볼 곳
   추천 | /start/ | start | Glyph를 설치하고 프로그램 실행하기 | 설치하고, 프로젝트를 만들고, 실행하고, 일부러 깨뜨려 오류를 읽습니다. 약 10분. | 여기서 시작하기
@@ -487,7 +487,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">pair.glyph</span>
-<pre data-check="expect-error TS2493">module pair
+<pre data-check="expect-error TS2493 G901">module pair
 
 type Pair = extern_ts("[number, string]")
 

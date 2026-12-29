@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我能使用现有的 TypeScript、JavaScript 和 npm 代码吗？","item":"https://glyphlang.io/zh-cn/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/imports/#article","headline":"我能使用现有的 TypeScript、JavaScript 和 npm 代码吗？","description":"Glyph 编译成普通的 TypeScript 并基于 npm：.glyph 模块可以导入任何包，也可以被你现有的 .ts 导入。可以一次一个文件地引入。","url":"https://glyphlang.io/zh-cn/answers/imports/","inLanguage":"zh-Hans","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/imports/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/zh-cn/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/zh-cn/"},{"@type":"ListItem","position":2,"name":"问答","item":"https://glyphlang.io/zh-cn/answers/"},{"@type":"ListItem","position":3,"name":"我能使用现有的 TypeScript、JavaScript 和 npm 代码吗？","item":"https://glyphlang.io/zh-cn/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/zh-cn/answers/imports/#article","headline":"我能使用现有的 TypeScript、JavaScript 和 npm 代码吗？","description":"Glyph 编译成普通的 TypeScript 并基于 npm：.glyph 模块可以导入任何包，也可以被你现有的 .ts 导入。可以一次一个文件地引入。","url":"https://glyphlang.io/zh-cn/answers/imports/","inLanguage":"zh-Hans","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/zh-cn/answers/imports/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/imports/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/imports/" />
@@ -556,7 +556,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">调用 zod 没有定义的方法</span>
-<pre data-check="needs-npm expect-error TS2339"><span class="k">module</span> main
+<pre data-check="needs-npm expect-error TS2339 G913"><span class="k">module</span> main
 
 <span class="k">import</span> zod { z }
 
@@ -645,7 +645,7 @@ print(user.name)</pre>
           重载遵循 <code>@types/node</code>，所以普通的 <code>spawn(command, args)</code> 返回的管道不为 null，传入 <code>stdio</code> 后则可能为 null。在 <code>stdio: "inherit"</code> 之后读取 <code>child.stdout</code>，在这里是 <code>TS18047</code>，使用真实类型定义时也是 <code>TS18047</code>：
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047"><span class="k">module</span> main
+<pre data-check="expect-error TS18047 G913"><span class="k">module</span> main
 
 <span class="k">import</span> child_process { spawn }
 
@@ -769,7 +769,7 @@ exist in type 'WebResponse'.
           </ul>
         </section>
       </div>
-      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.296 检查。最后修改：<time datetime="2026-12-17">2026年12月17日</time>。</p>
+      <p class="page-stamp">本页的代码示例在每次构建时都会用 Glyph 0.1.296 检查。最后修改：<time datetime="2026-12-29">2026年12月29日</time>。</p>
       <nav class="prevnext" aria-label="上一篇和下一篇">
         <a href="/zh-cn/answers/upgrades/">
           <span class="dir">&larr; 上一篇</span>

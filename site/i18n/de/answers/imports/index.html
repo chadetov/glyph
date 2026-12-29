@@ -1,7 +1,7 @@
 ---
 title: Kann ich meinen TypeScript-, JavaScript- und npm-Code verwenden? · Glyph
 description: Glyph kompiliert zu gewöhnlichem TypeScript und läuft über npm: Ein .glyph-Modul importiert jedes Paket und lässt sich aus deinem bestehenden .ts importieren. Du führst es Datei für Datei ein.
-source_hash: 7902e729238df5d2
+source_hash: 7d6d8404071a95a5
 prev: /answers/upgrades/ | &larr; Zurück | Macht ein neues Glyph-Release meinen Build kaputt?
 next: /answers/embedding/ | Weiter &rarr; | Kann ich Glyph in meiner bestehenden App einführen, oder heißt es alles oder nichts?
 ---
@@ -73,7 +73,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">ein Aufruf, den zod nicht definiert</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -162,7 +162,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           Die Overloads folgen <code>@types/node</code>, also kommen die Pipes bei einem einfachen <code>spawn(command, args)</code> als nicht-null zurück und als nullbar, sobald du <code>stdio</code> übergibst. <code>child.stdout</code> nach <code>stdio: "inherit"</code> zu lesen ist hier <code>TS18047</code> und mit den echten Typings <code>TS18047</code>:
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

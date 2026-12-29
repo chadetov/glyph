@@ -253,7 +253,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/imports/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/imports/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/imports/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/pt-br/answers/</loc>
@@ -583,7 +583,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/design/vs-rescript-gleam-elm/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/design/vs-rescript-gleam-elm/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/design/vs-rescript-gleam-elm/" />
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/pt-br/diary/generic-inference-that-matches-tsc/</loc>
@@ -643,7 +643,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/react-19-context-and-custom-hooks/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/react-19-context-and-custom-hooks/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/react-19-context-and-custom-hooks/" />
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/pt-br/diary/truthiness-and-bool-conditions/</loc>
@@ -673,7 +673,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/typescript-numeric-string-keys/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/typescript-numeric-string-keys/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/typescript-numeric-string-keys/" />
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/pt-br/evidence/</loc>

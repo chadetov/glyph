@@ -1,7 +1,7 @@
 ---
 title: TypeScript が v["1e+21"] を受け入れ、v["1e21"] を拒否する理由 · Glyph
 description: TypeScript の配列が文字列のキーを受け入れるのは String(Number(s)) === s のときだけです。Glyph がインデックスのキーを自分でチェックする方法と、却下した読み取り専用の拒否を説明します。
-source_hash: fa5d08aa3ba323e4
+source_hash: 148fc8d4d2260e76
 next_steps: |
   次に読むもの
   おすすめ | /start/ | start | Glyph をインストールしてプログラムを動かす | インストールし、雛形を作り、実行し、わざと壊してエラーを読みます。約 10 分です。 | ここから始める
@@ -487,7 +487,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">pair.glyph</span>
-<pre data-check="expect-error TS2493">module pair
+<pre data-check="expect-error TS2493 G901">module pair
 
 type Pair = extern_ts("[number, string]")
 

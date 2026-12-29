@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"TypeScript, JavaScript ve npm kodumu kullanabilir miyim?","item":"https://glyphlang.io/tr/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/imports/#article","headline":"TypeScript, JavaScript ve npm kodumu kullanabilir miyim?","description":"Glyph sıradan TypeScript'e derlenir ve npm üzerinde çalışır: bir .glyph modülü herhangi bir paketi import eder ve mevcut .ts dosyalarınızdan import edilebilir. Onu dosya dosya benimseyin.","url":"https://glyphlang.io/tr/answers/imports/","inLanguage":"tr","dateModified":"2026-12-17","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/imports/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/tr/answers/imports/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/tr/"},{"@type":"ListItem","position":2,"name":"Yanıtlar","item":"https://glyphlang.io/tr/answers/"},{"@type":"ListItem","position":3,"name":"TypeScript, JavaScript ve npm kodumu kullanabilir miyim?","item":"https://glyphlang.io/tr/answers/imports/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/tr/answers/imports/#article","headline":"TypeScript, JavaScript ve npm kodumu kullanabilir miyim?","description":"Glyph sıradan TypeScript'e derlenir ve npm üzerinde çalışır: bir .glyph modülü herhangi bir paketi import eder ve mevcut .ts dosyalarınızdan import edilebilir. Onu dosya dosya benimseyin.","url":"https://glyphlang.io/tr/answers/imports/","inLanguage":"tr","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/tr/answers/imports/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/imports/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/imports/" />
@@ -552,7 +552,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">zod'un tanımlamadığı bir çağrı</span>
-<pre data-check="needs-npm expect-error TS2339"><span class="k">module</span> main
+<pre data-check="needs-npm expect-error TS2339 G913"><span class="k">module</span> main
 
 <span class="k">import</span> zod { z }
 
@@ -641,7 +641,7 @@ print(user.name)</pre>
           Overload'lar <code>@types/node</code>'u izler. Böylece pipe'lar düz bir <code>spawn(command, args)</code>'tan non-null, <code>stdio</code> verdiğiniz anda nullable olarak gelir. <code>stdio: "inherit"</code>'ten sonra <code>child.stdout</code>'u okumak burada <code>TS18047</code>, gerçek tiplerle de <code>TS18047</code>'dir:
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047"><span class="k">module</span> main
+<pre data-check="expect-error TS18047 G913"><span class="k">module</span> main
 
 <span class="k">import</span> child_process { spawn }
 
@@ -765,7 +765,7 @@ exist in type 'WebResponse'.
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.296 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-17">17 Ara 2026</time>.</p>
+      <p class="page-stamp">Bu sayfadaki kod örnekleri her build'de Glyph 0.1.296 ile kontrol edilir. Son değişiklik: <time datetime="2026-12-29">29 Ara 2026</time>.</p>
       <nav class="prevnext" aria-label="Önceki ve sonraki">
         <a href="/tr/answers/upgrades/">
           <span class="dir">&larr; Önceki</span>

@@ -1,7 +1,7 @@
 ---
 title: 手元の TypeScript、JavaScript、npm のコードは使えるか · Glyph
 description: Glyph は普通の TypeScript にコンパイルされ、npm の上で動きます。.glyph モジュールはどのパッケージでも import でき、既存の .ts からも import できます。1 ファイルずつ導入できます。
-source_hash: 7902e729238df5d2
+source_hash: 7d6d8404071a95a5
 prev: /answers/upgrades/ | &larr; 前へ | Glyph の新しいリリースでビルドが壊れることはないか？
 next: /answers/embedding/ | 次へ &rarr; | 既存のアプリの中で Glyph を導入できるか、それとも全面移行しかないのか
 ---
@@ -73,7 +73,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">zod に存在しない呼び出し</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -162,7 +162,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           オーバーロードは <code>@types/node</code> に従います。そのため、単純な <code>spawn(command, args)</code> ではパイプが非 null で返り、<code>stdio</code> を渡すと null になりうる型になります。<code>stdio: "inherit"</code> の後で <code>child.stdout</code> を読むと、ここでは <code>TS18047</code>、本物の型定義でも <code>TS18047</code> になります。
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

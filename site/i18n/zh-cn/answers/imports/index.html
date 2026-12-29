@@ -1,7 +1,7 @@
 ---
 title: 我能使用现有的 TypeScript、JavaScript 和 npm 代码吗？ · Glyph
 description: Glyph 编译成普通的 TypeScript 并基于 npm：.glyph 模块可以导入任何包，也可以被你现有的 .ts 导入。可以一次一个文件地引入。
-source_hash: 7902e729238df5d2
+source_hash: 7d6d8404071a95a5
 prev: /answers/upgrades/ | &larr; 上一篇 | 新的 Glyph 版本会破坏我的构建吗？
 next: /answers/embedding/ | 下一篇 &rarr; | 能在现有应用里引入 Glyph 吗，还是必须全部改写？
 ---
@@ -73,7 +73,7 @@ print(user.name)</pre>
         </div>
         <div class="code">
           <span class="cap">调用 zod 没有定义的方法</span>
-<pre data-check="needs-npm expect-error TS2339">module main
+<pre data-check="needs-npm expect-error TS2339 G913">module main
 
 import zod { z }
 
@@ -162,7 +162,7 @@ pub async fn main(argv: Array&lt;string&gt;) -&gt; number {
           重载遵循 <code>@types/node</code>，所以普通的 <code>spawn(command, args)</code> 返回的管道不为 null，传入 <code>stdio</code> 后则可能为 null。在 <code>stdio: "inherit"</code> 之后读取 <code>child.stdout</code>，在这里是 <code>TS18047</code>，使用真实类型定义时也是 <code>TS18047</code>：
       </p>
       <div class="code">
-<pre data-check="expect-error TS18047">module main
+<pre data-check="expect-error TS18047 G913">module main
 
 import child_process { spawn }
 

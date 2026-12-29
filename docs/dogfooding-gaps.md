@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-761 entries, 565 are fixed, 21 are partly fixed, 21 are decided or resolved, and
-154 are open. G144, the D28 boundary cast that never reached the returns a
+763 entries, 566 are fixed, 20 are partly fixed, 22 are decided or resolved, and
+155 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -26426,6 +26426,41 @@ and is the owner's to confirm.
   examples on do not move. Breaking under both modes, class (b): `tsc`
   accepts every program this refuses.
 
+- **G901. [DECIDED] An argument of opaque type is not compared with its slot.**
+  An argument whose type is an `extern_ts` body other than `any` (D29) or a
+  `typeof` type (D32) is not compared with the slot a generic call
+  instantiates. `tsc` reads the body and Glyph does not. With `type
+  LooseArr = extern_ts("any[]")`, `g(O, loose_arr())` where `T` is bound to
+  `Other` passes `check --no-tsc` with a decided hover, and full `check`
+  gives TS2345, because `tsc` knows the value is an array. A `typeof SEED`
+  for `const SEED: string` is the same: `tsc` reduces it to `string` and
+  refuses it against `Mode | "c"`.
+
+  Decided: the absent answer is the correct answer. Glyph does not read
+  extern text beyond the exact `any`, and a `typeof` type is opaque to its
+  checker by D32, so there is no type to compare. Guessing one would be a
+  claim the checker cannot back. `tsc` still judges these programs at a
+  full build. The inference fuzzer's known table keeps the seven programs
+  of the CI seed under this entry, each labelled out of scope: 1442 (a
+  callback parameter typed `LooseArr`), 1603, 2721, 2958 and 4716 (a
+  `LooseArr` argument), and 2908 and 3413 (a `Seed` argument or field).
+  Each reproduces with `python3 scripts/fuzz_inference.py --seed 236
+  --only N`. They came from G728, which 0.1.289 closed.
+
+- **G902. A contravariant candidate outside the bound refuses the argument.**
+  With `type Mode = "a" | "b"` and `fn g<T: Mode>(a: fn(T) -> void)`,
+  `g(fn(x: string) { })` is E0211 "expected `Mode`, found `string`", and
+  `tsc` accepts it. `string` is a contravariant candidate. Binding it would
+  break the bound, so `tsc` falls back to the bound, and `fn(string) ->
+  void` fits `fn(Mode) -> void`, since a parameter is compared the other
+  way. The rule to come: a contravariant candidate that breaks the bound
+  does not refuse the argument. The parameter falls back to its bound, and
+  the argument is compared with the slot instantiated there, the fallback
+  G721 already applies to covariant candidates. A false refusal. Found
+  while probing G728's second half on 0.1.288.
+
+  *Reproduced against 0.1.289 (the stored probe): `g(fn(x: string) { })` with `fn g<T: Mode>(a: fn(T) -> void)` is E0211 "expected `Mode`, found `string`", and `tsc` accepts the same call through a projection of `g` behind `extern_ts`.*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -27511,7 +27546,7 @@ and is the owner's to confirm.
   `g(l, r)?.name ?? "x"` is the repair, and the inference fuzzer's
   allowlist carries the row (D45, record 251).
 
-- **G728. [HALF FIXED] An argument is not compared with the binding once `T` is bound.**
+- **G728. [FIXED] An argument is not compared with the binding once `T` is bound.**
   Four shapes, one defect: an argument in a nested slot (`Option<T>`, `fn()
   -> T`, an array element) beside a binding from another argument; a bound
   (`unknown`, a literal set, a record) checked only against the whole-slot
@@ -27587,7 +27622,7 @@ and is the owner's to confirm.
   `tsc` refuses. The seven known rows are arguments of opaque type: 1442,
   1603, 2721, 2958 and 4716 pass a `LooseArr` (`extern_ts("any[]")`, D29),
   and 2908 and 3413 a `Seed` (`typeof SEED`, D32), which `tsc` reads and
-  Glyph does not. They stay in the known table, labelled out of scope.
+  Glyph does not. They move to G901, a decided entry.
 
   On 0.1.289 the first half closes: a fresh object literal's keys are judged
   against the slot the call's binding instantiates, as the argument itself,
@@ -27604,9 +27639,15 @@ and is the owner's to confirm.
   E0211 at `s`, expected `Mode`, where `tsc` gives TS2322, and a fresh
   object literal there has its keys judged against the bound (TS2353). A
   candidate Glyph cannot read leaves the bound unjudged, as an `any` among
-  them makes `tsc`'s binding `any`. What stays open is the opaque class
-  above, which is out of scope (D29, D32); the stored probe keeps 1442,
-  2958, 4716 and 2721 as its record.
+  them makes `tsc`'s binding `any`.
+
+  Fixed in 0.1.289, by the two items above. The rest of the first half was
+  fixed earlier: 0.1.251 (G840) read literal candidates last, which took
+  seven rows out, and 0.1.255 (G344) typed constructors, so `Some(1)` in an
+  `Option<T>` slot is compared with the binding, which took nine more. The
+  arguments of opaque type that `tsc` refuses and Glyph accepts are G901,
+  decided, and the seven known rows and the stored probe's programs move
+  there. The probe is deleted, since a fixed entry keeps none.
 
 - **G729. [FIXED] A union or `unknown` value used as something it is not is not
   refused.** The scope record 238 gave it: a `match` arm of another kind than

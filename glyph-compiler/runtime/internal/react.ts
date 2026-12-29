@@ -11,7 +11,9 @@
 // put the types back:
 //
 // - an intrinsic tag is checked against React's own element table, read
-//   through `ComponentProps`;
+//   through `ComponentProps`, and takes any `data-*` attribute beside it. The
+//   table has none: TypeScript lets a hyphenated name through in TSX syntax
+//   only, and these are object literals;
 // - a component's props are checked against its parameter. `P` is bounded by
 //   `{}` and the props argument is `P & { key?: never }`, the same shape as
 //   React's `Attributes & P`. Both halves are load-bearing. Inferred from the
@@ -40,9 +42,11 @@ const jsxs: Create = (runtime as unknown as { jsxs: Create }).jsxs;
 // The tags React's DOM element table names, `"div"`, `"input"` and the rest.
 type Intrinsic = Extract<ElementType, string>;
 
+type DataAttributes = { [name: `data-${string}`]: unknown };
+
 export function __glyph_el<K extends Intrinsic>(
   type: K,
-  props: ComponentProps<K>,
+  props: ComponentProps<K> & DataAttributes,
   key?: Key,
 ): ReactElement;
 export function __glyph_el<P extends {}>(
@@ -56,7 +60,7 @@ export function __glyph_el(type: any, props: any, key?: Key): ReactElement {
 
 export function __glyph_els<K extends Intrinsic>(
   type: K,
-  props: ComponentProps<K>,
+  props: ComponentProps<K> & DataAttributes,
   key?: Key,
 ): ReactElement;
 export function __glyph_els<P extends {}>(

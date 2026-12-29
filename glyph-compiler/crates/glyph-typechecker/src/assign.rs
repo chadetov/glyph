@@ -6138,7 +6138,10 @@ impl Assigner<'_> {
                 // carries it. That is a false refusal, which costs more than
                 // the silence, so a literal holding a spread stays `Unknown`
                 // exactly as before.
-                let ty = self.object_literal_ty(fields);
+                let (ty, origins) = self.object_literal_ty(fields);
+                if let Some(origins) = origins {
+                    self.tm.insert_spread_origins(*span, origins);
+                }
                 self.tm.insert(*span, ty);
             }
             Expr::Match { scrutinee, arms, span } => {
@@ -7808,28 +7811,178 @@ impl Assigner<'_> {
     /// answers the "is a field missing" question, which is the half that does
     /// not depend on any field's type.
     ///
-    /// `Ty::Unknown` for a literal with a spread in it, for the reason stated
-    /// at the call site: the spread's fields are not enumerable here, so a
-    /// record built without them would be missing fields the value carries.
+    /// A literal with a spread is typed by merging its sources from left to
+    /// right (G783), as the spread copies them at run time: a spread record
+    /// gives its fields, a written field gives itself, and a later key
+    /// replaces an earlier one. A key stays optional only while every source
+    /// that gives it has it optional. A later optional field over an earlier
+    /// one keeps the earlier type where the two agree, and is undecided where
+    /// they do not, since the value may hold either. A literal-keyed
+    /// `Record<K, V>` gives each member of `K` as a required `V`. A
+    /// `Record<string, V>` spread alone is a `Record<string, V>`; beside any
+    /// field it gives nothing, because `tsc` keeps an index signature only
+    /// where every part of the spread has one. Any other source, one whose
+    /// fields the checker does not read, makes the whole literal undecided.
+    ///
+    /// The second value is where each field of a merged record takes its
+    /// value from, for a literal with a spread: the span of the written value
+    /// that gives it, here or in an object literal written as a spread, or
+    /// `None`.
     ///
     /// This types the *expression*, which is what the four value sites
     /// compare. What a binding infers from it is decided elsewhere: an
     /// unannotated `let` by `widen_fresh_literals`, an unannotated `const` by
     /// `const_binding_ty` (G433).
-    fn object_literal_ty(&self, fields: &[ObjectField]) -> Ty {
+    fn object_literal_ty(&self, fields: &[ObjectField]) -> (Ty, Option<Vec<Option<Span>>>) {
         let mut out: Vec<RecordField> = Vec::with_capacity(fields.len());
+        let mut origins: Vec<Option<Span>> = Vec::with_capacity(fields.len());
+        let mut spread = false;
+        let mut string_map: Option<Ty> = None;
+        let mut map_beside_fields = false;
         for f in fields {
             match f {
                 ObjectField::KeyValue { key_span, .. } if self.is_rewritten(*key_span) => {}
-                ObjectField::KeyValue { key, value, .. } => out.push(RecordField {
-                    name: key.clone(),
-                    ty: self.tm.get(value.span()).clone(),
-                    optional: false,
-                }),
-                ObjectField::Spread { .. } => return Ty::Unknown,
+                ObjectField::KeyValue { key, value, .. } => {
+                    merge_spread_field(
+                        &mut out,
+                        &mut origins,
+                        RecordField {
+                            name: key.clone(),
+                            ty: self.tm.get(value.span()).clone(),
+                            optional: false,
+                        },
+                        Some(value.span()),
+                    );
+                    map_beside_fields = true;
+                }
+                ObjectField::Spread { value, .. } => {
+                    spread = true;
+                    match self.spread_source(self.tm.get(value.span())) {
+                        SpreadSource::Fields(given) => {
+                            let inner = self.literal_origins(value, &given);
+                            for (k, g) in given.into_iter().enumerate() {
+                                let origin = inner.as_ref().and_then(|o| o.get(k).copied().flatten());
+                                merge_spread_field(&mut out, &mut origins, g, origin);
+                            }
+                            map_beside_fields = true;
+                        }
+                        SpreadSource::StringMap(v) => match &string_map {
+                            Some(prev) if *prev != v => return (Ty::Unknown, None),
+                            _ => string_map = Some(v),
+                        },
+                        SpreadSource::Undecided | SpreadSource::NotRecord => return (Ty::Unknown, None),
+                    }
+                }
             }
         }
-        Ty::Record { fields: out }
+        if !spread {
+            return (Ty::Record { fields: out }, None);
+        }
+        if let Some(v) = string_map {
+            if map_beside_fields {
+                // `tsc` drops the index signature here and keeps the fields.
+            } else {
+                return (self.string_map_ty(v), None);
+            }
+        }
+        (Ty::Record { fields: out }, Some(origins))
+    }
+
+    /// Where each of `given`, the fields of the object literal `value` that a
+    /// spread copies, takes its value from (G783), so a field written in a
+    /// literal spread into another is still a written field there. `None`
+    /// when `value` is not an object literal.
+    fn literal_origins(&self, value: &Expr, given: &[RecordField]) -> Option<Vec<Option<Span>>> {
+        let Expr::Object { fields, span } = value else { return None };
+        if let Some(origins) = self.tm.spread_origins(*span) {
+            return Some(origins.to_vec());
+        }
+        Some(
+            given
+                .iter()
+                .map(|g| {
+                    fields.iter().rev().find_map(|f| match f {
+                        ObjectField::KeyValue { key, value, .. } if *key == g.name => Some(value.span()),
+                        _ => None,
+                    })
+                })
+                .collect(),
+        )
+    }
+
+    /// `Record<string, V>`, spelled through the prelude.
+    fn string_map_ty(&self, value: Ty) -> Ty {
+        match self.lowerer.prelude.lookup("Record") {
+            Some(id) => Ty::App {
+                base: Arc::new(Ty::Named {
+                    symbol: id.into(),
+                    path: vec![Ident::from("Record")],
+                }),
+                args: vec![Ty::Prim(Primitive::String), value],
+            },
+            None => Ty::Unknown,
+        }
+    }
+
+    /// What a spread of a value of type `ty` gives an object literal (G783).
+    ///
+    /// A structural record, and a record the program declares (local,
+    /// imported, a second name of one, or a generic one with its arguments
+    /// put in), gives its fields. A literal-keyed `Record<K, V>` gives each
+    /// member of `K` as a required `V`, and `Record<string, V>` an index
+    /// signature. A tagged union, `Option`, `Result`, an `Array` and a
+    /// primitive are not records. Everything else is undecided: a value the
+    /// checker does not type, `tsc`'s `any`, an `extern_ts` or `typeof`
+    /// body, a package type, an interface, a stdlib type, a type parameter
+    /// and a `Nullable`.
+    fn spread_source(&self, ty: &Ty) -> SpreadSource {
+        if matches!(ty, Ty::Unknown) || self.is_extern_any(ty) || self.has_opaque_body(ty) {
+            return SpreadSource::Undecided;
+        }
+        if let Ty::Record { fields } = ty {
+            return SpreadSource::Fields(fields.clone());
+        }
+        if let Some((name, args)) = self.container_through_aliases(ty, 0) {
+            return match (name, args.as_slice()) {
+                ("Record", [key, value]) => match self.key_domain(key) {
+                    KeyDomain::String => SpreadSource::StringMap(value.clone()),
+                    KeyDomain::Literals(members) => SpreadSource::Fields(
+                        members
+                            .into_iter()
+                            .map(|m| RecordField {
+                                name: Ident::from(m.as_str()),
+                                ty: value.clone(),
+                                optional: false,
+                            })
+                            .collect(),
+                    ),
+                    _ => SpreadSource::Undecided,
+                },
+                ("Option" | "Result", _) => SpreadSource::NotRecord,
+                ("Array", _) => SpreadSource::NotRecord,
+                _ => SpreadSource::Undecided,
+            };
+        }
+        let canonical = self.canonicalize_aliases(ty);
+        match &canonical {
+            Ty::Union { .. } => return SpreadSource::NotRecord,
+            Ty::Prim(Primitive::Void) => return SpreadSource::Undecided,
+            Ty::Prim(_) | Ty::StringLiteralUnion(_) | Ty::LiteralJoin(_) => {
+                return SpreadSource::NotRecord
+            }
+            _ => {}
+        }
+        if stdlib_union_variants(ty).is_some() {
+            return SpreadSource::NotRecord;
+        }
+        if stdlib_type_fields(self, ty).is_some() {
+            return SpreadSource::Undecided;
+        }
+        match self.declared_record_shape(ty) {
+            Some(None) => SpreadSource::NotRecord,
+            Some(Some((_, fields))) => SpreadSource::Fields(fields),
+            None => SpreadSource::Undecided,
+        }
     }
 
     fn type_of_ident_ref(&mut self, ref_span: glyph_ast::Span) -> Ty {
@@ -16627,10 +16780,13 @@ impl Assigner<'_> {
             })
         };
         match (value, ty) {
-            (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => {
+            (Expr::Object { .. }, Ty::Record { fields: recorded })
+                if written_field_values(value, recorded, self.tm).is_some() =>
+            {
+                let written = written_field_values(value, recorded, self.tm).unwrap_or_default();
                 let declared = context.as_ref().and_then(|c| self.record_fields_of(c));
                 Ty::Record {
-                    fields: fields
+                    fields: written
                         .iter()
                         .zip(recorded.iter())
                         .map(|(written, field)| {
@@ -16641,10 +16797,8 @@ impl Assigner<'_> {
                             RecordField {
                                 name: field.name.clone(),
                                 ty: match written {
-                                    ObjectField::KeyValue { value, .. } => {
-                                        self.widen_fresh_strings_at(value, &field.ty, inner.as_ref())
-                                    }
-                                    ObjectField::Spread { .. } => field.ty.clone(),
+                                    Some(value) => self.widen_fresh_strings_at(value, &field.ty, inner.as_ref()),
+                                    None => field.ty.clone(),
                                 },
                                 optional: field.optional,
                             }
@@ -20745,14 +20899,14 @@ pub fn imported_interface_chain_end(
 /// widening the whole element type would also widen the `from` a name gave it,
 /// and widening nothing would refuse a `push` of a record with another `mode`.
 fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
-    if let (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) = (value, &ty) {
-        if fields.len() == recorded.len() {
+    if let (Expr::Object { .. }, Ty::Record { fields: recorded }) = (value, &ty) {
+        if let Some(written) = written_field_values(value, recorded, tm) {
             return Ty::Record {
-                fields: fields
+                fields: written
                     .iter()
                     .zip(recorded.iter())
                     .map(|(written, field)| {
-                        let ObjectField::KeyValue { value, .. } = written else {
+                        let Some(value) = written else {
                             return field.clone();
                         };
                         RecordField {
@@ -20836,16 +20990,17 @@ fn widen_int_literals_in(value: &Expr, ty: Ty, tm: &TypeMap, top: bool) -> Ty {
             }
             merge_int_widening(&ty, &widened)
         }
-        (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => Ty::Record {
-            fields: fields
+        (Expr::Object { .. }, Ty::Record { fields: recorded }) if written_field_values(value, recorded, tm).is_some() => Ty::Record {
+            fields: written_field_values(value, recorded, tm)
+                .unwrap_or_default()
                 .iter()
                 .zip(recorded.iter())
                 .map(|(written, field)| match written {
-                    ObjectField::KeyValue { value, .. } => RecordField {
+                    Some(value) => RecordField {
                         ty: widen_int_literals_in(value, field.ty.clone(), tm, false),
                         ..field.clone()
                     },
-                    ObjectField::Spread { .. } => field.clone(),
+                    None => field.clone(),
                 })
                 .collect(),
         },
@@ -20974,16 +21129,17 @@ fn widen_written_operators(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
                 .collect();
             merge_int_widening(&ty, &widened)
         }
-        (Expr::Object { fields, .. }, Ty::Record { fields: recorded }) if fields.len() == recorded.len() => Ty::Record {
-            fields: fields
+        (Expr::Object { .. }, Ty::Record { fields: recorded }) if written_field_values(value, recorded, tm).is_some() => Ty::Record {
+            fields: written_field_values(value, recorded, tm)
+                .unwrap_or_default()
                 .iter()
                 .zip(recorded.iter())
                 .map(|(written, field)| match written {
-                    ObjectField::KeyValue { value, .. } => RecordField {
+                    Some(value) => RecordField {
                         ty: widen_written_operators(value, field.ty.clone(), tm),
                         ..field.clone()
                     },
-                    ObjectField::Spread { .. } => field.clone(),
+                    None => field.clone(),
                 })
                 .collect(),
         },
@@ -21969,6 +22125,86 @@ fn bind_candidates(
         }
         _ => {}
     }
+}
+
+/// What a spread of one value gives an object literal (G783).
+enum SpreadSource {
+    /// The fields it copies, each with its own optionality.
+    Fields(Vec<RecordField>),
+    /// The value type of the `Record<string, V>` it is.
+    StringMap(Ty),
+    /// A value whose fields the checker does not read.
+    Undecided,
+    /// A value that is not a record: a tagged union, `Option`, `Result`, an
+    /// `Array` or a primitive. The literal is left undecided.
+    NotRecord,
+}
+
+/// Merge one source's field into an object literal's merged field set
+/// (G783): a later key replaces an earlier one, and a later optional field
+/// keeps the earlier one's requiredness and, where the two types differ,
+/// leaves the field undecided.
+fn merge_spread_field(out: &mut Vec<RecordField>, origins: &mut Vec<Option<Span>>, field: RecordField, origin: Option<Span>) {
+    match out.iter().position(|o| o.name == field.name) {
+        Some(at) if field.optional => {
+            let prev = &out[at];
+            let ty = if prev.ty == field.ty { field.ty } else { Ty::Unknown };
+            out[at] = RecordField {
+                name: field.name,
+                ty,
+                optional: prev.optional,
+            };
+            origins[at] = None;
+        }
+        Some(at) => {
+            out[at] = field;
+            origins[at] = origin;
+        }
+        None => {
+            out.push(field);
+            origins.push(origin);
+        }
+    }
+}
+
+/// The written value each field of `recorded`, the type the object literal
+/// `value` was given, takes its value from: positionally for a literal with
+/// no spread whose every key is in the record, and through the origins the
+/// merge recorded for one with a spread (G783). `None` when the two cannot be
+/// paired.
+fn written_field_values<'e>(value: &'e Expr, recorded: &[RecordField], tm: &TypeMap) -> Option<Vec<Option<&'e Expr>>> {
+    let Expr::Object { fields, span } = value else { return None };
+    if let Some(origins) = tm.spread_origins(*span) {
+        if origins.len() != recorded.len() {
+            return None;
+        }
+        return Some(origins.iter().map(|o| o.and_then(|at| written_value_at(fields, at))).collect());
+    }
+    if fields.iter().any(|f| matches!(f, ObjectField::Spread { .. })) || fields.len() != recorded.len() {
+        return None;
+    }
+    Some(
+        fields
+            .iter()
+            .map(|f| match f {
+                ObjectField::KeyValue { value, .. } => Some(value),
+                ObjectField::Spread { .. } => None,
+            })
+            .collect(),
+    )
+}
+
+/// The written value at `at` among an object literal's fields, looking into
+/// the object literals written as its spreads.
+fn written_value_at(fields: &[ObjectField], at: Span) -> Option<&Expr> {
+    fields.iter().find_map(|f| match f {
+        ObjectField::KeyValue { value, .. } if value.span() == at => Some(value),
+        ObjectField::KeyValue { .. } => None,
+        ObjectField::Spread { value, .. } => match value {
+            Expr::Object { fields, .. } => written_value_at(fields, at),
+            _ => None,
+        },
+    })
 }
 
 /// The expression an object written as `w` gives its field `name`: the last
@@ -34328,17 +34564,135 @@ fn f(a: Answer) -> number {
         assert_eq!(fields[1].name.as_ref(), "s");
     }
 
-    /// A spread contributes fields this walk cannot enumerate. A record built
-    /// without them would be missing a field the value carries, and "missing
-    /// required field" would then fire on a literal that has it, so the
-    /// literal keeps no type at all.
+    /// A literal with a spread is the merge of its sources, left to right
+    /// (G783): the spread record's fields, then each written one, a later key
+    /// replacing an earlier one in place.
     #[test]
-    fn an_object_literal_with_a_spread_has_no_type() {
+    fn an_object_literal_with_a_spread_merges_its_sources() {
         let ty = object_ty(
-            "module m\nfn f(base: { x: number }) -> void {\n  let g = { ...base, y: 1 }\n}\n",
-            "{ ...base, y: 1 }",
+            "module m\nfn f(base: { x: number, y: string }) -> void {\n  let g = { ...base, y: 1, z: true }\n}\n",
+            "{ ...base, y: 1, z: true }",
         );
-        assert_eq!(ty, Ty::Unknown, "a spread's fields are not enumerable here");
+        let Ty::Record { fields } = ty else {
+            panic!("a literal with a record spread is a record: {ty:?}");
+        };
+        let names: Vec<&str> = fields.iter().map(|f| f.name.as_ref()).collect();
+        assert_eq!(names, vec!["x", "y", "z"], "{fields:?}");
+        assert_eq!(fields[0].ty, Ty::Prim(Primitive::Number));
+        assert_eq!(fields[1].ty, Ty::Prim(Primitive::Int), "the written `y` replaces the spread's");
+        assert!(fields.iter().all(|f| !f.optional), "{fields:?}");
+    }
+
+    /// A key stays optional only while every source giving it has it
+    /// optional, and a written field after it makes it required.
+    #[test]
+    fn a_spread_field_stays_optional_only_from_optional_sources() {
+        let ty = object_ty(
+            "module m\nfn f(o: { a?: int, b?: int }) -> void {\n  let g = { ...o, b: 2 }\n}\n",
+            "{ ...o, b: 2 }",
+        );
+        let Ty::Record { fields } = ty else { panic!("{ty:?}") };
+        assert!(fields[0].optional, "{fields:?}");
+        assert!(!fields[1].optional, "{fields:?}");
+        let ty = object_ty(
+            "module m\nfn f(o: { a?: int }) -> void {\n  let g = { ...{ a: 1 }, ...o }\n}\n",
+            "{ ...{ a: 1 }, ...o }",
+        );
+        let Ty::Record { fields } = ty else { panic!("{ty:?}") };
+        assert!(!fields[0].optional, "an earlier required source keeps it required: {fields:?}");
+    }
+
+    /// A source whose fields the checker does not read leaves the whole
+    /// literal undecided: an `extern_ts` body, `any`, a type parameter.
+    #[test]
+    fn a_spread_of_an_opaque_value_leaves_the_literal_undecided() {
+        for (decl, param) in [
+            ("type E = extern_ts(\"{ a: number }\")\n", "e: E"),
+            ("type E = extern_ts(\"any\")\n", "e: E"),
+            ("", "e: Nullable<{ a: int }>"),
+        ] {
+            let src = format!("module m\n{decl}fn f({param}) -> void {{\n  let g = {{ ...e, b: 1 }}\n}}\n");
+            assert_eq!(object_ty(&src, "{ ...e, b: 1 }"), Ty::Unknown, "{src}");
+        }
+    }
+
+    /// A literal-keyed `Record` gives each member as a required key, so a
+    /// literal that spreads one completes the set (G783).
+    #[test]
+    fn a_spread_of_a_literal_keyed_record_gives_its_keys() {
+        let errs = errors_of(
+            "module m\n\
+             type Cur = \"EUR\" | \"USD\"\n\
+             fn f(m: Record<Cur, int>, b: { EUR: int }) -> void {\n\
+             \x20 let t: Record<Cur, int> = { ...m }\n\
+             \x20 let u: Record<Cur, int> = { ...b, USD: 1 }\n\
+             }\n",
+        );
+        assert!(errs.is_empty(), "errs: {errs:?}");
+        let errs = errors_of(
+            "module m\n\
+             type Cur = \"EUR\" | \"USD\"\n\
+             fn f() -> void {\n\
+             \x20 let base = { EUR: 1 }\n\
+             \x20 let t: Record<Cur, int> = { ...base }\n\
+             }\n",
+        );
+        assert_eq!(errs.len(), 1, "the stored G783 probe is refused: {errs:?}");
+    }
+
+    /// Every existing check reads the merged type (G783): an optional field
+    /// spread into a required one (G393's face), a read of a field the merge
+    /// lacks, and a generic call binding from it (G883's face).
+    #[test]
+    fn the_merged_type_reaches_every_check() {
+        let codes = codes_of(
+            "module m\n\
+             type O = { n?: int, a: string }\n\
+             type Rec = { n: int, a: string }\n\
+             fn f(o: O) -> Rec {\n  return { ...o }\n}\n\
+             fn g(r: Rec) -> int {\n  let x = { ...r, n: 2 }\n  return x.zz\n}\n",
+        );
+        assert_eq!(codes, vec!["E0204", "E0210"], "{codes:?}");
+        let errs = errors_of(
+            "module m\n\
+             type Status = \"a\" | \"b\"\n\
+             type B = { status: Status }\n\
+             type C<T> = { key: fn(T) -> string, all: Array<T> }\n\
+             const D: C<B> = { key: fn(x: B) -> string { x.status }, all: [] }\n\
+             fn put<T>(c: C<T>, items: T) -> void {}\n\
+             fn f() -> void {\n  let a: B = { status: \"a\" }\n  put(D, { ...a, status: \"b\" })\n}\n",
+        );
+        assert!(
+            errs.iter().any(|e| matches!(e, TypeError::ArgumentTypeMismatch { found, .. } if found == "C<B>")),
+            "errs: {errs:?}"
+        );
+        // With `T` read only in `key`'s parameter it binds `B` (G903), and
+        // the spread form is accepted, as `tsc` accepts it.
+        let codes = codes_of(
+            "module m\n\
+             type Status = \"a\" | \"b\"\n\
+             type B = { status: Status }\n\
+             type C<T> = { key: fn(T) -> string }\n\
+             const D: C<B> = { key: fn(x: B) -> string { x.status } }\n\
+             fn put<T>(c: C<T>, items: T) -> void {}\n\
+             fn f() -> void {\n  let a: B = { status: \"a\" }\n  put(D, { ...a, status: \"b\" })\n}\n",
+        );
+        assert!(codes.is_empty(), "{codes:?}");
+    }
+
+    /// A field arriving through a spread is not an excess key (D57), so a
+    /// wider record spread into a narrower declaration is accepted, as `tsc`
+    /// accepts it; a binding of a literal with an extra written key is too.
+    #[test]
+    fn a_spread_field_is_not_an_excess_key() {
+        let errs = errors_of(
+            "module m\n\
+             type Rec = { n: int, a: string }\n\
+             type Wide = { n: int, a: string, z: bool }\n\
+             fn f(w: Wide) -> Rec {\n  return { ...w, n: 3 }\n}\n\
+             fn g(r: Rec) -> Rec {\n  let x = { ...r, extra: 1 }\n  return x\n}\n",
+        );
+        assert!(errs.is_empty(), "errs: {errs:?}");
     }
 
     /// A record where a primitive is declared, in each of the positions the

@@ -57,8 +57,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-764 entries, 569 are fixed, 19 are partly fixed, 22 are decided or resolved, and
-154 are open. G144, the D28 boundary cast that never reached the returns a
+764 entries, 570 are fixed, 19 are partly fixed, 22 are decided or resolved, and
+153 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16435,7 +16435,8 @@ and is the owner's to confirm.
   it; `glyph fix` wraps that scrutinee in `option.from_optional(...)`. Hover
   says the value may be absent. The spread face, a record spread copying an
   optional field into a required one, is not judged by this rule, since an
-  object literal with a spread has no type here; it moves to G783.
+  object literal with a spread has no type here; it moves to G783. It is
+  E0204 since 0.1.291 (G783).
 - **G394. A widened container alias admits writes the original's type
   refuses.** An `Array<Tier>` bound as `let wide: Array<string> = xs`, then
   `mut wide.push("zzz")`, leaves `["a","zzz"]` in the `Array<Tier>`; Glyph
@@ -22701,7 +22702,7 @@ and is the owner's to confirm.
   file `node_modules` holds, so `GENERATED_FROM` still answers `UNCHANGED`
   or `CHANGED`.
 
-- **G783. An object literal with a spread is not judged against a
+- **G783. [FIXED] An object literal with a spread is not judged against a
   literal-keyed `Record`.** `let base = { EUR: 1 }` then `let t:
   Record<Currency, int> = { ...base }` passes `check --no-tsc`, and full
   `check` reports TS2741. Design: a spread of a record, or of a
@@ -22752,6 +22753,40 @@ and is the owner's to confirm.
   *Reproduced against 0.1.281 (the stored probe): `let base = { EUR: 1 }` then `let t: Record<Currency, int> = { ...base }` passes `check --no-tsc` (exit 0), and full `check` reports TS2741 for the missing `USD`; `put(D, { ...a, status: "b", })` with `D: C<B>` passes `check --no-tsc`, and full `check` reports TS2345.*
 
   *Reproduced against 0.1.287 (the stored probe): `let base = { EUR: 1 }` then `let t: Record<Currency, int> = { ...base }` passes `check --no-tsc` (exit 0), and full `check` reports TS2741 for the missing `USD`; `put(D, { ...a, status: "b", })` with `D: C<B>` passes `check --no-tsc`, and full `check` reports TS2345.*
+
+  *Reproduced against 0.1.290 (the published package) before the fix: the
+  stored probe exits 0 under `check --no-tsc`, and full `check` reports
+  TS2741 and TS2345.*
+
+  Fixed in 0.1.291. An object literal with a spread is typed by merging its
+  sources from left to right. A spread record gives its fields, a written
+  field gives itself, and a later key replaces an earlier one. A key stays
+  optional only while every source that gives it has it optional. A
+  literal-keyed `Record<K, V>` gives each member of `K` as a required `V`. A
+  `Record<string, V>` spread on its own is a `Record<string, V>`, and beside
+  other fields it gives nothing, as `tsc` drops the index signature there. A
+  source whose fields the checker does not read (`?`, an `extern_ts` or
+  `typeof` body, `any`, a package type, an interface, a stdlib type, a type
+  parameter, a `Nullable`) leaves the whole literal undecided. Written
+  fields keep their literal types and widen as they do in a literal with no
+  spread.
+
+  Every existing check reads the merged type. Both cases of the stored probe
+  are refused under `--no-tsc`: E0204 for the missing `USD`, and E0211 at
+  `put` naming `C<B>`. G393's spread face is E0204, `x.zz` on a binding of
+  `{ ...r, n: 2, }` is E0210, and hover on that binding gives the merged
+  type. A field that arrives through a spread is not an excess key (D57), so
+  `let x = { ...r, extra: 1, }` returned as `Rec` is still accepted. G775's
+  rule reaches the merged type too, so a key outside a literal union `K`
+  that arrives through a spread is E0204 against `Record<K, V>`. `tsc`
+  accepts that one, since it does not check spread properties for excess
+  keys; Glyph refuses it because a map keyed by a literal union holds
+  exactly its members, and its runtime validator refuses any other key.
+  The spread form of G903's call, `put(D, { ...a, status: "b", })` with
+  `type C<T> = { key: fn(T) -> string }`, is accepted, as `tsc` accepts it.
+  Unit
+  tests, a negative case and an exact-or-absent case go with it, and the
+  probe is deleted.
 
 - **G784. G752's non-whole-literal rule does not reach a `Record` map
   value.** `Record<Cur, int> = { EUR: 1.5, USD: 2 }` passes both checkers,
@@ -25615,7 +25650,8 @@ and is the owner's to confirm.
   The spread form, `put(D, { ...a, status: "b", })`, still passes `check
   --no-tsc`: a literal with a spread has no type, so `T` is never bound from
   it and `D` is compared against an undecided application. That is G783's
-  mechanism, and the case is recorded there with its probe.
+  mechanism, and the case is recorded there with its probe. It is E0211 since
+  0.1.291 (G783).
 
   `K<{ status: string }>` into `K<B>` answers UNDETERMINED in both query
   tools while the checker accepts it. Neither tool has a rule that accepts

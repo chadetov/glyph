@@ -26027,50 +26027,70 @@ component View(props: { s: Status }) -> Component {
         assert!(ty_errors_of(src).is_empty(), "{:?}", ty_errors_of(src));
     }
 
-    /// G739: variant arms over a `Nullable` of a tagged union do not take
-    /// null, which the emitted `switch` on the tag never reaches (`tsc`
-    /// refuses the read, TS18047). The coverage matrix counts null as one
-    /// more constructor that only a catch-all takes, at the top and below a
-    /// payload, and names the value no arm takes.
+    /// G911: a variant head or an array pattern over a `Nullable` is E0274,
+    /// at the top and below a payload, whatever the other arms are, since D45
+    /// has no `match` on a `Nullable` and the emitted test reads the tag
+    /// before any arm. A literal arm keeps D45's reading, and the spellings
+    /// the message names, `??` and `nullable.to_option`, are accepted.
     #[test]
-    fn variant_arms_over_a_nullable_must_take_null() {
-        let head = "module x\ntype Shape = Circle(number) | Empty\n";
-        let top = format!(
-            "{head}fn f(ns: Nullable<Shape>) -> number {{\n  return match ns {{\n    Circle(k) => k,\n    Empty => 0,\n  }}\n}}\n"
-        );
-        let errs = ty_errors_of(&top);
-        assert!(
-            matches!(&errs[..], [e @ TypeError::NullNotMatched { within: None, .. }]
-                if e.to_string() == "non-exhaustive match on `Nullable<Shape>`: `null` is not matched"
-                    && e.code() == "E0200"),
-            "{errs:?}"
-        );
-        // A catch-all takes null, as a binding or an `else`.
-        for catch_all in ["x => 2,", "else => 2,"] {
-            let closed = top.replace("    Empty => 0,\n", &format!("    Empty => 0,\n    {catch_all}\n"));
-            assert!(ty_errors_of(&closed).is_empty(), "{catch_all}: {:?}", ty_errors_of(&closed));
+    fn variant_heads_and_array_patterns_over_a_nullable_are_refused() {
+        let head = "module x\nimport std/nullable\ntype Shape = Circle(number) | Empty\n";
+        let nullable_message = |arm: &str, what: &str, ty: &str| {
+            format!(
+                "the {what} `{arm}` matches a value of type `{ty}` by variant: a `Nullable` cannot be matched by variant; use `??` or `nullable.to_option(x)` and match the `Option`"
+            )
+        };
+        for tail in ["", "    else => 2,\n", "    x => 2,\n"] {
+            let src = format!(
+                "{head}fn f(ns: Nullable<Shape>) -> number {{\n  return match ns {{\n    Circle(k) => k,\n    Empty => 0,\n{tail}  }}\n}}\n"
+            );
+            let errs = ty_errors_of(&src);
+            let got: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+            assert_eq!(
+                got,
+                vec![
+                    nullable_message("Circle", "arm", "Nullable<Shape>"),
+                    nullable_message("Empty", "arm", "Nullable<Shape>"),
+                ],
+                "{tail:?}"
+            );
+            assert!(errs.iter().all(|e| e.code() == "E0274"), "{errs:?}");
         }
-        // A missing variant is named first.
-        let open = top.replace("    Empty => 0,\n", "");
-        let errs = ty_errors_of(&open);
-        assert!(
-            matches!(&errs[..], [e @ TypeError::NonExhaustiveMatch { .. }]
-                if e.to_string() == "non-exhaustive match on `Nullable<Shape>`: missing variants `Empty`"),
-            "{errs:?}"
-        );
-        // Below a payload, with the path and the value.
         let nested = format!(
-            "{head}fn f(o: Option<Nullable<Shape>>) -> number {{\n  return match o {{\n    Some(Circle(k)) => k,\n    Some(Empty) => 0,\n    None => 1,\n  }}\n}}\n"
+            "{head}fn f(o: Option<Nullable<Shape>>) -> number {{\n  return match o {{\n    Some(Circle(k)) => k,\n    Some(x) => 0,\n    None => 1,\n  }}\n}}\n"
         );
-        let errs = ty_errors_of(&nested);
-        assert!(
-            matches!(&errs[..], [e @ TypeError::NullNotMatched { within: Some(_), .. }]
-                if e.to_string() == "non-exhaustive match on `Option<Nullable<Shape>>`: null in the payload of `Some`; `Some(null)` is not matched"),
-            "{errs:?}"
+        let got: Vec<String> = ty_errors_of(&nested).iter().map(|e| e.to_string()).collect();
+        assert_eq!(got, vec![nullable_message("Circle", "pattern", "Nullable<Shape>")]);
+        let array = format!(
+            "{head}fn f(xs: Nullable<Array<number>>) -> number {{\n  return match xs {{\n    [] => 0,\n    else => 1,\n  }}\n}}\n"
         );
-        // An `else` after every variant takes null, so it is not dead.
-        let all = top.replace("    Empty => 0,\n", "    Empty => 0,\n    else => 2,\n");
-        assert!(ty_errors_of(&all).is_empty(), "{:?}", ty_errors_of(&all));
+        let got: Vec<String> = ty_errors_of(&array).iter().map(|e| e.to_string()).collect();
+        assert_eq!(
+            got,
+            vec!["the arm `[]` matches a value of type `Nullable<Array<number>>` as an array: a `Nullable` cannot be matched by an array pattern; use `??` or `nullable.to_option(x)` and match the `Option`".to_string()]
+        );
+        // A second name of the `Nullable` is read through (D46).
+        let alias = format!(
+            "{head}type Maybe<T> = Nullable<T>\nfn f(ns: Maybe<Shape>) -> number {{\n  return match ns {{\n    Circle(k) => k,\n    else => 0,\n  }}\n}}\n"
+        );
+        let errs = ty_errors_of(&alias);
+        assert!(matches!(&errs[..], [e] if e.code() == "E0274"), "{errs:?}");
+        // A `Nullable` of a value the checker does not read is not judged:
+        // `tsc` reads `any | null` as `any` and accepts the read.
+        let loose = format!(
+            "{head}type Loose = extern_ts(\"any\")\nfn f(ns: Nullable<Loose>) -> number {{\n  return match ns {{\n    Circle(k) => k,\n    Empty => 0,\n  }}\n}}\n"
+        );
+        let errs = ty_errors_of(&loose);
+        assert!(!errs.iter().any(|e| e.code() == "E0274"), "{errs:?}");
+        // What is not refused: a literal arm, and the two spellings.
+        for ok in [
+            "fn f(s: Nullable<string>) -> number {\n  return match s {\n    \"a\" => 0,\n    else => 1,\n  }\n}\n",
+            "fn f(ns: Nullable<Shape>) -> number {\n  return match nullable.to_option(ns) {\n    Some(Circle(k)) => k,\n    Some(Empty) => 0,\n    None => 1,\n  }\n}\n",
+            "fn f(ns: Nullable<Shape>) -> number {\n  return match ns ?? Empty {\n    Circle(k) => k,\n    Empty => 0,\n  }\n}\n",
+        ] {
+            let src = format!("{head}{ok}");
+            assert!(ty_errors_of(&src).is_empty(), "{ok}: {:?}", ty_errors_of(&src));
+        }
     }
 
     /// D44 through a `<case>`: a case whose pattern tests a field can fail,

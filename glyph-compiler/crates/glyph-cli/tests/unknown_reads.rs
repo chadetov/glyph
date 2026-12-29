@@ -82,6 +82,7 @@ fn module(body: &str) -> String {
          \n\
          import std/array\n\
          import std/json\n\
+         import std/nullable\n\
          \n\
          type Blob = unknown\n\
          type Box = {{ inner: unknown, }}\n\
@@ -479,7 +480,8 @@ fn an_arm_that_reads_nothing_off_an_unknown_is_accepted() {
         ("o", "o: Option<unknown>", "Some(\"a\") => 0, else => 1,"),
         ("w", "w: W", "{ f: \"a\" } => 0, else => 1,"),
         ("s", "s: Shape", "Circle(k) => 0, Empty => 1,"),
-        ("n", "n: Nullable<Shape>", "Circle(k) => 0, Empty => 1, else => 2,"),
+        // A `Nullable` is matched through `nullable.to_option` (G911).
+        ("nullable.to_option(n)", "n: Nullable<Shape>", "Some(Circle(k)) => 0, Some(Empty) => 1, None => 2,"),
         ("l", "l: Loose", "Circle(k) => 0, Empty => 1,"),
     ];
     for (scrutinee, params, arms) in cases {

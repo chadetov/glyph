@@ -606,6 +606,10 @@ pub enum ImpossibleArmKind {
     Variant,
     /// An array pattern over a scrutinee that is not an array.
     Array,
+    /// A variant head over a `Nullable` (G911): D45 has no `match` on it.
+    NullableVariant,
+    /// An array pattern over a `Nullable` (G911).
+    NullableArray,
 }
 
 /// What E0265 refuses on an `unknown` value (G381).
@@ -715,17 +719,6 @@ fn value_match_message(type_name: &str, others: &str, within: &Option<NestedGap>
         None => format!("non-exhaustive match on `{type_name}`: no catch-all for {others}"),
         Some(g) => format!(
             "non-exhaustive match on `{type_name}`: {}: no arm takes {others}; `{}` is not matched",
-            g.path, g.witness
-        ),
-    }
-}
-
-/// E0200's message for a `Nullable` of a union no arm takes null in (G739).
-fn null_match_message(type_name: &str, within: &Option<NestedGap>) -> String {
-    match within {
-        None => format!("non-exhaustive match on `{type_name}`: `null` is not matched"),
-        Some(g) => format!(
-            "non-exhaustive match on `{type_name}`: null in {}; `{}` is not matched",
             g.path, g.witness
         ),
     }
@@ -1474,19 +1467,6 @@ pub enum TypeError {
     #[error("non-exhaustive match on `bool`: {missing} not covered{}", nested_gap_suffix(.within))]
     NonExhaustiveBoolMatch {
         missing: String,
-        within: Option<NestedGap>,
-        span: Span,
-    },
-
-    /// A `match` whose variant arms test a `Nullable<U>` of a tagged union,
-    /// with no arm that takes null (G739, D45). The emitted `switch` reads
-    /// the value's tag, so a null reaches no arm, and `tsc` refuses the read
-    /// (TS18047). Counted by the coverage matrix (G891): `type_name` is the
-    /// scrutinee's type, and `within` is set when the `Nullable` sits below
-    /// the top, with the path and a value no arm takes (`Some(null)`).
-    #[error("{}", null_match_message(.type_name, .within))]
-    NullNotMatched {
-        type_name: String,
         within: Option<NestedGap>,
         span: Span,
     },
@@ -2917,6 +2897,12 @@ fn impossible_arm_message(arm: &str, scrutinee: &str, kind: ImpossibleArmKind, n
         ImpossibleArmKind::Literal => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`"),
         ImpossibleArmKind::Variant => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`, which is not a tagged union"),
         ImpossibleArmKind::Array => format!("the {what} `{arm}` can never match a value of type `{scrutinee}`, which is not an array"),
+        ImpossibleArmKind::NullableVariant => format!(
+            "the {what} `{arm}` matches a value of type `{scrutinee}` by variant: a `Nullable` cannot be matched by variant; use `??` or `nullable.to_option(x)` and match the `Option`"
+        ),
+        ImpossibleArmKind::NullableArray => format!(
+            "the {what} `{arm}` matches a value of type `{scrutinee}` as an array: a `Nullable` cannot be matched by an array pattern; use `??` or `nullable.to_option(x)` and match the `Option`"
+        ),
     }
 }
 
@@ -2951,7 +2937,6 @@ impl TypeError {
             TypeError::OwnedUsedAfterMove { span, .. } => *span,
             TypeError::NonExhaustiveArrayMatch { span, .. } => *span,
             TypeError::NonExhaustiveBoolMatch { span, .. } => *span,
-            TypeError::NullNotMatched { span, .. } => *span,
             TypeError::NonExhaustiveValueMatch { span, .. } => *span,
             TypeError::UnseenMatchType { span, .. } => *span,
             TypeError::NonExhaustiveFieldMatch { span } => *span,
@@ -3038,7 +3023,6 @@ impl TypeError {
             TypeError::OwnedUsedAfterMove { .. } => "E0207",
             TypeError::NonExhaustiveArrayMatch { .. } => "E0208",
             TypeError::NonExhaustiveBoolMatch { .. } => "E0209",
-            TypeError::NullNotMatched { .. } => "E0200",
             TypeError::NonExhaustiveValueMatch { .. } => "E0218",
             TypeError::UnseenMatchType { .. } => "E0232",
             TypeError::NonExhaustiveFieldMatch { .. } => "E0226",
@@ -3573,9 +3557,6 @@ impl TypeError {
             TypeError::NonExhaustiveBoolMatch { .. } => {
                 "Cover both `true` and `false`, or add an `else` arm."
             }
-            TypeError::NullNotMatched { .. } => {
-                "A `Nullable` is null or a value, and a variant arm never takes null (D45). Give it a default with `??` before the match, or turn it into an `Option` with `nullable.to_option` from `std/nullable` and match `Some` and `None`."
-            }
             TypeError::NonExhaustiveValueMatch { .. } => {
                 "Add an `else` arm. A `number`/`string` match with only literal arms can never be exhaustive."
             }
@@ -3669,6 +3650,9 @@ impl TypeError {
             }
             TypeError::ImpossibleArm { kind: ImpossibleArmKind::Array, .. } => {
                 "Array arms test an array's length and elements. Match an array, or write arms of the scrutinee's own type."
+            }
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::NullableVariant | ImpossibleArmKind::NullableArray, .. } => {
+                "Give the null a value before the match, `match x ?? fallback { .. }`, or match `nullable.to_option(x)`, whose `None` arm is the null case."
             }
             TypeError::AwaitOutsideAsyncFn { .. } => {
                 "Mark the enclosing function `async fn`, or call a non-async function here."
@@ -3782,9 +3766,6 @@ impl TypeError {
     fn fixed_note(&self) -> Option<&'static str> {
         match self {
             TypeError::TypeParameterPattern { .. } => Some(TYPE_PARAMETER_PATTERN_NOTE),
-            TypeError::NullNotMatched { .. } => Some(
-                "The emitted `switch` reads the tag of the value, so a null reaches no arm and the read throws at run time. `tsc` refuses the same read (TS18047).",
-            ),
             TypeError::NonExhaustiveMatch { .. } => Some(
                 "Tagged unions are sealed (D9): adding a variant forces every match to be updated. \
                  A `_`/`else` catch-all is allowed but forfeits that guarantee.",
@@ -3884,6 +3865,9 @@ impl TypeError {
             ),
             TypeError::ImpossibleArm { kind: ImpossibleArmKind::Array, .. } => Some(
                 "An array pattern tests an array's length and its elements (D9). A value of this type is not an array, so in Glyph's types the arm can never match. A `string` and a record with a `length` field are not arrays either, although the emitted test would read their `length`.",
+            ),
+            TypeError::ImpossibleArm { kind: ImpossibleArmKind::NullableVariant | ImpossibleArmKind::NullableArray, .. } => Some(
+                "A `Nullable` has no `match` (D45): the emitted test reads the tag or the length before any arm, so a null throws whatever the other arms are. `std/nullable` bridges it to an `Option`, which a `match` can test.",
             ),
             TypeError::AwaitOutsideAsyncFn { .. } => Some(
                 "A call to an `async fn -> T` is a pending `T` until it is awaited (D51), and `await` only appears inside an async callable.",

@@ -107,6 +107,18 @@ impl Assigner<'_> {
                 }
                 continue;
             }
+            if let Some((head, kind)) = self.over_nullable(decided, &arm.pattern) {
+                refused = true;
+                self.errors.push(TypeError::ImpossibleArm {
+                    arm: head,
+                    scrutinee: shown.clone(),
+                    kind,
+                    nested: false,
+                    cause: None,
+                    span: arm.pattern.span(),
+                });
+                continue;
+            }
             if let Some(head) = variant_head(&arm.pattern) {
                 // A head that names nothing is the resolver's E0103 already:
                 // one mistake, one diagnostic.
@@ -277,6 +289,17 @@ impl Assigner<'_> {
                 }
                 return false;
             }
+        }
+        if let Some((head, kind)) = self.over_nullable(ty, pattern) {
+            self.errors.push(TypeError::ImpossibleArm {
+                arm: head,
+                scrutinee: self.judged_display(ty, crate::display_ty(ty)),
+                kind,
+                nested: true,
+                cause: None,
+                span: pattern.span(),
+            });
+            return true;
         }
         if let Some(head) = variant_head(pattern) {
             let resolved = self.resolved.resolutions.get(pattern.span()).is_some();
@@ -491,6 +514,38 @@ impl Assigner<'_> {
             span,
         });
         true
+    }
+
+    /// G911: a variant head or an array pattern over a value of type
+    /// `Nullable<..>`, read through second names (D46), with the kind E0274
+    /// gives it. D45 has no `match` on a `Nullable`: the emitted test reads
+    /// `.tag` or `.length` before any arm, so a null throws, and `tsc`
+    /// refuses the read (TS18047), whatever the arms beside it. The spelling
+    /// is `??` or `nullable.to_option(x)` and a match on the `Option`. A head
+    /// that names nothing is the resolver's E0103 alone. A literal, a
+    /// binding, `else`, an `is` arm and an object pattern are not judged
+    /// here.
+    ///
+    /// A `Nullable` whose inner type the checker does not know (`Nullable<?>`,
+    /// an undecided binding) or that is `tsc`'s `any` (an `extern_ts("any")`
+    /// body) is not judged, as E0274 judges neither at the top: `tsc` reads
+    /// `any | null` as `any` and accepts the read, so the refusal would be one
+    /// only Glyph makes.
+    fn over_nullable(&self, ty: &Ty, pattern: &Pattern) -> Option<(String, ImpossibleArmKind)> {
+        let inner = self
+            .nullable_inner(ty)
+            .or_else(|| self.nullable_inner(&self.coverage_end(ty)))?;
+        if matches!(self.canonicalize_aliases(&inner), Ty::Unknown) || self.is_extern_any(&inner) {
+            return None;
+        }
+        if let Some(head) = variant_head(pattern) {
+            self.resolved.resolutions.get(pattern.span())?;
+            return Some((head, ImpossibleArmKind::NullableVariant));
+        }
+        match pattern {
+            Pattern::Array { elements, rest, .. } => Some((array_text(elements, rest), ImpossibleArmKind::NullableArray)),
+            _ => None,
+        }
     }
 
     /// The declaration E0274's `next` describes: the scrutinee's own `type`,
@@ -763,7 +818,6 @@ mod tests {
     fn variant_heads_over_a_union_or_an_undecided_scrutinee_are_not_judged() {
         let cases = [
             ("Shape", "Circle(k) => k, Empty => 1,"),
-            ("Nullable<Shape>", "Circle(k) => k, Empty => 1, else => 2,"),
             ("Option<number>", "Some(k) => k, None => 1,"),
             ("unknown", "x => 1,"),
             ("Rec", "r => 1,"),
@@ -1051,7 +1105,8 @@ mod tests {
             ("Shape", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Shape`, which is not an array"),
             ("Option<number>", "[...xs] => 0, else => 1,", "the arm `[..]` can never match a value of type `Option<number>`, which is not an array"),
             ("Empty0", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Empty0`, which is not an array"),
-            ("Nullable<Rec>", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Nullable<Rec>`, which is not an array"),
+            // A `Nullable` gets G911's message, whatever is inside it.
+            ("Nullable<Rec>", "[] => 0, else => 1,", "the arm `[]` matches a value of type `Nullable<Rec>` as an array: a `Nullable` cannot be matched by an array pattern; use `??` or `nullable.to_option(x)` and match the `Option`"),
             ("Named", "Boxed([]) => 0, else => 1,", "the pattern `[]` can never match a value of type `Rec`, which is not an array"),
         ];
         for (ty, arms, want) in cases {
@@ -1074,7 +1129,7 @@ mod tests {
             ("string", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `string`, which is not an array"),
             ("Mode", "[a, ...rest] => 0, else => 1,", "the arm `[..]` can never match a value of type `Mode`, which is not an array"),
             ("{ length: number, }", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `{ length: number }`, which is not an array"),
-            ("Nullable<string>", "[] => 0, else => 1,", "the arm `[]` can never match a value of type `Nullable<string>`, which is not an array"),
+            ("Nullable<string>", "[] => 0, else => 1,", "the arm `[]` matches a value of type `Nullable<string>` as an array: a `Nullable` cannot be matched by an array pattern; use `??` or `nullable.to_option(x)` and match the `Option`"),
             ("Option<string>", "Some([]) => 0, else => 1,", "the pattern `[]` can never match a value of type `string`, which is not an array"),
         ];
         for (ty, arms, want) in cases {

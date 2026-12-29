@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-774 entries, 579 are fixed, 20 are partly fixed, 23 are decided, and
-152 are open. G144, the D28 boundary cast that never reached the returns a
+774 entries, 580 are fixed, 20 are partly fixed, 23 are decided, and
+151 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27166,7 +27166,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.292 (the dev build): `let y = { ...r, n: 2, }` then `let q: string = y` is E0204 naming `{ name: string, n: number }` under `check --no-tsc`, and `let x: Rec = y` is accepted.*
 
-- **G911. A catch-all beside variant arms over a `Nullable` does not take
+- **G911. [FIXED] A catch-all beside variant arms over a `Nullable` does not take
   null at run time.** With `type Shape = Circle(number) | Empty` and `ns:
   Nullable<Shape>`, `match ns { Circle(k) => k, Empty => 0, else => -1, }`
   passes `check --no-tsc`, as G739's rule says: the `else` takes every
@@ -27181,6 +27181,20 @@ and is the owner's to confirm.
   reads, with `nullable.to_option` as the spelling. Found while fixing G739.
 
   *Reproduced against 0.1.295 (the dev build): the program above passes `check --no-tsc`, throws on a null under `run --no-tsc`, and full `check` gives TS18047 "'__m0' is possibly 'null'".*
+
+  Fixed in 0.1.296, by the second way, as D45 reads. A variant head or an
+  array pattern over a value of type `Nullable<..>`, at the top or below a
+  payload (`Some(Circle(k))` over `Option<Nullable<Shape>>`), read through
+  second names, is E0274: "the arm `Circle` matches a value of type
+  `Nullable<Shape>` by variant: a `Nullable` cannot be matched by variant;
+  use `??` or `nullable.to_option(x)` and match the `Option`", with a
+  `next` that lists what `std/nullable` exports. Each such arm is refused
+  whatever the arms beside it, so the program above is refused with or
+  without its `else`. G739's E0200 "`null` is not matched" is gone, since
+  no match with variant arms over a `Nullable` reaches coverage now. A
+  literal arm over a `Nullable<string>` keeps D45's reading, and `match ns
+  ?? Empty { .. }` and `match nullable.to_option(ns) { .. }` are accepted.
+  The stored probe is deleted.
 
 - **G912. [FIXED] One program gives different diagnostics from one run to
   the next.** Seed 254's programs 1385, 2756, 3113 and 3228 of

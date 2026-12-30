@@ -2142,10 +2142,16 @@ pub fn explain(code: &str) -> Option<&'static str> {
             characters (a range end in a class, inside `{}`, a group name, the \
             character after a `\\`), the pattern is refused too. A \
             `regex.Pattern` made elsewhere (a parameter) is checked where it \
-            was made, and joined with more text it cannot be checked here, \
-            which is this error as well.\n\n\
+            was made. Joined with more text it could be `a|b` and change what \
+            the whole means, so it is this error as well, unless it stands \
+            alone in `(?:` and `)` in a pattern that names no group and writes \
+            no `\\k`: wrap the outside pattern in `(?:...)`, or build the \
+            whole pattern from constants in one place.\n\n\
             Where engines differ, the check follows Node 18 to 22: a modifier \
-            group `(?i:...)` and a group name written twice are refused. A \
+            group `(?i:...)` and a group name written twice are refused, \
+            because those versions throw on them, and a pattern accepted when \
+            checking must not throw on a supported version. They are accepted \
+            once Glyph's minimum Node version supports them. A \
             pattern decided at run time goes through `regex.from_trusted`, \
             which answers `Err` for one that does not compile.",
         "E0272" => "E0272: an ordering whose operands are not two numbers or two strings\n\n\
@@ -3588,8 +3594,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0276",
         phase: "typechecker",
-        meaning: "A constant `regex.Pattern` that does not compile (G409): the pattern of a `std/regex` function, or any parameter, `let`, `const` or `return` declared `regex.Pattern`, is constant and is refused by the grammar `new RegExp` reads with no `u` flag, so the call would throw a `SyntaxError`. The message names the fault and its position. A `regex.escape(s)` piece is read for every text, the empty one included; a `regex.Pattern` made elsewhere joined with more text cannot be checked and is refused. Where engines differ the check follows Node 18 to 22 (`(?i:...)` and a group name used twice are refused). `tsc` accepts all of these",
-        fix: "Fix the pattern as the help says (close the group, escape the character with `\\`); a pattern decided at run time goes through `regex.from_trusted`, which answers `Err` instead of throwing",
+        meaning: "A constant `regex.Pattern` that does not compile (G409): the pattern of a `std/regex` function, or any parameter, `let`, `const` or `return` declared `regex.Pattern`, is constant and is refused by the grammar `new RegExp` reads with no `u` flag, so the call would throw a `SyntaxError`. The message names the fault and its position. A `regex.escape(s)` piece is read for every text, the empty one included; a `regex.Pattern` made elsewhere joined with more text is refused unless it stands alone in `(?:...)` in a pattern with no named group and no `\\k`. Where engines differ the check follows Node 18 to 22, which throw on `(?i:...)` and on a group name used twice; they are accepted once Glyph's minimum Node version supports them. `tsc` accepts all of these",
+        fix: "Fix the pattern as the help says (close the group, escape the character with `\\`); wrap a `regex.Pattern` made elsewhere in `(?:...)`, or build the whole pattern from constants in one place; a pattern decided at run time goes through `regex.from_trusted`, which answers `Err` instead of throwing",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

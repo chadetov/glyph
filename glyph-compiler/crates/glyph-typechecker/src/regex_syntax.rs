@@ -27,6 +27,10 @@ pub enum Seg {
     Text(String),
     /// `regex.escape(s)` of a text known only at run time.
     Escaped,
+    /// A `regex.Pattern` made elsewhere (a parameter, a call's result),
+    /// checked where it was made, named as written. Its text is unknown, so
+    /// it may be any valid pattern, `a|b` included.
+    Opaque(String),
 }
 
 /// Why a pattern does not compile, and where (a position in characters,
@@ -56,6 +60,11 @@ pub enum Fault {
     /// The pattern compiles for some texts given to `regex.escape` and not
     /// for others.
     Dependent,
+    /// A `regex.Pattern` made elsewhere stands where its text decides whether
+    /// the whole compiles: anywhere but alone inside `(?:` and `)`, or in a
+    /// pattern that names a group or writes `\k`, where its own groups and
+    /// references could collide with the rest.
+    CannotCheck(String),
 }
 
 impl Fault {
@@ -83,6 +92,9 @@ impl Fault {
             Fault::Dependent => {
                 "whether it compiles depends on the text given to `regex.escape`".to_string()
             }
+            Fault::CannotCheck(n) => format!(
+                "`{n}` is a `regex.Pattern` made elsewhere, joined here with other text, so whether the whole compiles cannot be checked"
+            ),
         }
     }
 
@@ -120,6 +132,9 @@ impl Fault {
             Fault::Dependent => {
                 "Put the escaped text where any characters are matched literally, outside a character class range, a `{}` quantifier, a group name and the character after a `\\`."
             }
+            Fault::CannotCheck(_) => {
+                "Wrap the outside pattern in `(?:...)`, or build the whole pattern from constants in one place."
+            }
         }
     }
 }
@@ -128,6 +143,8 @@ impl Fault {
 enum Tok {
     Unit(u16),
     Esc,
+    /// A `regex.Pattern` made elsewhere, by its index in `Parser::opaque`.
+    Opaque(usize),
 }
 
 /// Check the pattern the pieces spell. `Ok` when it compiles whatever text
@@ -136,8 +153,14 @@ pub fn validate(segs: &[Seg]) -> Result<(), Invalid> {
     let has_esc = segs.iter().any(|s| matches!(s, Seg::Escaped));
     let mut toks = Vec::new();
     let mut empty = Vec::new();
+    let mut names: Vec<String> = Vec::new();
     for s in segs {
         match s {
+            Seg::Opaque(n) => {
+                toks.push(Tok::Opaque(names.len()));
+                empty.push(Tok::Opaque(names.len()));
+                names.push(n.clone());
+            }
             Seg::Text(t) => {
                 for u in t.encode_utf16() {
                     toks.push(Tok::Unit(u));
@@ -147,9 +170,22 @@ pub fn validate(segs: &[Seg]) -> Result<(), Invalid> {
             Seg::Escaped => toks.push(Tok::Esc),
         }
     }
-    Parser::new(&empty).run()?;
+    // A pattern made elsewhere may name groups and write `\k<name>`; so may
+    // the rest. Either side can then break the other, so a pattern holding
+    // one is read only where neither names a group nor writes `\k`.
+    if let Some(first) = toks.iter().position(|t| matches!(t, Tok::Opaque(_))) {
+        if scan_named(&toks) || writes_k(&toks) {
+            let Tok::Opaque(i) = toks[first] else { unreachable!() };
+            let p = Parser::new(&toks, &names);
+            return Err(Invalid {
+                fault: Fault::CannotCheck(names[i].clone()),
+                position: p.pos(first),
+            });
+        }
+    }
+    Parser::new(&empty, &names).run()?;
     if has_esc {
-        Parser::new(&toks).run()?;
+        Parser::new(&toks, &names).run()?;
     }
     Ok(())
 }
@@ -170,6 +206,7 @@ enum ClassAtom {
 
 struct Parser<'a> {
     t: &'a [Tok],
+    opaque: &'a [String],
     i: usize,
     named: bool,
     names: Vec<String>,
@@ -192,10 +229,11 @@ fn is_ascii_letter(t: Option<Tok>) -> bool {
 }
 
 impl<'a> Parser<'a> {
-    fn new(t: &'a [Tok]) -> Self {
+    fn new(t: &'a [Tok], opaque: &'a [String]) -> Self {
         let named = scan_named(t);
         Parser {
             t,
+            opaque,
             i: 0,
             named,
             names: Vec::new(),
@@ -222,7 +260,7 @@ impl<'a> Parser<'a> {
         let mut k = 0;
         while k < j.min(self.t.len()) {
             match self.t[k] {
-                Tok::Esc => {}
+                Tok::Esc | Tok::Opaque(_) => {}
                 Tok::Unit(u) => {
                     let pair = (0xD800..0xDC00).contains(&u)
                         && matches!(self.t.get(k + 1), Some(Tok::Unit(v)) if (0xDC00..0xE000).contains(v));
@@ -235,6 +273,15 @@ impl<'a> Parser<'a> {
             k += 1;
         }
         n
+    }
+
+    /// A pattern made elsewhere at `j`, where it cannot be read.
+    fn opaque_err<T>(&self, j: usize) -> Result<T, Invalid> {
+        let name = match self.at(j) {
+            Some(Tok::Opaque(i)) => self.opaque[i].clone(),
+            _ => String::new(),
+        };
+        self.err(Fault::CannotCheck(name), j)
     }
 
     fn err<T>(&self, fault: Fault, j: usize) -> Result<T, Invalid> {
@@ -299,6 +346,7 @@ impl<'a> Parser<'a> {
                 Some(Tok::Unit(u)) if u == b'*' as u16 || u == b'+' as u16 || u == b'?' as u16 => {
                     return self.err(Fault::NothingToRepeat, start);
                 }
+                Some(Tok::Opaque(_)) => return self.opaque_err(start),
                 Some(Tok::Unit(u)) if u == b'{' as u16 => {
                     if self.interval(start)?.is_some() {
                         return self.err(Fault::NothingToRepeat, start);
@@ -429,6 +477,7 @@ impl<'a> Parser<'a> {
         let c = match self.at(start + 1) {
             None => return self.err(Fault::TrailingBackslash, start),
             Some(Tok::Esc) => return self.err(Fault::Dependent, start + 1),
+            Some(Tok::Opaque(_)) => return self.opaque_err(start + 1),
             Some(Tok::Unit(u)) => u,
         };
         self.i = start + 2;
@@ -479,7 +528,16 @@ impl<'a> Parser<'a> {
         if self.is(start + 1, '?') {
             match self.at(start + 2) {
                 Some(Tok::Esc) => return self.err(Fault::Dependent, start + 2),
-                Some(Tok::Unit(u)) if u == b':' as u16 || u == b'=' as u16 || u == b'!' as u16 => {
+                Some(Tok::Unit(u)) if u == b':' as u16 => {
+                    // `(?:` around a pattern made elsewhere, and nothing else:
+                    // a valid pattern in a non-capturing group is one atom.
+                    if matches!(self.at(start + 3), Some(Tok::Opaque(_))) && self.is(start + 4, ')') {
+                        self.i = start + 5;
+                        return Ok(Kind::Atom);
+                    }
+                    self.i = start + 3;
+                }
+                Some(Tok::Unit(u)) if u == b'=' as u16 || u == b'!' as u16 => {
                     self.i = start + 3;
                 }
                 Some(Tok::Unit(u)) if u == b'<' as u16 => {
@@ -519,6 +577,7 @@ impl<'a> Parser<'a> {
             let unit = match self.at(k) {
                 None => return bad(k),
                 Some(Tok::Esc) => return self.err(Fault::Dependent, k),
+                Some(Tok::Opaque(_)) => return self.opaque_err(k),
                 Some(Tok::Unit(u)) => u,
             };
             if unit == b'>' as u16 {
@@ -616,6 +675,7 @@ impl<'a> Parser<'a> {
                 self.i += 1;
                 return Ok(ClassAtom::Esc);
             }
+            Some(Tok::Opaque(_)) => return self.opaque_err(start),
             Some(Tok::Unit(u)) => u,
         };
         if unit != b'\\' as u16 {
@@ -625,6 +685,7 @@ impl<'a> Parser<'a> {
         let c = match self.at(start + 1) {
             None => return self.err(Fault::TrailingBackslash, start),
             Some(Tok::Esc) => return self.err(Fault::Dependent, start + 1),
+            Some(Tok::Opaque(_)) => return self.opaque_err(start + 1),
             Some(Tok::Unit(u)) => u,
         };
         self.i = start + 2;
@@ -693,6 +754,23 @@ impl<'a> Parser<'a> {
             _ => ClassAtom::Char(c as u32),
         })
     }
+}
+
+/// Whether the pattern writes `\k` anywhere, in a class or not.
+fn writes_k(t: &[Tok]) -> bool {
+    let is = |j: usize, c: char| t.get(j) == Some(&Tok::Unit(c as u16));
+    let mut i = 0;
+    while i < t.len() {
+        if is(i, '\\') {
+            if is(i + 1, 'k') {
+                return true;
+            }
+            i += 2;
+            continue;
+        }
+        i += 1;
+    }
+    false
 }
 
 /// Whether the pattern holds a named group anywhere, outside a class and not
@@ -874,5 +952,26 @@ mod tests {
         assert_eq!(with_escape("(?<", ">x)"), Err(InvalidGroupName));
         assert_eq!(with_escape("(?<a", ">x)"), Err(Dependent));
         assert_eq!(with_escape("(", ""), Err(UnterminatedGroup));
+    }
+
+    fn with_opaque(before: &str, after: &str) -> Result<(), Fault> {
+        validate(&[Seg::Text(before.into()), Seg::Opaque("p".into()), Seg::Text(after.into())])
+            .map_err(|e| e.fault)
+    }
+
+    /// A pattern made elsewhere is read only alone in `(?:` and `)`, in a
+    /// pattern that names no group and writes no `\k`.
+    #[test]
+    fn a_pattern_made_elsewhere_is_read_only_inside_a_group() {
+        let cannot = Err(Fault::CannotCheck("p".into()));
+        assert_eq!(with_opaque("", ""), cannot);
+        assert_eq!(with_opaque("^", "$"), cannot);
+        assert_eq!(with_opaque("(", ")"), cannot);
+        assert_eq!(with_opaque("^(?:", ")+$"), Ok(()));
+        assert_eq!(with_opaque("(?:", ")|x"), Ok(()));
+        assert_eq!(with_opaque("(?<n>a)(?:", ")"), cannot);
+        assert_eq!(with_opaque("(?:", ")\\k"), cannot);
+        // The rest is still read.
+        assert_eq!(with_opaque("(?:", ")(").map_err(|f| matches!(f, Fault::UnterminatedGroup)), Err(true));
     }
 }

@@ -20837,6 +20837,7 @@ pub(crate) const OPAQUE_STDLIB_TYPES: &[(&str, &str)] = &[
     ("fetch", "Fetch"),
     ("fetch", "Response"),
     ("fs", "LineReader"),
+    ("html", "Html"),
     ("http", "Request"),
     ("net", "Server"),
     ("net", "Socket"),

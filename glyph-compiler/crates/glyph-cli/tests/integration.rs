@@ -1761,20 +1761,23 @@ fn http_server_writes_html_redirects_and_custom_headers() {
         "main.glyph",
         r#"module main
 
-import std/http { listen, path, form, json, text, html, redirect, with_header, Request, Response }
+import std/html
+import std/http
+import std/http { listen, path, form, json, text, redirect, with_header, Request, Response }
 import std/record
 import std/result { Result, Ok, Err }
 import std/option { Some, None }
+import std/taint { trust_unchecked }
 
 pub fn route(req: Request) -> Result<Response, string> {
   return match path(req) {
-    "/page" => Ok(html(200, "<h1>hello</h1>")),
+    "/page" => Ok(http.html(200, html.raw(trust_unchecked("<h1>hello</h1>")))),
     "/go" => Ok(redirect(302, "/page")),
     "/split" => Ok(redirect(302, "/page\r\nx-injected: yes")),
     "/astral" => Ok(redirect(302, "/p/\u{1F389}/x")),
     "/api" => Ok(json(200, { ok: true })),
     "/plain" => Ok(text(200, "plain body")),
-    "/custom" => Ok(with_header(html(200, "<p>tagged</p>"), "x-glyph", "1")),
+    "/custom" => Ok(with_header(http.html(200, html.raw(trust_unchecked("<p>tagged</p>"))), "x-glyph", "1")),
     "/boom" => Err("handler failed"),
     "/echo" => match record.get(form(req), "name") {
       Some(v) => Ok(text(200, v)),

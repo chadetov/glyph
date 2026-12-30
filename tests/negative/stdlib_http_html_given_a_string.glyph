@@ -1,0 +1,10 @@
+module neg
+
+import std/http
+
+// E0211. `http.html` serves an `html.Html`, which `std/html` builds and which
+// escapes the text it is given. A `string` is not one, so a request's `name`
+// cannot reach the page unescaped: `html.text(name)` is the text as text.
+pub fn greet(name: string) -> http.Response {
+  return http.html(200, "<p>Hello, ${name}</p>")
+}

@@ -23,6 +23,7 @@
 import { type Result, Err } from "./result";
 import { type Server, type ServerError, adopt, type HostListenable } from "./net";
 import { type Option, Some, None } from "./option";
+import { type Html } from "./html";
 import * as F from "./fetch";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
@@ -136,12 +137,14 @@ export function text(status: number, body: string): Response {
 
 /// Build a `text/html` response, so a browser renders the markup instead of
 /// showing it as source.
-export function html(status: number, body: string): Response {
+export function html(status: number, body: Html): Response {
+  // An `Html` holds its markup under one field; `std/html` builds it.
+  const page = (body as unknown as { readonly markup: string }).markup;
   return {
     status,
     headers: { "content-type": "text/html; charset=utf-8" },
-    body,
-    raw: body,
+    body: page,
+    raw: page,
     url: "",
   };
 }

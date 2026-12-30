@@ -87,7 +87,7 @@ fn percent_decode(input: string) -> string {
 // The lead nibbles of a byte below 0x80.
 const ASCII_LEAD = "01234567"
 
-fn encode_byte(pair: string, keep: string) -> string {
+fn encode_byte(pair: string, keep: regex.Pattern) -> string {
   return match string.contains(ASCII_LEAD, string.slice(pair, 0, 1)) {
     // A continuation byte of a multi-byte character is never a literal.
     false => "%${pair}",
@@ -106,7 +106,7 @@ fn encode_byte(pair: string, keep: string) -> string {
 // is wrong: slicing by one splits by UTF-16 unit, so `🎉` arrives as two lone
 // surrogates and encodes to `%EF%BF%BD%EF%BF%BD`. There is no codepoint-aware
 // iteration in std/string.
-fn encode_bytes(input: string, keep: string) -> string {
+fn encode_bytes(input: string, keep: regex.Pattern) -> string {
   let hex = string.upper(encoding.hex_encode(input))
   let n = string.len(hex)
   let out = ""

@@ -1153,6 +1153,8 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::OptionalChainOnTagged { .. }
         | T::CoalesceOnTagged { .. }
         | T::SqlFromRuntimeValue { .. }
+        | T::PatternFromRuntimeValue { .. }
+        | T::InvalidPattern { .. }
         | T::MutationOutsideMut { .. }
         | T::MutOnNonMutatingCall { .. }
         | T::AbsentBuiltinResult { .. }

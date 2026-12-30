@@ -1,0 +1,10 @@
+module neg
+
+import std/regex
+
+// E0239. A pattern's text is fixed when the program is written (D52, widened
+// to `std/regex`). With `term` set to `a.c` this matches "abc", and with `(`
+// it throws. Text matched as written is `regex.escape(term)`.
+pub fn mentions(term: string, line: string) -> bool {
+  return regex.matches(term, line)
+}

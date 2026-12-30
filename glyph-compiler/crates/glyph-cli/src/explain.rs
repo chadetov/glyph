@@ -1046,7 +1046,6 @@ pub fn explain(code: &str) -> Option<&'static str> {
             enclosing function included, because every run of the lambda shares \
             it. A binding the lambda declares itself does not count.",
 
-        // ----- emitter (E03xx) -----
         "E0226" => "E0226: every arm can fail and no arm is a catch-all\n\n\
             The scrutinee has no variant set, no length set and no bounded value \
             domain to count against — a record whose fields the checker cannot \
@@ -1502,7 +1501,7 @@ pub fn explain(code: &str) -> Option<&'static str> {
             that rule needs the callback slots modeled and is planned \
             separately.",
 
-        "E0239" => "E0239: a SQL query built from a run-time value\n\n\
+        "E0239" => "E0239: a SQL query or a pattern built from a run-time value\n\n\
             The first argument of `std/sqlite`'s `exec`, `run`, `query` and \
             `query_one` is run as SQL. Its type is `sqlite.Sql`, and its text \
             has to be fixed when the program is written (D52). A value that \
@@ -1560,7 +1559,27 @@ pub fn explain(code: &str) -> Option<&'static str> {
             grep away.\n\n\
             The type is `string` in the emitted TypeScript, so `tsc` accepts \
             all of these programs: the rule is Glyph's checker alone. It \
-            covers `std/sqlite` only; an npm driver takes a plain `string`.",
+            covers `std/sqlite` only; an npm driver takes a plain `string`.\n\n\
+            A regular expression is text read as code too, so `std/regex` \
+            holds its pattern to the same rule. Every pattern parameter is a \
+            `regex.Pattern`, and a parameter, a field or anything else read at \
+            run time is refused:\n\n\
+            fn mentions(term: string, line: string) -> bool {\n  \
+            return regex.matches(term, line)                      // E0239\n\
+            }\n\n\
+            fn mentions(term: string, line: string) -> bool {\n  \
+            return regex.matches(regex.escape(term), line)        // fine\n\
+            }\n\n\
+            With `term` set to `a.c` the first version matches `abc`, and with \
+            `(` it throws. `regex.escape(s)` is a pattern that matches exactly \
+            `s`, and it counts as constant, alone or joined with constants. A \
+            function that takes a pattern from its caller declares the \
+            parameter `regex.Pattern`. A pattern the program decides at run \
+            time goes through `taint.sanitize` or `taint.trust_unchecked` and \
+            `regex.from_trusted`, which answers `Result<regex.Regex, \
+            regex.RegexError>`, and the `*_with` functions \
+            (`regex.matches_with(r, s)`) take that `Regex`. A constant pattern \
+            is also compiled when checking (E0276).",
 
         "E0240" => "E0240: a call that changes its receiver, outside a `mut` statement\n\n\
             Every change to a value whose type Glyph knows is a `mut` \
@@ -2109,6 +2128,26 @@ pub fn explain(code: &str) -> Option<&'static str> {
             invents one. A match with a refused arm gets no E0275.\n\n\
             This is a warning. It does not fail the build.",
 
+        "E0276" => "E0276: a constant pattern that does not compile\n\n\
+            A constant `regex.Pattern` is compiled when checking, under the \
+            grammar `new RegExp` reads with no `u` flag, so a checked program \
+            never meets a constant pattern that throws. The message names the \
+            fault and its position, counted in characters from 0:\n\n\
+            regex.matches(\"[a-z]+(\", line)     // E0276: unterminated group at position 6\n\
+            regex.matches(\"[a-z]+\\\\(\", line)   // fine: `\\(` matches a parenthesis\n\n\
+            A pattern built with `regex.escape(s)` is read for every text `s` \
+            can hold, the empty one included, so `regex.escape(s) + \"*\"` is \
+            refused: with `s` empty the `*` has nothing to repeat. Where the \
+            escaped text stands in a place whose meaning depends on its \
+            characters (a range end in a class, inside `{}`, a group name, the \
+            character after a `\\`), the pattern is refused too. A \
+            `regex.Pattern` made elsewhere (a parameter) is checked where it \
+            was made, and joined with more text it cannot be checked here, \
+            which is this error as well.\n\n\
+            Where engines differ, the check follows Node 18 to 22: a modifier \
+            group `(?i:...)` and a group name written twice are refused. A \
+            pattern decided at run time goes through `regex.from_trusted`, \
+            which answers `Err` for one that does not compile.",
         "E0272" => "E0272: an ordering whose operands are not two numbers or two strings\n\n\
             `<`, `<=`, `>` and `>=` take two numbers (`number`, `int` or \
             `bigint`, in any mix, as D38 allows) or two strings (G823). A \
@@ -3405,8 +3444,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0239",
         phase: "typechecker",
-        meaning: "A SQL query built from a run-time value (G387, D52): the `sql` argument of `std/sqlite`'s `exec`, `run`, `query` or `query_one`, or any parameter, `let`, `const` or `return` declared `sqlite.Sql`, holds text that is not a constant string expression. Constant is a literal with no `${}`, a literal whose every `${}` is constant, a `+` of constants, a `match` whose every arm is constant, a module `const` or a `let` no `mut` reassigns whose initializer is constant, or a `sqlite.Sql` value; a name is followed to its initializer, so `let q = \"...${name}...\"` then `db.query(q, [])` is refused. A constant from another module counts only when declared `sqlite.Sql`. `tsc` accepts all of these: the emitted type is `string`",
-        fix: "Put the value in the parameter array: `db.query(\"SELECT * FROM users WHERE name = ?\", [name])` (the help computes this rewrite); `exec` takes no values, so use `db.run(sql, [values])`. A column or table picked at run time is a `match` whose arms are constant strings; text that no `match` can list goes through `taint.sanitize` or `taint.trust_unchecked` and `sqlite.from_trusted`",
+        meaning: "A SQL query or a regular expression pattern built from a run-time value (G387, G409, D52): the `sql` argument of `std/sqlite`'s `exec`, `run`, `query` or `query_one`, or any parameter, `let`, `const` or `return` declared `sqlite.Sql`, holds text that is not a constant string expression. Constant is a literal with no `${}`, a literal whose every `${}` is constant, a `+` of constants, a `match` whose every arm is constant, a module `const` or a `let` no `mut` reassigns whose initializer is constant, or a `sqlite.Sql` value; a name is followed to its initializer, so `let q = \"...${name}...\"` then `db.query(q, [])` is refused. A constant from another module counts only when declared `sqlite.Sql`. The same rule holds a `std/regex` pattern, a `regex.Pattern`, where a constant is also a `regex.escape(s)` result. `tsc` accepts all of these: the emitted type is `string`",
+        fix: "Put the value in the parameter array: `db.query(\"SELECT * FROM users WHERE name = ?\", [name])` (the help computes this rewrite); `exec` takes no values, so use `db.run(sql, [values])`. A column or table picked at run time is a `match` whose arms are constant strings; text that no `match` can list goes through `taint.sanitize` or `taint.trust_unchecked` and `sqlite.from_trusted`. For a pattern, `regex.escape(text)` matches the text as written, a pattern passed in is declared `regex.Pattern`, and one decided at run time goes through `regex.from_trusted` and the `*_with` functions",
     },
     CodeEntry {
         code: "E0240",
@@ -3545,6 +3584,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A `match` arm that can never run, because the arms above it match every value it matches between them, and no one of them does on its own (warning, D9). Read with the matrix that proves coverage (G891), at every depth, and only where no refutable pattern above the arm was read as a wildcard. An arm one earlier arm covers is E0305, and one after a catch-all is E0216, both errors",
         fix: "Delete the arm, or move it above the arms that take its values",
+    },
+    CodeEntry {
+        code: "E0276",
+        phase: "typechecker",
+        meaning: "A constant `regex.Pattern` that does not compile (G409): the pattern of a `std/regex` function, or any parameter, `let`, `const` or `return` declared `regex.Pattern`, is constant and is refused by the grammar `new RegExp` reads with no `u` flag, so the call would throw a `SyntaxError`. The message names the fault and its position. A `regex.escape(s)` piece is read for every text, the empty one included; a `regex.Pattern` made elsewhere joined with more text cannot be checked and is refused. Where engines differ the check follows Node 18 to 22 (`(?i:...)` and a group name used twice are refused). `tsc` accepts all of these",
+        fix: "Fix the pattern as the help says (close the group, escape the character with `\\`); a pattern decided at run time goes through `regex.from_trusted`, which answers `Err` instead of throwing",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

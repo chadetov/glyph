@@ -6027,8 +6027,13 @@ impl Assigner<'_> {
                             None => self.refused_async_lambda_slot(a, &p.ty, &subst, &cands, &fixed, &keys).unwrap_or(expected),
                             Some(_) => expected,
                         };
-                        if self.is_sql_ty(&expected) {
+                        if self.const_text_of(&expected).is_some() {
                             self.note_sql_call_arg(callee, args, i, p);
+                        }
+                        if i == 2 {
+                            if let Some(at) = self.literal_replacement(callee, args) {
+                                self.tm.insert_literal_replacement(at);
+                            }
                         }
                         if let Some(e) = self.async_callback_refusal(callee, a, &found, &p.ty) {
                             self.errors.push(e);
@@ -14446,8 +14451,10 @@ impl Assigner<'_> {
         // G387, D52. A `sqlite.Sql` slot takes a string only when its text is
         // fixed when the program is written. Judged once the type is accepted,
         // so a `number` there stays E0211 and is not also E0239.
-        if refusal.is_none() && self.is_sql_ty(expected) {
-            self.judge_sql_value(value);
+        if refusal.is_none() {
+            if let Some(kind) = self.const_text_of(expected) {
+                self.judge_const_text(value, kind);
+            }
         }
         refusal
     }
@@ -17917,10 +17924,15 @@ impl Assigner<'_> {
         // the constant rule is judged on the value by `value_refusal` (E0239),
         // because it is about where the text came from, not its type.
         let string = Ty::Prim(Primitive::String);
-        if self.is_sql_ty(expected) {
-            return !self.is_sql_ty(found) && self.assign_incompatible_at(found, &string, position);
+        if let Some(kind) = self.const_text_of(expected) {
+            return self.const_text_of(found) != Some(kind)
+                && self.assign_incompatible_at(
+                    if self.const_text_of(found).is_some() { &string } else { found },
+                    &string,
+                    position,
+                );
         }
-        if self.is_sql_ty(found) {
+        if self.const_text_of(found).is_some() {
             return self.assign_incompatible_at(&string, expected, position);
         }
         // `taint.Trusted<T>` and `taint.Tainted<T>` are branded objects, never
@@ -20793,6 +20805,8 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("storage", "StorageError"),
     ("sqlite", "Db"),
     ("sqlite", "Sql"),
+    ("regex", "Pattern"),
+    ("regex", "RegexError"),
     ("taint", "Trusted"),
     ("taint", "Tainted"),
     ("decimal", "Decimal"),
@@ -20800,6 +20814,13 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("store", "Store"),
     ("collections", "Deque"),
 ];
+
+/// The stdlib types that are a `string` whose text is fixed when the program
+/// is written (D52): `sqlite.Sql`, run as SQL, and `regex.Pattern`, compiled
+/// as a regular expression (G409). Each is declared `string` by its runtime
+/// and compared as one both ways; the constant rule is judged on the value
+/// (E0239), because it is about where the text came from, not its type.
+pub(crate) const CONSTANT_TEXT_TYPES: &[(&str, &str)] = &[("sqlite", "Sql"), ("regex", "Pattern")];
 
 /// The stdlib types the checker names and does not model the shape of
 /// (G563, D49). Each is an object type in its runtime file
@@ -20820,6 +20841,7 @@ pub(crate) const OPAQUE_STDLIB_TYPES: &[(&str, &str)] = &[
     ("net", "Server"),
     ("net", "Socket"),
     ("random", "Rng"),
+    ("regex", "Regex"),
     ("stream", "Stream"),
     ("task", "Settled"),
     ("time", "Duration"),
@@ -20861,7 +20883,7 @@ pub fn named_stdlib_object(ty: &Ty) -> bool {
 fn modeled_stdlib_path(ty: &Ty) -> Option<(&str, &str)> {
     let base = split_type_app(ty).0;
     let (module, name) = stdlib_type_path(base)?;
-    if (module, name) == ("sqlite", "Sql") {
+    if CONSTANT_TEXT_TYPES.contains(&(module, name)) {
         return None;
     }
     (stdlib_modeled_type(module, name).is_some() || stdlib_union_variants(base).is_some())
@@ -24428,7 +24450,7 @@ mod tests {
             let accounted = MODELED_STDLIB_TYPES.contains(&(module, name))
                 || OPAQUE_STDLIB_TYPES.contains(&(module, name))
                 || stdlib_union_variants(&ty).is_some()
-                || (module, name) == ("sqlite", "Sql");
+                || CONSTANT_TEXT_TYPES.contains(&(module, name));
             assert!(accounted, "`{module}.{name}` is named in stdlib.rs and is in no class");
         }
         assert!(seen > 40, "read only {seen} stdlib_named calls");

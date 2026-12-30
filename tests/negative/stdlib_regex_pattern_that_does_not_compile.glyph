@@ -1,0 +1,10 @@
+module neg
+
+import std/regex
+
+// E0276. A constant pattern is compiled when checking. This one opens a group
+// it never closes, so the call would throw a `SyntaxError` when it runs. A
+// parenthesis matched as itself is written `\(`.
+pub fn has_call(line: string) -> bool {
+  return regex.matches("[a-z]+(", line)
+}

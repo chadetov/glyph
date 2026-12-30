@@ -17556,7 +17556,7 @@ and is the owner's to confirm.
   `run_num(ext)` are each E0211 under `check --no-tsc`, exit 1; the
   published 0.1.154 exits 0 on all four.*
 
-- **G409. [HALF FIXED - `regex.escape` and `replace_all_literal` landed; a run-time pattern is still accepted] A `regex` pattern built from a run-time value is accepted.** Every
+- **G409. [FIXED] A `regex` pattern built from a run-time value is accepted.** Every
   `std/regex` function takes its pattern as a plain `string`, so
   `regex.matches(term, text)` with `term` from a user treats `.`, `*`, `(`
   and the rest as pattern syntax: `regex.matches("a.c", "abc")` is `true`,
@@ -17624,7 +17624,24 @@ and is the owner's to confirm.
 
   Half fixed in 0.1.296: `regex.escape(text)` builds a pattern that matches exactly `text`, and `regex.replace_all_literal` inserts a replacement with no `$` templates. The reference and the guide's `untrusted-text` topic say plainly that a pattern is compiled as written and that one that does not compile throws. Still open: `regex.matches(term, text)` accepts a run-time `term`, and an invalid one throws an uncaught `SyntaxError`. Patterns that are constants by default, with a constructor that returns a `Result` for a dynamic one, is the design put to the owner.
 
-- **G410. [HALF FIXED - `html.escape` landed; `http.html` still sends its body unescaped] `http.html` sends its body unescaped.** `http.html(200, "<p>Hello,
+  Fixed in 0.1.299. Every pattern parameter is a `regex.Pattern`, held to D52's
+  constant rule: a literal, a module `const` or unreassigned `let` holding a
+  constant, a `+` or interpolation of constants, a `match` of constant arms, or
+  a `regex.escape(s)` result for any `s`. Anything else is E0239, so
+  `regex.matches(term, text)` with a parameter `term` is refused, and its help
+  names `regex.escape(term)` and `regex.from_trusted`. A constant pattern is
+  compiled when checking, and one that does not compile is E0276 with the fault
+  and its position; `regex.escape` pieces are read for every text, the empty one
+  included. A pattern decided at run time goes through
+  `regex.from_trusted(p: taint.Trusted<string>) -> Result<regex.Regex,
+  regex.RegexError>`, which catches the `SyntaxError`, and the `*_with`
+  functions take its `Regex`. So no checked program reaches a throwing
+  `new RegExp`. A replacement built at run time is inserted as written. The
+  stored probe used a literal pattern, which stays a pattern by design, and is
+  removed with the gap; `shortlink` declares its pattern parameter
+  `regex.Pattern`.
+
+- **G410. [FIXED] `http.html` sends its body unescaped.** `http.html(200, "<p>Hello,
   ${name}</p>")` with `name` from a request is an XSS: the body goes out as
   `text/html` exactly as built. A constant rule is wrong here, because an
   HTML body is dynamic by nature (`examples/apps/webhook_ingress/api.glyph`
@@ -17689,6 +17706,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `http.html(200, ...)` with a body that interpolates `name = "<script>alert(1)</script>"` into `<p>Hello, ...</p>` passes full `check` with no diagnostics and `tsc --strict`, and `run` prints the body (`raw`) `<p>Hello, <script>alert(1)</script></p>` with `content-type text/html; charset=utf-8`.*
 
   Half fixed in 0.1.296: `std/html` exports `escape(text)`, which writes `& < > " '` as entities, and the reference and the guide's `untrusted-text` topic say that `http.html` serves its body as given. Still open: `http.html` takes any string, so an unescaped interpolation is accepted. An escaping builder by default, with a raw spelling that takes a `Trusted<string>`, is the design put to the owner.
+
+  Fixed in 0.1.299. `http.html` takes an `html.Html`, which `std/html` builds:
+  `html.text(s)` escapes `& < > " '`, `html.raw(t: taint.Trusted<string>)`
+  inserts markup by an explicit trust, and `html.join(parts)` concatenates. A
+  `string` there is E0211, and `tsc` refuses it too, since the runtime declares
+  the parameter `Html`. An `Html` has no text form, so it cannot be dropped into
+  a `${}` (E0237). The probe's `http.html(200, "<p>Hello, ${name}</p>")` is
+  E0211; the probe is removed with the gap. `webhook_ingress` and `shortlink`
+  build their pages with `std/html`.
 
 - **G411. E0239 gives prose, not a rewrite, for a quoted literal holding more
   than a value.** `db.query("SELECT * FROM users WHERE name LIKE '%${name}%'", [])`

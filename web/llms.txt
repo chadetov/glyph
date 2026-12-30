@@ -1167,6 +1167,7 @@ string.trim_start(s) -> string
 string.trim_end(s) -> string
 string.char_at(s, i) -> Option<string>       // the whole character starting at index i
 string.code_point_at(s, i) -> Option<number> // its code point
+string.chars(s) -> Array<string>             // each whole character, as `for c in s` steps
 ```
 
 Argument order: every module except `std/regex` takes the subject first;
@@ -1184,7 +1185,8 @@ on `"a😀"`, `char_at` at 1 is `Some("😀")` and at 2 is `None`. There is no
 `chars`. `s[i]` and `s.charAt(i)` give the whole character that starts at
 `i`, and `string.slice` (and `s.slice`) cuts only between characters: on
 `"a😀"`, `s[1]` is `"😀"`, while `s[2]`, `s.charAt(2)` and
-`string.slice(s, 2, 3)` throw a `RangeError` naming the index.
+`string.slice(s, 2, 3)` throw a `RangeError` naming the index. To step by
+character, write `for c in s` or use `string.chars(s)` (`["a", "😀"]`).
 
 Glyph models the return type of these functions, so `for i, part in string.split(s, ",")`
 binds a numeric index with no annotation. That includes the six with a `?`

@@ -3558,6 +3558,37 @@ impl<'a> Emitter<'a> {
         }
     }
 
+    /// Whether `object[index]` reads a string at a number, as the checker typed
+    /// both. That read goes through `__glyph_str_index` (G428).
+    fn is_string_unit_read(&self, object: &Expr, index: &Expr) -> bool {
+        self.key_ty_is_numeric(&self.scrutinee_ty(object), 0) == Some(false)
+            && self.key_ty_is_numeric(&self.scrutinee_ty(index), 0) == Some(true)
+    }
+
+    /// The runtime helper a string method call is written through, so it
+    /// reads by code point (G428): `s.charAt(i)` and `s.slice(a)` or
+    /// `s.slice(a, b)` on a receiver the checker typed as a string.
+    fn string_code_point_method(
+        &self,
+        callee: &Expr,
+        type_args: &[TypeExpr],
+        args: &[Expr],
+    ) -> Option<&'static str> {
+        let Expr::Member { object, field, optional: false, .. } = callee else {
+            return None;
+        };
+        if !type_args.is_empty()
+            || self.key_ty_is_numeric(&self.scrutinee_ty(object), 0) != Some(false)
+        {
+            return None;
+        }
+        match (field.as_ref(), args.len()) {
+            ("charAt", 1) => Some("__glyph_str_char_at"),
+            ("slice", 1 | 2) => Some("__glyph_str_slice"),
+            _ => None,
+        }
+    }
+
     /// A read `c[k]`, with `obj` the already rendered container.
     ///
     /// It is written `c[__glyph_key(c, k)]`: the helper runs the G30 bounds
@@ -10451,6 +10482,12 @@ impl<'a> Emitter<'a> {
                         [t] => format!("(null as {} | null)", self.ty(t)?),
                         _ => "null".to_string(),
                     }
+                } else if let Some(helper) = self.string_code_point_method(callee, type_args, args) {
+                    // `s.charAt(i)` and `s.slice(a, b)` on a string read by
+                    // code point, as `s[i]` and `string.slice` do (G428).
+                    let Expr::Member { object, .. } = callee.as_ref() else { unreachable!() };
+                    let suffix = self.call_suffix(type_args, args)?;
+                    format!("{helper}({}, {}", self.expr(object)?, &suffix[1..])
                 } else {
                     format!("{}{}", self.expr(callee)?, self.call_suffix(type_args, args)?)
                 }
@@ -10492,7 +10529,15 @@ impl<'a> Emitter<'a> {
             // does not, and is emitted by `lvalue` below.
             Expr::Index { object, index, .. } => {
                 let obj = self.expr(object)?;
-                self.index_read(object, obj, index)?
+                if self.is_string_unit_read(object, index) {
+                    // A string is read by code point (G428): the whole
+                    // character where one starts, and a throw on the second
+                    // half of a pair.
+                    let key = self.wrap_mark(self.expr(index)?, index.span(), MappedKind::Expr);
+                    format!("__glyph_str_index({obj}, {key})")
+                } else {
+                    self.index_read(object, obj, index)?
+                }
             }
             // Glyph async is colorless: a call's declared type is its awaited
             // type and `await` may syntactically wrap a whole method chain
@@ -12413,6 +12458,31 @@ mod tests {
             "import \"./.glyph-runtime/glyph-bootstrap\";\n\n\
              export function add(a: number, b: number): number {\n  return (a + b);\n}\n"
         );
+    }
+
+    /// G428: a string read at a number goes through the code-point helpers;
+    /// an array read keeps the bounds-checked key, and an array's `slice`
+    /// is left alone.
+    #[test]
+    fn string_reads_go_through_the_code_point_helpers() {
+        let ts = emit(
+            "module x\n\
+             pub fn f(s: string, i: int, xs: Array<string>) -> string {\n\
+               let a = s[i]\n\
+               let b = s.charAt(i)\n\
+               let c = s.slice(1, 3)\n\
+               let d = s.slice(2)\n\
+               let e = xs[i]\n\
+               let g = xs.slice(1)\n\
+               return a\n\
+             }\n",
+        );
+        assert!(ts.contains("let a = __glyph_str_index(s, i);"), "{ts}");
+        assert!(ts.contains("let b = __glyph_str_char_at(s, i);"), "{ts}");
+        assert!(ts.contains("let c = __glyph_str_slice(s, 1, 3);"), "{ts}");
+        assert!(ts.contains("let d = __glyph_str_slice(s, 2);"), "{ts}");
+        assert!(ts.contains("let e = xs[__glyph_key(xs, i)];"), "{ts}");
+        assert!(ts.contains("let g = xs.slice(1);"), "{ts}");
     }
 
     /// G332: an attribute string holds what TSX gives it, so its entities are

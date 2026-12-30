@@ -82,9 +82,36 @@ export function pad_end(s: string, width: number, pad?: string): string {
 }
 
 // `slice` matches `array.slice`: `end` is exclusive and defaults to the end of
-// the string, and a negative index counts back from the end.
+// the string, and a negative index counts back from the end. Indexes count
+// UTF-16 code units, and a cut never splits a character: a bound that falls
+// between the two halves of a character outside the Basic Multilingual Plane
+// throws, where `s.slice` would hand back half of it (G428). On "a😀",
+// `slice(s, 1, 3)` is "😀" and `slice(s, 2, 3)` throws. The method spelling,
+// `s.slice(start, end)`, runs the bootstrap's copy, `__glyph_str_slice`.
 export function slice(s: string, start: number, end?: number): string {
-  return s.slice(start, end);
+  const out = s.slice(start, end);
+  if (out.length === 0) return out;
+  const bound = (x: number): number => {
+    const n = Math.trunc(Number(x)) || 0;
+    return n < 0 ? Math.max(s.length + n, 0) : Math.min(n, s.length);
+  };
+  const to = end === undefined ? s.length : bound(end);
+  for (const [name, i] of [["start", bound(start)], ["end", to]] as const) {
+    if (inside_pair(s, i)) {
+      throw new RangeError(
+        `slice: ${name} ${i} falls between the two halves of a character that takes two UTF-16 code units; cut at ${i - 1} or ${i + 1}`,
+      );
+    }
+  }
+  return out;
+}
+
+// Whether a cut at unit `i` falls between the two halves of a surrogate pair.
+function inside_pair(s: string, i: number): boolean {
+  if (i <= 0 || i >= s.length) return false;
+  const hi = s.charCodeAt(i - 1);
+  const lo = s.charCodeAt(i);
+  return hi >= 0xd800 && hi <= 0xdbff && lo >= 0xdc00 && lo <= 0xdfff;
 }
 
 // `index_of` returns the prelude `Option` rather than TS's `-1` sentinel. The

@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-779 entries, 586 are fixed, 22 are partly fixed, 24 are decided, and
-147 are open. G144, the D28 boundary cast that never reached the returns a
+779 entries, 587 are fixed, 22 are partly fixed, 24 are decided, and
+146 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18525,7 +18525,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `xs.toSorted(cmp)` and `xs.findLastIndex(pred)` give no diagnostics under `--no-tsc` and TS2550 ("Try changing the 'lib' compiler option to 'es2023' or later") under full `check`; the emitted tsconfig lib is still `["es2022", "dom"]` (runtime.rs:265), while builtin_methods.rs is still generated from `["esnext", "dom"]`.*
 
-- **G428. String indexing, `charAt` and a one-unit `slice` hand back half a
+- **G428. [FIXED] String indexing, `charAt` and a one-unit `slice` hand back half a
   surrogate pair.** On `s = "a😀"`, `s[2]`, `s.charAt(2)` and `string.slice(s,
   2, 3)` all give the lone second half `"\ude00"`, which reads as a character
   until it is written out. Spec line 11 rules such an accessor out, and 0.1.161
@@ -18582,6 +18582,24 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
 
   *Reproduced against 0.1.293 (the stored probe): with `s = "a😀"`, a program binding `s[2]`, `s.charAt(2)` and `string.slice(s, 2, 3)` passes full `check` and prints `1 1 1 true true 56832 NONE`: three one-unit strings, all the lone low surrogate `0xDE00`, while `string.char_at(s, 2)` answers `None`.*
+
+  Fixed in 0.1.298, by the rule of spec line 11 that indexes count UTF-16
+  code units and no accessor returns half of a surrogate pair. `s[i]` and
+  `s.charAt(i)` on a string give the whole character that starts at `i`,
+  and `string.slice` and the method `s.slice` cut only between characters.
+  An index on the second half of a pair, or a bound that falls between its
+  halves, has no character to give, and throws a `RangeError` naming the
+  index, as an array read past the end does (G30). With `s = "a😀"`, the
+  stored program now stops at `s[2]` with `RangeError: s[i]: index 2 is the
+  second half of a character that takes two UTF-16 code units, which starts
+  at 1`; `s[1]`, `s.charAt(1)` and `string.slice(s, 1, 3)` are `"😀"`. An
+  index out of range reads as it did (`s.charAt(9)` is `""`), and a lone
+  surrogate reads as the one unit it is. The emitter writes a read on a
+  value the checker typed as a string through the runtime helpers
+  `__glyph_str_index`, `__glyph_str_char_at` and `__glyph_str_slice`; a
+  string Glyph's checker does not type (an `extern_ts` value) is read as
+  before. `s.substring`, `s.substr` and `string.split(s, "")` still count
+  and cut in code units without the check. The stored probe is deleted.
 
 - **G429. [FIXED] `??` on an `Option` or a `Result` hands back the object.** An
   `Option` and a `Result` are tagged objects at run time and never nullish,

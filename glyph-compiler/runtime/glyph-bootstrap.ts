@@ -162,6 +162,66 @@ function __glyph_eq_deep(a: object, b: object): boolean {
   return true;
 }
 
+// String reads by code point (G428). A string is a sequence of UTF-16 code
+// units and an index counts units, but no read hands back half of a
+// surrogate pair: the half reads as a character until it is written out.
+// At an index where a character outside the Basic Multilingual Plane
+// starts, a read gives the whole character, two units long. An index on its
+// second half throws, as an array read past the end does (G30), because no
+// character starts there.
+function __glyph_inside_pair(s: string, i: number): boolean {
+  if (i <= 0 || i >= s.length) return false;
+  const hi = s.charCodeAt(i - 1);
+  const lo = s.charCodeAt(i);
+  return hi >= 0xd800 && hi <= 0xdbff && lo >= 0xdc00 && lo <= 0xdfff;
+}
+
+// The character that starts at unit `i`, an integer in range.
+function __glyph_char_from(s: string, i: number, read: string): string {
+  if (__glyph_inside_pair(s, i)) {
+    throw new RangeError(
+      `${read}: index ${i} is the second half of a character that takes two UTF-16 code units, which starts at ${i - 1}; string.char_at answers None here`,
+    );
+  }
+  return __glyph_inside_pair(s, i + 1) ? s.slice(i, i + 2) : s[i];
+}
+
+// `s[i]`. Out of range it reads what it read before.
+function __glyph_str_index(s: string, i: number): string {
+  if (!Number.isInteger(i) || i < 0 || i >= s.length) return s[i];
+  return __glyph_char_from(s, i, "s[i]");
+}
+
+// `s.charAt(i)`, with `charAt`'s own reading of `i`: truncated, `NaN` as 0,
+// and `""` out of range.
+function __glyph_str_char_at(s: string, i: number): string {
+  const n = Math.trunc(Number(i)) || 0;
+  if (n < 0 || n >= s.length) return "";
+  return __glyph_char_from(s, n, "s.charAt(i)");
+}
+
+// `s.slice(start, end)` on a string: `string.slice` in `std/string`, which
+// cuts only between characters. The bootstrap keeps its own copy because it
+// imports no module a program has not staged; the two are checked against
+// each other by the code-point tests.
+function __glyph_str_slice(s: string, start: number, end?: number): string {
+  const out = s.slice(start, end);
+  if (out.length === 0) return out;
+  const bound = (x: number): number => {
+    const n = Math.trunc(Number(x)) || 0;
+    return n < 0 ? Math.max(s.length + n, 0) : Math.min(n, s.length);
+  };
+  const to = end === undefined ? s.length : bound(end);
+  for (const [name, i] of [["start", bound(start)], ["end", to]] as const) {
+    if (__glyph_inside_pair(s, i)) {
+      throw new RangeError(
+        `slice: ${name} ${i} falls between the two halves of a character that takes two UTF-16 code units; cut at ${i - 1} or ${i + 1}`,
+      );
+    }
+  }
+  return out;
+}
+
 // The key/value pairs of `for k, v in it`, chosen by what `it` actually is.
 //
 // An array's pairs are `it.entries()`, whose index is a NUMBER; a record's are
@@ -196,3 +256,6 @@ g.__glyph_eq = __glyph_eq;
 g.__glyph_key = __glyph_key;
 g["__glyph$held"] = undefined;
 g.__glyph_pairs = __glyph_pairs;
+g.__glyph_str_index = __glyph_str_index;
+g.__glyph_str_char_at = __glyph_str_char_at;
+g.__glyph_str_slice = __glyph_str_slice;

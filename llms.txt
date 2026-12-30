@@ -1181,7 +1181,10 @@ pair. `string.char_at` and `string.code_point_at` return the whole character
 that starts at a code-unit index, or `None` when the index is out of range
 (negative included) or falls on the second half of a pair or a lone surrogate:
 on `"a😀"`, `char_at` at 1 is `Some("😀")` and at 2 is `None`. There is no
-`chars`.
+`chars`. `s[i]` and `s.charAt(i)` give the whole character that starts at
+`i`, and `string.slice` (and `s.slice`) cuts only between characters: on
+`"a😀"`, `s[1]` is `"😀"`, while `s[2]`, `s.charAt(2)` and
+`string.slice(s, 2, 3)` throw a `RangeError` naming the index.
 
 Glyph models the return type of these functions, so `for i, part in string.split(s, ",")`
 binds a numeric index with no annotation. That includes the six with a `?`

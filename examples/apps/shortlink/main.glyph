@@ -3,7 +3,8 @@
 // POST a long URL from an HTML form, get back a base62 short code. GET the code
 // and the browser is redirected (302 + Location) to the target; the click is
 // counted. GET the code with a trailing `+` for a stats page. Everything is
-// server-rendered HTML, escaped, and the link table survives a restart.
+// server-rendered HTML, built with std/html so every value is escaped, and the
+// link table survives a restart.
 //
 // Run it:  glyph run examples/apps/shortlink/main.glyph
 // Then:
@@ -13,7 +14,7 @@
 //   open http://localhost:8138/
 //
 // This version imports no `extern/*` shim and no Node builtin. std/http carries
-// the whole wire: `serve` runs the server, `html` sends a page, `redirect` sets
+// the whole wire: `serve` runs the server, `http.html` sends a page, `redirect` sets
 // a `Location`, and `form` reads an HTML form POST. A handler returns
 // `Result<Response, string>`, so a 404 is a normal `Ok` and only a real failure
 // is an `Err`.
@@ -26,7 +27,10 @@ module main
 import std/array
 import std/encoding
 import std/fs
-import std/http { Request, Response, listen, html, redirect, form, path, segments, query_param }
+import std/html
+import std/html { Html }
+import std/http
+import std/http { Request, Response, listen, redirect, form, path, segments, query_param }
 import std/net
 import std/io { println }
 import std/json
@@ -37,6 +41,7 @@ import std/regex
 import std/result { Result, Ok, Err }
 import std/store { create }
 import std/string
+import std/taint { trust_unchecked }
 import std/time
 
 // ---------------------------------------------------------------------------
@@ -289,14 +294,9 @@ fn validate_alias(current: Array<Link>, alias: string) -> Result<Option<string>,
 // Rendering
 // ---------------------------------------------------------------------------
 
-// Every untrusted value goes through here before it reaches the page.
-fn escape_html(s: string) -> string {
-  let amp = string.replace_all(s, "&", "&amp;")
-  let lt = string.replace_all(amp, "<", "&lt;")
-  let gt = string.replace_all(lt, ">", "&gt;")
-  let quot = string.replace_all(gt, "\"", "&quot;")
-  return string.replace_all(quot, "'", "&#39;")
-}
+// A page is an `html.Html`. Every value that did not come from this file goes
+// in through `html.text`, which escapes it; the markup this file writes goes in
+// through `html.raw`, which takes it only by an explicit trust.
 
 const STYLE = "
 body { font: 15px/1.5 system-ui, sans-serif; margin: 3rem auto; max-width: 46rem; padding: 0 1rem; }
@@ -311,83 +311,205 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #eee; 
 code { font-family: ui-monospace, monospace; }
 "
 
-fn page(title: string, body: string) -> string {
-  return "<!doctype html>
+fn page(title: string, body: Html) -> Html {
+  return html.join(
+    [
+      html.raw(
+        trust_unchecked(
+          "<!doctype html>
 <html lang='en'>
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
-<title>${escape_html(title)}</title>
+<title>",
+        ),
+      ),
+      html.text(title),
+      html.raw(
+        trust_unchecked(
+          "</title>
 <style>${STYLE}</style>
 </head>
 <body>
-${body}
+",
+        ),
+      ),
+      body,
+      html.raw(
+        trust_unchecked(
+          "
 </body>
 </html>
-"
+",
+        ),
+      ),
+    ],
+  )
 }
 
-fn error_banner(message: Option<string>) -> string {
+fn error_banner(message: Option<string>) -> Html {
   return match message {
-    Some(text) => "<p class='error'>${escape_html(text)}</p>",
-    None => "",
+    Some(text) => html.join(
+      [
+        html.raw(trust_unchecked("<p class='error'>")),
+        html.text(text),
+        html.raw(trust_unchecked("</p>")),
+      ],
+    ),
+    None => html.text(""),
   }
 }
 
-fn row(l: Link) -> string {
-  let code = escape_html(l.code)
-  let target = escape_html(l.target)
-  let clicks = number.to_string(l.clicks)
-  let created = escape_html(time.format_iso(l.created_at))
-  return "<tr><td><a href='/${code}'><code>${code}</code></a></td><td><a href='${target}'>${target}</a></td><td>${clicks}</td><td>${created}</td><td><a href='/${code}+'>stats</a></td></tr>"
+fn row(l: Link) -> Html {
+  let code = html.text(l.code)
+  let target = html.text(l.target)
+  return html.join(
+    [
+      html.raw(trust_unchecked("<tr><td><a href='/")),
+      code,
+      html.raw(trust_unchecked("'><code>")),
+      code,
+      html.raw(trust_unchecked("</code></a></td><td><a href='")),
+      target,
+      html.raw(trust_unchecked("'>")),
+      target,
+      html.raw(trust_unchecked("</a></td><td>")),
+      html.text(number.to_string(l.clicks)),
+      html.raw(trust_unchecked("</td><td>")),
+      html.text(time.format_iso(l.created_at)),
+      html.raw(trust_unchecked("</td><td><a href='/")),
+      code,
+      html.raw(trust_unchecked("+'>stats</a></td></tr>")),
+    ],
+  )
 }
 
-fn table(current: Array<Link>) -> string {
+fn table(current: Array<Link>) -> Html {
   return match array.len(current) == 0 {
-    true => "<p class='empty'>No links yet.</p>",
+    true => html.raw(trust_unchecked("<p class='empty'>No links yet.</p>")),
     false => {
-      let rows: Array<string> = array.map(array.reverse(current), row)
-      let joined = string.join(rows, "\n")
-      "<table><thead><tr><th>Code</th><th>Target</th><th>Clicks</th><th>Created</th><th></th></tr></thead><tbody>
-${joined}
-</tbody></table>"
+      let rows: Array<Html> = array.map(array.reverse(current), row)
+      let newline = html.text("\n")
+      let joined = array.flat_map(rows, fn(r: Html) -> Array<Html> { return [r, newline] })
+      html.join(
+        [
+          html.raw(
+            trust_unchecked(
+              "<table><thead><tr><th>Code</th><th>Target</th><th>Clicks</th><th>Created</th><th></th></tr></thead><tbody>
+",
+            ),
+          ),
+          html.join(joined),
+          html.raw(trust_unchecked("</tbody></table>")),
+        ],
+      )
     },
   }
 }
 
-fn home_page(current: Array<Link>, error: Option<string>) -> string {
-  let body = "<h1>shortlink</h1>
-${error_banner(error)}
+fn home_page(current: Array<Link>, error: Option<string>) -> Html {
+  let body = html.join(
+    [
+      html.raw(
+        trust_unchecked(
+          "<h1>shortlink</h1>
+",
+        ),
+      ),
+      error_banner(error),
+      html.raw(
+        trust_unchecked(
+          "
 <form method='post' action='/'>
 <input name='url' placeholder='https://example.com/a-long-path' autofocus>
 <input name='alias' placeholder='custom alias (optional)'>
 <button type='submit'>Shorten</button>
 </form>
-${table(current)}
-"
+",
+        ),
+      ),
+      table(current),
+      html.raw(
+        trust_unchecked(
+          "
+",
+        ),
+      ),
+    ],
+  )
   return page("shortlink", body)
 }
 
-fn stats_page(l: Link) -> string {
-  let code = escape_html(l.code)
-  let target = escape_html(l.target)
-  let body = "<h1>/${code}</h1>
+fn stats_page(l: Link) -> Html {
+  let code = html.text(l.code)
+  let target = html.text(l.target)
+  let body = html.join(
+    [
+      html.raw(trust_unchecked("<h1>/")),
+      code,
+      html.raw(
+        trust_unchecked(
+          "</h1>
 <table><tbody>
-<tr><th>Code</th><td><code>${code}</code></td></tr>
-<tr><th>Target</th><td><a href='${target}'>${target}</a></td></tr>
-<tr><th>Created</th><td>${escape_html(time.format_iso(l.created_at))}</td></tr>
-<tr><th>Clicks</th><td>${number.to_string(l.clicks)}</td></tr>
+<tr><th>Code</th><td><code>",
+        ),
+      ),
+      code,
+      html.raw(
+        trust_unchecked(
+          "</code></td></tr>
+<tr><th>Target</th><td><a href='",
+        ),
+      ),
+      target,
+      html.raw(trust_unchecked("'>")),
+      target,
+      html.raw(
+        trust_unchecked(
+          "</a></td></tr>
+<tr><th>Created</th><td>",
+        ),
+      ),
+      html.text(time.format_iso(l.created_at)),
+      html.raw(
+        trust_unchecked(
+          "</td></tr>
+<tr><th>Clicks</th><td>",
+        ),
+      ),
+      html.text(number.to_string(l.clicks)),
+      html.raw(
+        trust_unchecked(
+          "</td></tr>
 </tbody></table>
 <p><a href='/'>&larr; all links</a></p>
-"
+",
+        ),
+      ),
+    ],
+  )
   return page("shortlink /${l.code}", body)
 }
 
-fn not_found_page(what: string) -> string {
-  let body = "<h1>404</h1>
-<p>No link with the code <code>${escape_html(what)}</code>.</p>
+fn not_found_page(what: string) -> Html {
+  let body = html.join(
+    [
+      html.raw(
+        trust_unchecked(
+          "<h1>404</h1>
+<p>No link with the code <code>",
+        ),
+      ),
+      html.text(what),
+      html.raw(
+        trust_unchecked(
+          "</code>.</p>
 <p><a href='/'>&larr; all links</a></p>
-"
+",
+        ),
+      ),
+    ],
+  )
   return page("404", body)
 }
 
@@ -454,7 +576,7 @@ fn stats_code(segment: string) -> Option<string> {
 
 fn handle_home(req: Request) -> Response {
   return match req.method {
-    "GET" => html(200, home_page(links.get(), query_param(req, "error"))),
+    "GET" => http.html(200, home_page(links.get(), query_param(req, "error"))),
     // Post/redirect/get: a submit always answers with a redirect, so a browser
     // reload never re-posts the form. The error, if any, rides back in the
     // query string, which is why this app needs percent-encoding as well as
@@ -466,7 +588,10 @@ fn handle_home(req: Request) -> Response {
         Err(message) => redirect(303, "/?error=${url_encode(message)}"),
       }
     },
-    else => html(405, page("405", "<h1>405</h1><p>Method not allowed.</p>")),
+    else => http.html(
+      405,
+      page("405", html.raw(trust_unchecked("<h1>405</h1><p>Method not allowed.</p>"))),
+    ),
   }
 }
 
@@ -476,14 +601,14 @@ fn handle_code(code: string) -> Response {
       count_click(link.code)
       redirect(302, link.target)
     },
-    None => html(404, not_found_page(code)),
+    None => http.html(404, not_found_page(code)),
   }
 }
 
 fn handle_stats(code: string) -> Response {
   return match find_link(links.get(), code) {
-    Some(link) => html(200, stats_page(link)),
-    None => html(404, not_found_page(code)),
+    Some(link) => http.html(200, stats_page(link)),
+    None => http.html(404, not_found_page(code)),
   }
 }
 
@@ -497,7 +622,7 @@ fn route(req: Request) -> Result<Response, string> {
       Some(code) => Ok(handle_stats(code)),
       None => Ok(handle_code(percent_decode(one))),
     },
-    else => Ok(html(404, not_found_page(path(req)))),
+    else => Ok(http.html(404, not_found_page(path(req)))),
   }
 }
 

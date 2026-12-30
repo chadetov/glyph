@@ -337,6 +337,7 @@ import std/array
 import std/bytes
 import std/dns
 import std/fetch
+import std/html
 import std/http
 import std/io
 import std/net
@@ -356,7 +357,7 @@ fn sync_handler(req: http.Request) -> Result<http.Response, string> {
   let fields = record_size(http.query(req)) + record_size(http.form(req))
   return match http.segments(req) {
     ["json"] => Ok(http.json(200, { name: name, fields: fields })),
-    ["html"] => Ok(http.html(200, "<p>${name}</p>")),
+    ["html"] => Ok(http.html(200, html.text(name))),
     ["away"] => Ok(http.redirect(302, "/")),
     else => Ok(http.with_header(http.text(404, name), "x-why", "none")),
   }
@@ -739,7 +740,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `regex.from_trusted` and its eight `_with` functions add nine,
         // each modeled; the three new types (`regex.Pattern`, `Regex`,
         // `RegexError`) have no call signature (G409).
-        (320, 12, 56),
+        // `html.text`, `raw` and `join` add three, each modeled, and
+        // `html.Html` has no call signature (G410).
+        (323, 12, 57),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

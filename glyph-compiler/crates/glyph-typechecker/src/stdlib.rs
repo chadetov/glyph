@@ -834,7 +834,7 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
     }
 }
 
-/// The signature of a `std/regex` function, and of `std/html`'s `escape`.
+/// The signature of a `std/regex` function, and of a `std/html` one.
 ///
 /// Every regex function but `escape` and `from_trusted` is `(pattern, text)`,
 /// in that order. That order is the whole reason these are worth a row: the
@@ -854,10 +854,18 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
 /// Glyph has no overloads, so each is its own name.
 pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
     let string = || Ty::Prim(Primitive::String);
-    if module_key == "std/html" && field == "escape" {
+    if module_key == "std/html" {
+        let html = || stdlib_named("html", "Html");
+        let (params, ret): (Vec<FnParam>, Ty) = match field {
+            "escape" => (vec![required(string())], string()),
+            "text" => (vec![required(string())], html()),
+            "raw" => (vec![required(trusted_string())], html()),
+            "join" => (vec![required(array_ty(prelude, html())?)], html()),
+            _ => return None,
+        };
         return Some(Ty::Fn {
-            params: vec![required(string())],
-            return_ty: Arc::new(string()),
+            params,
+            return_ty: Arc::new(ret),
             is_async: false,
             type_params: None,
         });
@@ -1397,7 +1405,10 @@ pub(crate) fn http_server_fn_ty(prelude: &Prelude, module_key: &str, field: &str
     let response = || stdlib_named("fetch", "Response");
     let (params, ret): (Vec<Ty>, Ty) = match field {
         "json" => (vec![status(), Ty::Unknown], response()),
-        "text" | "html" | "redirect" => (vec![status(), string()], response()),
+        "text" | "redirect" => (vec![status(), string()], response()),
+        // A page is an `html.Html`, built by `std/html`, which escapes the
+        // text it is given (G410): a `string` here is E0211, as it is to `tsc`.
+        "html" => (vec![status(), stdlib_named("html", "Html")], response()),
         "with_header" => (vec![response(), string(), string()], response()),
         "query" | "form" => (vec![request()], record_ty(prelude, string(), string())?),
         "path" | "raw" => (vec![request()], string()),

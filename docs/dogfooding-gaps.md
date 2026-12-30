@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-780 entries, 590 are fixed, 20 are partly fixed, 25 are decided, and
-145 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 590 are fixed, 20 are partly fixed, 25 are decided, and
+147 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27806,6 +27806,45 @@ and is the owner's to confirm.
   `0xDE00` (56832), `s.substr` draws only warning E0244, and
   `string.split(s, "")` gives three parts; the program passes full
   `check`.*
+
+- **G920. Static markup reaches a page only through `html.raw` and a trust.**
+  Since 0.1.299 `http.html` takes an `html.Html`, and `std/html` builds one
+  from text (`html.text`, escaped), from trusted markup (`html.raw`, which
+  takes a `taint.Trusted<string>`) and from pieces (`html.join`). Markup the
+  program writes itself has no constructor of its own, so every literal piece
+  of a page is `html.raw(taint.trust_unchecked("<p>"))`. Writers and agents
+  then reach for `trust_unchecked` everywhere, which defeats the point of the
+  trust step. The rule to come (record 420 (iii)): `html.markup(s)` takes a
+  constant string under D52's rule, the definition queries and patterns use,
+  and returns an `Html`, so constant markup needs no trust and only text
+  decided at run time goes through `text` or `raw`. `shortlink` and
+  `webhook_ingress` move their static pieces to it. Found reviewing 0.1.299.
+
+  *Reproduced against 0.1.299 (the dev build): `html.markup("<p>hi</p>")` is
+  E0105 "`markup` is not exported by `std/html` (exports: Html, escape, join,
+  raw, text)", and `shortlink/main.glyph` writes `html.raw(trust_unchecked(`
+  for each of its static pieces.*
+
+- **G921. `regex.replace_all` called through a function value expands `$&`
+  in a run-time replacement.** 0.1.299 inserts a replacement that is not
+  constant as written by having the checker mark the argument and the emitter
+  double each `$` in it. That decision is made at the call site, so a call
+  through a function value is not marked: with `let f = regex.replace_all`,
+  `f("o", text, user)` and `user = "[$&]"` gives `f[o][o]`, where
+  `regex.replace_all("o", "foo", user)` gives `f[$&][$&]`. It is also a
+  type-directed emit, which D45 and D102 avoid. The rule to come (record 420
+  (iv)): the runtime's `replace_all` always inserts its replacement as
+  written; a new `regex.replace_all_template(pattern, s, template)` expands
+  `$&`, `$1` and `$$` and takes a constant template under D52's rule; the
+  emitter's wrapping is removed. Constant replacements that use `$` in the
+  corpus, the apps and the docs move to `replace_all_template`, which is the
+  breaking part. Found reviewing 0.1.299.
+
+  *Reproduced against 0.1.299 (the dev build): `put("foo", "[$&]")` with
+  `fn put(text: string, user: string) -> string { let f =
+  regex.replace_all; return f("o", text, user) }` prints `f[o][o]`; the same
+  replacement passed straight to `regex.replace_all` prints its `$&`
+  literally. Both pass full `check`.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

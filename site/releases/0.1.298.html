@@ -1,0 +1,88 @@
+---
+version: 0.1.298
+month: 2026-12
+date: 2026-12-31
+tags: breaking
+headline: Record patterns read named payloads, deep values compare without overflow, JSX attributes decode entities, and string reads keep whole characters
+title: Runtime fixes for patterns, equality and strings in Glyph
+description: Glyph 0.1.298 fixes a record pattern that read undefined, deep == overflowing the stack, JSX attribute entities, and string reads that split emoji.
+related: /releases/0.1.297/, /answers/language/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release fixes five places where the code Glyph emits did something other than what the program says. Each was found by running programs, and each fix is measured on its own.</p>
+            <h3>A record pattern reads a named payload</h3>
+            <p>A variant can carry a named record, as <code>Paid(Receipt)</code> does here. The arm <code>Paid({ transaction_id })</code> read the field from the wrong place, so this program printed <code>paid undefined</code> under <code>glyph run --no-tsc</code>, and full <code>check</code> refused it with TS2339:</p>
+<pre><code>module main
+
+import std/io
+
+pub type Receipt = {
+  transaction_id: string,
+  amount: int,
+}
+
+pub type Payment =
+  | Pending
+  | Paid(Receipt)
+
+pub fn describe(p: Payment) -&gt; string {
+  return match p {
+    Pending =&gt; "pending",
+    Paid({ transaction_id }) =&gt; "paid ${transaction_id}",
+  }
+}
+
+pub fn main() -&gt; void {
+  io.println(describe(Paid({ transaction_id: "t1", amount: 2, })))
+}</code></pre>
+            <p>It passes both checkers now and prints <code>paid t1</code>. <code>Paid(r) =&gt; r.transaction_id</code> always worked; the record pattern now reads the same place.</p>
+            <h3>Deep values compare without overflowing the stack</h3>
+            <p><code>==</code> compares records, unions and arrays by value. It recursed once per level, so two equal trees 3,000 levels deep threw <code>RangeError: Maximum call stack size exceeded</code>. So did two timer handles once 20,000 timers were pending, because Node links them in one list. Past 64 levels the comparison now keeps its own stack, and both compare as shallow values do.</p>
+            <h3>JSX attribute strings decode entities</h3>
+            <p><code>&lt;p title="&amp;amp;"&gt;</code> held the five characters <code>&amp;amp;</code>, where TSX gives <code>&amp;</code>. Attribute strings now decode entities with TypeScript's own table, so the same markup renders the same way in Glyph and in TSX.</p>
+            <h3>String reads keep whole characters</h3>
+            <p>Indexes into a string count UTF-16 code units, as in TypeScript. An emoji takes two of them. <code>s[i]</code>, <code>s.charAt(i)</code> and <code>string.slice</code> could hand back one half, which prints as a broken character. They now give the whole character where it starts, and throw where no character starts:</p>
+<pre><code>module main
+
+import std/io
+import std/string
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let s = "a😀b"
+  io.println(s[1])
+  io.println(string.slice(s, 1, 3))
+  io.println(s[2])
+  return 0
+}</code></pre>
+            <p>This prints <code>😀</code> twice, then stops at <code>s[2]</code> with <code>RangeError: s[i]: index 2 is the second half of a character that takes two UTF-16 code units, which starts at 1</code>. Before, <code>s[1]</code> printed a broken half and <code>s[2]</code> printed the other one.</p>
+            <h3>A standard-library module must be imported</h3>
+            <p><code>string.from(1)</code> in a module that does not import <code>std/string</code> passed Glyph's checker, because <code>string</code> is also the name of a type. It is refused now, and the help names the import:</p>
+<pre data-check="expect-error E0103"><code>module main
+
+import std/io
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(string.from(1))
+  return 0
+}</code></pre>
+<pre><code>[E0103] Error: resolve: unresolved name `string`
+  Help: `string` is a type, and the string functions (`string.from`, `string.len`, ...) are the module `std/string`. Add `import std/string` at the top of the module.</code></pre>
+
+<h2 id="why">Why</h2>
+            <p>A program that passes <code>glyph check</code> should do what it says when it runs. The first four fixes are cases where it did not: a field that read as <code>undefined</code>, a comparison that crashed, an attribute with different text than TSX gives it, and a string read that produced half a character. The last one is a program that Glyph's checker passed and <code>tsc</code> refused. The editor and the agent tools run Glyph's checker without <code>tsc</code>, so a program like that looks fine until the full build.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G915: a record pattern reads its fields where the payload is stored, as a single name already did. A payload written inline sits in the tag object, and a named record sits under <code>value</code>. A standard-library union such as <code>fs.ErrorKind</code> is now read from the compiler's own table, so <code>fs.ErrorKind.Other(o)</code> binds the right object too. The test that runs every generated <code>match</code> now has each arm return what it bound, so a field read from the wrong place fails it.</p>
+            <p>G378 and G272: the first 64 levels of <code>==</code> still recurse, so a shallow comparison runs the code it ran before, at the same speed. Below that the comparison keeps a set of the pairs it has met, and a pair met again counts as equal, which is the cycle rule D42 already states. We checked 3,000 generated pairs up to 900 levels deep against the old helper, and every answer matched. A checker refusal of <code>==</code> on a host handle was the other option. It was not taken, and <code>==</code> on two handles still gives D42's answer.</p>
+            <p>G332: the type a prop is checked against stays the attribute as written, because that is how <code>tsc</code> types it. A number past U+10FFFF, where TypeScript's own emit throws, stays as written.</p>
+            <p>G428: the rule is the one the spec already stated: indexes count UTF-16 code units, and no accessor returns half of a surrogate pair. Where an index falls on the second half, there is no character to return, so the read throws, as an array read past the end does (G30). An index out of range reads as it did. <code>s.substring</code>, <code>s.substr</code> and <code>string.split(s, "")</code> still cut in code units without the check.</p>
+            <p>G440, filed again as G917: <code>string</code> and <code>bigint</code> are the two prelude types that share a name with a standard-library module. A member read on either, such as <code>string.from</code>, needs the import (D15). A bare <code>string</code> used as a value keeps the refusal it had.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you match a variant that carries a named record with a record pattern, you get the fields now instead of <code>undefined</code>. If you compare deep structures with <code>==</code>, they no longer crash.</p>
+            <p>If you index into text that may hold emoji or other characters outside the Basic Multilingual Plane, an index on the second half of one now throws instead of returning half of it. Use <code>string.char_at</code>, which returns <code>None</code> there, to walk such text safely.</p>
+            <p>If you call <code>string.from</code> or <code>bigint.from_number</code> without the import, add <code>import std/string</code> or <code>import std/bigint</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.296 and this build on the smallest program for each fix and compared exit codes. The <code>string.from</code> program above goes from 0 to 1 under <code>check --no-tsc</code>, and full <code>check</code> refused it before as well. The record pattern program goes from 1 to 0 under full <code>check</code>. The other three change no exit code. Two change what a program does when it runs: two deep values that crashed now compare, and a string read on the second half of a character now throws.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, no verdict moves.</p>

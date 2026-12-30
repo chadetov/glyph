@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "es",
-  "source_hash": "cfa484df3e681ed7",
+  "source_hash": "87c7ca5608da8e59",
   "segments": [
     {
       "id": "title",
@@ -1139,10 +1139,10 @@
       "tr": "<code>string</code> indexa unidades de código UTF-16, y no hay <code>chars</code>"
     },
     {
-      "id": "h-f52ce9a3",
+      "id": "h-4e9f84bc",
       "kind": "html",
-      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
-      "tr": "En la parte de la librería, <code>string</code> indexa unidades de código UTF-16 igual que siempre lo han hecho <code>len</code> y <code>split</code>. <code>string.char_at</code> y <code>string.code_point_at</code> devuelven el code point completo que empieza en un índice, o <code>None</code> cuando el índice cae dentro de un par sustituto. Así ningún accesor devuelve medio par. Codifica con <code>encoding.hex_encode</code> y lee los dígitos hexadecimales de dos en dos."
+      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair. <code>s[i]</code>, <code>s.charAt(i)</code> and <code>string.slice</code> give the whole character too, and throw where an index falls inside a pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
+      "tr": "En la parte de la librería, <code>string</code> indexa unidades de código UTF-16 igual que siempre lo han hecho <code>len</code> y <code>split</code>. <code>string.char_at</code> y <code>string.code_point_at</code> devuelven el code point completo que empieza en un índice, o <code>None</code> cuando el índice cae dentro de un par sustituto. <code>s[i]</code>, <code>s.charAt(i)</code> y <code>string.slice</code> también dan el carácter completo y lanzan un error cuando un índice cae dentro de un par. Así ningún accesor devuelve medio par. Codifica con <code>encoding.hex_encode</code> y lee los dígitos hexadecimales de dos en dos."
     },
     {
       "id": "h-fc1dae74",

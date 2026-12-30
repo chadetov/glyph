@@ -8,6 +8,13 @@
   <updated>2026-12-31T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.298 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.298/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.298</id>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <summary>Glyph 0.1.298 fixes a record pattern that read undefined, deep == overflowing the stack, JSX attribute entities, and string reads that split emoji.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.297 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.297/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.297</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.269</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.269 infers what an async lambda returns, as tsc infers an async arrow's Promise type, so awaited values are typed and wrong returns are caught.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.268 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.268/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.268</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.268 binds generic calls the way tsc does when an argument is any inside an array or record, and names a record type as tsc names it.</summary>
   </entry>
 </feed>

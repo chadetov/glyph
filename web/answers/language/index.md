@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-12-28. -->
+<!-- Markdown copy of https://glyphlang.io/answers/language/, generated from the same source as the page. Last changed 2026-12-31. -->
 
 16 · Language completeness
 
@@ -536,7 +536,7 @@ Library
 
   **Details**
 
-  On the library side, `string` indexes UTF-16 code units the way `len` and `split` always have. `string.char_at` and `string.code_point_at` return the whole code point that starts at an index, or `None` when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with `encoding.hex_encode` and read two hex digits at a time.
+  On the library side, `string` indexes UTF-16 code units the way `len` and `split` always have. `string.char_at` and `string.code_point_at` return the whole code point that starts at an index, or `None` when the index falls inside a surrogate pair. `s[i]`, `s.charAt(i)` and `string.slice` give the whole character too, and throw where an index falls inside a pair, so no accessor hands back half a pair. Encode with `encoding.hex_encode` and read two hex digits at a time.
 
 - `captures_all` gives no offsets; `fs.read_dir` keeps the OS's order
 
@@ -568,4 +568,4 @@ Patterns
 
   Binding a field, or matching a tag with no payload in one, works in every case.
 
-Code examples on this page are checked against Glyph 0.1.298 on every build. Last changed 28 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.298 on every build. Last changed 31 Dec 2026.

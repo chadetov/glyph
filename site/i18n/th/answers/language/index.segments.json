@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "th",
-  "source_hash": "cfa484df3e681ed7",
+  "source_hash": "87c7ca5608da8e59",
   "segments": [
     {
       "id": "title",
@@ -1139,10 +1139,10 @@
       "tr": "<code>string</code> ใช้ index เป็นหน่วย code unit ของ UTF-16 และไม่มี <code>chars</code>"
     },
     {
-      "id": "h-f52ce9a3",
+      "id": "h-4e9f84bc",
       "kind": "html",
-      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
-      "tr": "ฝั่งไลบรารี <code>string</code> ใช้ index เป็นหน่วย code unit ของ UTF-16 แบบเดียวกับที่ <code>len</code> และ <code>split</code> ใช้มาตลอด <code>string.char_at</code> และ <code>string.code_point_at</code> คืน code point ทั้งตัวที่เริ่มที่ index นั้น หรือคืน <code>None</code> เมื่อ index ตกอยู่กลาง surrogate pair จึงไม่มีตัวเข้าถึงไหนคืนครึ่งหนึ่งของคู่ ให้เข้ารหัสด้วย <code>encoding.hex_encode</code> แล้วอ่านทีละสองหลัก hex"
+      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair. <code>s[i]</code>, <code>s.charAt(i)</code> and <code>string.slice</code> give the whole character too, and throw where an index falls inside a pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
+      "tr": "ฝั่งไลบรารี <code>string</code> ใช้ index เป็นหน่วย code unit ของ UTF-16 แบบเดียวกับที่ <code>len</code> และ <code>split</code> ใช้มาตลอด <code>string.char_at</code> และ <code>string.code_point_at</code> คืน code point ทั้งตัวที่เริ่มที่ index นั้น หรือคืน <code>None</code> เมื่อ index ตกอยู่กลาง surrogate pair <code>s[i]</code>, <code>s.charAt(i)</code> และ <code>string.slice</code> ก็คืนอักขระทั้งตัวเช่นกัน และโยนข้อผิดพลาดเมื่อ index ตกอยู่กลางคู่ จึงไม่มีตัวเข้าถึงไหนคืนครึ่งหนึ่งของคู่ ให้เข้ารหัสด้วย <code>encoding.hex_encode</code> แล้วอ่านทีละสองหลัก hex"
     },
     {
       "id": "h-fc1dae74",

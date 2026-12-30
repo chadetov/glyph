@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/language/index.html",
   "locale": "ko",
-  "source_hash": "cfa484df3e681ed7",
+  "source_hash": "87c7ca5608da8e59",
   "segments": [
     {
       "id": "title",
@@ -1139,10 +1139,10 @@
       "tr": "<code>string</code>은 UTF-16 코드 단위로 인덱싱하며, <code>chars</code>는 없습니다"
     },
     {
-      "id": "h-f52ce9a3",
+      "id": "h-4e9f84bc",
       "kind": "html",
-      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
-      "tr": "라이브러리 쪽에서 <code>string</code>은 <code>len</code>과 <code>split</code>이 늘 그랬듯 UTF-16 코드 단위로 인덱싱합니다. <code>string.char_at</code>과 <code>string.code_point_at</code>은 어떤 인덱스에서 시작하는 코드 포인트 전체를 반환합니다. 인덱스가 서로게이트 쌍 가운데에 있으면 <code>None</code>을 반환합니다. 그래서 쌍의 반쪽을 돌려주는 접근자는 없습니다. <code>encoding.hex_encode</code>로 인코딩하고 16진수 두 자리씩 읽으세요."
+      "en": "On the library side, <code>string</code> indexes UTF-16 code units the way <code>len</code> and <code>split</code> always have. <code>string.char_at</code> and <code>string.code_point_at</code> return the whole code point that starts at an index, or <code>None</code> when the index falls inside a surrogate pair. <code>s[i]</code>, <code>s.charAt(i)</code> and <code>string.slice</code> give the whole character too, and throw where an index falls inside a pair, so no accessor hands back half a pair. Encode with <code>encoding.hex_encode</code> and read two hex digits at a time.",
+      "tr": "라이브러리 쪽에서 <code>string</code>은 <code>len</code>과 <code>split</code>이 늘 그랬듯 UTF-16 코드 단위로 인덱싱합니다. <code>string.char_at</code>과 <code>string.code_point_at</code>은 어떤 인덱스에서 시작하는 코드 포인트 전체를 반환합니다. 인덱스가 서로게이트 쌍 가운데에 있으면 <code>None</code>을 반환합니다. <code>s[i]</code>, <code>s.charAt(i)</code>, <code>string.slice</code>도 문자 전체를 돌려주고, 인덱스가 쌍 가운데에 있으면 예외를 던집니다. 그래서 쌍의 반쪽을 돌려주는 접근자는 없습니다. <code>encoding.hex_encode</code>로 인코딩하고 16진수 두 자리씩 읽으세요."
     },
     {
       "id": "h-fc1dae74",

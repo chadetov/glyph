@@ -1,0 +1,254 @@
+---
+title: Why Glyph gives the same diagnostics on every run · Glyph
+description: tsc prints the same errors for the same program every time. How Glyph's checker came to do the same, byte for byte, and the CI test that keeps it so.
+layout: article
+nav: diary
+date: 2026-12-30
+covers: 0.1.296, 0.1.297
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.296/ | file | The 0.1.296 release notes | One set of diagnostics on every run, and the measurements.
+  /releases/0.1.297/ | file | The 0.1.297 release notes | Stable paths in tsc errors.
+  /diary/when-a-written-literal-stays-a-literal/ | file | When a written literal stays a literal | The rule that falls back to a parameter's bound.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why Glyph gives the same diagnostics on every run</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. Until
+        0.1.296, a few programs got one set of errors on one run and a different set on the next,
+        from the same binary. In 0.1.296 and 0.1.297 we made the output the same on every run,
+        byte for byte, and added two CI tests that keep it that way. This post covers why it
+        matters, what <code>tsc</code> does, the options, the one we turned down, what it cost and
+        what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Why it matters</h2>
+        <p>
+          A lot of tooling assumes that the same input gives the same output. A diff of compiler
+          output before and after a change shows what the change did. A CI cache keyed on the
+          sources replays an old result. An agent that edits code runs the checker before and after
+          and reads the difference as the effect of its edit. A reviewer reruns a failing check to
+          see the error for themselves. Each of these breaks when the output moves on its own. A
+          diff shows changes nobody made, and a cached result stops matching a fresh one.
+        </p>
+
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          <code>tsc</code> prints the same errors for the same program every time. We ran
+          <code>tsc --strict</code> five times on one file and got the same bytes five times.
+          Part of that comes from JavaScript. A <code>Map</code> or a <code>Set</code> iterates in
+          the order its entries were added, by the language's own definition, so a compiler written
+          in TypeScript gets a fixed order for free. Rust's standard <code>HashMap</code> and
+          <code>HashSet</code> do not. They iterate in an order set by a random seed, and each
+          process picks a new seed.
+        </p>
+
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          A generic function can bound one type parameter by another, as in
+          <code>fn g&lt;T: Rec, U: T&gt;</code>. When an argument does not fit, the checker falls
+          back to a parameter's bound. That fallback kept the parameters in a hash set and read
+          them in the order the set gave. Here is the smallest program we found that shows it:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+type Rec = { name: string, n: number }
+
+fn g&lt;T: Rec, U: T&gt;(p0: T, p1: Array&lt;U&gt;) -&gt; Array&lt;U&gt; {
+  return p1
+}
+
+pub fn site() -&gt; number {
+  return match g("a", ["a", "c"]) {
+    "a" =&gt; 0,
+    "b" =&gt; 1,
+    "c" =&gt; 2,
+  }
+}</pre>
+      </div>
+      <div class="detail">
+        <p>
+          We ran <code>glyph check --no-tsc</code> on it five times under the published 0.1.295.
+          Four runs gave one output and the fifth gave another. These are the error lines of each:
+        </p>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.295, runs 1 to 4</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Rec`, found `string`
+[E0211] Error: typecheck: argument type mismatch: expected `Rec`, found `string`
+[E0274] Error: typecheck: the arm `"a"` can never match a value of type `Array&lt;Rec&gt;`
+[E0274] Error: typecheck: the arm `"b"` can never match a value of type `Array&lt;Rec&gt;`
+[E0274] Error: typecheck: the arm `"c"` can never match a value of type `Array&lt;Rec&gt;`
+glyph check: 5 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.295, run 5</span>
+<pre>[E0211] Error: typecheck: argument type mismatch: expected `Rec`, found `string`
+[E0211] Error: typecheck: argument type mismatch: expected `Rec`, found `string`
+[E0218] Error: typecheck: non-exhaustive match on `?`: no catch-all for the other values
+glyph check: 3 error(s) across 1 module(s)</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          Both outputs refuse the program, and the exit code is 1 either way. What moves is which
+          errors you see. When the set gave <code>T</code> first, <code>T</code> fell back to
+          <code>Rec</code>, and then <code>U</code>'s <code>string</code> was checked against
+          <code>Rec</code>. The call returned <code>Array&lt;Rec&gt;</code>, so the three arms were
+          refused. When the set gave <code>U</code> first, <code>U</code> kept
+          <code>string</code>, the call's result was undecided, and the <code>match</code> got one
+          vague E0218 instead. A run of ten gave six of one and four of the other.
+        </p>
+        <p>
+          The second answer was also never <code>tsc</code>'s. <code>tsc</code> infers a
+          parameter's bound with the parameters it names already filled in, so <code>U</code> is
+          always read after <code>T</code>.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Fix the one site</td><td>The fallback reads the parameters in a fixed order</td><td>Every other hash map in the compiler stays, and so does any order bug in them</td></tr>
+              <tr><td>Audit every map</td><td>Read each map, and sort the ones whose order reaches the output</td><td>Each new map needs the same reading, and nothing checks that it got one</td></tr>
+              <tr><td>Fix a hash seed</td><td>Every process iterates in the same order</td><td>The order then follows the hashes of names, so renaming a type parameter can change a diagnostic</td></tr>
+              <tr><td>Switch every map, and guard it</td><td>Every map and set iterates in insertion order, and a test refuses a hash map</td><td>A dependency, and a change across every crate of the compiler</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          We fixed the one site as part of the last option, but we turned it down as the whole
+          answer. We found this bug by chance, when a fuzzer gave two answers for one program on
+          two runs. The next one would be found the same way, or not at all. An audit has the same
+          weakness a little later. It is right on the day it is done, and the next map someone
+          adds is unchecked.
+        </p>
+
+        <h2 class="block-label">What Glyph does now</h2>
+        <p>
+          The fallback reads a parameter after every parameter its bound names, as
+          <code>tsc</code> does. On the program above, every run now gives the first output, the
+          one with the three arm errors.
+        </p>
+        <p>
+          Every map and set in the compiler is now an <code>IndexMap</code> or an
+          <code>IndexSet</code>, which iterate in the order their entries were added. That order
+          follows the source, so the same program gives the same output, and renaming a type
+          parameter reorders nothing.
+        </p>
+        <p>
+          Two tests hold it in CI. The first runs a fixed sample five times, each run in its own
+          process: four programs from the fuzzer, every program on the site's catches page, every
+          twentieth <code>.glyph</code> file in the repository and every sample app. It fails if
+          any output or any emitted byte differs. The second fails the build if
+          <code>HashMap</code>, <code>HashSet</code> or <code>RandomState</code> appears in the
+          compiler's sources. We checked the first test by putting the bug back. A version of the
+          fallback that shuffles its order with a seed per process fails it on all four programs.
+        </p>
+
+        <h2 class="block-label">The second source: a path</h2>
+        <p>
+          A full <code>glyph check</code> writes the TypeScript it emits into a temp directory and
+          runs <code>tsc</code> there. The directory's name holds the process id. When
+          <code>tsc</code> reported an error inside Glyph's runtime files, the path it printed
+          held that name. Here is the first line of two runs of one program under 0.1.295, on a
+          React component with no <code>react</code> installed:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.295, glyph check, two runs</span>
+<pre>../../../../../../../../var/folders/0w/z508l0qs7pvbq439tbl3qscr0000gn/T/glyph-check-scratch-35185-0/.glyph-runtime/internal/react.ts(33,26): error TS2307: Cannot find module 'react/jsx-runtime' or its corresponding type declarations.
+../../../../../../../../var/folders/0w/z508l0qs7pvbq439tbl3qscr0000gn/T/glyph-check-scratch-35199-0/.glyph-runtime/internal/react.ts(33,26): error TS2307: Cannot find module 'react/jsx-runtime' or its corresponding type declarations.</pre>
+      </div>
+      <div class="detail">
+        <p>
+          Five runs gave five different outputs. 0.1.297 writes every path under the temp
+          directory relative to it, and a path into the runtime under the fixed name
+          <code>&lt;glyph-runtime&gt;</code>. That covers the text output and the
+          <code>file</code>, message, help and note of <code>glyph check --json</code>.
+          <code>glyph run</code> does the same for its own temp build. Five runs now give one
+          output:
+        </p>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.297, glyph check, five runs</span>
+<pre>&lt;glyph-runtime&gt;/internal/react.ts(33,26): error TS2307: Cannot find module 'react/jsx-runtime' or its corresponding type declarations.
+&lt;glyph-runtime&gt;/internal/react.ts(34,92): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+generic_component.ts(9,24): error TS2307: Cannot find module 'react' or its corresponding type declarations.
+glyph check: 3 error(s) across 1 module(s)</pre>
+      </div>
+      <div class="detail">
+        <p>
+          The determinism test now runs full <code>check</code> on two such programs, in text and
+          in JSON, five times each, and fails if a scratch directory's name appears in any of them.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran each program five times under the published 0.1.295 and under the 0.1.297 build
+          and counted the distinct outputs, byte for byte. Every run exited 1 on both versions.
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>Command</th><th>0.1.295</th><th>0.1.297</th></tr></thead>
+            <tbody>
+              <tr><td><code>main.glyph</code> above</td><td><code>check --no-tsc</code></td><td>2 outputs (4 and 1)</td><td>1 output</td></tr>
+              <tr><td>Fuzzer program 1385</td><td><code>check --no-tsc</code></td><td>2 outputs (3 and 2)</td><td>1 output</td></tr>
+              <tr><td>The React component above</td><td><code>check</code></td><td>5 outputs</td><td>1 output</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          We timed <code>glyph check</code> on the published 0.1.295 and on the 0.1.296 build. Each
+          figure is the median of five runs, with the two binaries alternated, so it measures the
+          whole release, not only the map change:
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Workload</th><th>0.1.295</th><th>0.1.296</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr><td>Our largest app (78 modules, 1,304 examples), <code>--no-tsc</code></td><td>2.63 s</td><td>2.66 s</td><td>+1.1%</td></tr>
+              <tr><td>The same app, full <code>check</code></td><td>3.70 s</td><td>3.72 s</td><td>+0.5%</td></tr>
+              <tr><td>Our test corpus (736 units), <code>--no-tsc</code></td><td>13.85 s</td><td>14.00 s</td><td>+1.1%</td></tr>
+              <tr><td>The same corpus, full <code>check</code></td><td>105.15 s</td><td>104.88 s</td><td>-0.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The checker on its own is about one percent slower. Under full <code>check</code>, the
+          time <code>tsc</code> takes hides the difference. The change moved no verdict. Our 32
+          sample apps and the 78-module app gave the same output and exit codes with their
+          examples on. The diagnostics that changed were in programs that already gave two answers.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          Nothing, for determinism itself. Every map in the compiler iterates in insertion order,
+          and no path in the output holds a process id. What keeps it so is the guard. A hash map
+          added tomorrow fails the build, and an output that moves between runs fails the
+          five-process test.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The release notes for <a href="/releases/0.1.296/">0.1.296</a> and
+          <a href="/releases/0.1.297/">0.1.297</a> have the full measurements, under G912 and G914.
+          <code>glyph --explain E0211</code>, <code>E0274</code> and <code>E0218</code> print the
+          three errors above with examples. The 0.1.295 output came from the published package,
+          <code>@glyphlang/glyph</code>, installed from npm, and the 0.1.297 output from a
+          release build of 0.1.297. The TypeScript runs used <code>tsc</code> 6.0.3.
+        </p>
+      </div>

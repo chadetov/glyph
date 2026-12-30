@@ -5,8 +5,16 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/diary/feed.xml" />
   <id>https://glyphlang.io/diary/</id>
-  <updated>2026-12-29T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Why Glyph gives the same diagnostics on every run</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/the-same-diagnostics-on-every-run/" />
+    <id>https://glyphlang.io/diary/the-same-diagnostics-on-every-run/</id>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <summary>tsc prints the same errors for the same program every time. How Glyph's checker came to do the same, byte for byte, and the CI test that keeps it so. Covers 0.1.296 and 0.1.297.</summary>
+  </entry>
   <entry>
     <title>Why r["name"] means exactly what r.name means</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/reading-a-record-by-key/" />

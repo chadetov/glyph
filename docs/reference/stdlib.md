@@ -123,6 +123,8 @@ it is the initial value of a React element ref (see `std/dom`).
 
 Operations are value-oriented: they return new arrays and never mutate the input.
 
+`Array` is covariant: writing through a wider name can store a value the narrower type excludes, as in TypeScript. Write through the narrowest name, or copy before widening.
+
 `xs[i]` is typed `T` and is bounds-checked at run time: out of range it throws a
 `RangeError` naming the index and the length, rather than handing back a value
 that was never there. The type still says `T`, which is the same contract Rust's

@@ -4,6 +4,9 @@
 //! self-referencing records overflowed the stack. It now treats a pair that
 //! is already being compared on the current path as equal, kept only past a
 //! depth of 64, so every acyclic comparison gets the answer it got before.
+//! Past that depth it walks with a stack of its own, so a value deeper than
+//! the call stack (G378) or a host handle with a long internal chain (G272)
+//! compares without overflowing.
 //!
 //! Rows: the probe rows of record 286 run as Glyph programs, then the guard
 //! against the 0.1.239 helper over a generated acyclic corpus, and the cost
@@ -142,6 +145,139 @@ fn cyclic_values_compare_by_structure() {
         \x20 timers.cancel(a)\n  timers.cancel(b)\n  return 0\n}\n";
     let (code, out) = run(&project("timers", timers));
     assert_eq!((code, out.trim()), (Some(0), "false"), "{out}");
+}
+
+/// `==` on values deeper than the call stack (G378) and on host handles whose
+/// internals form a long chain (G272). Below 64 levels the comparison walks
+/// with a stack of its own, so neither overflows.
+#[test]
+fn deep_values_and_long_handle_chains_compare_without_overflow() {
+    if !js_toolchain_available() {
+        tool_missing("tsx");
+        return;
+    }
+    // G378: two equal trees one level per call, then the same pair with the
+    // deepest leaf changed.
+    let tree = "module main\n\nimport std/io\n\n\
+        type Tree = { n: int, kids: Array<Tree>, }\n\n\
+        fn build(d: int, leaf: int) -> Tree {\n\
+        \x20 return match d <= 0 {\n    true => { n: leaf, kids: [], },\n    false => { n: d, kids: [build(d - 1, leaf)], },\n  }\n}\n\n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 let same = build(3000, 0) == build(3000, 0)\n\
+        \x20 let differ = build(3000, 0) == build(3000, 1)\n\
+        \x20 io.println(\"${same} ${differ}\")\n  return 0\n}\n";
+    let (code, out) = run(&project("deep", tree));
+    assert_eq!((code, out.trim()), (Some(0), "true false"), "{out}");
+
+    // G272: two timers created first, then 20,000 more for the same delay.
+    // Node links them in one list, so a structural walk from either handle
+    // runs the length of it before it finds a difference.
+    let timers = "module main\n\nimport std/array\nimport std/io\nimport std/timers\n\n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 let a = timers.after(1000, fn() {})\n  let b = timers.after(1000, fn() {})\n\
+        \x20 let hs = array.map(array.range(20000), fn(i: number) -> timers.Timer { return timers.after(1000, fn() {}) })\n\
+        \x20 io.println(match a == b { true => \"true\", false => \"false\", })\n\
+        \x20 for h in hs {\n    timers.cancel(h)\n  }\n\
+        \x20 timers.cancel(a)\n  timers.cancel(b)\n  return 0\n}\n";
+    let (code, out) = run(&project("handles", timers));
+    assert_eq!((code, out.trim()), (Some(0), "false"), "{out}");
+}
+
+/// Past the guard's 64 levels the comparison runs on its own stack. Over
+/// 3,000 generated acyclic pairs with chains 100 to 900 levels deep, holes,
+/// function-valued fields and shared parts included, it gives 0.1.239's
+/// answer on every one.
+#[test]
+fn the_deep_walk_changes_no_acyclic_answer() {
+    let body = r#"
+// mulberry32: a float LCG loses its low bits to rounding, so `% n` of one
+// settles on a single value.
+let seed = 378;
+function rnd(n: number): number {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return (((t ^ (t >>> 14)) >>> 0) % n);
+}
+function leaf(depth: number, shared: unknown[]): unknown {
+  const k = rnd(depth > 4 ? 5 : 9);
+  if (k === 0) return rnd(3);
+  if (k === 1) return ["a", "b"][rnd(2)];
+  if (k === 2) return null;
+  if (k === 3 && shared.length > 0) return shared[rnd(shared.length)];
+  if (k === 4) return undefined;
+  if (k === 5) {
+    const xs: unknown[] = [];
+    for (let i = rnd(3); i > 0; i--) xs.push(leaf(depth + 1, shared));
+    if (rnd(5) === 0) xs.length += 1;
+    shared.push(xs);
+    return xs;
+  }
+  const o: Record<string, unknown> = {};
+  for (let i = rnd(3); i > 0; i--) o["f" + rnd(4)] = leaf(depth + 1, shared);
+  if (rnd(4) === 0) o.m = () => rnd(2);
+  shared.push(o);
+  return o;
+}
+function chain(shared: unknown[]): unknown {
+  let v: unknown = leaf(0, shared);
+  for (let i = 100 + rnd(800); i > 0; i--) {
+    v = rnd(3) === 0 ? [v, leaf(3, shared)] : { tag: "Some", value: v, side: leaf(3, shared) };
+  }
+  return v;
+}
+function clone(v: unknown): unknown {
+  if (Array.isArray(v)) {
+    const out: unknown[] = new Array(v.length);
+    v.forEach((x, i) => { out[i] = clone(x); });
+    return out;
+  }
+  if (v !== null && typeof v === "object") {
+    const o: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) o[k] = typeof x === "function" ? x : clone(x);
+    return o;
+  }
+  return v;
+}
+function perturb(v: unknown): unknown {
+  // A copy with one change on the way down, at a random depth.
+  let stop = rnd(900);
+  function go(x: unknown): unknown {
+    if (stop-- === 0) return "changed";
+    if (Array.isArray(x)) return x.map((e, i) => (i === 0 ? go(e) : clone(e)));
+    if (x !== null && typeof x === "object") {
+      const o: Record<string, unknown> = {};
+      let first = true;
+      for (const [k, y] of Object.entries(x)) {
+        o[k] = typeof y === "function" ? y : first ? go(y) : clone(y);
+        if (typeof y !== "function") first = false;
+      }
+      return o;
+    }
+    return x;
+  }
+  return go(v);
+}
+let differ = 0, equal = 0, total = 0;
+for (let i = 0; i < 3000; i++) {
+  const shared: unknown[] = [];
+  const a = chain(shared);
+  const r = rnd(4);
+  const b = r === 0 ? clone(a) : r === 1 ? perturb(a) : r === 2 ? chain(shared) : a;
+  total++;
+  const o = oldEq(a, b), n = newEq(a, b);
+  if (o !== n) differ++;
+  if (n) equal++;
+}
+console.log(`${total} ${differ} ${equal}`);
+"#;
+    let Some(out) = harness("deepdiff", body) else { return };
+    let nums: Vec<usize> = out.split_whitespace().map(|n| n.parse().unwrap()).collect();
+    let [total, differ, equal] = nums[..] else { panic!("{out}") };
+    eprintln!("{total} pairs, {differ} differ, {equal} equal");
+    assert_eq!(total, 3000);
+    assert_eq!(differ, 0, "{differ} acyclic pairs answered differently");
+    assert!(equal > 300 && equal < total, "the corpus has both answers: {equal} equal");
 }
 
 /// The runtime's own `glyph-bootstrap.ts`, which installs `__glyph_eq`.

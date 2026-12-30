@@ -637,7 +637,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/inferring-type-arguments-in-tsc-order/</loc>
@@ -688,6 +688,10 @@
   <url>
     <loc>https://glyphlang.io/diary/standard-library-calls-checked-against-the-runtime/</loc>
     <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/diary/the-same-diagnostics-on-every-run/</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/truthiness-and-bool-conditions/</loc>

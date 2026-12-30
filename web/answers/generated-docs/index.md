@@ -50,15 +50,15 @@ Every one of those is the same defect. A document about a compiler, maintained b
 
 A diagnostic entry carries the catalogue sentence, the one-line fix, the long explanation, and the help and note taken from a diagnostic the compiler drew.
 
-62 of the 107 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.
+63 of the 108 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.
 
 **Details three copies merged into one **
 
-107 codes come out of one table in the compiler, and `docs/error-codes.md` and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.
+108 codes come out of one table in the compiler, and `docs/error-codes.md` and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.
 
 ## The prelude, the stdlib, and the decisions
 
-The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 376 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.
+The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 392 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.
 
 "stdlib"
 
@@ -74,8 +74,8 @@ The prelude is the 25 names the resolver resolves against, with what each one is
     "signature":
       "fn(Array<T>, A, fn(A, T) -> A) -> A" } ] }
 
-"modeled": 311, "partially_modeled": 12,
-"unmodeled": 53
+"modeled": 323, "partially_modeled": 12,
+"unmodeled": 57
 ```
 
 "prelude" and "decisions"
@@ -98,7 +98,7 @@ The prelude is the 25 names the resolver resolves against, with what each one is
 
 **Details how the exports split **
 
-The exports split three ways: 311 signatures are modeled in every position, 12 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 53 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
+The exports split three ways: 323 signatures are modeled in every position, 12 carry a `?` where a parameter type belongs and are counted `partially_modeled` with a line saying how many positions are left, and 57 have no signature at all. A `?` is `unknown` rendered, so it is never published as a complete signature.
 
 **History why `duplicate_numbers` exists **
 
@@ -176,7 +176,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  `glyph llms --json` emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 376 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
+  `glyph llms --json` emits seven sections out of the compiler: 108 diagnostic codes, 63 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 392 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
 
 - `docs/error-codes.md` and the bootstrap's diagnostic table are written from the compiler's own code table
 
@@ -199,16 +199,16 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  Two counts of the wrong programs appear in this document and they count different things: 62 of the 107 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
+  Two counts of the wrong programs appear in this document and they count different things: 63 of the 108 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
 
 - In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.
-- 53 of the 376 stdlib exports come back with no signature
+- 57 of the 392 stdlib exports come back with no signature
 
   **Details**
 
-  53 of the 376 stdlib exports come back with no signature. Most are types and constants, such as `std/schema::MAX_DEPTH`, and `glyph_symbol` on one reports `kind: null` with that reason. `std/schema::schema` is one too: the checker refuses every call to it, and `glyph_symbol` says why and points to `T.schema`.
+  57 of the 392 stdlib exports come back with no signature. Most are types and constants, such as `std/schema::MAX_DEPTH`, and `glyph_symbol` on one reports `kind: null` with that reason. `std/schema::schema` is one too: the checker refuses every call to it, and `glyph_symbol` says why and points to `T.schema`.
 
-- Of the 323 that do have one, 12 still carry a `?` where a parameter type belongs.
+- Of the 335 that do have one, 12 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
 Code examples on this page are checked against Glyph 0.1.299 on every build. Last changed 31 Dec 2026.

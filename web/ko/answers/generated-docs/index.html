@@ -553,16 +553,16 @@
       <p class="ak-lede">
         진단 항목에는 목록의 설명 문장, 한 줄짜리 수정 방법, 자세한 설명, 그리고 컴파일러가 실제로 낸 진단에서 가져온 도움말과 참고 사항이 담깁니다.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>코드 107개 중 62개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 45개에는 코퍼스에 사례가 없다고 적혀 있습니다.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>코드 108개 중 63개에는 그 코드를 일으키는 잘못된 프로그램도 있으며, 요청하는 순간 컴파일됩니다. 나머지 45개에는 코퍼스에 사례가 없다고 적혀 있습니다.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">사본 세 개를 하나로 합친 과정</span></summary><div class="body">
         <p>
-          코드 107개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다.
+          코드 108개는 컴파일러의 테이블 하나에서 나오고, <code>docs/error-codes.md</code>와 에이전트 안내 문서의 목록 테이블은 어긋나면 실패하는 스크립트가 그 테이블에서 씁니다. 예전에 있던 사본 세 개를 합치다 보니, 설명은 있지만 목록에 자리가 없는 코드 하나와, 이스케이프된 파이프 때문에 들어 있던 표를 조용히 망가뜨린 행 하나가 나왔습니다.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude, stdlib, 그리고 결정들<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="이 섹션으로 연결되는 링크"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude는 resolver가 해석에 쓰는 이름 25개와 각각이 무엇인지입니다. stdlib는 모듈 43개와 export 376개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다.
+        prelude는 resolver가 해석에 쓰는 이름 25개와 각각이 무엇인지입니다. stdlib는 모듈 43개와 export 392개이며, 각 시그니처는 검사기 자체 테이블에서 읽어 진단과 같은 타입 출력기로 출력하므로, 문서의 시그니처가 곧 검사기가 여러분에게 요구할 시그니처입니다.
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -578,8 +578,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">311</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">53</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">323</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">57</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude"와 "decisions"</span>
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히 <span class="hint">export가 나뉘는 방식</span></summary><div class="body">
         <p>
-          export는 세 가지로 나뉩니다. 311개는 모든 위치가 모델링된 시그니처입니다. 12개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 53개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다.
+          export는 세 가지로 나뉩니다. 323개는 모든 위치가 모델링된 시그니처입니다. 12개는 매개변수 타입 자리에 <code>?</code>가 있어 <code>partially_modeled</code>로 세며, 몇 자리가 남았는지 알려 주는 줄이 붙습니다. 57개는 시그니처가 아예 없습니다. <code>?</code>는 <code>unknown</code>을 출력한 것이므로, 완전한 시그니처로 공개되지 않습니다.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>이력 <span class="hint"><code>duplicate_numbers</code>가 있는 이유</span></summary><div class="body">
@@ -684,7 +684,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 107개(그중 62개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 25개, export 376개를 가진 stdlib 모듈 43개, 명세에서 파싱한 언어 결정 85개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열여덟 개입니다.</p>
+                <p><code>glyph llms --json</code>은 컴파일러에서 일곱 개 섹션을 출력합니다. 진단 코드 108개(그중 63개에 컴파일된 반례 포함), 예약어 32개, prelude 이름 25개, export 392개를 가진 stdlib 모듈 43개, 명세에서 파싱한 언어 결정 85개, 그리고 <code>glyph query</code> 동사와 전체 설명서를 갖춘 도구 열여덟 개입니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code>와 안내 문서의 진단 테이블은 컴파일러 자체 코드 테이블에서 씁니다</span></span>
@@ -707,16 +707,16 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 107개 중 62개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다.</p>
+                <p>이 문서에는 잘못된 프로그램의 개수가 두 가지 나오며, 서로 다른 것을 셉니다. 코드 108개 중 63개는 <code>tests/negative/</code>에서 온 반례를 가지고, <code>glyph llms --negative</code>는 <code>catches/</code>의 거부 사례도 읽기 때문에 0.1.229에서 코드 65개에 걸친 사례 172개를 나열합니다.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229에서 코드 32개는 어느 코퍼스에도 잘못된 프로그램이 없으며, 답은 그 코드들을 짚어 줍니다.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 376개 중 53개는 시그니처 없이 돌아옵니다</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib export 392개 중 57개는 시그니처 없이 돌아옵니다</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>자세히</summary><div class="body">
-                <p>376개의 stdlib export 중 53개는 시그니처 없이 돌아옵니다. 대부분은 <code>std/schema::MAX_DEPTH</code> 같은 타입과 상수이고, 그중 하나에 대한 <code>glyph_symbol</code>는 그 이유와 함께 <code>kind: null</code>를 보고합니다. <code>std/schema::schema</code>도 그중 하나입니다. 체커는 모든 호출을 거부하고, <code>glyph_symbol</code>는 그 이유를 말하며 <code>T.schema</code>를 가리킵니다.</p>
+                <p>392개의 stdlib export 중 57개는 시그니처 없이 돌아옵니다. 대부분은 <code>std/schema::MAX_DEPTH</code> 같은 타입과 상수이고, 그중 하나에 대한 <code>glyph_symbol</code>는 그 이유와 함께 <code>kind: null</code>를 보고합니다. <code>std/schema::schema</code>도 그중 하나입니다. 체커는 모든 호출을 거부하고, <code>glyph_symbol</code>는 그 이유를 말하며 <code>T.schema</code>를 가리킵니다.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">시그니처가 있는 323개 중 12개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">시그니처가 있는 335개 중 12개는 여전히 매개변수 타입 자리에 <code>?</code>가 있습니다.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">문서는 받아 가는 스냅숏입니다. 그 위에 검색 계층, 임베딩, 채팅 인터페이스는 없습니다.</span></span></li>
           </ul>
         </section>

@@ -1077,27 +1077,15 @@ impl Assigner<'_> {
     }
 
     fn pattern_text_validity(&self, pieces: &[PatPiece], call: &str, value: &Expr) -> Option<TypeError> {
-        let opaque = pieces.iter().find_map(|p| match p {
-            PatPiece::Opaque(n) => Some(n.clone()),
-            _ => None,
-        });
-        if let Some(name) = opaque {
-            if pieces.len() == 1 {
-                return None;
-            }
-            return Some(TypeError::InvalidPattern {
-                message: format!(
-                    "this pattern joins `{name}`, a `regex.Pattern` made elsewhere, with other text, so whether it compiles cannot be checked here"
-                ),
-                help: "Write the whole pattern as one constant where it is made, or compile it at run time with `regex.from_trusted`, which answers `Err` for a pattern that does not compile.".to_string(),
-                span: value.span(),
-            });
+        if matches!(pieces, [PatPiece::Opaque(_)]) {
+            return None;
         }
         let segs: Vec<Seg> = pieces
             .iter()
             .map(|p| match p {
                 PatPiece::Text(t) => Seg::Text(t.clone()),
-                _ => Seg::Escaped,
+                PatPiece::Escaped => Seg::Escaped,
+                PatPiece::Opaque(n) => Seg::Opaque(n.clone()),
             })
             .collect();
         let bad = validate(&segs).err()?;
@@ -1105,13 +1093,21 @@ impl Assigner<'_> {
         for p in pieces {
             match p {
                 PatPiece::Text(t) => shown.push_str(t),
-                _ => shown.push_str("${regex.escape(...)}"),
+                PatPiece::Escaped => shown.push_str("${regex.escape(...)}"),
+                PatPiece::Opaque(n) => {
+                    shown.push_str("${");
+                    shown.push_str(n);
+                    shown.push('}');
+                }
             }
         }
         if shown.chars().count() > 80 {
             shown = shown.chars().take(77).collect::<String>() + "...";
         }
         let message = match bad.fault {
+            Fault::CannotCheck(ref name) => format!(
+                "this pattern joins `{name}`, a `regex.Pattern` made elsewhere, with other text, so whether it compiles cannot be checked here; wrap the outside pattern in `(?:...)`, or build the whole pattern from constants in one place"
+            ),
             Fault::Dependent => format!(
                 "invalid regular expression: whether `{shown}` compiles depends on the text given to `regex.escape` (position {}), so {call} can throw a `SyntaxError` when it runs",
                 bad.position
@@ -1754,17 +1750,19 @@ mod tests {
         );
     }
 
-    /// A `regex.Pattern` made elsewhere is checked where it was made; joined
-    /// with more text it cannot be checked here.
+    /// A `regex.Pattern` made elsewhere is checked where it was made. Joined
+    /// with more text it cannot be checked here, unless it stands alone in
+    /// `(?:` and `)` in a pattern that names no group and writes no `\k`.
     #[test]
     fn a_pattern_parameter_joined_with_text_is_e0276() {
         let src = format!(
-            "{RHEAD}fn f(p: regex.Pattern, s: string) -> bool {{\n  return regex.matches(p, s) && regex.matches(p + \"x\", s)\n}}\n"
+            "{RHEAD}fn f(p: regex.Pattern, s: string) -> bool {{\n  return regex.matches(p, s) && regex.matches(p + \"x\", s) && regex.matches(\"^(?:\" + p + \")x$\", s) && regex.matches(\"(?<n>a)(?:\" + p + \")\", s)\n}}\n"
         );
         let got: Vec<(String, String)> = codes_of(&src);
-        assert_eq!(got.len(), 1, "{got:?}");
-        assert_eq!(got[0].0, "E0276");
+        assert_eq!(got.len(), 2, "{got:?}");
+        assert!(got.iter().all(|(c, _)| c == "E0276"), "{got:?}");
         assert!(got[0].1.starts_with("this pattern joins `p`, a `regex.Pattern` made elsewhere"), "{got:?}");
+        assert!(got[0].1.ends_with("wrap the outside pattern in `(?:...)`, or build the whole pattern from constants in one place"), "{got:?}");
     }
 
     /// `regex.from_trusted` takes a `taint.Trusted<string>`, so a plain
@@ -1777,5 +1775,44 @@ mod tests {
         );
         let codes: Vec<String> = codes_of(&src).into_iter().map(|(c, _)| c).collect();
         assert_eq!(codes, vec!["E0211", "E0211"], "{:?}", codes_of(&src));
+    }
+
+    /// One definition of constant for both kinds (D52, record 420 (vi)): each
+    /// value is accepted as a query exactly when it is accepted as a pattern.
+    /// `regex.escape(s)` is the one deliberate difference, a pattern and never
+    /// a query, and is not in the set.
+    #[test]
+    fn a_query_and_a_pattern_accept_and_refuse_the_same_values() {
+        let decls = "const C = \"abc\"\nconst D = C + \"d\"\nconst E = \"${C}e\"\n\ntype Q = { t: string }\n\nfn get() -> string {\n  return \"x\"\n}\n\n";
+        let lets = "  let k = \"abc\"\n  let kc = C + \"x\"\n  let kp = \"a\" + t\n  let km = \"abc\"\n  mut km = t\n  let kl = \"abc\"\n  let w = fn() -> void {\n    mut kl = t\n  }\n  let kk = k\n";
+        let cases: &[(&str, bool)] = &[
+            ("\"abc\"", true),
+            ("C", true),
+            ("D", true),
+            ("E", true),
+            ("C + \"x\"", true),
+            ("\"${C}x\"", true),
+            ("k", true),
+            ("kc", true),
+            ("kk", true),
+            ("match b {\n    true => \"a\",\n    false => C,\n  }", true),
+            ("t", false),
+            ("q.t", false),
+            ("get()", false),
+            ("kp", false),
+            ("km", false),
+            ("kl", false),
+            ("\"a\" + t", false),
+            ("\"${t}\"", false),
+            ("match b {\n    true => \"a\",\n    false => t,\n  }", false),
+        ];
+        for (value, constant) in cases {
+            let sql = format!("module main\n\nimport std/sqlite\n\n{decls}fn f(db: sqlite.Db, t: string, q: Q, b: bool) -> void {{\n{lets}  db.exec({value})\n}}\n");
+            let pat = format!("module main\n\nimport std/regex\n\n{decls}fn f(t: string, q: Q, b: bool) -> bool {{\n{lets}  return regex.matches({value}, t)\n}}\n");
+            let sql_refused = errors_of(&sql).iter().any(|e| e.code() == "E0239");
+            let pat_refused = errors_of(&pat).iter().any(|e| e.code() == "E0239");
+            assert_eq!(sql_refused, !constant, "query `{value}`: {:?}", errors_of(&sql));
+            assert_eq!(pat_refused, !constant, "pattern `{value}`: {:?}", errors_of(&pat));
+        }
     }
 }

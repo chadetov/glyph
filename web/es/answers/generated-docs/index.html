@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿La documentación que lee mi agente se genera?","item":"https://glyphlang.io/es/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/generated-docs/#article","headline":"¿La documentación que lee mi agente se genera?","description":"glyph llms --json emite los diagnósticos, el preludio, las firmas de la librería estándar y las decisiones del lenguaje a partir de las propias tablas del compilador, así que no pueden desfasarse.","url":"https://glyphlang.io/es/answers/generated-docs/","inLanguage":"es","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/es/"},{"@type":"ListItem","position":2,"name":"Respuestas","item":"https://glyphlang.io/es/answers/"},{"@type":"ListItem","position":3,"name":"¿La documentación que lee mi agente se genera?","item":"https://glyphlang.io/es/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/es/answers/generated-docs/#article","headline":"¿La documentación que lee mi agente se genera?","description":"glyph llms --json emite los diagnósticos, el preludio, las firmas de la librería estándar y las decisiones del lenguaje a partir de las propias tablas del compilador, así que no pueden desfasarse.","url":"https://glyphlang.io/es/answers/generated-docs/","inLanguage":"es","dateModified":"2026-12-31","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/es/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -558,7 +558,7 @@
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">El preludio, la librería estándar y las decisiones<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        El preludio son los 25 nombres contra los que resuelve el resolver, con lo que es cada uno. La librería estándar son 43 módulos y 375 exports, y cada firma se lee de las propias tablas del checker y la imprime el mismo printer de tipos que usa un diagnóstico, así que la firma del documento es la firma que el checker te va a exigir.
+        El preludio son los 25 nombres contra los que resuelve el resolver, con lo que es cada uno. La librería estándar son 43 módulos y 376 exports, y cada firma se lee de las propias tablas del checker y la imprime el mismo printer de tipos que usa un diagnóstico, así que la firma del documento es la firma que el checker te va a exigir.
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -574,7 +574,7 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">310</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"modeled"</span>: <span class="n">311</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
 <span class="pk">"unmodeled"</span>: <span class="n">53</span></pre>
         </div>
         <div class="code">
@@ -596,7 +596,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">cómo se dividen los exports</span></summary><div class="body">
         <p>
-          Los exports se dividen en tres grupos: 310 firmas están modeladas en todas las posiciones, 12 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 53 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa.
+          Los exports se dividen en tres grupos: 311 firmas están modeladas en todas las posiciones, 12 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 53 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">por qué existe <code>duplicate_numbers</code></span></summary><div class="body">
@@ -680,7 +680,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emite siete secciones a partir del compilador</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p><code>glyph llms --json</code> emite siete secciones a partir del compilador: 107 códigos de diagnóstico, 62 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 25 nombres del preludio, 43 módulos de la librería estándar con 375 exports, 85 decisiones del lenguaje extraídas de la especificación y las dieciocho herramientas con sus verbos de <code>glyph query</code> y sus manuales completos.</p>
+                <p><code>glyph llms --json</code> emite siete secciones a partir del compilador: 107 códigos de diagnóstico, 62 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 25 nombres del preludio, 43 módulos de la librería estándar con 376 exports, 85 decisiones del lenguaje extraídas de la especificación y las dieciocho herramientas con sus verbos de <code>glyph query</code> y sus manuales completos.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> y la tabla de diagnósticos del documento de arranque se escriben a partir de la propia tabla de códigos del compilador</span></span>
@@ -707,17 +707,17 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">En la 0.1.229, 32 códigos no tienen ningún programa incorrecto en ninguno de los dos corpus, y la respuesta los nombra.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 de los 375 exports de la librería estándar vuelven sin firma</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 de los 376 exports de la librería estándar vuelven sin firma</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>53 de los 375 exports de la stdlib vuelven sin firma. La mayoría son tipos y constantes, como <code>std/schema::MAX_DEPTH</code>, y <code>glyph_symbol</code> sobre uno de ellos da <code>kind: null</code> con ese motivo. <code>std/schema::schema</code> también es uno: el checker rechaza cada llamada, y <code>glyph_symbol</code> dice por qué y remite a <code>T.schema</code>.</p>
+                <p>53 de los 376 exports de la stdlib vuelven sin firma. La mayoría son tipos y constantes, como <code>std/schema::MAX_DEPTH</code>, y <code>glyph_symbol</code> sobre uno de ellos da <code>kind: null</code> con ese motivo. <code>std/schema::schema</code> también es uno: el checker rechaza cada llamada, y <code>glyph_symbol</code> dice por qué y remite a <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">De los 322 que sí la tienen, 12 todavía llevan un <code>?</code> donde va el tipo de un parámetro.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">De los 323 que sí la tienen, 12 todavía llevan un <code>?</code> donde va el tipo de un parámetro.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">El documento es una instantánea que descargas. No hay capa de recuperación, ni embeddings, ni una interfaz de chat por encima.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.298 en cada build. Último cambio: <time datetime="2026-12-29">29 dic 2026</time>.</p>
+      <p class="page-stamp">Los ejemplos de código de esta página se comprueban con Glyph 0.1.298 en cada build. Último cambio: <time datetime="2026-12-31">31 dic 2026</time>.</p>
       <nav class="prevnext" aria-label="Anterior y siguiente">
         <a href="/es/answers/repair-protocol/">
           <span class="dir">&larr; Anterior</span>

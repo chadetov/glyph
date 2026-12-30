@@ -44,7 +44,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Is the documentation my agent reads generated?","item":"https://glyphlang.io/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/generated-docs/#article","headline":"Is the documentation my agent reads generated?","description":"glyph llms --json emits the diagnostics, the prelude, the stdlib signatures and the language decisions from the compiler's own tables, so they cannot drift.","url":"https://glyphlang.io/answers/generated-docs/","inLanguage":"en","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Answers","item":"https://glyphlang.io/answers/"},{"@type":"ListItem","position":3,"name":"Is the documentation my agent reads generated?","item":"https://glyphlang.io/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/answers/generated-docs/#article","headline":"Is the documentation my agent reads generated?","description":"glyph llms --json emits the diagnostics, the prelude, the stdlib signatures and the language decisions from the compiler's own tables, so they cannot drift.","url":"https://glyphlang.io/answers/generated-docs/","inLanguage":"en","dateModified":"2026-12-31","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -580,7 +580,7 @@ and yes."
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">The prelude, the stdlib, and the decisions<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Link to this section"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
         The prelude is the 25 names the resolver resolves against, with what each one is. The
-        stdlib is 43 modules and 375 exports, and each signature is read out of the checker's
+        stdlib is 43 modules and 376 exports, and each signature is read out of the checker's
         own tables and printed by the same type printer a diagnostic uses, so the signature in
         the document is the signature the checker will hold you to.
       </p>
@@ -598,7 +598,7 @@ and yes."
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">310</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"modeled"</span>: <span class="n">311</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
 <span class="pk">"unmodeled"</span>: <span class="n">53</span></pre>
         </div>
         <div class="code">
@@ -621,7 +621,7 @@ and yes."
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">how the exports split</span></summary><div class="body">
         <p>
           The exports split three
-ways: 310 signatures are modeled in every position, 12 carry a
+ways: 311 signatures are modeled in every position, 12 carry a
           <code>?</code> where a parameter type belongs and are counted
           <code>partially_modeled</code> with a line saying how many positions are left, and 53
           have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is
@@ -742,7 +742,7 @@ have none. A second corpus,
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emits seven sections out of the compiler</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 375 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.</p>
+                <p><code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 376 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> and the bootstrap's diagnostic table are written from the compiler's own code table</span></span>
@@ -769,17 +769,17 @@ have none. A second corpus,
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 of the 375 stdlib exports come back with no signature</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 of the 376 stdlib exports come back with no signature</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>53 of the 375 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.</p>
+                <p>53 of the 376 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Of the 322 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Of the 323 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.298 on every build. Last changed <time datetime="2026-12-29">29 Dec 2026</time>.</p>
+      <p class="page-stamp">Code examples on this page are checked against Glyph 0.1.298 on every build. Last changed <time datetime="2026-12-31">31 Dec 2026</time>.</p>
       <nav class="prevnext" aria-label="Previous and next">
         <a href="/answers/repair-protocol/">
           <span class="dir">&larr; Previous</span>

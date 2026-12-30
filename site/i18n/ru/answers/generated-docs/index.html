@@ -1,7 +1,7 @@
 ---
 title: Генерируется ли документация, которую читает агент? · Glyph
 description: glyph llms --json выдаёт диагностики, прелюдию, сигнатуры стандартной библиотеки и решения по языку из собственных таблиц компилятора, поэтому они не могут разойтись с ним.
-source_hash: 5e0a5f7588046877
+source_hash: f77896dd7e051469
 prev: /answers/repair-protocol/ | &larr; Назад | Когда сборка падает, говорит ли компилятор агенту, как её починить?
 next: /answers/banned-imports/ | Далее &rarr; | Можно ли запретить агенту импортировать библиотеку напрямую, если у нас есть для неё обёртка?
 ---
@@ -79,7 +79,7 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">Прелюдия, стандартная библиотека и решения<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 375 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать.
+        Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 376 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать.
       </p>
       <div class="two-up">
         <div class="code">
@@ -95,7 +95,7 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 310, "partially_modeled": 12,
+"modeled": 311, "partially_modeled": 12,
 "unmodeled": 53</pre>
         </div>
         <div class="code">
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как делятся экспорты</span></summary><div class="body">
         <p>
-          Экспорты делятся на три группы. 310 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 53 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
+          Экспорты делятся на три группы. 311 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 53 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">зачем существует <code>duplicate_numbers</code></span></summary><div class="body">
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> выдаёт из компилятора семь разделов</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 375 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
+                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 376 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> и таблица диагностик стартового документа пишутся из собственной таблицы кодов компилятора</span></span>
@@ -228,12 +228,12 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 из 375 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 из 376 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>53 из 375 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>.</p>
+                <p>53 из 376 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 322, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 323, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Документ это снимок, который вы скачиваете. Над ним нет ни слоя поиска, ни эмбеддингов, ни чата.</span></span></li>
           </ul>
         </section>

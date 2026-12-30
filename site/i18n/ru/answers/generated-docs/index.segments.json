@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ru",
-  "source_hash": "5e0a5f7588046877",
+  "source_hash": "f77896dd7e051469",
   "segments": [
     {
       "id": "title",
@@ -203,10 +203,10 @@
       "tr": "Прелюдия, стандартная библиотека и решения"
     },
     {
-      "id": "h-c2d3f51e",
+      "id": "h-2298d703",
       "kind": "html",
-      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 375 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 375 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать."
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 376 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 376 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "Подробнее <span class=\"hint\">как делятся экспорты</span>"
     },
     {
-      "id": "h-165cc36f",
+      "id": "h-aa329730",
       "kind": "html",
-      "en": "The exports split three ways: 310 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Экспорты делятся на три группы. 310 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 53 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
+      "en": "The exports split three ways: 311 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Экспорты делятся на три группы. 311 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 53 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "Подробнее"
     },
     {
-      "id": "h-c0f44fd2",
+      "id": "h-e77ceb34",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 375 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 375 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 376 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 376 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами."
     },
     {
       "id": "h-4b53aa9d",
@@ -467,22 +467,22 @@
       "tr": "В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их."
     },
     {
-      "id": "h-ecd113a9",
+      "id": "h-55802177",
       "kind": "html",
-      "en": "53 of the 375 stdlib exports come back with no signature",
-      "tr": "53 из 375 экспортов стандартной библиотеки возвращаются без сигнатуры"
+      "en": "53 of the 376 stdlib exports come back with no signature",
+      "tr": "53 из 376 экспортов стандартной библиотеки возвращаются без сигнатуры"
     },
     {
-      "id": "h-dfe76e6c",
+      "id": "h-38770ce0",
       "kind": "html",
-      "en": "53 of the 375 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
-      "tr": "53 из 375 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>."
+      "en": "53 of the 376 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "53 из 376 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>."
     },
     {
-      "id": "h-72bcfc29",
+      "id": "h-405db8af",
       "kind": "html",
-      "en": "Of the 322 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Из 322, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>."
+      "en": "Of the 323 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Из 323, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>."
     },
     {
       "id": "h-8ba5c2ac",

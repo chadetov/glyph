@@ -401,9 +401,9 @@ impl ResolveError {
                             "Glyph's boolean type is `bool`, not `boolean`."
                         }
                         "String" => "Glyph's string type is `string` (lowercase).",
-                        // G440: a value read of a prelude type that names a
-                        // stdlib module too. Only reached in value position;
-                        // as a type the name resolves.
+                        // G440: a member read on a prelude type that names
+                        // a stdlib module too (`string.from`). Only reached
+                        // there; as a type the name resolves.
                         "string" => {
                             "`string` is a type, and the string functions (`string.from`, `string.len`, ...) are the module `std/string`. Add `import std/string` at the top of the module."
                         }

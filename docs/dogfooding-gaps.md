@@ -19008,7 +19008,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `io.println(string.from(5))` without `import std/string` is `no diagnostics` under `--no-tsc`, full `check` and `glyph run` stop on TS2693 (`'string' only refers to a type`), and `array.len([1])` without its import is E0103.*
 
-  Fixed in 0.1.298. A value read of `string` or `bigint`, the two prelude
+  Fixed in 0.1.298. A member read on `string` or `bigint`, the two prelude
   types that share a name with a standard-library module, in a module that
   does not import that module is E0103 at resolution, with the import as its
   help: `` `string` is a type, and the string functions (`string.from`,
@@ -19016,7 +19016,9 @@ and is the owner's to confirm.
   the top of the module. `` `io.println(string.from(5))` without the import
   is E0103 under `check --no-tsc` and under full `check`, where 0.1.296
   passed `--no-tsc`. A local binding or an import of the name is found
-  first, a type annotation (`s: string`) resolves as before, and
+  first, a type annotation (`s: string`) resolves as before, a bare
+  `string` used as a value keeps the checker's type-name-as-value refusal,
+  and
   `number.parse`, a prelude value, is unchanged. `array.len([1])` without
   its import stays E0103. G917 filed the same hole again in 0.1.297 and is
   closed as its duplicate. The stored probe is deleted, as is G917's.

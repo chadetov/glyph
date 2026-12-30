@@ -313,12 +313,13 @@ impl Resolver<'_> {
         None
     }
 
-    /// Whether `name`, read as a value, would reach only a prelude type that
-    /// shares its name with a standard-library module the module does not
-    /// import: `string` in `string.from(1)` with no `import std/string`, or
-    /// `bigint` with no `import std/bigint`. A type is no value, so `tsc`
-    /// refuses the emitted read (TS2693), and the name is refused here as
-    /// any name that does not resolve is, with the import as its help (G440).
+    /// Whether `name`, as the object of a member read, would reach only a
+    /// prelude type that shares its name with a standard-library module the
+    /// module does not import: `string` in `string.from(1)` with no `import
+    /// std/string`, or `bigint` with no `import std/bigint`. A type is no
+    /// value, so `tsc` refuses the emitted read (TS2693), and the name is
+    /// refused here as any name that does not resolve is, with the import as
+    /// its help (G440).
     fn is_unimported_std_namespace(&self, name: &Ident) -> bool {
         if self.lookup_local(name).or_else(|| self.lookup_pending(name)).is_some()
             || self.symbols.lookup(name).is_some()
@@ -640,17 +641,7 @@ impl Resolver<'_> {
                     }
                 }
             }
-            Expr::Ident { name, span } => {
-                if self.is_unimported_std_namespace(name) {
-                    self.errors.push(ResolveError::UnresolvedName {
-                        name: name.to_string(),
-                        span: *span,
-                        mut_target: false,
-                    });
-                } else {
-                    self.resolve_name_ref(name, *span);
-                }
-            }
+            Expr::Ident { name, span } => self.resolve_name_ref(name, *span),
             Expr::Binary { left, right, .. } => {
                 self.walk_expr(left);
                 self.walk_expr(right);
@@ -678,7 +669,19 @@ impl Resolver<'_> {
                 }
             }
             Expr::Member { object, field, span, .. } => {
-                self.walk_expr(object);
+                match object.as_ref() {
+                    // `string.from(1)` with no `import std/string` reads a
+                    // member of the module, which is not in scope (G440). A
+                    // bare `string` used as a value is the checker's to name.
+                    Expr::Ident { name, span: obj_span } if self.is_unimported_std_namespace(name) => {
+                        self.errors.push(ResolveError::UnresolvedName {
+                            name: name.to_string(),
+                            span: *obj_span,
+                            mut_target: false,
+                        });
+                    }
+                    _ => self.walk_expr(object),
+                }
                 // `string.repeeat(...)`: a member read out of a namespace
                 // import is the same question a named import already answers
                 // with E0105, and it used to reach `tsc` as a TS2339 instead,
@@ -1220,15 +1223,15 @@ fn main() { let _r = Ok(one()) }
         );
     }
 
-    /// G440: `string` and `bigint` read as values name the stdlib modules,
-    /// which must be imported; without the import the name is unresolved,
-    /// with the import as its help. As a type the name still resolves.
+    /// G440: `string` and `bigint` with a member read name the stdlib
+    /// modules, which must be imported; without the import the name is
+    /// unresolved, with the import as its help. As a type the name still
+    /// resolves.
     #[test]
     fn an_unimported_std_namespace_is_unresolved() {
         for (src, name) in [
             ("module x\nimport std/io\nfn main() { io.println(string.from(1)) }\n", "string"),
             ("module x\nfn main() { let b = bigint.from_number(1) }\n", "bigint"),
-            ("module x\nfn main() { let f = string }\n", "string"),
         ] {
             let (_, errs) = resolve(src);
             let err = errs
@@ -1244,6 +1247,9 @@ fn main() { let _r = Ok(one()) }
             "module x\nimport std/bigint\nfn main() { let b = bigint.from_number(1) }\n",
             "module x\nfn f(s: string, b: bigint) -> string { return s }\n",
             "module x\nfn main() { let n = number.parse(\"1\") }\n",
+            // A bare `string` as a value is the checker's type-name-as-value
+            // refusal, which names it more closely than E0103 would.
+            "module x\nfn main() { let f = string }\n",
         ] {
             let (_, errs) = resolve(src);
             assert!(

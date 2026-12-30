@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-777 entries, 582 are fixed, 22 are partly fixed, 24 are decided, and
-149 are open. G144, the D28 boundary cast that never reached the returns a
+779 entries, 582 are fixed, 22 are partly fixed, 24 are decided, and
+151 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22446,6 +22446,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.291 (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 51 `UNDETERMINED` matches, and `Array#includes` is among them, undecided on the receiver.*
 
+  *Reproduced against 0.1.297 (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 51 `UNDETERMINED` matches, and `Array#includes` is among them, undecided on the receiver.*
+
 - **G767. A `sort` or `toSorted` comparator is compared in full and decided
   by nothing.** The checker compares a comparator value's arity, parameters
   and return (G505), so giving `cmp` a third parameter is E0211 at
@@ -25100,6 +25102,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.291 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
 
+  *Reproduced against 0.1.297 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
+
 - **G856. A refused lambda's message names two types for its return.** With
   `type Op = "eq" | "ne"`, `return fn() { Some("zz") }` under `-> fn() ->
   Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() ->
@@ -25128,6 +25132,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.285 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
   *Reproduced against 0.1.291 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
+
+  *Reproduced against 0.1.297 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
 - **G857. [FIXED] `glyph_impact` drops a function's calls inside its own
   body.** `impact` read every occurrence of the entity inside its own
@@ -25551,6 +25557,14 @@ and is the owner's to confirm.
   directories.*
 
   *Reproduced against 0.1.291 (the dev build): in a project with
+  `package.json` and `src/main.glyph` holding an error, `diagnostics` and
+  `verify` answer `"project_root": "src"`, `check --no-tsc --json` prints
+  `"project_root": "./src"`, and the `initialize` instructions say "The
+  project root is <dir>: the directory this server started in, which holds a
+  `package.json` with a `"glyph"` key", so one term still names two
+  directories.*
+
+  *Reproduced against 0.1.297 (the dev build): in a project with
   `package.json` and `src/main.glyph` holding an error, `diagnostics` and
   `verify` answer `"project_root": "src"`, `check --no-tsc --json` prints
   `"project_root": "./src"`, and the `initialize` instructions say "The
@@ -27398,6 +27412,38 @@ and is the owner's to confirm.
   `TypeError: s.toUpperCase is not a function`; over `v: Raw` with `type Raw
   = extern_ts("number[]")`, the same body passes `check` and prints `0` and
   `1`.*
+
+- **G917. `string.from` with no `import std/string` passes `check --no-tsc`.**
+  `io.println(string.from(1))` in a module that imports only `std/io` checks
+  clean under `--no-tsc`, and full `check` refuses it with TS2693 "'string'
+  only refers to a type, but is being used as a value here." The emitted
+  `string.from(1)` has no `string` value in scope. A missed refusal under
+  `--no-tsc`. The rule to come: a name that resolves to a standard-library
+  namespace the module does not import is refused at resolution, as E0103
+  with the import as its help, as any name that does not resolve is. Found
+  while writing a test for G419.
+
+  *Reproduced against 0.1.297 (the dev build): the program above passes
+  `check --no-tsc` and full `check` gives TS2693; the published 0.1.296 is
+  the same.*
+
+- **G918. One unresolved import gives more errors in a two-binding `for`.**
+  With `import catalog { Col, Spec }` unresolved (E0104), `for j, col in
+  spec.columns` binds both names as the declared `unknown`, since G419 binds
+  an untyped iterand's pair that way, so `col.name` is E0265 and `row[j]` is
+  E0204. One mistake gives three errors, which record 148 rules out. In
+  `glyph-compiler/fuzz/seeds/csvql-table.glyph`, checked inside the seeds
+  folder where its sibling modules' declarations are not visible, the same
+  cause gives five E0265s at lines 139 and 147 to 149: reads of `col` and
+  `raw_row` inside one `match` and its arm, two bindings and not five
+  matches over five values, so it is a cascade. The rule to come: one
+  diagnostic for the cause, as G732 rules for patterns over `unknown`; a
+  binding whose iterand is untyped because a declaration did not resolve is
+  not judged again. Found measuring G419 on the corpus.
+
+  *Reproduced against 0.1.297 (the dev build): the stored probe gives E0104,
+  E0265 at `col.name` and E0204 at `row[j]`; the published 0.1.296 gives the
+  E0104 alone.*
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and
@@ -30059,6 +30105,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.291 (the stored probe), passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.297 (the stored probe), passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
+
 - **G706. A `where` type is undecided against every type, so signature search
   fills a query that names one with unrelated candidates.** With `type Pos =
   number where value > 0`, `glyph query signatures --type 'fn(Pos) -> number'`
@@ -30105,6 +30153,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.285 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 18 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
 
   *Reproduced against 0.1.291 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 18 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
+
+  *Reproduced against 0.1.297 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 18 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
 
 - **G707. A generic candidate's signature prints without its type-parameter
   list.** Signature search prints `ident<T>(x: T) -> T` as `fn(T) -> T` in

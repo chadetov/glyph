@@ -1051,26 +1051,33 @@ nullable.is_null<T>(n: Nullable<T>) -> bool
 
 ### std/regex
 
-A pattern is a string compiled to a JavaScript `RegExp` on each call, so
-character classes, anchors and groups work as they do there
-(`regex.matches("\\s", s)` tests for whitespace). Write a pattern with many
-backslashes as a raw `"""..."""` string.
+A pattern is a `regex.Pattern`: a string whose text is fixed when the program
+is written, compiled to a JavaScript `RegExp` on each call, so character
+classes, anchors and groups work as they do there (`regex.matches("\\s", s)`
+tests for whitespace). Write a pattern with many backslashes as a raw
+`"""..."""` string.
 
 ```
-regex.matches(pattern: string, text: string) -> bool
-regex.find_first(pattern: string, text: string) -> string        // "" when nothing matches
-regex.find_all(pattern: string, text: string) -> Array<string>   // every match
-regex.captures(pattern: string, text: string) -> Array<string>   // groups of the first match, from group 1
-regex.captures_all(pattern: string, text: string) -> Array<Array<string>>
-regex.replace_all(pattern: string, text: string, replacement: string) -> string  // expands $&, $1
-regex.replace_all_literal(pattern: string, text: string, replacement: string) -> string  // as written
-regex.split(pattern: string, text: string) -> Array<string>
-regex.escape(text: string) -> string                             // a pattern matching exactly text
+regex.matches(pattern: Pattern, text: string) -> bool
+regex.find_first(pattern: Pattern, text: string) -> string        // "" when nothing matches
+regex.find_all(pattern: Pattern, text: string) -> Array<string>   // every match
+regex.captures(pattern: Pattern, text: string) -> Array<string>   // groups of the first match, from group 1
+regex.captures_all(pattern: Pattern, text: string) -> Array<Array<string>>
+regex.replace_all(pattern: Pattern, text: string, replacement: string) -> string  // a written replacement expands $&, $1
+regex.replace_all_literal(pattern: Pattern, text: string, replacement: string) -> string  // as written
+regex.split(pattern: Pattern, text: string) -> Array<string>
+regex.escape(text: string) -> Pattern                             // a pattern matching exactly text
+regex.from_trusted(p: Trusted<string>) -> Result<Regex, RegexError>  // a pattern decided at run time
+regex.matches_with(r: Regex, text: string) -> bool                // each function has a `_with` twin taking a Regex
 ```
 
-A pattern that does not compile throws. Never pass user text as a pattern:
-`regex.escape(word)` is one, and `replace_all_literal` takes a replacement with
-no `$` templates. See the `untrusted-text` topic.
+A pattern read at run time is E0239: a parameter, a field, a call result. A
+literal, a `const`, a `+` of constants and `regex.escape(text)` are constant,
+and a function that passes a pattern through declares it `regex.Pattern`. A
+constant pattern that does not compile is E0276. A pattern decided at run time
+goes through `regex.from_trusted`, which answers `Err` instead of throwing. A
+replacement built at run time is inserted as written. See the `untrusted-text`
+topic.
 
 ### std/array
 
@@ -1173,9 +1180,9 @@ string.chars(s) -> Array<string>             // each whole character, as `for c 
 Argument order: every module except `std/regex` takes the subject first;
 `std/regex` takes the pattern first. So `string.replace_all(s, from, to)` and
 `regex.replace_all(pattern, text, replacement)` are opposite orders, as are
-`string.split(s, separator)` and `regex.split(pattern, text)`, and every
-parameter of all four is a `string`, so a swap compiles and prints the wrong
-thing.
+`string.split(s, separator)` and `regex.split(pattern, text)`. A swapped
+`string` call compiles and prints the wrong thing; a swapped `regex` call puts
+the text where a constant pattern belongs and is E0239.
 
 Indices are UTF-16 code units, and no function hands back half of a surrogate
 pair. `string.char_at` and `string.code_point_at` return the whole character
@@ -2005,7 +2012,7 @@ http.listen(host, port, handler) -> Result<Server, ServerError>   // async; reso
                                                      // Server is std/net's: stop with net.stop
 http.json(status, body) -> Response                   // application/json response
 http.text(status, body) -> Response                   // text/plain response
-http.html(status, body) -> Response                   // text/html response
+http.html(status, body: Html) -> Response             // text/html response; body built with std/html
 http.redirect(status, location) -> Response           // 30x with a `location` header
 http.with_header(resp, name, value) -> Response       // a copy carrying one more header
 http.query(req) -> Record<string, string>             // parse the URL query string
@@ -2142,11 +2149,15 @@ compile error.
 ### std/html
 
 ```
-html.escape(text: string) -> string   // & < > " ' as entities
+html.text(s: string) -> Html                 // s as text: & < > " ' as entities
+html.raw(markup: Trusted<string>) -> Html    // markup as written, by an explicit trust
+html.join(parts: Array<Html>) -> Html        // the pieces in order
+html.escape(text: string) -> string          // the same entities, into a string
 ```
 
-`http.html` serves its body as given: escape every piece of text the program
-did not write, `"<p>${html.escape(name)}</p>"`.
+`http.html` serves an `Html`; a `string` there is E0211. An `Html` has no text
+form, so it cannot go into `${}` (E0237). JSX escapes text and attributes
+itself; `dangerouslySetInnerHTML` bypasses that and is not checked.
 
 ### Untrusted text: patterns, replacements and pages
 
@@ -2157,29 +2168,39 @@ something else, and each has a spelling that keeps it data:
 module page
 
 import std/html
+import std/http
 import std/regex
+import std/taint { trust_unchecked }
 
 pub fn mentions(line: string, word: string) -> bool {
   return regex.matches(regex.escape(word), line)
 }
 
 pub fn fill(template: string, amount: string) -> string {
-  return regex.replace_all_literal("PRICE", template, amount)
+  return regex.replace_all("PRICE", template, amount)
 }
 
-pub fn greeting(name: string) -> string {
-  return "<p>Hello, ${html.escape(name)}</p>"
+pub fn greeting(name: string) -> http.Response {
+  return http.html(200, html.join([
+    html.raw(trust_unchecked("<p>Hello, ")),
+    html.text(name),
+    html.raw(trust_unchecked("</p>")),
+  ]))
 }
 ```
 
-- A `std/regex` pattern is compiled as written: `"("` throws a `SyntaxError`,
-  and `".*"` matches everything. `regex.escape(text)` is a pattern that matches
-  exactly `text`.
-- `regex.replace_all` expands `$&`, `$1` and `$$` in its replacement.
-  `regex.replace_all_literal` inserts the replacement as written.
-- `http.html` serves its body unchanged, so `<script>` in a name runs in the
-  reader's browser. `html.escape` writes `& < > " '` as entities, which is safe
-  inside an element and a quoted attribute.
+- A `std/regex` pattern is fixed when the program is written. `regex.matches(word,
+  line)` with a run-time `word` is E0239; `regex.escape(word)` is a pattern that
+  matches exactly `word`. A constant pattern that does not compile is E0276.
+  A pattern the program decides at run time goes through
+  `regex.from_trusted(taint.trust_unchecked(p))`, a `Result`, and the `*_with`
+  functions.
+- `regex.replace_all` expands `$&`, `$1` and `$$` in a replacement written in
+  the program and inserts one built at run time as written.
+  `regex.replace_all_literal` always inserts it as written.
+- `http.html` serves an `html.Html`. `html.text` escapes `& < > " '`, which is
+  safe inside an element and a quoted attribute; `html.raw` takes markup only
+  through a `taint.Trusted<string>`.
 
 `std/taint` makes the rule a type when a sink should only take checked text:
 give the sink a `Trusted<string>` parameter and reach it through `sanitize`.
@@ -2840,7 +2861,7 @@ written. The full catalogue:
 | E0236 | `?.` or `??` on a value that resolves to an `Option` or a `Result` (G311, G429, D18), through any alias. Neither is ever null or undefined, so `?.` never short-circuits: it reads the member off the tag object. On a `Result` it is also not `?` followed by `.`, and propagates no `Err` (csvql's `bind_agg(...)?.label`). A method called through `?.` (`r?.map(f)`) is refused too. Reported once, where the chain starts. `u ?? 0` never applies its default and is the tag object, which `tsc` accepts; a left side that can itself be missing (a `?.` chain, a field declared `f?:`) is refused unless the default is the container (`b.o ?? None`), which is then typed as it. A type parameter, a `Nullable` and a value the checker does not type are not judged. `tsc` accepts `o?.tag`, `r?.tag`, `r?.value`, `r?.map(..)` and `r?.map_err(..)` | On an `Option`, `match` on it (`match u { Some(n) => n, None => 0 }`, or `match b.o ?? None { .. }` for a left side that can be missing); on a `Result`, propagate first (`let n = f()?`, then `n.name`), or drop the `?` before a method (`r.map(f)`). A JSON `null` from the wire is a `Nullable<T>`. `glyph fix` writes the `match` for an `Option` with a payload-typed default, after re-checking |
 | E0237 | A value with no text form converted to text (G385, D54): in a `${}` (in `"..."` or `"""..."""`), as an operand of `+` beside a string, or as the argument of `string.from`. Text-like is an allowlist: `string`, a string-literal union, `number`, `int`, `bigint`, `bool`, an alias or `where` refinement of these, and `never`. A record, tagged union, `Option`, `Result`, `Array`, `Record` map, `Nullable`, `Decimal`, `Bytes`, function, `void`, `unknown` (except at `string.from`, the explicit renderer) or type parameter is refused: these print `[object Object]`, `1,2`, `null`, `undefined` or source code. A value the checker cannot type is not judged. `tsc` accepts all three spellings | Convert it yourself first: a field (`${user.name}`), a `match` bound with `let` for an `Option` or `Result`, `string.join` for an array, `??` for a `Nullable`, `to_string()` for a `Decimal`; the help computes the snippet |
 | E0238 | A pending value nothing waits for (G384, D51): a call to a function the checker knows is async (an `async fn`, an async lambda, an `async fn(...)` value, a stdlib function modeled async) used anywhere but the operand of `await`, the return or tail value of an async function, a named `let` that is read, or an argument to a function with no Glyph signature. A statement (the last one in a block included), `let _ =`, a never-read `let`, a typed `let`, a `match` scrutinee, an operand, a `${}`, a field, an element, a member read, a Glyph-typed argument and a `return` or tail value of a sync function or lambda (with or without a written return type) are refused. A pending `Result` is E0238, not E0217. A call whose callee the checker types `Unknown` is not judged. `tsc` accepts most of these | Write `await` before the call. In a function that cannot wait, make it `async fn`, or start the work on purpose with `task.detach(async fn() -> void { await f() })` from `std/task` |
-| E0239 | A SQL query built from a run-time value (G387, D52): the `sql` argument of `std/sqlite`'s `exec`, `run`, `query` or `query_one`, or any parameter, `let`, `const` or `return` declared `sqlite.Sql`, holds text that is not a constant string expression. Constant is a literal with no `${}`, a literal whose every `${}` is constant, a `+` of constants, a `match` whose every arm is constant, a module `const` or a `let` no `mut` reassigns whose initializer is constant, or a `sqlite.Sql` value; a name is followed to its initializer, so `let q = "...${name}..."` then `db.query(q, [])` is refused. A constant from another module counts only when declared `sqlite.Sql`. `tsc` accepts all of these: the emitted type is `string` | Put the value in the parameter array: `db.query("SELECT * FROM users WHERE name = ?", [name])` (the help computes this rewrite); `exec` takes no values, so use `db.run(sql, [values])`. A column or table picked at run time is a `match` whose arms are constant strings; text that no `match` can list goes through `taint.sanitize` or `taint.trust_unchecked` and `sqlite.from_trusted` |
+| E0239 | A SQL query or a regular expression pattern built from a run-time value (G387, G409, D52): the `sql` argument of `std/sqlite`'s `exec`, `run`, `query` or `query_one`, or any parameter, `let`, `const` or `return` declared `sqlite.Sql`, holds text that is not a constant string expression. Constant is a literal with no `${}`, a literal whose every `${}` is constant, a `+` of constants, a `match` whose every arm is constant, a module `const` or a `let` no `mut` reassigns whose initializer is constant, or a `sqlite.Sql` value; a name is followed to its initializer, so `let q = "...${name}..."` then `db.query(q, [])` is refused. A constant from another module counts only when declared `sqlite.Sql`. The same rule holds a `std/regex` pattern, a `regex.Pattern`, where a constant is also a `regex.escape(s)` result. `tsc` accepts all of these: the emitted type is `string` | Put the value in the parameter array: `db.query("SELECT * FROM users WHERE name = ?", [name])` (the help computes this rewrite); `exec` takes no values, so use `db.run(sql, [values])`. A column or table picked at run time is a `match` whose arms are constant strings; text that no `match` can list goes through `taint.sanitize` or `taint.trust_unchecked` and `sqlite.from_trusted`. For a pattern, `regex.escape(text)` matches the text as written, a pattern passed in is declared `regex.Pattern`, and one decided at run time goes through `regex.from_trusted` and the `*_with` functions |
 | E0240 | A call that changes its receiver, outside a `mut` statement (G380, D5): `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill` or `copyWithin` on an `Array<T>` (an element read by index included) anywhere but as the whole call of a `mut` statement (a statement, a `return`, a `let` initializer, an argument, an operand, the receiver of another call, an arm value, the last expression of a block whose value is used, a `defer`), or under `mut` on a receiver that is not a place (`mut make().push(1)`, `mut ys.filter(f).sort(cmp)`). A write through an optional field is `mut s.opt?.push(1)`. The same rule covers the stdlib state holders' writing members: `add` and `remove` on a `set.Set`, `set` and `update` on a `store.Store`, `push_back`, `push_front`, `pop_back` and `pop_front` on a `collections.Deque` (G423). An array method on what a `store.Store`'s `get()` returns changes the store and is refused too. A receiver the checker cannot type and a `sqlite.Db` member are not judged. `tsc` accepts all of these | Write `mut xs.push(v)` as its own statement (`glyph fix` inserts the `mut` for a statement whose value nothing reads, and rewrites `let _ = q.pop_front()` to `mut q.pop_front()`); for a returned tail, add `return array.len(xs)` after it; for a `defer`, defer a `fn() -> void` holding the `mut` statement. For a value, `array.sort(xs, cmp)` or `array.reverse(xs)` return a copy; read with `array.get` before `mut xs.pop()`, `seen.has(x)` before `mut seen.remove(x)`, `q.peek_front()` before `mut q.pop_front()`; write a store's array through `mut s.update(...)`; the help computes the rewrite |
 | E0241 | `mut` on a call that changes nothing (G380, D5): a method of an `Array<T>`, a `string` or a `number` that leaves its receiver unchanged (`mut xs.concat(ys)`, `mut s.toUpperCase()`), any member of a `decimal.Decimal` (`mut d.add(e)`), a reader of a stdlib `Set`, `Store` or `Deque` (`mut seen.has(x)`, `mut q.len()`), or a function read through a namespace import of a Glyph module (`mut array.push(xs, 1)`, `mut io.println(s)`). Decided from what the name resolves to; an npm namespace, an untyped receiver and a `sqlite.Db` member are not judged | Assign the result to keep it (`mut xs = xs.concat(ys)`, `mut d = d.add(e)`), call the in-place method (`mut xs.push(1)`), or drop the `mut` from a function call or a read |
 | E0242 | A built-in method that answers absence with `undefined` or `null` (G392, D56): `find`, `findLast` or `at` on an `Array<T>`, or `at`, `codePointAt` or `match` on a `string`, in any position, through an index or a `?.` included. Glyph writes a value that may be missing as an `Option`, and these hand back a value Glyph's checker cannot see; `xs.at(-1) ?? 0` passes `tsc` too. `pop` and `shift` are E0240's; a call under `mut` is E0241's; a receiver the checker cannot type is not judged | Call the `std/*` function that returns an `Option` and `match` it: `array.find(xs, f)`, `array.find_last(xs, f)`, `array.get(xs, i)` (`array.get(xs, array.len(xs) - 1)` for `at(-1)`), `string.char_at(s, i)`, `string.code_point_at(s, i)`, `regex.matches(p, s)` or `regex.captures(p, s)`. A `??` default becomes the `None` arm. `glyph fix` writes the array rewrites; the help computes the call |
@@ -2864,6 +2885,7 @@ written. The full catalogue:
 | E0273 | A use of the prelude `todo(note)` (D105): an unfinished arm or value, as `glyph refactor` leaves it. Always an error, never a warning, in `glyph check`, `glyph build` and `glyph_verify`, so a program holding one never builds. Its `next` is the `glyph_symbol` query for the declared payload type of the variant whose arm it is, when there is one | Replace the `todo(...)` call with the value this case needs |
 | E0274 | A `match` arm that can never match the scrutinee, whose type is decided (G729, D9): a literal arm no value of the type is ever equal to, by the rule E0270 applies to `==` (`"a"` over a record or an array, `1` over a `string`, `true` over a string-literal union), or a variant head over a scrutinee that is not a tagged union (`Circle(k)` over a record, an array or a primitive), or an array pattern over a scrutinee that is not an array (`[]` over a record, an interface, a tagged union, an `Option`, a `Result`, a `number`, a `bool` or a `string`, G894, G900). `tsc` refuses the same arms (TS2678, TS2559, and TS2339 on the emitted `.tag` or `.length` read), apart from a variant head over a record that has `tag` and `value` fields and an array pattern over a `string`, a string-literal union or a record with a `length` field, which Glyph alone refuses. An array pattern over a function or a `Record<K, V>` map is not judged. The same rule judges a pattern inside an arm against the value it is matched against: a payload's pattern (`Circle("a")` over `Circle(number)`, `Some("a")` over `Option<number>`) and a record field's pattern (`{ name: 1, n }` over `name: string`), which `tsc` refuses as TS2678 or TS2367. A `Nullable<T>` is judged as `T` or null (D45) by a literal arm, and a variant head or an array pattern over a `Nullable`, at the top or below a payload (`Some(Circle(k))` over `Option<Nullable<Shape>>`), is refused whatever the other arms are, with "a `Nullable` cannot be matched by variant; use `??` or `nullable.to_option(x)` and match the `Option`" (G911): D45 has no `match` on a `Nullable`, and the emitted test reads the tag or the length before any arm, so a null throws (TS18047); its `next` lists what `std/nullable` exports. A string literal outside a string-literal union stays E0220. A type parameter with a bound is judged as its bound. An `Array`, `Option`, `Result` or tagged union is judged whatever its element is, and named by its kind. `unknown`, an untyped value, `tsc`'s `any` (a type whose body is `extern_ts("any")`), a type parameter with no bound, a record with an undecided field and `{}` are not judged. Its `next` is the `glyph_symbol` query for the scrutinee's type, when that type is a declaration | Write arms of the scrutinee's own type, or match the part of the value the arm is about |
 | E0275 | A `match` arm that can never run, because the arms above it match every value it matches between them, and no one of them does on its own (warning, D9). Read with the matrix that proves coverage (G891), at every depth, and only where no refutable pattern above the arm was read as a wildcard. An arm one earlier arm covers is E0305, and one after a catch-all is E0216, both errors | Delete the arm, or move it above the arms that take its values |
+| E0276 | A constant `regex.Pattern` that does not compile (G409): the pattern of a `std/regex` function, or any parameter, `let`, `const` or `return` declared `regex.Pattern`, is constant and is refused by the grammar `new RegExp` reads with no `u` flag, so the call would throw a `SyntaxError`. The message names the fault and its position. A `regex.escape(s)` piece is read for every text, the empty one included; a `regex.Pattern` made elsewhere joined with more text cannot be checked and is refused. Where engines differ the check follows Node 18 to 22 (`(?i:...)` and a group name used twice are refused). `tsc` accepts all of these | Fix the pattern as the help says (close the group, escape the character with `\`); a pattern decided at run time goes through `regex.from_trusted`, which answers `Err` instead of throwing |
 | E0300 | Either a construct the v1 TypeScript emitter does not handle yet, or a `where` refinement (D39) whose base resolves, by any spelling, to a string-literal union, a single string literal, a record or a tagged union: a `where` refines only `string`, `int`, `number`, `bool` and `bigint`. The refusal names the declaration, its base as written, the members a literal base resolves to and the predicate | Use a supported form. For a refined literal union, declare the members you mean as a union of their own; for a record, put the `where` on the field it constrains |
 | E0301 | An `<else>` that is not the immediate sibling of its `<if>` (D6) | Move the `<else>` next to its `<if>` |
 | E0302 | `?` in an arm of a `match` nested inside a larger expression (bind the match first) | Bind the match first (`let x = match ...`), then use `?` |
@@ -3044,7 +3066,7 @@ variants' `construct` in `glyph check --agent`.
 - **run concurrently:** `await task.all([fn() { a() }, fn() { b() }])`
 - **await every async call:** a call to an `async fn` is a pending value until it is awaited; `save(1)` alone, `let _ = save(1)` and `let n: number = load()` are E0238. Write `await save(1)`; in a sync callback, `task.detach(async fn() -> void { await save(1) })`. An `async fn` passed where `fn(...) -> void` is declared (`ids.forEach(save)`, `timers.every(200, async fn() { ... })`) is E0211: await each call in a loop, or pass a sync callback that calls `task.detach`
 - **bounded concurrency:** `await task.pool(4, tasks)` runs the thunks with at most 4 in flight (fail-fast); `task.pool_settled(4, tasks)` keeps going past a failure
-- **regex:** `regex.matches(pat, text)`, `regex.find_all(pat, text)`, `regex.captures_all(pat, text)` for the groups of every match
+- **regex:** `regex.matches(pat, text)`, `regex.find_all(pat, text)`, `regex.captures_all(pat, text)` for the groups of every match; `pat` is a constant or `regex.escape(text)`, and a pattern decided at run time is `regex.from_trusted` with `regex.matches_with`
 - **walk a directory:** `let names = fs.read_dir(dir)?` for entry names, `fs.is_dir(path.join([dir, name]))` to recurse, `let info = fs.stat(p)?` for size/mtime
 - **hash / uuid:** `crypto.sha256(s)`, `crypto.random_uuid()`
 - **binary data:** `import std/bytes`; `fs.read_bytes(p)?` for a file that is not text, `bytes.from_base64(s)?` / `bytes.to_hex(b)` to cross to text

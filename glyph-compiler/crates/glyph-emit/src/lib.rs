@@ -4801,6 +4801,23 @@ impl<'a> Emitter<'a> {
         // payload shape and the variant list come off one declaration.
         let base = split_type_app(ty).0;
         let end = resolve_alias_chain(self.module, self.resolved, &self.lowerer, base);
+        // A stdlib union (`fs.ErrorKind`) is declared in no module. Its
+        // variants are the compiler's own table, the one the checker binds a
+        // payload from, and `Other({ code })` there is written inline, so it
+        // is spread flat like a local union's inline record (G915).
+        if let Ty::Named { symbol, path: tp } = &end {
+            if symbol.0 == u32::MAX && tp.len() == 2 {
+                if let Some(union) =
+                    glyph_typechecker::builtin_union(&format!("std/{}", tp[0]), tp[1].as_ref())
+                {
+                    return union
+                        .variants
+                        .iter()
+                        .find(|v| v.name == variant)
+                        .is_some_and(|v| matches!(v.payload, Some(Ty::Record { .. })));
+                }
+            }
+        }
         // The scrutinee is typed by an imported union, so its variant shapes
         // are read off the declaring module through the checker's resolver
         // rather than from this module's AST. Keying the lookup on the
@@ -8861,12 +8878,13 @@ impl<'a> Emitter<'a> {
         }
     }
 
-    /// Bind a constructor arm's payload from the scrutinee temporary `m`: an
-    /// object pattern reads each spread field by name; a single identifier binds
-    /// the whole scrutinee object when the variant's payload is a record (its
-    /// fields are spread flat as `{ tag, ...fields }`, so the object itself
-    /// carries them), or reads the `value` field for a single-value payload
-    /// (`Ok(x)`, `Some(x)`); no args and a `_` wildcard (`Err(_)`) bind nothing.
+    /// Bind a constructor arm's payload from the scrutinee temporary `m`: a
+    /// single identifier binds the whole scrutinee object when the variant's
+    /// payload is a record written inline (its fields are spread flat as
+    /// `{ tag, ...fields }`, so the object itself carries them), or reads the
+    /// `value` field for any other payload (`Ok(x)`, `Some(x)`, `Paid(r)` over
+    /// `Paid(Receipt)`). An object pattern reads its fields from the same
+    /// place. No args and a `_` wildcard (`Err(_)`) bind nothing.
     fn emit_arm_binds(&mut self, m: &str, args: &[Pattern], record_payload: bool) {
         match args {
             [Pattern::Ident { name, .. }] => {
@@ -8876,10 +8894,17 @@ impl<'a> Emitter<'a> {
                     self.line(&format!("const {name} = {m}.{PAYLOAD};"));
                 }
             }
+            // Reading the tag object for a named record payload too gave
+            // `undefined` for every field (G915).
             [Pattern::Object { fields, .. }] => {
+                let base = if record_payload {
+                    m.to_string()
+                } else {
+                    format!("{m}.{PAYLOAD}")
+                };
                 for f in fields {
                     if let Some(binding) = f.bound_name() {
-                        self.line(&format!("const {binding} = {m}.{};", f.key));
+                        self.line(&format!("const {binding} = {base}.{};", f.key));
                     }
                 }
             }
@@ -17483,6 +17508,54 @@ pub fn n() -> number {\n  return 1\n}
         let b_pos = f.find("b();").expect("b in finally");
         let a_pos = f.find("a();").expect("a in finally");
         assert!(b_pos < a_pos, "LIFO: b before a: {f}");
+    }
+
+    /// G915: an object pattern under a variant reads its fields where the
+    /// payload is stored. A named record (`Paid(Receipt)`) is stored under
+    /// `value`, as `Paid(r)` reads it; a record written inline is spread flat
+    /// into the tag object.
+    #[test]
+    fn an_object_pattern_reads_a_named_record_payload_under_value() {
+        let ts = emit(
+            "module x\n\
+             pub type Receipt = { id: string, n: int }\n\
+             pub type Pay = | Pending | Paid(Receipt) | Card({ id: string, n: int })\n\
+             pub fn f(p: Pay) -> string {\n\
+               return match p {\n\
+                 Pending => \"\",\n\
+                 Paid({ id, n: k }) => id,\n\
+                 Card({ id }) => id,\n\
+               }\n\
+             }\n",
+        );
+        assert!(ts.contains("const id = __m0.value.id;"), "the named payload is read under `value`:\n{ts}");
+        assert!(ts.contains("const k = __m0.value.n;"), "a renamed field too:\n{ts}");
+        assert!(ts.contains("const id = __m0.id;"), "the inline payload is read flat:\n{ts}");
+    }
+
+    /// A stdlib union's inline record payload (`fs.ErrorKind.Other({ code })`)
+    /// is spread flat, read from the compiler's own table of the union.
+    #[test]
+    fn a_stdlib_union_inline_payload_is_read_flat() {
+        let ts = emit(
+            "module x\n\
+             import std/fs\n\
+             pub fn f(k: fs.ErrorKind) -> string {\n\
+               return match k {\n\
+                 fs.ErrorKind.Other({ code }) => code,\n\
+                 else => \"\",\n\
+               }\n\
+             }\n\
+             pub fn g(k: fs.ErrorKind) -> string {\n\
+               return match k {\n\
+                 fs.ErrorKind.Other(o) => o.code,\n\
+                 else => \"\",\n\
+               }\n\
+             }\n",
+        );
+        assert!(ts.contains("const code = __m0.code;"), "{ts}");
+        assert!(ts.contains("const o = __m1;"), "a single name binds the tag object:\n{ts}");
+        assert!(!ts.contains(".value"), "{ts}");
     }
 
     /// `==` is value equality, so a record or a tagged union compares by

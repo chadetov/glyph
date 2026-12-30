@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-779 entries, 582 are fixed, 22 are partly fixed, 24 are decided, and
-151 are open. G144, the D28 boundary cast that never reached the returns a
+779 entries, 583 are fixed, 22 are partly fixed, 24 are decided, and
+150 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27365,7 +27365,7 @@ and is the owner's to confirm.
   `check`, in text and in JSON, five times on both programs and requires the
   same bytes with no scratch name in them. The stored probe is deleted.
 
-- **G915. An object pattern under a variant whose payload is a named record
+- **G915. [FIXED] An object pattern under a variant whose payload is a named record
   reads the tag object.** With `type Receipt = { transaction_id: string,
   amount: int }` and `type Payment = | Pending | Paid(Receipt)`, the arm
   `Paid({ transaction_id }) => "paid ${transaction_id}"` passes `check
@@ -27386,6 +27386,22 @@ and is the owner's to confirm.
   passes `check --no-tsc`, full `check` gives TS2339 "Property
   'transaction_id' does not exist on type '{ tag: "Paid"; value: Receipt;
   }'", and `run --no-tsc` prints `paid undefined`.*
+
+  Fixed in 0.1.298. An object pattern under a variant reads its fields
+  where the payload is stored, as a single name already did: under `value`
+  for a named record, on the tag object for a record written inline. The
+  program above passes full `check` and prints `paid t1`. The same holds
+  for `Some({ id })` and `Ok({ id, inner })` over a named record, for a
+  renamed field (`Paid({ id: tx })`), and for a union imported by name or
+  through a namespace (`p.Paid({ id })`); an arm with a nested or literal
+  field (`Paid({ inner: { z } })`) already took the path that reads
+  `value`. A stdlib union's variants are now read off the compiler's own
+  table, so `fs.ErrorKind.Other(o)`, whose payload is written inline, binds
+  the tag object; it read `value` and was TS2339 under full `check` before,
+  and `Other({ code })` keeps reading `code` from the tag object. G890's property test now runs record patterns over a named
+  payload (`Paid(Receipt)`, `Option<Receipt>`) and an inline one, and each
+  arm returns what it bound, so a field read from the wrong place is a
+  wrong answer. The stored probe is deleted.
 
 
 - **G916. A two-binding `for` over an iterand typed in another module, or by

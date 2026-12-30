@@ -132,7 +132,7 @@ impl StdlibStubs {
             &[
                 "from", "join", "split", "len", "trim", "lower", "upper", "contains", "starts_with",
                 "ends_with", "repeat", "pad_start", "pad_end", "slice", "index_of", "replace_all",
-                "trim_start", "trim_end", "char_at", "code_point_at",
+                "trim_start", "trim_end", "char_at", "code_point_at", "chars",
             ],
         );
         s.add(

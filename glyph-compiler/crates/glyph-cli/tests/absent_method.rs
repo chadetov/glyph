@@ -357,6 +357,51 @@ fn the_string_reads_go_by_code_point() {
     );
 }
 
+/// `string.chars` and `for c in s` step a string by whole character, the way
+/// around the throw on an index inside a pair (G428). Each `@example` runs, a
+/// wrong answer fails, and a number is refused where the string goes.
+#[test]
+fn string_chars_and_for_step_by_character() {
+    let src = "module main\n\
+        \n\
+        import std/array\n\
+        import std/io\n\
+        import std/string\n\
+        \n\
+        @example count(\"a😀b\") == 3\n\
+        @example string.chars(\"a😀b\") == [\"a\", \"😀\", \"b\"]\n\
+        @example string.chars(\"\") == []\n\
+        pub fn count(s: string) -> number {\n\
+        \x20 let n = 0\n\
+        \x20 for c in s {\n\
+        \x20   mut n = n + 1\n\
+        \x20 }\n\
+        \x20 return n\n\
+        }\n\
+        \n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 io.println(string.join(string.chars(\"a😀b\"), \"|\"))\n\
+        \x20 io.println(string.from(array.len(string.chars(\"😀😀\"))))\n\
+        \x20 return 0\n\
+        }\n";
+    let dir = project("chars", src);
+    let v = check(&dir, false);
+    assert!(v["ok"] == true && errors(&v).is_empty(), "{v:#}");
+    let out = glyph(&dir, &["check", "."]);
+    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert!(out.status.success() && text.contains("3 example(s) passed"), "{text}");
+    let out = glyph(&dir, &["run", "src/main.glyph"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("a|😀|b\n2"), "{stdout}{}", String::from_utf8_lossy(&out.stderr));
+
+    let wrong = project("chars_wrong", &src.replace("[\"a\", \"😀\", \"b\"]", "[\"a\", \"b\"]"));
+    let out = glyph(&wrong, &["check", "."]);
+    assert!(!out.status.success(), "a wrong answer passes");
+
+    let refused = refusals(&program("import std/string\n", "  let c = string.chars(5)\n"));
+    assert!(refused.iter().any(|(code, _, _)| code == "E0211"), "{refused:?}");
+}
+
 /// Run `glyph fix` on `src`, laid out by `glyph fmt` first so a later `fmt`
 /// can only be reacting to the fix; the fixed file and the command's output.
 fn fix(src: &str) -> (support::Scratch, String, String) {

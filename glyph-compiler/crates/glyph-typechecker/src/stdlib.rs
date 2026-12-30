@@ -688,6 +688,8 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
             vec![required(string()), required(string())],
             array_ty(prelude, string())?,
         ),
+        // Each whole character, as `for c in s` steps (0.1.298).
+        "chars" => (vec![required(string())], array_ty(prelude, string())?),
         "len" => (vec![required(string())], count()),
         "trim" | "trim_start" | "trim_end" | "lower" | "upper" => {
             (vec![required(string())], string())

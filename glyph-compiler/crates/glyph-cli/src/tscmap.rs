@@ -140,7 +140,27 @@ pub const RUNTIME_NAME: &str = "<glyph-runtime>";
 /// `ui`). The temp directory may be spelled through a symlink (`/var` and
 /// `/private/var` on macOS), so both spellings are rewritten. A path outside
 /// `out` is left as `tsc` printed it.
+///
+/// `tsc` runs in the working directory of `glyph`, and when that directory
+/// shares a parent with `out` it names a file there as `../glyph-check-scratch-16305-0/x.ts`,
+/// with no spelling of the temp directory in it. Each relative path that ends
+/// in the directory's name is resolved against the working directory and
+/// rewritten when it lands on `out`.
 pub fn relativize_build_paths(raw: &str, out: &std::path::Path) -> String {
+    match std::env::current_dir() {
+        Ok(cwd) => relativize_build_paths_from(raw, out, &cwd),
+        Err(_) => relativize_absolute_spellings(raw, out),
+    }
+}
+
+/// [`relativize_build_paths`] with `tsc`'s working directory given.
+fn relativize_build_paths_from(raw: &str, out: &std::path::Path, cwd: &std::path::Path) -> String {
+    relativize_absolute_spellings(&replace_relative_spellings(raw, out, cwd), out)
+}
+
+/// The pass of [`relativize_build_paths`] over the spellings that name the
+/// temp directory itself: absolute, or a `../` chain up to the root.
+fn relativize_absolute_spellings(raw: &str, out: &std::path::Path) -> String {
     let mut needles: Vec<String> = Vec::new();
     let mut push = |p: &std::path::Path| {
         let text = p.to_string_lossy().replace('\\', "/");
@@ -181,11 +201,7 @@ fn replace_build_prefix(text: &str, needle: &str) -> String {
         let end = at + needle.len();
         let after = &rest[end..];
         // The directory itself, not a longer name that begins with it.
-        let bounded = after
-            .chars()
-            .next()
-            .is_none_or(|c| !(c.is_alphanumeric() || c == '-' || c == '_' || c == '.'));
-        if !bounded {
+        if !ends_a_name(after) {
             out.push_str(&rest[..end]);
             rest = after;
             continue;
@@ -200,21 +216,112 @@ fn replace_build_prefix(text: &str, needle: &str) -> String {
             start -= 1;
         }
         out.push_str(&rest[..start]);
-        let runtime = "/.glyph-runtime/";
-        let consumed = if after.starts_with(runtime) {
-            out.push_str(RUNTIME_NAME);
-            out.push('/');
-            runtime.len()
-        } else if after.starts_with('/') {
-            1
-        } else {
-            out.push('.');
-            0
-        };
+        let consumed = push_build_relative(&mut out, after);
         rest = &after[consumed..];
     }
     out.push_str(rest);
     out
+}
+
+/// Whether the text right after a match of the build directory ends its name,
+/// so `glyph-check-scratch-7-1` does not match inside `glyph-check-scratch-7-10`.
+fn ends_a_name(after: &str) -> bool {
+    after
+        .chars()
+        .next()
+        .is_none_or(|c| !(c.is_alphanumeric() || c == '-' || c == '_' || c == '.'))
+}
+
+/// Write what replaces the build directory in a path, given the text after
+/// it, and return how much of that text it consumed: `<glyph-runtime>/` for
+/// the staged runtime, nothing before a path relative to the build, and `.`
+/// for the directory itself.
+fn push_build_relative(out: &mut String, after: &str) -> usize {
+    let runtime = "/.glyph-runtime/";
+    if after.starts_with(runtime) {
+        out.push_str(RUNTIME_NAME);
+        out.push('/');
+        runtime.len()
+    } else if after.starts_with('/') {
+        1
+    } else {
+        out.push('.');
+        0
+    }
+}
+
+/// The pass of [`relativize_build_paths`] over relative spellings of the build
+/// directory: each relative path ending in the directory's name is resolved
+/// against `cwd` (as given and canonical) and rewritten when it lands on `out`
+/// (as given or canonical). `../glyph-check-scratch-16305-0/x.ts` from a
+/// sibling of the temp directory and `../../T/glyph-check-scratch-16305-0/x.ts`
+/// from deeper both resolve there. Absolute paths are left to
+/// [`relativize_absolute_spellings`].
+fn replace_relative_spellings(text: &str, out: &std::path::Path, cwd: &std::path::Path) -> String {
+    let Some(name) = out.file_name().and_then(|n| n.to_str()) else {
+        return text.to_string();
+    };
+    let mut targets = vec![normalize_lexically(out)];
+    if let Ok(canon) = out.canonicalize() {
+        targets.push(normalize_lexically(&canon));
+    }
+    let mut bases = vec![cwd.to_path_buf()];
+    if let Ok(canon) = cwd.canonicalize() {
+        bases.push(canon);
+    }
+    let mut written = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find(name) {
+        let end = at + name.len();
+        let after = &rest[end..];
+        // Where the path begins: back over the characters a path is made of.
+        let start = rest[..at]
+            .char_indices()
+            .rev()
+            .take_while(|&(_, c)| !(c.is_whitespace() || "'\"`()<>,".contains(c)))
+            .last()
+            .map_or(at, |(i, _)| i);
+        let token = &rest[start..end];
+        let joined = start == at || rest[..at].ends_with('/') || rest[..at].ends_with('\\');
+        let relative = !token.starts_with('/') && !std::path::Path::new(token).is_absolute();
+        let lands = joined
+            && relative
+            && ends_a_name(after)
+            && bases
+                .iter()
+                .any(|b| targets.contains(&normalize_lexically(&b.join(token))));
+        if !lands {
+            written.push_str(&rest[..end]);
+            rest = after;
+            continue;
+        }
+        written.push_str(&rest[..start]);
+        let consumed = push_build_relative(&mut written, after);
+        rest = &after[consumed..];
+    }
+    written.push_str(rest);
+    written
+}
+
+/// `path` with `.` dropped and each `..` taken against the name before it,
+/// without touching the file system. A `..` above the root stays at the root.
+fn normalize_lexically(path: &std::path::Path) -> std::path::PathBuf {
+    use std::path::Component;
+    let mut parts: Vec<Component> = Vec::new();
+    for c in path.components() {
+        match c {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if matches!(parts.last(), Some(Component::Normal(_))) {
+                    parts.pop();
+                } else if parts.is_empty() {
+                    parts.push(c);
+                }
+            }
+            _ => parts.push(c),
+        }
+    }
+    parts.iter().collect()
 }
 
 /// Rewrite `tsc`'s output, mapping each error whose file is one of our generated
@@ -585,6 +692,49 @@ mod tests {
              src/main.ts(3,1): error TS1192: Module '\"ui\"' has no default export.\n"
         );
         assert!(!got.contains("glyph-check-scratch"), "{got}");
+    }
+
+    #[test]
+    fn a_parent_relative_path_into_the_build_is_resolved_against_the_working_directory() {
+        // The CI shape: `tsc` runs in a project that sits beside the scratch
+        // directory and names a file there from the shared parent.
+        let out = std::path::Path::new("/tmp/glyph-check-scratch-16305-0");
+        let cwd = std::path::Path::new("/tmp/glyph_determinism_1_2_3");
+        let raw = "../glyph-check-scratch-16305-0/.glyph-runtime/internal/react.ts(33,26): \
+                   error TS2307: Cannot find module 'react/jsx-runtime'.\n\
+                   ../glyph-check-scratch-16305-0/main.ts(1,1): error TS1192: Module '\"../glyph-check-scratch-16305-0/ui\"' has no default export.\n";
+        let got = relativize_build_paths_from(raw, out, cwd);
+        assert_eq!(
+            got,
+            "<glyph-runtime>/internal/react.ts(33,26): error TS2307: Cannot find module 'react/jsx-runtime'.\n\
+             main.ts(1,1): error TS1192: Module '\"ui\"' has no default export.\n"
+        );
+
+        // From deeper, through `./`, and from the parent itself.
+        let deep = std::path::Path::new("/tmp/a/b");
+        let raw = "../../glyph-check-scratch-16305-0/.glyph-runtime/internal/react.ts(1,1): error TS1: a\n\
+                   ./../../x/../glyph-check-scratch-16305-0/lib/m.ts(1,1): error TS2: b\n";
+        assert_eq!(
+            relativize_build_paths_from(raw, out, deep),
+            "<glyph-runtime>/internal/react.ts(1,1): error TS1: a\n\
+             lib/m.ts(1,1): error TS2: b\n"
+        );
+        let raw = "glyph-check-scratch-16305-0/m.ts(1,1): error TS3: c\n";
+        assert_eq!(
+            relativize_build_paths_from(raw, out, std::path::Path::new("/tmp")),
+            "m.ts(1,1): error TS3: c\n"
+        );
+    }
+
+    #[test]
+    fn a_relative_path_that_lands_outside_the_build_is_left_alone() {
+        let out = std::path::Path::new("/tmp/glyph-check-scratch-16305-0");
+        let cwd = std::path::Path::new("/tmp/a/b");
+        // One `..` short, a different parent, and a longer name.
+        let raw = "../glyph-check-scratch-16305-0/m.ts(1,1): error TS1: a\n\
+                   ../../other/glyph-check-scratch-16305-0/m.ts(1,1): error TS2: b\n\
+                   ../../glyph-check-scratch-16305-01/m.ts(1,1): error TS3: c\n";
+        assert_eq!(relativize_build_paths_from(raw, out, cwd), raw);
     }
 
     #[test]

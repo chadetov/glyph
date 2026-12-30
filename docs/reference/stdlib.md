@@ -1014,31 +1014,60 @@ because the timer calls an `async fn` without waiting for it.
 
 ## std/regex
 
-Regular expressions over the JS engine. Patterns are strings; every call is
-stateless (a fresh `RegExp`), so there is no shared-`lastIndex` surprise.
+Regular expressions over the JS engine. Every call is stateless (a fresh
+`RegExp`), so there is no shared-`lastIndex` surprise.
 
 ```
-matches(pattern: string, text: string) -> bool           // does it match anywhere
-find_all(pattern: string, text: string) -> Array<string> // every match (global)
-find_first(pattern: string, text: string) -> string      // first match, or ""
-captures(pattern: string, text: string) -> Array<string> // capture groups of the first match
-captures_all(pattern: string, text: string) -> Array<Array<string>>  // capture groups of every match
-replace_all(pattern: string, text: string, replacement: string) -> string  // expands $&, $1, $$
-replace_all_literal(pattern: string, text: string, replacement: string) -> string  // inserts it as written
-split(pattern: string, text: string) -> Array<string>
-escape(text: string) -> string                           // a pattern that matches exactly text
+matches(pattern: Pattern, text: string) -> bool           // does it match anywhere
+find_all(pattern: Pattern, text: string) -> Array<string> // every match (global)
+find_first(pattern: Pattern, text: string) -> string      // first match, or ""
+captures(pattern: Pattern, text: string) -> Array<string> // capture groups of the first match
+captures_all(pattern: Pattern, text: string) -> Array<Array<string>>  // capture groups of every match
+replace_all(pattern: Pattern, text: string, replacement: string) -> string  // a written replacement expands $&, $1, $$
+replace_all_literal(pattern: Pattern, text: string, replacement: string) -> string  // inserts it as written
+split(pattern: Pattern, text: string) -> Array<string>
+escape(text: string) -> Pattern                           // a pattern that matches exactly text
+from_trusted(pattern: Trusted<string>) -> Result<Regex, RegexError>  // a pattern decided at run time
+matches_with(r: Regex, text: string) -> bool              // and find_all_with, find_first_with,
+                                                          // captures_with, captures_all_with,
+                                                          // replace_all_with, replace_all_literal_with,
+                                                          // split_with: the same, taking a Regex
 ```
 
-The pattern is the caller's: it is compiled as written, and a pattern that does
-not compile throws a `SyntaxError`. Text from a user is not a pattern. Build one
-from it with `regex.escape`, so `regex.matches(regex.escape(word), line)` asks
-whether `line` contains `word`, whatever characters `word` holds.
+A pattern is a `regex.Pattern`, a `string` whose text is fixed when the program
+is written (D52, the rule `std/sqlite` holds a query to). A literal, a module
+`const`, a `let` holding a constant, a `+` or `${}` of constants, a `match`
+whose arms are constants, and `regex.escape(s)` for any `s` are constant.
+Anything read at run time is E0239. Text from a user is matched as written with
+`regex.escape`, so `regex.matches(regex.escape(word), line)` asks whether `line`
+contains `word`, whatever characters `word` holds. A function that takes a
+pattern from its caller declares the parameter `regex.Pattern`, and each
+caller's argument is checked.
 
-`replace_all` reads its replacement as JavaScript's replacement template: `$&`
-is the match, `$1` a capture group and `$$` one dollar sign. A replacement that
-holds text from outside the program goes through `replace_all_literal`, which
-inserts it exactly as written, so `regex.replace_all_literal("o", "foo", "$&")`
-is `"f$&$&"`.
+A constant pattern is compiled when checking, so one that would throw a
+`SyntaxError` is E0276, with the fault and its position. A `regex.escape(s)`
+piece is read for every text `s` can hold, the empty one included, so
+`regex.escape(s) + "*"` is refused.
+
+A pattern the program decides at run time is compiled by
+`regex.from_trusted`. It takes a `taint.Trusted<string>`, so trusting the text
+is a step written in the program (`taint.sanitize` or `taint.trust_unchecked`),
+and it answers `Err(RegexError)` with the engine's message for a pattern that
+does not compile:
+
+```
+match regex.from_trusted(taint.trust_unchecked(rule)) {
+  Ok(r) => regex.matches_with(r, line),
+  Err(e) => false,
+}
+```
+
+`replace_all` reads a replacement written in the program as JavaScript's
+replacement template: `$&` is the match, `$1` a capture group and `$$` one
+dollar sign. A replacement built at run time is inserted as written: the
+emitted call doubles each `$` in it, so `regex.replace_all("o", "foo", user)`
+with `user` holding `$&` is `"f$&$&"`. `replace_all_literal` inserts its
+replacement as written in both cases.
 
 `captures` and `captures_all` return groups 1 onward: the whole match is not in
 the array, so group 1 is at index 0. That differs from JavaScript's `matchAll`,
@@ -1064,23 +1093,43 @@ or whose discriminator can legitimately match empty, still writes its own loop.
 `std/regex` takes the pattern first. Every other module takes the subject first,
 so `regex.replace_all(pattern, text, replacement)` and
 `string.replace_all(s, from, to)` are the same idea in opposite orders, as are
-`regex.split(pattern, text)` and `string.split(s, separator)`. Every parameter
-in all four is a `string`, so a swapped call compiles, passes `tsc --strict`,
-and produces the wrong text.
+`regex.split(pattern, text)` and `string.split(s, separator)`. A pattern is a
+`string` to `tsc`, so a swapped call passes `tsc --strict`. Glyph refuses the
+swap when the text is a run-time value, since it then stands where a constant
+pattern belongs (E0239).
 
 ## std/html
 
 Text that goes into an HTML page.
 
 ```
-escape(text: string) -> string   // & < > " ' written as &amp; &lt; &gt; &quot; &#39;
+text(s: string) -> Html                  // s as text: & < > " ' written as entities
+raw(markup: Trusted<string>) -> Html     // markup inserted as written, by an explicit trust
+join(parts: Array<Html>) -> Html         // the pieces in order
+escape(text: string) -> string           // the same entities, into a string
 ```
 
-`http.html` serves its body exactly as given, so a page that puts in text it
-did not write itself (a name from a form, a line from a file) escapes that text:
-`"<p>Hello, ${html.escape(name)}</p>"`. The result is safe inside an element and
-inside a quoted attribute value. It is not a URL, a script or a style: a link's
-`href` built from user text still needs its scheme checked.
+`http.html` serves an `html.Html`, and a `string` there is refused (E0211, and
+`tsc` refuses it too). So a page that puts in text it did not write itself (a
+name from a form, a line from a file) passes it through `html.text`:
+
+```
+http.html(200, html.join([
+  html.raw(taint.trust_unchecked("<p>Hello, ")),
+  html.text(name),
+  html.raw(taint.trust_unchecked("</p>")),
+]))
+```
+
+`html.text` is safe inside an element and inside a quoted attribute value. It
+is not a URL, a script or a style: a link's `href` built from user text still
+needs its scheme checked. An `Html` has no text form, so it cannot be dropped
+into a `${}` (E0237). `html.escape` writes the same entities into a `string`,
+for HTML built outside `http.html`.
+
+JSX rendered through React escapes text children and attribute values itself.
+The `dangerouslySetInnerHTML` prop bypasses that escaping: the string it is
+given is inserted as markup, and Glyph does not check it.
 
 ## std/set
 
@@ -2005,7 +2054,7 @@ http.listen(host: string, port: int, handler: Handler)
     -> Result<Server, ServerError>                   // async; resolves when BOUND (Server is std/net's)
 http.json(status: number, body) -> Response          // application/json response
 http.text(status: number, body: string) -> Response  // text/plain response
-http.html(status: number, body: string) -> Response  // text/html response
+http.html(status: number, body: Html) -> Response    // text/html response; an `html.Html` from std/html
 http.redirect(status: number, location: string) -> Response  // 302/301/303/307/308 with a `location` header
 http.with_header(resp: Response, name: string, value: string) -> Response  // a copy carrying one more header
 http.query(req: Request) -> Record<string, string>   // parse the URL query string
@@ -2084,17 +2133,20 @@ A page, a form post, and a redirect:
 ```glyph
 module form_server
 
-import std/http { path, form, html, redirect, text, Request, Response }
+import std/html
+import std/http
+import std/http { path, form, redirect, text, Request, Response }
 import std/record
 import std/result { Result, Ok }
 import std/option { Some, None }
+import std/taint { trust_unchecked }
 
 pub fn route(req: Request) -> Result<Response, string> {
   return match path(req) {
-    "/" => Ok(html(200, "<form method=\"post\" action=\"/new\"><input name=\"url\"></form>")),
+    "/" => Ok(http.html(200, html.raw(trust_unchecked("<form method=\"post\" action=\"/new\"><input name=\"url\"></form>")))),
     "/new" => match record.get(form(req), "url") {
       Some(url) => Ok(redirect(302, "/")),
-      None => Ok(html(400, "<p>missing url</p>")),
+      None => Ok(http.html(400, html.text("missing url"))),
     },
     else => Ok(text(404, "not found")),
   }

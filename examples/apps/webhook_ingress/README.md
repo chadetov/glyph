@@ -25,8 +25,10 @@ It did surface something about the design rather than the implementation. Taint
 is opt-in per call site rather than automatic dataflow, so the first draft
 escaped the raw body and let the event type through unescaped, and a payload with
 a script tag in that field rendered it live. The discipline holds where it is
-applied and says nothing where it is not. The shipped renderer taints and
-sanitizes both fields, with a comment explaining why the third does not need it.
+applied and says nothing where it is not. The renderer tainted and sanitized
+both fields until 0.1.299, when `http.html` began to take an `html.Html`. Every
+event value now goes into the page through `html.text`, which escapes it, and
+text reaches the page as markup only through `html.raw` and an explicit trust.
 
 It consumes features an earlier trip produced. Raw request body access is what
 lets a signature-verifying server stay in Glyph at all, because HMAC must run
@@ -35,6 +37,6 @@ over the exact received bytes, which the server used to discard.
 ## What it exercises
 
 Tagged unions used as decision values, so the response and the log cannot
-drift apart. `std/taint`'s `Tainted`/`Trusted` with a single trusted sink, a
+drift apart. A page built with `std/html`'s `Html` builder, a
 `Deque` as a ring buffer, timing-safe comparison over `std/bytes`, structured
 logging, and a two-stage JSON boundary. Six `@example` rows.

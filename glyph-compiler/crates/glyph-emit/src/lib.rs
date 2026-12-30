@@ -10776,8 +10776,11 @@ impl<'a> Emitter<'a> {
         let mut key: Option<String> = None;
         for a in attrs {
             match a {
+                // An attribute string holds what TSX gives it: TypeScript's JSX
+                // transform decodes its entities, so `title="&amp;"` is `&`
+                // (G332).
                 JsxAttr::String { name, value, .. } if name.as_ref() == "key" => {
-                    key = Some(escape_double_quoted(value));
+                    key = Some(escape_double_quoted(&glyph_ast::decode_jsx_entities(value)));
                 }
                 JsxAttr::Expr { name, value, .. } if name.as_ref() == "key" => {
                     key = Some(self.expr(value)?);
@@ -10785,7 +10788,7 @@ impl<'a> Emitter<'a> {
                 JsxAttr::String { name, value, .. } => fields.push(format!(
                     "{}: {}",
                     jsx_prop_key(&react_dom_prop(name, is_intrinsic)),
-                    escape_double_quoted(value)
+                    escape_double_quoted(&glyph_ast::decode_jsx_entities(value))
                 )),
                 JsxAttr::Expr { name, value, .. } => fields.push(format!(
                     "{}: {}",
@@ -12410,6 +12413,21 @@ mod tests {
             "import \"./.glyph-runtime/glyph-bootstrap\";\n\n\
              export function add(a: number, b: number): number {\n  return (a + b);\n}\n"
         );
+    }
+
+    /// G332: an attribute string holds what TSX gives it, so its entities are
+    /// decoded as TypeScript's JSX transform decodes them; a name TypeScript
+    /// does not list stays as written.
+    #[test]
+    fn jsx_attribute_strings_decode_entities_as_tsx_does() {
+        let ts = emit(
+            "module x\npub component C() -> Component { return <p title=\"a &amp; b &lt;c&gt; &#38;&#x26; &quot;q&quot; &nosuch; &amp\" key=\"k&amp;1\">x</p> }\n",
+        );
+        assert!(
+            ts.contains("title: \"a & b <c> && \\\"q\\\" &nosuch; &amp\""),
+            "{ts}"
+        );
+        assert!(ts.contains("\"k&1\""), "the key is decoded too:\n{ts}");
     }
 
     #[test]

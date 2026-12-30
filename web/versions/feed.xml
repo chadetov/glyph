@@ -8,6 +8,13 @@
   <updated>2026-12-31T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.299 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.299/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.299</id>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <summary>Glyph 0.1.299 checks every regex pattern when you build, compiles run-time patterns into a Result, and serves pages built with an escaping HTML builder.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.298 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.298/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.298</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.270</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.270 lists six MCP tools by default and reaches twelve more through one dispatcher, cutting what a session reads at connect from 40 KB to 17 KB.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.269 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.269/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.269</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.269 infers what an async lambda returns, as tsc infers an async arrow's Promise type, so awaited values are typed and wrong returns are caught.</summary>
   </entry>
 </feed>

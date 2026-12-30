@@ -1,0 +1,102 @@
+---
+version: 0.1.299
+month: 2026-12
+date: 2026-12-31
+tags: breaking
+headline: Regex patterns are constants checked when you build, run-time patterns return a Result, and http.html takes an escaping HTML builder
+title: Safe regex patterns and escaped HTML pages in Glyph
+description: Glyph 0.1.299 checks every regex pattern when you build, compiles run-time patterns into a Result, and serves pages built with an escaping HTML builder.
+related: /releases/0.1.298/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release makes two parts of the standard library safe by default: regular expressions and HTML pages. Text from a user can no longer become a pattern or markup without a step you can search for.</p>
+            <h3>A regex pattern is a constant</h3>
+            <p>Every <code>std/regex</code> function takes its pattern as a <code>regex.Pattern</code>, which is a string whose text is fixed when the program is written. A literal, a <code>const</code>, a <code>+</code> of constants and <code>regex.escape(text)</code> all count. A pattern read at run time is refused:</p>
+<pre data-check="expect-error E0239"><code>module main
+
+import std/regex
+
+pub fn mentions(term: string, line: string) -&gt; bool {
+  return regex.matches(term, line)
+}</code></pre>
+<pre><code>[E0239] Error: typecheck: `regex.matches` compiles this argument as a regular expression, and this one is `term`, a value known only at run time, so a `.`, `*` or `(` in it is read as pattern syntax
+  Help: To match the text as written, use `regex.escape(term)`. A pattern passed in is declared `regex.Pattern`, so each caller's is checked; one decided at run time goes through `taint.sanitize`, `regex.from_trusted` and `regex.matches_with`.</code></pre>
+            <p>Before, <code>mentions("a.c", "abc")</code> was <code>true</code>, a term like <code>(a+)+$</code> could hang the process, and <code>mentions("(", line)</code> threw an uncaught <code>SyntaxError</code>. <code>regex.matches(regex.escape(term), line)</code> asks whether the line contains the term, whatever characters it holds.</p>
+            <h3>A constant pattern is compiled when you check</h3>
+            <p>A constant pattern that would throw is refused with the fault and its position, read with the grammar <code>new RegExp</code> uses:</p>
+<pre data-check="expect-error E0276"><code>module main
+
+import std/regex
+
+pub fn has_call(line: string) -&gt; bool {
+  return regex.matches("[a-z]+(", line)
+}</code></pre>
+<pre><code>[E0276] Error: typecheck: invalid regular expression: unterminated group at position 6 of `[a-z]+(`, so `regex.matches` would throw a `SyntaxError` when it runs
+  Help: Close the group with `)`, or write `\(` to match a parenthesis.</code></pre>
+            <h3>A pattern decided at run time returns a Result</h3>
+            <p><code>regex.from_trusted</code> compiles a pattern the program chooses to trust. It takes a <code>taint.Trusted&lt;string&gt;</code>, so the trust is written in the program, and it returns <code>Err</code> for a pattern that does not compile. Each function has a <code>_with</code> twin that takes the compiled <code>regex.Regex</code>:</p>
+<pre><code>module main
+
+import std/io
+import std/regex
+import std/taint
+
+fn check(rule: string, line: string) -&gt; string {
+  return match regex.from_trusted(taint.trust_unchecked(rule)) {
+    Ok(r) =&gt; match regex.matches_with(r, line) {
+      true =&gt; "match",
+      false =&gt; "no match",
+    },
+    Err(e) =&gt; e.message,
+  }
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(check("^a.c$", "abc"))
+  io.println(check("(", "abc"))
+  return 0
+}</code></pre>
+            <p>This prints <code>match</code>, then <code>Invalid regular expression: /(/: Unterminated group</code>.</p>
+            <h3>A replacement built at run time is inserted as written</h3>
+            <p><code>regex.replace_all</code> reads a replacement written in the program as JavaScript's template, so <code>"[$&amp;]"</code> still wraps each match. A replacement that comes from outside the program is now inserted as written, so a user's <code>$&amp;</code> stays <code>$&amp;</code>.</p>
+            <h3>http.html takes an HTML builder</h3>
+            <p><code>http.html</code> serves an <code>html.Html</code>, built with <code>std/html</code>. <code>html.text</code> escapes <code>&amp; &lt; &gt; " '</code>, <code>html.raw</code> inserts markup only through a <code>taint.Trusted&lt;string&gt;</code>, and <code>html.join</code> puts pieces together:</p>
+<pre><code>module main
+
+import std/html
+import std/http
+import std/io
+import std/taint { trust_unchecked }
+
+fn greet(name: string) -&gt; http.Response {
+  return http.html(200, html.join([
+    html.raw(trust_unchecked("&lt;p&gt;Hello, ")),
+    html.text(name),
+    html.raw(trust_unchecked("&lt;/p&gt;")),
+  ]))
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(greet("&lt;script&gt;alert(1)&lt;/script&gt;").raw)
+  return 0
+}</code></pre>
+            <p>This prints <code>&lt;p&gt;Hello, &amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;&lt;/p&gt;</code>. A <code>string</code> given to <code>http.html</code> is refused, by Glyph and by <code>tsc</code>, and an <code>Html</code> value cannot be put into <code>${}</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>A program that passes <code>glyph check</code> could match user text as a pattern, crash on a pattern that does not compile, and serve a page with a user's <code>&lt;script&gt;</code> in it. None of that needed a step anyone could find in review. SQL queries already had this rule: a query's text is a constant, and values go in the parameter array. A pattern is the same kind of thing, text that is read as code, so it now follows the same rule, and a page goes through a builder that escapes by default.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>D52, widened (G409): the constant rule for SQL now covers <code>std/regex</code>, with the same code, E0239. A <code>regex.escape</code> result counts as constant, because it matches its text literally whatever the text is. A function that passes a pattern along declares it <code>regex.Pattern</code>, so its callers are checked, the same way a <code>sqlite.Sql</code> parameter works.</p>
+            <p>E0276 is new. The validity check follows the grammar <code>new RegExp</code> reads with no <code>u</code> flag, and was compared against Node on 46,000 generated patterns with no disagreement. Where engines differ, it follows Node 18 to 22, which throw on a modifier group <code>(?i:...)</code> and on a group name written twice. A <code>regex.escape</code> piece is read for every text it can hold, the empty one included, so <code>regex.escape(s) + "*"</code> is refused.</p>
+            <p>Glyph has no overloads, so the functions that take a compiled <code>regex.Regex</code> have their own names, <code>regex.matches_with</code> and the rest.</p>
+            <p>G410: an HTML body is dynamic by nature, so <code>http.html</code> gets a builder instead of a constant rule. <code>html.Html</code> is opaque and has no text form under D54. JSX rendered through React already escapes text and attributes. <code>dangerouslySetInnerHTML</code> bypasses that escaping, and the reference now says so; a rule for it is later work. Static markup goes through <code>html.raw</code> with an explicit trust, which is verbose for a page with a lot of it.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you pass a pattern through a function, declare the parameter <code>regex.Pattern</code>. If you search for user text, wrap it in <code>regex.escape</code>. If your program reads a pattern from configuration, compile it with <code>regex.from_trusted</code> and handle the <code>Err</code>.</p>
+            <p>If you serve pages with <code>http.html</code>, build them with <code>std/html</code>: values through <code>html.text</code>, your own markup through <code>html.raw</code>, pieces with <code>html.join</code>. A page function that returned a <code>string</code> returns an <code>html.Html</code>.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking, in two ways. We ran the published 0.1.296 and this build on the smallest program for each and compared exit codes. 0.1.297 and 0.1.298 are not published, so 0.1.296 is the previous version you can install.</p>
+            <p>The pattern rule: <code>mentions</code> above exits 0 on 0.1.296 under both <code>check --no-tsc</code> and full <code>check</code>, and 1 on this build under both. <code>tsc</code> accepts <code>new RegExp(text)</code>, so this refusal is Glyph's own. To migrate, pick what the program means: <code>regex.escape(term)</code> for text matched as written, a <code>regex.Pattern</code> parameter for a constant passed along, or <code>regex.from_trusted</code> for a pattern decided at run time.</p>
+            <p>The page rule: <code>http.html(200, "&lt;p&gt;Hello, ${name}&lt;/p&gt;")</code> exits 0 on 0.1.296 and 1 on this build under both modes. The runtime declares the body an <code>Html</code>, so <code>tsc</code> refuses the <code>string</code> too. To migrate, return <code>html.Html</code> from your page functions and build them with <code>html.text</code>, <code>html.raw</code> and <code>html.join</code>.</p>
+            <p>Two sample apps used these APIs and are migrated in this release: <code>shortlink</code> passes its pattern as a <code>regex.Pattern</code> and builds its pages with <code>std/html</code>, and <code>webhook_ingress</code> builds its admin page with it. With that, the 32 sample apps give the same output with their examples on, and the 78-module application, which uses neither API, gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, no verdict moves.</p>

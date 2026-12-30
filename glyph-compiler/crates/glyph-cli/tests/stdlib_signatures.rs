@@ -735,7 +735,8 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `option.ok_or` (G873) adds one row, modeled all the way down.
         // `regex.escape`, `regex.replace_all_literal` and `html.escape` add
         // three, each modeled (record 413 B).
-        (310, 12, 53),
+        // `string.chars` adds one, modeled (0.1.298).
+        (311, 12, 53),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

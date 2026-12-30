@@ -9,8 +9,8 @@
 // character until it is written out. `char_at` and `code_point_at` take a
 // code-unit index and return the whole code point that starts there, or `None`
 // when the index is out of range or falls on the second half of a pair or on a
-// lone surrogate (amended in 0.1.161, decision record 154). There is still no
-// `chars`.
+// lone surrogate (amended in 0.1.161, decision record 154). `chars` steps by
+// character, as `for c in s` does (0.1.298).
 //
 // Argument order: this module is subject-first, so the string being operated on
 // is always the first argument. `std/regex` is the one module that is
@@ -104,6 +104,13 @@ export function slice(s: string, start: number, end?: number): string {
     }
   }
   return out;
+}
+
+// The characters of `s`, in order: each a whole code point, one or two UTF-16
+// code units long, as `for c in s` steps. On "a😀b" it is ["a", "😀", "b"]. A
+// lone surrogate is a character of its own.
+export function chars(s: string): Array<string> {
+  return Array.from(s);
 }
 
 // Whether a cut at unit `i` falls between the two halves of a surrogate pair.

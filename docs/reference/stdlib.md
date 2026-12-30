@@ -277,6 +277,7 @@ string.trim_start(s: string) -> string
 string.trim_end(s: string) -> string
 string.char_at(s: string, i: number) -> Option<string>       // the whole character at index i
 string.code_point_at(s: string, i: number) -> Option<number> // its code point
+string.chars(s: string) -> Array<string>                     // each whole character
 ```
 
 Indices are UTF-16 code units, the same space `len` and `split` use, and
@@ -293,7 +294,10 @@ are the `Option` forms of `s.at(i)` and `s.codePointAt(i)`, which E0242 refuses
 cut only between characters, and `s[i]` and `s.charAt(i)` give the whole
 character that starts at `i` (G428). On `"a😀"`, `slice(s, 1, 3)` and `s[1]`
 are `"😀"`; `slice(s, 2, 3)`, `slice(s, 0, 2)`, `s[2]` and `s.charAt(2)` throw a
-`RangeError` that names the index, as an array read past the end does. A program that has to walk
+`RangeError` that names the index, as an array read past the end does. To
+step through a string by character, write `for c in s`, or call `chars(s)`,
+which gives the characters in order (`chars("a😀b")` is `["a", "😀", "b"]`);
+neither ever stops on the half of a pair. A program that has to walk
 codepoints (a percent-encoder, a width calculator) can also encode to bytes
 first with `encoding.hex_encode` and read two hex digits at a time;
 `examples/apps/shortlink/main.glyph` does that in its slug encoder.

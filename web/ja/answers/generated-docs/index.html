@@ -553,16 +553,16 @@
       <p class="ak-lede">
         診断のエントリには、カタログの説明文、1 行の修正方法、詳しい説明、そしてコンパイラが実際に出した診断から取った help と note が入っています。
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>107 個のコードのうち 62 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 45 個には、コーパスにケースがないと書かれています。</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>108 個のコードのうち 63 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 45 個には、コーパスにケースがないと書かれています。</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">3 つのコピーを 1 つにまとめた</span></summary><div class="body">
         <p>
-          107 個のコードはコンパイラ内の 1 つのテーブルから出力されます。<code>docs/error-codes.md</code> とエージェント向けブートストラップのカタログ表はそこからスクリプトで書き出され、ずれがあればスクリプトが失敗します。以前あった 3 つのコピーを統合したところ、説明はあるのに一覧に載っていないコードが 1 つと、エスケープしたパイプ記号のせいで表を密かに壊していた行が 1 つ見つかりました。
+          108 個のコードはコンパイラ内の 1 つのテーブルから出力されます。<code>docs/error-codes.md</code> とエージェント向けブートストラップのカタログ表はそこからスクリプトで書き出され、ずれがあればスクリプトが失敗します。以前あった 3 つのコピーを統合したところ、説明はあるのに一覧に載っていないコードが 1 つと、エスケープしたパイプ記号のせいで表を密かに壊していた行が 1 つ見つかりました。
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude、stdlib、設計判断<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="このセクションへのリンク"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude は、名前解決で参照される 25 個の名前と、それぞれが何であるかです。stdlib は 43 モジュール、376 個のエクスポートで、各シグネチャはチェッカー自身のテーブルから読み出され、診断と同じ型プリンタで出力されます。つまり文書にあるシグネチャは、チェッカーが実際に適用するシグネチャそのものです。
+        prelude は、名前解決で参照される 25 個の名前と、それぞれが何であるかです。stdlib は 43 モジュール、392 個のエクスポートで、各シグネチャはチェッカー自身のテーブルから読み出され、診断と同じ型プリンタで出力されます。つまり文書にあるシグネチャは、チェッカーが実際に適用するシグネチャそのものです。
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -578,8 +578,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">311</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">53</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">323</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">57</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" と "decisions"</span>
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細 <span class="hint">エクスポートの分かれ方</span></summary><div class="body">
         <p>
-          エクスポートは 3 つに分かれます。311 個はすべての位置がモデル化されたシグネチャです。12 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。53 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。
+          エクスポートは 3 つに分かれます。323 個はすべての位置がモデル化されたシグネチャです。12 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。57 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>経緯 <span class="hint"><code>duplicate_numbers</code> がある理由</span></summary><div class="body">
@@ -684,7 +684,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力する</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。107 個の診断コード（うち 62 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、376 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。</p>
+                <p><code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。108 個の診断コード（うち 63 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、392 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> とブートストラップの診断表は、コンパイラ自身のコード表から書き出される</span></span>
@@ -707,16 +707,16 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">この文書には誤ったプログラムの件数が 2 つ出てくるが、数えているものが違う</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。107 個のコードのうち 62 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。</p>
+                <p>この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。108 個のコードのうち 63 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答はそのコードの名前を示します。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib の 376 個のエクスポートのうち 53 個はシグネチャなしで返る</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">stdlib の 392 個のエクスポートのうち 57 個はシグネチャなしで返る</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>詳細</summary><div class="body">
-                <p>376 個の stdlib エクスポートのうち 53 個はシグネチャなしで返ります。ほとんどは <code>std/schema::MAX_DEPTH</code> のような型と定数で、それに対する <code>glyph_symbol</code> は理由付きで <code>kind: null</code> を返します。<code>std/schema::schema</code> もその一つです。チェッカーはすべての呼び出しを拒否し、<code>glyph_symbol</code> はその理由を述べて <code>T.schema</code> を案内します。</p>
+                <p>392 個の stdlib エクスポートのうち 57 個はシグネチャなしで返ります。ほとんどは <code>std/schema::MAX_DEPTH</code> のような型と定数で、それに対する <code>glyph_symbol</code> は理由付きで <code>kind: null</code> を返します。<code>std/schema::schema</code> もその一つです。チェッカーはすべての呼び出しを拒否し、<code>glyph_symbol</code> はその理由を述べて <code>T.schema</code> を案内します。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">シグネチャを持つ 323 個のうち 12 個には、まだパラメータの型の位置に <code>?</code> が残っています。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">シグネチャを持つ 335 個のうち 12 個には、まだパラメータの型の位置に <code>?</code> が残っています。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">この文書は取得するスナップショットです。その上に検索の仕組みも、埋め込みも、チャットのインターフェースもありません。</span></span></li>
           </ul>
         </section>

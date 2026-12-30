@@ -16605,6 +16605,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): `mut wide.push("zzz")` through `let wide: Array<string> = xs` leaves `["a","zzz"]` in the `Array<Tier>`, and `mut rw["k"] = "zzz"` through a widened `Record` alias prints `{"k":"zzz"}`, with no diagnostics and `tsc --strict` passing; without `mut`, `wide.push("zzz")` is E0240 whose help writes `mut wide.push("zzz")`. Through a store, `let xs = HITS.get()` then `mut xs.push(1)` is no diagnostics, passes `tsc --strict` and prints `[1]`, while `HITS.get().push(1)` written directly is E0240 with help `mut HITS.update(fn(current) { array.push(current, 1) })`.*
 
+  Waiting on the decision about mutable containers, scheduled after v2.
+
 - **G395. [FIXED] `int` is erased to `number` in the checker.** The lowerer maps
   `int` to `Primitive::Number`, so `Record<number, int>` passes where
   `Record<int, int>` is declared, and after `mut half[1.5] = 7` the
@@ -20182,6 +20184,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe, from record 183's `a4` and `a5`): `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
 
   *Reproduced against 0.1.293 (the stored probe, from record 183's `a4` and `a5`): `check --no-tsc` and full `check` exit 0 on both, and `glyph run` throws `TypeError: v[__glyph_key(...)].toUpperCase is not a function` and `TypeError: u.name.toUpperCase is not a function`.*
+
+  Waiting on the decision about mutable containers, scheduled after v2.
 
 - **G490. [FIXED] A value of an `extern_ts` type is refused where a string-literal
   union is declared.** With `type Mode = "read" | "write"` and `type Raw =

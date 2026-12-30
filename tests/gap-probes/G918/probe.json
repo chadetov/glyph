@@ -1,0 +1,11 @@
+{
+  "gap": "G918",
+  "kind": "other",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "x-table.glyph"],
+      "expect": { "exit": 1, "contains": ["[E0104] Error: import: unresolved import `catalog`", "[E0265] Error: typecheck: `col` is `unknown`, so `.name` cannot be read off it", "[E0204] Error: typecheck: type mismatch: expected `number`, found `unknown`", "3 error(s) across 2 module(s)"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): one unresolved import (E0104) gives two more errors in a two-binding `for` over a field of the type it would have named: E0265 at `col.name` and E0204 at `row[j]`."
+}

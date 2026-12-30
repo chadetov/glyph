@@ -1,0 +1,13 @@
+module table
+
+import std/io
+import catalog { Col, Spec }
+
+pub fn show(spec: Spec, rows: Array<Array<string>>) -> void {
+  for i, row in rows {
+    for j, col in spec.columns {
+      io.println(col.name)
+      io.println(row[j])
+    }
+  }
+}

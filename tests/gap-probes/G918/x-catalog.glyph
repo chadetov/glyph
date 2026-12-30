@@ -1,0 +1,4 @@
+module catalog
+
+pub type Col = { name: string, kind: string }
+pub type Spec = { name: string, columns: Array<Col> }

@@ -349,6 +349,7 @@ fn a_modeled_stdlib_type_is_never_a_scalar_in_either_direction() {
     let src = "module main\n\
                \n\
                import std/decimal\n\
+               import std/string\n\
                import std/url\n\
                \n\
                fn num(n: number) -> number { return n }\n\

@@ -71,32 +71,23 @@ function __glyph_key<K>(container: unknown, key: K): K {
 }
 
 // `==` compares by structure (D42). A value that refers back to itself
-// compares as far as the structure goes: a pair already being compared on the
-// current path counts as equal, so two cyclic values of the same shape are
-// equal and the comparison ends (G815).
+// compares as far as the structure goes: a pair already being compared counts
+// as equal, so two cyclic values of the same shape are equal and the
+// comparison ends (G815).
 //
-// The pairs on the path are kept only past a depth of 64, so a comparison that
-// never goes that deep does exactly what it did before. A pair is pushed when
-// its comparison starts and popped when it ends, so only a value that contains
-// itself can meet its own pair again; an acyclic value, shared parts included,
-// gets the answer it always got.
+// The first 64 levels recurse, so a comparison that never goes that deep does
+// exactly what it did before. Below that, `__glyph_eq_deep` walks the rest
+// with a stack of its own, so no depth overflows the call stack: two equal
+// values 3000 levels deep compare `true` (G378), and so does a host handle
+// whose internals form a long chain, such as a timer in a list of thousands
+// (G272).
 function __glyph_eq(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) {
     return false;
   }
-  const mark = __glyph_eq_path.length;
-  try {
-    return __glyph_eq_parts(a, b, 1);
-  } finally {
-    __glyph_eq_path.length = mark;
-  }
+  return __glyph_eq_parts(a, b, 1);
 }
-
-// The pairs being compared on the current path past the guard's depth, flat:
-// `[a0, b0, a1, b1, ...]`. A comparison runs to its end before another starts,
-// and `__glyph_eq` restores the length it found however it leaves.
-const __glyph_eq_path: object[] = [];
 
 function __glyph_eq_at(a: unknown, b: unknown, depth: number): boolean {
   if (a === b) return true;
@@ -104,14 +95,7 @@ function __glyph_eq_at(a: unknown, b: unknown, depth: number): boolean {
     return false;
   }
   if (depth < 64) return __glyph_eq_parts(a, b, depth + 1);
-  const path = __glyph_eq_path;
-  for (let i = 0; i < path.length; i += 2) {
-    if (path[i] === a && path[i + 1] === b) return true;
-  }
-  path.push(a, b);
-  const same = __glyph_eq_parts(a, b, depth + 1);
-  path.length -= 2;
-  return same;
+  return __glyph_eq_deep(a, b);
 }
 
 function __glyph_eq_parts(a: object, b: object, next: number): boolean {
@@ -127,6 +111,55 @@ function __glyph_eq_parts(a: object, b: object, next: number): boolean {
   return ak.every(
     (k) => Object.prototype.hasOwnProperty.call(bo, k) && __glyph_eq_at(ao[k], bo[k], next),
   );
+}
+
+// The same comparison as `__glyph_eq_parts`, part for part and in the same
+// order, with the pairs still to compare on a stack instead of the call stack.
+//
+// A pair met a second time counts as equal. Every pair met before is either
+// still being compared, so it lies on the path to this one and the cycle rule
+// above applies, or it has been compared and found equal, since the first
+// unequal pair ends the whole comparison. So the answer is the one the
+// recursive walk gives, on every value.
+function __glyph_eq_deep(a: object, b: object): boolean {
+  const seen = new Map<object, object[]>();
+  const stack: unknown[] = [a, b];
+  while (stack.length > 0) {
+    const y = stack.pop();
+    const x = stack.pop();
+    if (x === y) continue;
+    if (typeof x !== "object" || typeof y !== "object" || x === null || y === null) {
+      return false;
+    }
+    const met = seen.get(x);
+    if (met === undefined) {
+      seen.set(x, [y]);
+    } else if (met.includes(y)) {
+      continue;
+    } else {
+      met.push(y);
+    }
+    // Pushed last first, so the parts are compared in the order the
+    // recursive walk compares them.
+    if (Array.isArray(x) || Array.isArray(y)) {
+      if (!Array.isArray(x) || !Array.isArray(y) || x.length !== y.length) return false;
+      for (let i = x.length - 1; i >= 0; i--) {
+        // `every` skips a hole in the left array; so does this.
+        if (i in x) stack.push(x[i], y[i]);
+      }
+      continue;
+    }
+    const xo = x as Record<string, unknown>;
+    const yo = y as Record<string, unknown>;
+    const xk = Object.keys(xo).filter((k) => typeof xo[k] !== "function");
+    const yk = Object.keys(yo).filter((k) => typeof yo[k] !== "function");
+    if (xk.length !== yk.length) return false;
+    for (const k of xk) {
+      if (!Object.prototype.hasOwnProperty.call(yo, k)) return false;
+    }
+    for (let i = xk.length - 1; i >= 0; i--) stack.push(xo[xk[i]], yo[xk[i]]);
+  }
+  return true;
 }
 
 // The key/value pairs of `for k, v in it`, chosen by what `it` actually is.

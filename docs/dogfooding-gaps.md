@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-779 entries, 583 are fixed, 22 are partly fixed, 24 are decided, and
-150 are open. G144, the D28 boundary cast that never reached the returns a
+779 entries, 585 are fixed, 22 are partly fixed, 24 are decided, and
+148 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -11325,7 +11325,7 @@ and is the owner's to confirm.
   `scripts/check_react_example.py` checks it against the real `@types/react`
   installed for `examples/apps/todo`, in CI.
 
-- **G272. `==` on an opaque host handle can recurse without end.** `==` on two
+- **G272. [FIXED] `==` on an opaque host handle can recurse without end.** `==` on two
   non-primitive values emits `__glyph_eq`, which walks both structurally with no
   cycle guard. A host handle Glyph treats as opaque (`timers.Timer`, a socket,
   and from 0.1.128 a `dom.Element`, which carries React's fiber keys) can hold a
@@ -11415,6 +11415,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` and the program runs and prints `false`.*
 
   *Reproduced against 0.1.293 (the stored probe): `a == b` on two `timers.after(...)` handles is `no diagnostics` under `--no-tsc` and the program runs and prints `false`.*
+
+  Fixed in 0.1.298. Past 64 levels `__glyph_eq` walks with a stack of its
+  own, so no handle's internals overflow the call stack however long a
+  chain they hold. Two `timers.after` handles created first and then
+  20,000 more for the same delay are linked in one list that a structural
+  walk runs the length of: 0.1.296 throws `RangeError: Maximum call stack
+  size exceeded`, and this build prints `false`. The cycle rule of G815 is
+  unchanged. The stored probe is deleted. A checker refusal of `==` on an
+  opaque handle, the other remedy this entry named, was not taken: record
+  412 scheduled the runtime fix, and `==` on two handles keeps D42's
+  answer.
 
 - **G273. [FIXED] A fresh object literal with a field the declaration does not name is
   accepted.** `let u: User = { name: "a", extra: 1 }` passes Glyph and is TS2353
@@ -15751,7 +15762,7 @@ and is the owner's to confirm.
   the two-hop record and tagged-union tests, which go red with the walk cut
   back to one hop.*
 
-- **G378. `==` on two deeply nested values overflows the stack.** `==` on
+- **G378. [FIXED] `==` on two deeply nested values overflows the stack.** `==` on
   two non-primitive values emits `__glyph_eq`, which recurses once per level
   through `Array.prototype.every` closures. Two equal `Tree` values
   (`{n, kids: Array<Tree>}`) 1300 levels deep (about 2600 JSON levels) throw
@@ -15822,6 +15833,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 600, and at 3000, after `build` has returned both values, `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq_at`, which still recurses through `__glyph_eq_parts` and `Array.prototype.every` (glyph-bootstrap.ts:120 and 127); the probe passes full `check`.*
 
   *Reproduced against 0.1.293 (the stored probe): two equal `Tree` values built `{n, kids: [..]}` one level per call compare `true` with `==` at depths 10, 500 and 600, and at 3000, after `build` has returned both values, `glyph run` throws `RangeError: Maximum call stack size exceeded` in `__glyph_eq_at`, which still recurses through `__glyph_eq_parts` and `Array.prototype.every` (glyph-bootstrap.ts:120 and 127); the probe passes full `check`.*
+
+  Fixed in 0.1.298. The first 64 levels of `__glyph_eq` still recurse, so a
+  comparison that never goes that deep runs the code it ran before. Below
+  that, `__glyph_eq_deep` compares the same parts in the same order with a
+  stack of its own and a set of the pairs it has met. A pair met a second
+  time counts as equal: either it is still being compared, so it lies on
+  the path and G815's rule applies, or it was found equal, since the first
+  unequal pair ends the comparison. The probe's trees compare `true` at
+  depth 3000, and two trees that differ only at the deepest leaf compare
+  `false`. Over 3,000 generated acyclic pairs with chains 100 to 900 levels
+  deep the answers match 0.1.239's helper, and the release-machine cost
+  check reads 0.96x. The stored probe is deleted.
 
 - **G379. [FIXED] Two top-level declarations on one line parse.** `pub fn a() -> int {
   return 1 } pub fn b() -> int { return 2 }`, `type A = int type B = string`

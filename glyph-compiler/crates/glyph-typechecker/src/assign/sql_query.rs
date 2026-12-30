@@ -26,8 +26,10 @@ use glyph_ast::{
 use glyph_resolver::{ResolvedModule, ResolvedRef, SymbolKind};
 
 use super::{receiver_source, Assigner};
+use crate::regex_syntax::{validate, Fault, Seg};
 use crate::ty::Ty;
 use crate::TypeError;
+use glyph_ast::Span;
 
 /// How far a name is followed to its initializer before the checker stops
 /// and calls the value not constant. A `const` cannot name itself through a
@@ -235,9 +237,19 @@ enum Piece {
 }
 
 impl Assigner<'_> {
-    /// Whether `ty` is `sqlite.Sql`.
-    pub(super) fn is_sql_ty(&self, ty: &Ty) -> bool {
-        is_sql(ty) || is_sql(&self.resolve_alias_chain(ty))
+    /// Which constant-text type `ty` is, through second names: `sqlite.Sql`
+    /// or `regex.Pattern`.
+    pub(super) fn const_text_of(&self, ty: &Ty) -> Option<ConstText> {
+        const_text(ty).or_else(|| const_text(&self.resolve_alias_chain(ty)))
+    }
+
+    /// Judge `value`, headed for a slot of the constant-text type `kind`.
+    pub(super) fn judge_const_text(&self, value: &Expr, kind: ConstText) {
+        match kind {
+            ConstText::Sql => self.judge_sql_value(value),
+            ConstText::Pattern => self.judge_pattern_value(value),
+            ConstText::Replacement => {}
+        }
     }
 
     /// Judge `value`, headed for a slot whose type is `sqlite.Sql`, and record
@@ -269,10 +281,18 @@ impl Assigner<'_> {
     /// `Ok` when `e` is a constant string expression or a `sqlite.Sql`
     /// value; otherwise the part of it that varies.
     fn sql_constness(&self, e: &Expr, depth: usize) -> Result<(), NonConst> {
+        self.constness(e, ConstText::Sql, depth)
+    }
+
+    /// `Ok` when `e` is a constant string expression or a value of the
+    /// constant-text type `kind` names; otherwise the part of it that varies.
+    /// A value of the other kind is not constant here: `regex.escape(name)`
+    /// is a valid pattern, and its text is still `name`'s.
+    fn constness(&self, e: &Expr, kind: ConstText, depth: usize) -> Result<(), NonConst> {
         if depth > MAX_DEPTH {
             return Err(NonConst::Value(expr_text(e)));
         }
-        if self.is_sql_ty(self.tm.get(e.span())) {
+        if self.const_text_of(self.tm.get(e.span())) == Some(kind) {
             return Ok(());
         }
         match e {
@@ -280,7 +300,7 @@ impl Assigner<'_> {
             Expr::TemplateString { parts, .. } => {
                 for p in parts {
                     if let TemplatePart::Expr { value, .. } = p {
-                        self.sql_constness(value, depth + 1)?;
+                        self.constness(value, kind, depth + 1)?;
                     }
                 }
                 Ok(())
@@ -291,8 +311,8 @@ impl Assigner<'_> {
                 right,
                 ..
             } => {
-                self.sql_constness(left, depth + 1)?;
-                self.sql_constness(right, depth + 1)
+                self.constness(left, kind, depth + 1)?;
+                self.constness(right, kind, depth + 1)
             }
             Expr::Ident { name, span } => {
                 let built = |from: NonConst| NonConst::Built {
@@ -305,7 +325,7 @@ impl Assigner<'_> {
                             return Err(NonConst::Mutated(name.to_string()));
                         }
                         match self.sql_facts.lets.get(&id) {
-                            Some(init) => self.sql_constness(init, depth + 1).map_err(built),
+                            Some(init) => self.constness(init, kind, depth + 1).map_err(built),
                             None => Err(NonConst::Value(name.to_string())),
                         }
                     }
@@ -317,7 +337,7 @@ impl Assigner<'_> {
                             SymbolKind::Const { decl_idx } => {
                                 match self.module.items.get(*decl_idx as usize) {
                                     Some(Decl::Const(c)) => {
-                                        self.sql_constness(&c.value, depth + 1).map_err(built)
+                                        self.constness(&c.value, kind, depth + 1).map_err(built)
                                     }
                                     _ => Err(NonConst::Value(name.to_string())),
                                 }
@@ -338,7 +358,7 @@ impl Assigner<'_> {
                 for arm in arms {
                     match &arm.body {
                         MatchArmBody::Expr(v) => self
-                            .sql_constness(v, depth + 1)
+                            .constness(v, kind, depth + 1)
                             .map_err(|why| NonConst::Arm(Box::new(why)))?,
                         MatchArmBody::Block(_) => {
                             return Err(NonConst::Arm(Box::new(NonConst::Block)))
@@ -519,18 +539,72 @@ impl Assigner<'_> {
     }
 }
 
-/// Whether `ty` is the synthetic `sqlite.Sql`.
-fn is_sql(ty: &Ty) -> bool {
-    matches!(ty, Ty::Named { symbol, path }
-        if symbol.0 == u32::MAX
-            && path.len() == 2
-            && path[0].as_ref() == "sqlite"
-            && path[1].as_ref() == "Sql")
+/// The two stdlib types whose text is fixed when the program is written
+/// (D52): what each is read as decides the message, the help, and for a
+/// pattern the validity check.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum ConstText {
+    /// `sqlite.Sql`, run as SQL.
+    Sql,
+    /// `regex.Pattern`, compiled as a regular expression (G409).
+    Pattern,
+    /// The replacement text of `regex.replace_all`, read as a template only
+    /// when constant. No type is this kind, so only a value whose text is
+    /// written in the program counts as constant: `regex.escape(s)` does not,
+    /// since its `\$` is still a template's `$`.
+    Replacement,
+}
+
+/// Which synthetic constant-text type `ty` is, as written.
+fn const_text(ty: &Ty) -> Option<ConstText> {
+    match super::stdlib_type_path(ty)? {
+        ("sqlite", "Sql") => Some(ConstText::Sql),
+        ("regex", "Pattern") => Some(ConstText::Pattern),
+        _ => None,
+    }
 }
 
 /// E0239's message: where the text is run, then where it came from.
 fn sql_message(sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> String {
+    let sink_text = sql_sink_text(sink);
+    let origin = origin_text(value, why);
+    format!("{sink_text}, and {origin}, so a value with a quote in it can change the query")
+}
+
+/// E0239's message for a pattern: where it is compiled, then where its text
+/// came from.
+fn pattern_message(sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> String {
     let sink_text = match sink {
+        Some(SqlSink::Param {
+            callee,
+            param: Some(p),
+        }) => format!(
+            "`{callee}` takes `{p}` as a `regex.Pattern`, which is compiled as a regular expression"
+        ),
+        Some(SqlSink::Param {
+            callee,
+            param: None,
+        })
+        | Some(SqlSink::DbMethod {
+            receiver: callee, ..
+        }) => format!("`{callee}` compiles this argument as a regular expression"),
+        Some(SqlSink::Binding { name }) => {
+            format!("`{name}` is declared `regex.Pattern`, which is compiled as a regular expression")
+        }
+        Some(SqlSink::Return) => {
+            "this function returns a `regex.Pattern`, which is compiled as a regular expression"
+                .to_string()
+        }
+        None => "this value is held as a `regex.Pattern`, which is compiled as a regular expression"
+            .to_string(),
+    };
+    let origin = origin_text(value, why);
+    format!("{sink_text}, and {origin}, so a `.`, `*` or `(` in it is read as pattern syntax")
+}
+
+/// Where a `sqlite.Sql` slot's text is run, for the first half of E0239.
+fn sql_sink_text(sink: Option<&SqlSink>) -> String {
+    match sink {
         Some(SqlSink::DbMethod { receiver, method }) => {
             format!("`{receiver}.{method}` runs its first argument as SQL")
         }
@@ -553,8 +627,12 @@ fn sql_message(sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> String {
             "this function returns a `sqlite.Sql`, which is run as SQL".to_string()
         }
         None => "this value is held as a `sqlite.Sql`, which is run as SQL".to_string(),
-    };
-    let origin = match (value, why) {
+    }
+}
+
+/// Where a value's text came from, for the second half of E0239.
+fn origin_text(value: &Expr, why: &NonConst) -> String {
+    match (value, why) {
         // The argument is the name itself.
         (Expr::Ident { .. }, NonConst::Mutated(n)) => {
             format!("`{n}` is reassigned with `mut`, which makes its text a run-time value")
@@ -573,8 +651,7 @@ fn sql_message(sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> String {
         }
         // A literal or a `+` that holds the part that varies.
         (_, why) => format!("this one is built {}", leaf_phrase(why.leaf())),
-    };
-    format!("{sink_text}, and {origin}, so a value with a quote in it can change the query")
+    }
 }
 
 /// "from `name` at run time", or the equivalent for the other reasons.
@@ -907,6 +984,246 @@ impl Assigner<'_> {
     /// declared `sqlite.Sql`, say which.
     pub(super) fn note_sql_slot(&self, value: &Expr, sink: SqlSink) {
         *self.sql_sink.borrow_mut() = Some((value.span(), sink));
+    }
+}
+
+/// The most texts a constant pattern is read as before the validity check
+/// stops: each `match` of constant arms multiplies them. Past it the pattern
+/// is not checked for validity, and the run-time `SyntaxError` stays possible.
+const MAX_PATTERN_TEXTS: usize = 64;
+
+/// One piece of a constant pattern's text, for the validity check.
+#[derive(Debug, Clone)]
+enum PatPiece {
+    /// Text written in the program.
+    Text(String),
+    /// `regex.escape(s)`, whose characters are known only at run time.
+    Escaped,
+    /// A `regex.Pattern` made elsewhere (a parameter, a call's result, a
+    /// constant of another module), checked where it was made. The text is
+    /// the expression as written.
+    Opaque(String),
+}
+
+impl Assigner<'_> {
+    /// Judge `value`, headed for a `regex.Pattern` slot: E0239 when its text
+    /// is not fixed when the program is written, and E0276 when it is fixed
+    /// and does not compile (G409).
+    fn judge_pattern_value(&self, value: &Expr) {
+        let sink = self
+            .sql_sink
+            .borrow()
+            .as_ref()
+            .filter(|(span, _)| *span == value.span())
+            .map(|(_, s)| s.clone());
+        let refusal = match self.constness(value, ConstText::Pattern, 0) {
+            Err(why) => Some(TypeError::PatternFromRuntimeValue {
+                message: pattern_message(sink.as_ref(), value, &why),
+                help: self.pattern_help(sink.as_ref(), value, &why),
+                span: value.span(),
+            }),
+            Ok(()) => self.pattern_validity(sink.as_ref(), value),
+        };
+        let Some(refusal) = refusal else {
+            return;
+        };
+        let mut out = self.sql_refusals.borrow_mut();
+        if !out.iter().any(|e| e.span() == value.span()) {
+            out.push(refusal);
+        }
+    }
+
+    /// E0239's help for a pattern: `regex.escape` for text matched as
+    /// written, `regex.Pattern` for one passed in, `regex.from_trusted` for
+    /// one decided at run time.
+    fn pattern_help(&self, sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> String {
+        if let NonConst::Imported(n) = why.leaf() {
+            return format!(
+                "Declare `{n}` as a `regex.Pattern` in the module it comes from (`pub const {n}: regex.Pattern = \"...\"`); a `regex.Pattern` is checked to be constant where it is written, so it can cross a module boundary."
+            );
+        }
+        let with = match sink {
+            Some(SqlSink::Param { callee, .. }) => callee
+                .strip_prefix("regex.")
+                .filter(|f| !f.contains('.'))
+                .map(|f| format!("`regex.{f}_with`"))
+                .unwrap_or_else(|| "the `regex.*_with` functions".to_string()),
+            _ => "the `regex.*_with` functions".to_string(),
+        };
+        let shown = render(value).filter(|t| t.len() <= 40);
+        let escape = match shown {
+            Some(t) => format!("`regex.escape({t})`"),
+            None => "`regex.escape(text)`".to_string(),
+        };
+        format!(
+            "To match the text as written, use {escape}. A pattern passed in is declared `regex.Pattern`, so each caller's is checked; one decided at run time goes through `taint.sanitize`, `regex.from_trusted` and {with}."
+        )
+    }
+
+    /// E0276 when the constant pattern `value` does not compile, read for
+    /// every text it can hold (a `match` of constant arms holds several).
+    fn pattern_validity(&self, sink: Option<&SqlSink>, value: &Expr) -> Option<TypeError> {
+        let texts = self.pattern_texts(value, 0)?;
+        let call = match sink {
+            Some(SqlSink::Param { callee, .. }) => format!("`{callee}`"),
+            _ => "the call that compiles it".to_string(),
+        };
+        for pieces in texts {
+            if let Some(err) = self.pattern_text_validity(&pieces, &call, value) {
+                return Some(err);
+            }
+        }
+        None
+    }
+
+    fn pattern_text_validity(&self, pieces: &[PatPiece], call: &str, value: &Expr) -> Option<TypeError> {
+        let opaque = pieces.iter().find_map(|p| match p {
+            PatPiece::Opaque(n) => Some(n.clone()),
+            _ => None,
+        });
+        if let Some(name) = opaque {
+            if pieces.len() == 1 {
+                return None;
+            }
+            return Some(TypeError::InvalidPattern {
+                message: format!(
+                    "this pattern joins `{name}`, a `regex.Pattern` made elsewhere, with other text, so whether it compiles cannot be checked here"
+                ),
+                help: "Write the whole pattern as one constant where it is made, or compile it at run time with `regex.from_trusted`, which answers `Err` for a pattern that does not compile.".to_string(),
+                span: value.span(),
+            });
+        }
+        let segs: Vec<Seg> = pieces
+            .iter()
+            .map(|p| match p {
+                PatPiece::Text(t) => Seg::Text(t.clone()),
+                _ => Seg::Escaped,
+            })
+            .collect();
+        let bad = validate(&segs).err()?;
+        let mut shown = String::new();
+        for p in pieces {
+            match p {
+                PatPiece::Text(t) => shown.push_str(t),
+                _ => shown.push_str("${regex.escape(...)}"),
+            }
+        }
+        if shown.chars().count() > 80 {
+            shown = shown.chars().take(77).collect::<String>() + "...";
+        }
+        let message = match bad.fault {
+            Fault::Dependent => format!(
+                "invalid regular expression: whether `{shown}` compiles depends on the text given to `regex.escape` (position {}), so {call} can throw a `SyntaxError` when it runs",
+                bad.position
+            ),
+            ref f => format!(
+                "invalid regular expression: {} at position {} of `{shown}`, so {call} would throw a `SyntaxError` when it runs",
+                f.describe(),
+                bad.position
+            ),
+        };
+        Some(TypeError::InvalidPattern {
+            message,
+            help: bad.fault.fix().to_string(),
+            span: value.span(),
+        })
+    }
+
+    /// Every text the constant pattern `e` can hold, as pieces. `None` when
+    /// there are more than `MAX_PATTERN_TEXTS`, or `e` is not read here.
+    fn pattern_texts(&self, e: &Expr, depth: usize) -> Option<Vec<Vec<PatPiece>>> {
+        if depth > MAX_DEPTH {
+            return None;
+        }
+        let opaque = || Some(vec![vec![PatPiece::Opaque(expr_text(e))]]);
+        let join = |a: Vec<Vec<PatPiece>>, b: Vec<Vec<PatPiece>>| -> Option<Vec<Vec<PatPiece>>> {
+            if a.len() * b.len() > MAX_PATTERN_TEXTS {
+                return None;
+            }
+            let mut out = Vec::new();
+            for x in &a {
+                for y in &b {
+                    let mut v = x.clone();
+                    v.extend(y.iter().cloned());
+                    out.push(v);
+                }
+            }
+            Some(out)
+        };
+        match e {
+            Expr::String { value, .. } => Some(vec![vec![PatPiece::Text(value.clone())]]),
+            Expr::TemplateString { parts, .. } => {
+                let mut acc = vec![Vec::new()];
+                for p in parts {
+                    let next = match p {
+                        TemplatePart::Text { content, .. } => vec![vec![PatPiece::Text(content.clone())]],
+                        TemplatePart::Expr { value, .. } => self.pattern_texts(value, depth + 1)?,
+                    };
+                    acc = join(acc, next)?;
+                }
+                Some(acc)
+            }
+            Expr::Binary {
+                op: BinOp::Add,
+                left,
+                right,
+                ..
+            } => join(self.pattern_texts(left, depth + 1)?, self.pattern_texts(right, depth + 1)?),
+            Expr::Ident { span, .. } => match self.resolved.resolutions.get(*span) {
+                Some(ResolvedRef::Local(id))
+                    if self.reassigned().never_reassigned(ResolvedRef::Local(id), self.resolved) =>
+                {
+                    match self.sql_facts.lets.get(&id) {
+                        Some(init) => self.pattern_texts(init, depth + 1),
+                        None => opaque(),
+                    }
+                }
+                Some(ResolvedRef::Module(id)) => {
+                    match self.resolved.symbols.table.get(id).map(|s| &s.kind) {
+                        Some(SymbolKind::Const { decl_idx }) => match self.module.items.get(*decl_idx as usize) {
+                            Some(Decl::Const(c)) => self.pattern_texts(&c.value, depth + 1),
+                            _ => opaque(),
+                        },
+                        _ => opaque(),
+                    }
+                }
+                _ => opaque(),
+            },
+            Expr::Match { arms, .. } => {
+                let mut out = Vec::new();
+                for arm in arms {
+                    match &arm.body {
+                        MatchArmBody::Expr(v) => out.extend(self.pattern_texts(v, depth + 1)?),
+                        MatchArmBody::Block(_) => return opaque(),
+                    }
+                    if out.len() > MAX_PATTERN_TEXTS {
+                        return None;
+                    }
+                }
+                Some(out)
+            }
+            Expr::Call { callee, .. }
+                if super::stdlib_callee(self.resolved, callee)
+                    .is_some_and(|(m, f)| m == "std/regex" && f == "escape") =>
+            {
+                Some(vec![vec![PatPiece::Escaped]])
+            }
+            _ => opaque(),
+        }
+    }
+
+    /// G409: the replacement of a `regex.replace_all` or
+    /// `regex.replace_all_with` call, recorded when its text is not fixed
+    /// when the program is written, so the emitter inserts it as written.
+    pub(super) fn literal_replacement(&self, callee: &Expr, args: &[Expr]) -> Option<Span> {
+        let (module, field) = super::stdlib_callee(self.resolved, callee)?;
+        if module != "std/regex" || !matches!(field.as_str(), "replace_all" | "replace_all_with") {
+            return None;
+        }
+        let replacement = args.get(2)?;
+        self.constness(replacement, ConstText::Replacement, 0)
+            .is_err()
+            .then(|| replacement.span())
     }
 }
 
@@ -1359,4 +1676,106 @@ mod tests {
         assert_eq!(coded(&sql, "E0211")[0].1, TRUSTED_HELP);
     }
 
+
+    // ----- G409: a `regex.Pattern` is held to the same rule -----
+
+    const RHEAD: &str = "module main\n\nimport std/regex\nimport std/sqlite\nimport std/taint\n\nconst WORD = \"[a-z]+\"\n\n";
+
+    fn codes_of(src: &str) -> Vec<(String, String)> {
+        errors_of(src)
+            .iter()
+            .map(|e| (e.code().to_string(), e.to_string()))
+            .collect()
+    }
+
+    /// A literal, a module `const`, a `let` of constants, a `+`, an
+    /// interpolated constant, a `match` of constant arms, `regex.escape` of a
+    /// run-time text alone and joined, and a `regex.Pattern` parameter.
+    #[test]
+    fn constant_patterns_are_accepted() {
+        let src = format!(
+            "{RHEAD}fn wrap(p: regex.Pattern, s: string) -> bool {{\n  return regex.matches(p, s)\n}}\n\nfn f(term: string, s: string, b: bool) -> bool {{\n  let p = \"^\" + WORD\n  let q = match b {{\n    true => \"a\",\n    false => \"b+\",\n  }}\n  let e = regex.escape(term)\n  return regex.matches(\"x\", s) && regex.matches(WORD, s) && regex.matches(p, s) && regex.matches(\"${{WORD}}$\", s) && regex.matches(q, s) && regex.matches(e, s) && regex.matches(\"^\" + regex.escape(term) + \"$\", s) && wrap(WORD, s) && regex.find_first(\"\"\"\\d+\"\"\", s) == \"\"\n}}\n"
+        );
+        assert_eq!(codes_of(&src), Vec::<(String, String)>::new());
+    }
+
+    /// A parameter, a field, a `mut`-reassigned `let` and a call result are
+    /// E0239, with the sink named and `regex.escape` in the help; a
+    /// `regex.Pattern` parameter holds its callers to the rule.
+    #[test]
+    fn a_run_time_pattern_is_e0239() {
+        let src = format!(
+            "{RHEAD}type Q = {{ term: string }}\n\nfn wrap(p: regex.Pattern, s: string) -> bool {{\n  return regex.matches(p, s)\n}}\n\nfn f(term: string, q: Q, s: string) -> bool {{\n  let m = \"a\"\n  mut m = term\n  return regex.matches(term, s) && regex.matches(q.term, s) && regex.matches(m, s) && wrap(term, s)\n}}\n"
+        );
+        let got: Vec<(String, String)> = e0239s(&src);
+        assert_eq!(got.len(), 4, "{got:?}");
+        assert_eq!(
+            got[0].0,
+            "`regex.matches` compiles this argument as a regular expression, and this one is `term`, a value known only at run time, so a `.`, `*` or `(` in it is read as pattern syntax"
+        );
+        assert!(got[0].1.starts_with("To match the text as written, use `regex.escape(term)`."), "{got:?}");
+        assert!(got[0].1.contains("`regex.matches_with`"), "{got:?}");
+        assert!(got[3].0.starts_with("`wrap` takes `p` as a `regex.Pattern`"), "{got:?}");
+    }
+
+    /// `regex.escape(name)` is a valid pattern and still `name`'s text, so
+    /// it is not a constant query; a number where a pattern is declared is
+    /// E0211, not E0239.
+    #[test]
+    fn an_escaped_text_is_not_sql_and_a_number_is_e0211() {
+        let src = format!(
+            "{RHEAD}fn f(db: sqlite.Db, name: string) -> bool {{\n  db.exec(regex.escape(name))\n  return regex.matches(42, name)\n}}\n"
+        );
+        let codes: Vec<String> = codes_of(&src).into_iter().map(|(c, _)| c).collect();
+        assert_eq!(codes, vec!["E0211", "E0239"]);
+    }
+
+    /// A constant pattern that does not compile is E0276, with the fault and
+    /// its position; read through a `const`, through every `match` arm, and
+    /// with `regex.escape` read empty.
+    #[test]
+    fn an_invalid_constant_pattern_is_e0276() {
+        let src = format!(
+            "{RHEAD}const BAD = \"a{{2,1}}\"\n\nfn f(t: string, s: string, b: bool) -> bool {{\n  let q = match b {{\n    true => \"ok\",\n    false => \"[z-a]\",\n  }}\n  return regex.matches(\"(abc\", s) && regex.matches(BAD, s) && regex.matches(q, s) && regex.matches(regex.escape(t) + \"*\", s)\n}}\n"
+        );
+        let got: Vec<String> = errors_of(&src)
+            .iter()
+            .filter(|e| e.code() == "E0276")
+            .map(|e| e.to_string())
+            .collect();
+        assert_eq!(
+            got,
+            vec![
+                "invalid regular expression: unterminated group at position 0 of `(abc`, so `regex.matches` would throw a `SyntaxError` when it runs".to_string(),
+                "invalid regular expression: numbers out of order in `{}` quantifier at position 1 of `a{2,1}`, so `regex.matches` would throw a `SyntaxError` when it runs".to_string(),
+                "invalid regular expression: range out of order in character class at position 1 of `[z-a]`, so `regex.matches` would throw a `SyntaxError` when it runs".to_string(),
+                "invalid regular expression: nothing to repeat at position 0 of `${regex.escape(...)}*`, so `regex.matches` would throw a `SyntaxError` when it runs".to_string(),
+            ]
+        );
+    }
+
+    /// A `regex.Pattern` made elsewhere is checked where it was made; joined
+    /// with more text it cannot be checked here.
+    #[test]
+    fn a_pattern_parameter_joined_with_text_is_e0276() {
+        let src = format!(
+            "{RHEAD}fn f(p: regex.Pattern, s: string) -> bool {{\n  return regex.matches(p, s) && regex.matches(p + \"x\", s)\n}}\n"
+        );
+        let got: Vec<(String, String)> = codes_of(&src);
+        assert_eq!(got.len(), 1, "{got:?}");
+        assert_eq!(got[0].0, "E0276");
+        assert!(got[0].1.starts_with("this pattern joins `p`, a `regex.Pattern` made elsewhere"), "{got:?}");
+    }
+
+    /// `regex.from_trusted` takes a `taint.Trusted<string>`, so a plain
+    /// `string` is E0211; its `Regex` goes to the `*_with` functions, and a
+    /// `Regex` is not a pattern.
+    #[test]
+    fn from_trusted_takes_a_trusted_text_and_answers_a_regex() {
+        let src = format!(
+            "{RHEAD}fn f(p: string, s: string) -> bool {{\n  let bad = regex.from_trusted(p)\n  return match regex.from_trusted(taint.trust_unchecked(p)) {{\n    Ok(r) => regex.matches_with(r, s) && regex.matches(r, s),\n    Err(e) => e.message == \"\",\n  }}\n}}\n"
+        );
+        let codes: Vec<String> = codes_of(&src).into_iter().map(|(c, _)| c).collect();
+        assert_eq!(codes, vec!["E0211", "E0211"], "{:?}", codes_of(&src));
+    }
 }

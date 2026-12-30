@@ -836,19 +836,28 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
 
 /// The signature of a `std/regex` function, and of `std/html`'s `escape`.
 ///
-/// Every regex function but `escape` is `(pattern, text)`, in that order, and both are
-/// strings. That order is the whole reason these are worth a row: the
+/// Every regex function but `escape` and `from_trusted` is `(pattern, text)`,
+/// in that order. That order is the whole reason these are worth a row: the
 /// receiver-first order the rest of the standard library uses would put the
-/// text first, the arguments are the same type, and swapping them silently
-/// searches the pattern for the text. A type cannot catch that. What it does
-/// catch is a non-string in either slot, and the returns, which differ in a
-/// way a caller has to know: `find_first` answers `""` and not an `Option`,
-/// while `captures_all` answers an array of arrays.
+/// text first, and swapping them silently searches the pattern for the text.
+/// What a row catches is a non-string in either slot, and the returns, which
+/// differ in a way a caller has to know: `find_first` answers `""` and not an
+/// `Option`, while `captures_all` answers an array of arrays.
+///
+/// The pattern is a `regex.Pattern` (D52 as widened for G409): a `string`
+/// whose text is fixed when the program is written, held to the constant rule
+/// at E0239 and checked for validity at E0276. `escape` answers one, since a
+/// pattern that matches exactly its text is valid whatever the text holds.
+/// A pattern decided at run time goes through `from_trusted`, which takes a
+/// `taint.Trusted<string>` and answers `Result<regex.Regex, regex.RegexError>`,
+/// and the `*_with` functions take that `regex.Regex` in the pattern's place:
+/// Glyph has no overloads, so each is its own name.
 pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
+    let string = || Ty::Prim(Primitive::String);
     if module_key == "std/html" && field == "escape" {
         return Some(Ty::Fn {
-            params: vec![required(Ty::Prim(Primitive::String))],
-            return_ty: Arc::new(Ty::Prim(Primitive::String)),
+            params: vec![required(string())],
+            return_ty: Arc::new(string()),
             is_async: false,
             type_params: None,
         });
@@ -856,27 +865,49 @@ pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
     if module_key != "std/regex" {
         return None;
     }
-    let string = || Ty::Prim(Primitive::String);
+    let pattern = || stdlib_named("regex", "Pattern");
+    let regex = || stdlib_named("regex", "Regex");
     let (params, ret): (Vec<FnParam>, Ty) = match field {
         "matches" => (
-            vec![required(string()), required(string())],
+            vec![required(pattern()), required(string())],
             Ty::Prim(Primitive::Bool),
         ),
-        "find_first" => (vec![required(string()), required(string())], string()),
+        "matches_with" => (
+            vec![required(regex()), required(string())],
+            Ty::Prim(Primitive::Bool),
+        ),
+        "find_first" => (vec![required(pattern()), required(string())], string()),
+        "find_first_with" => (vec![required(regex()), required(string())], string()),
         "find_all" | "captures" | "split" => (
-            vec![required(string()), required(string())],
+            vec![required(pattern()), required(string())],
+            array_ty(prelude, string())?,
+        ),
+        "find_all_with" | "captures_with" | "split_with" => (
+            vec![required(regex()), required(string())],
             array_ty(prelude, string())?,
         ),
         "captures_all" => (
-            vec![required(string()), required(string())],
+            vec![required(pattern()), required(string())],
+            array_ty(prelude, array_ty(prelude, string())?)?,
+        ),
+        "captures_all_with" => (
+            vec![required(regex()), required(string())],
             array_ty(prelude, array_ty(prelude, string())?)?,
         ),
         "replace_all" | "replace_all_literal" => (
-            vec![required(string()), required(string()), required(string())],
+            vec![required(pattern()), required(string()), required(string())],
+            string(),
+        ),
+        "replace_all_with" | "replace_all_literal_with" => (
+            vec![required(regex()), required(string()), required(string())],
             string(),
         ),
         // `escape(text)` takes the text alone: it makes a pattern of it.
-        "escape" => (vec![required(string())], string()),
+        "escape" => (vec![required(string())], pattern()),
+        "from_trusted" => (
+            vec![required(trusted_string())],
+            result_ty(prelude, regex(), stdlib_named("regex", "RegexError"))?,
+        ),
         _ => return None,
     };
     Some(Ty::Fn {
@@ -885,6 +916,15 @@ pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
         is_async: false,
         type_params: None,
     })
+}
+
+/// `taint.Trusted<string>`, the one way text decided at run time reaches a
+/// sink that reads it as code or markup.
+fn trusted_string() -> Ty {
+    Ty::App {
+        base: Arc::new(stdlib_named("taint", "Trusted")),
+        args: vec![Ty::Prim(Primitive::String)],
+    }
 }
 
 /// The signature of a `std/process` export.
@@ -2630,6 +2670,9 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
             ("priority", Ty::Prim(Primitive::Number)),
             ("host", Ty::Prim(Primitive::String)),
         ],
+        // Why `regex.from_trusted` refused a pattern: the engine's own
+        // `SyntaxError` message, which names the pattern and the fault.
+        ("regex", "RegexError") => vec![("message", Ty::Prim(Primitive::String))],
         ("bytes", "BytesError") => vec![
             ("message", Ty::Prim(Primitive::String)),
             ("index", Ty::Prim(Primitive::Number)),

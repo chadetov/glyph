@@ -42,6 +42,7 @@ pub mod owned;
 pub mod pending;
 pub mod react_model;
 pub mod reassign;
+pub mod regex_syntax;
 pub mod stdlib;
 mod stdlib_member_classes;
 mod tail;
@@ -1672,6 +1673,29 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G409, D52 as widened: a `regex.Pattern` slot (the pattern of a
+    /// `std/regex` function, or any parameter, binding or return declared
+    /// `regex.Pattern`) holding text that is not fixed when the program is
+    /// written. The same code as a query's, E0239: one mistake, text read as
+    /// code. The help names `regex.escape` for literal text and
+    /// `regex.from_trusted` for a pattern the program decides to trust.
+    #[error("{message}")]
+    PatternFromRuntimeValue {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
+    /// G409: a constant pattern that does not compile, so the call would
+    /// throw a `SyntaxError` when it runs. The message names the fault and
+    /// its position in the pattern (`crate::regex_syntax`).
+    #[error("{message}")]
+    InvalidPattern {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// G380, D5: a call that changes its receiver in place, standing anywhere
     /// but as the whole call of a `mut` statement, or under `mut` on a
     /// receiver that is not a place. Judged for the methods the generated
@@ -2952,6 +2976,8 @@ impl TypeError {
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
             TypeError::SqlFromRuntimeValue { span, .. } => *span,
+            TypeError::PatternFromRuntimeValue { span, .. } => *span,
+            TypeError::InvalidPattern { span, .. } => *span,
             TypeError::MutationOutsideMut { span, .. } => *span,
             TypeError::MutOnNonMutatingCall { span, .. } => *span,
             TypeError::TextOrderSort { span, .. } => *span,
@@ -3037,6 +3063,8 @@ impl TypeError {
             TypeError::AbsentRead { .. } => "E0235",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
+            TypeError::PatternFromRuntimeValue { .. } => "E0239",
+            TypeError::InvalidPattern { .. } => "E0276",
             TypeError::MutationOutsideMut { .. } => "E0240",
             TypeError::MutOnNonMutatingCall { .. } => "E0241",
             TypeError::AbsentBuiltinResult { .. } => "E0242",
@@ -3210,6 +3238,8 @@ impl TypeError {
             return Some(Cow::Borrowed(UNKNOWN_VALUE_HELP));
         }
         if let TypeError::SqlFromRuntimeValue { help, .. }
+        | TypeError::PatternFromRuntimeValue { help, .. }
+        | TypeError::InvalidPattern { help, .. }
         | TypeError::MutationOutsideMut { help, .. }
         | TypeError::MutOnNonMutatingCall { help, .. }
         | TypeError::AbsentBuiltinResult { help, .. }
@@ -3683,6 +3713,8 @@ impl TypeError {
             TypeError::CoalesceOnTagged { .. } => unreachable!("answered above with its computed help"),
             TypeError::RecordRemoveFiniteKey { .. } => unreachable!("answered above with the key it names"),
             TypeError::SqlFromRuntimeValue { .. } => unreachable!("answered above with its computed help"),
+            TypeError::PatternFromRuntimeValue { .. } => unreachable!("answered above with its computed help"),
+            TypeError::InvalidPattern { .. } => unreachable!("answered above with its computed help"),
             TypeError::MutationOutsideMut { .. } => unreachable!("answered above with its computed help"),
             TypeError::MutOnNonMutatingCall { .. } => unreachable!("answered above with its computed help"),
             TypeError::AbsentBuiltinResult { .. } => unreachable!("answered above with its computed help"),
@@ -3829,6 +3861,12 @@ impl TypeError {
             ),
             TypeError::SqlFromRuntimeValue { .. } => Some(
                 "A query's text is fixed when the program is written (D52). Values go in the parameter array, where SQLite binds them as data and never reads them as SQL; `sqlite.from_trusted` is the one way to run text built at run time, and it takes a `taint.Trusted<string>`.",
+            ),
+            TypeError::PatternFromRuntimeValue { .. } => Some(
+                "A pattern's text is fixed when the program is written (D52, widened to `std/regex`), so the checker can compile it and text from a user is never read as pattern syntax. `regex.escape(text)` is a pattern that matches exactly `text`; `regex.from_trusted` compiles a pattern decided at run time, takes a `taint.Trusted<string>`, and answers a `Result` instead of throwing.",
+            ),
+            TypeError::InvalidPattern { .. } => Some(
+                "A constant pattern is compiled when checking, under the same grammar `new RegExp` reads (no `u` flag), so a checked program never meets a constant pattern that throws. A pattern decided at run time goes through `regex.from_trusted`, which answers `Err` for one that does not compile.",
             ),
             TypeError::NullableRead { .. } => Some(
                 "`Nullable<T>` is `T | null` (D45), and `?.` over a null value gives JavaScript's `undefined`, which Glyph has no type for. The chain may stand only where the absence is handled on the spot: the left of `??`, or an operand of `==` or `!=`.",

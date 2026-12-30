@@ -248,9 +248,12 @@ impl Assigner<'_> {
                 Ty::Named { .. } => match stdlib_type_path(&current) {
                     Some(("decimal", "Decimal")) => return TextForm::None(NoText::Decimal),
                     Some(("bytes", "Bytes")) => return TextForm::None(NoText::Bytes),
-                    // `sqlite.Sql` is a `string` whose text is fixed when the
-                    // program is written (D52); its base is text (record 132).
-                    Some(("sqlite", "Sql")) => return TextForm::TextLike,
+                    // `sqlite.Sql` and `regex.Pattern` are each a `string`
+                    // whose text is fixed when the program is written (D52);
+                    // the base is text (record 132).
+                    Some(path) if super::CONSTANT_TEXT_TYPES.contains(&path) => {
+                        return TextForm::TextLike
+                    }
                     Some((ns, name)) => {
                         if let Some(u) = builtin_union(&format!("std/{ns}"), name) {
                             return TextForm::None(NoText::TaggedUnion {
@@ -313,7 +316,10 @@ impl Assigner<'_> {
                 Ty::Prim(Primitive::Number | Primitive::Int) => return Some(Scalar::Number),
                 Ty::Prim(Primitive::BigInt) => return Some(Scalar::BigInt),
                 Ty::Prim(Primitive::Bool) => return Some(Scalar::Bool),
-                Ty::Named { .. } if stdlib_type_path(&current) == Some(("sqlite", "Sql")) => {
+                Ty::Named { .. }
+                    if stdlib_type_path(&current)
+                        .is_some_and(|p| super::CONSTANT_TEXT_TYPES.contains(&p)) =>
+                {
                     return Some(Scalar::String)
                 }
                 Ty::Named { .. } | Ty::Imported { .. } => self.alias_body(&current, &[])?,

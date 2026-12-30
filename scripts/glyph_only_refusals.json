@@ -234,6 +234,24 @@
       "also": [],
       "releases": ["0.1.284"],
       "page": "Each join is async, so a join that nothing awaits is E0238 ... That one is Glyph's own. tsc accepts a promise nobody awaits"
+    },
+    {
+      "id": "b27",
+      "codes": ["E0239"],
+      "pattern": "compiles this argument as a regular expression|as a `regex\\.Pattern`|is declared `regex\\.Pattern`|returns a `regex\\.Pattern`|held as a `regex\\.Pattern`",
+      "decision": "D52",
+      "also": ["G409"],
+      "releases": ["0.1.299"],
+      "page": "A std/regex pattern read at run time is E0239 ... tsc accepts new RegExp(userText), so the pattern rule is Glyph's own"
+    },
+    {
+      "id": "b28",
+      "codes": ["E0276"],
+      "pattern": null,
+      "decision": "G409",
+      "also": ["D52"],
+      "releases": ["0.1.299"],
+      "page": "A constant pattern that does not compile is E0276 ... tsc accepts any string as a pattern, so this refusal is Glyph's own too"
     }
   ],
   "without_matcher": [

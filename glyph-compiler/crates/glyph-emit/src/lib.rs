@@ -9191,7 +9191,17 @@ impl<'a> Emitter<'a> {
         };
         let mut a = Vec::with_capacity(args.len());
         for arg in args {
-            a.push(self.expr(arg)?);
+            let text = self.expr(arg)?;
+            // G409: a `regex.replace_all` replacement built at run time is
+            // inserted as written. The engine reads a replacement as a
+            // template, so each `$` in it is doubled, which the template
+            // reads back as one `$`. The checker marks the argument; a
+            // replacement written in the program keeps its `$&` and `$1`.
+            if self.types.is_literal_replacement(arg.span()) {
+                a.push(format!("({text}).split(\"$\").join(\"$$\")"));
+            } else {
+                a.push(text);
+            }
         }
         Ok(format!("{targs}({})", a.join(", ")))
     }

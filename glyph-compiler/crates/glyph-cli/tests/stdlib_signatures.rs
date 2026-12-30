@@ -736,7 +736,10 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `regex.escape`, `regex.replace_all_literal` and `html.escape` add
         // three, each modeled (record 413 B).
         // `string.chars` adds one, modeled (0.1.298).
-        (311, 12, 53),
+        // `regex.from_trusted` and its eight `_with` functions add nine,
+        // each modeled; the three new types (`regex.Pattern`, `Regex`,
+        // `RegexError`) have no call signature (G409).
+        (320, 12, 56),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -781,7 +784,8 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
         ("std/path", &[], &[]),
         ("std/process", &[], &[]),
         ("std/record", &[], &[]),
-        ("std/regex", &[], &[]),
+        // The pattern, compiled-pattern and error types (G409).
+        ("std/regex", &[], &["Pattern", "Regex", "RegexError"]),
         // `from` renders anything.
         ("std/string", &["from"], &[]),
         // `debounce` takes any function and answers its type (record 391).

@@ -191,12 +191,17 @@ impl StdlibStubs {
             "std/task",
             &["all", "race", "pool", "pool_settled", "all_settled", "Settled", "detach"],
         );
-        // Regular expressions (stateless, one `RegExp` per call).
+        // Regular expressions (stateless, one `RegExp` per call). A pattern is
+        // a constant `Pattern`; one decided at run time is a `Regex` from
+        // `from_trusted`, read by the `*_with` functions (G409).
         s.add(
             "std/regex",
             &[
                 "matches", "find_all", "find_first", "captures", "captures_all", "replace_all",
-                "replace_all_literal", "split", "escape",
+                "replace_all_literal", "split", "escape", "Pattern", "Regex", "RegexError",
+                "from_trusted", "matches_with", "find_all_with", "find_first_with",
+                "captures_with", "captures_all_with", "replace_all_with",
+                "replace_all_literal_with", "split_with",
             ],
         );
         // Text that goes into HTML, escaped.

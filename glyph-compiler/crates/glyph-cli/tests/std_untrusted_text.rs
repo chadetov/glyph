@@ -88,7 +88,8 @@ fn the_helpers_examples_run_and_a_wrong_one_fails() {
 }
 
 /// The rows are typed: each helper takes text, so a number is refused at
-/// the argument, and each returns a `string`.
+/// the argument; `html.escape` returns a `string` and `regex.escape` a
+/// `regex.Pattern` (G409).
 #[test]
 fn the_helpers_are_typed() {
     let src = r#"module main
@@ -106,6 +107,6 @@ pub fn f(n: number) -> number {
     let dir = project("typed", src);
     let (code, out) = glyph(&dir, &["check", "--no-tsc", "--no-test", "src"]);
     assert_eq!(code, Some(1), "{out}");
-    assert!(out.contains("[E0204]") && out.contains("expected `number`, found `string`"), "{out}");
+    assert!(out.contains("[E0204]") && out.contains("expected `number`, found `regex.Pattern`"), "{out}");
     assert_eq!(out.matches("[E0211]").count(), 2, "{out}");
 }

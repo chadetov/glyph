@@ -401,6 +401,15 @@ impl ResolveError {
                             "Glyph's boolean type is `bool`, not `boolean`."
                         }
                         "String" => "Glyph's string type is `string` (lowercase).",
+                        // G440: a value read of a prelude type that names a
+                        // stdlib module too. Only reached in value position;
+                        // as a type the name resolves.
+                        "string" => {
+                            "`string` is a type, and the string functions (`string.from`, `string.len`, ...) are the module `std/string`. Add `import std/string` at the top of the module."
+                        }
+                        "bigint" => {
+                            "`bigint` is a type, and the bigint functions (`bigint.from_number`, `bigint.to_number`, ...) are the module `std/bigint`. Add `import std/bigint` at the top of the module."
+                        }
                         // Record 210: `Number` covers parsing text and constants as well as
                         // the bigint conversion, so each tool is named for its own case.
                         "Number" => "Glyph's number type is `number` (lowercase), and there is no `Number` value. To parse text into a `number`, call `number.parse(s)`, which returns a `Result`. To turn a `bigint` into a `number`, `import std/bigint` and call `bigint.to_number(b)`.",

@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-779 entries, 587 are fixed, 22 are partly fixed, 24 are decided, and
-146 are open. G144, the D28 boundary cast that never reached the returns a
+779 entries, 588 are fixed, 22 are partly fixed, 25 are decided, and
+144 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18849,7 +18849,7 @@ and is the owner's to confirm.
   interpolation itself still moves the nodes after it; that is G441.
 
 
-- **G440. `string.from(x)` without `import std/string` passes Glyph's
+- **G440. [FIXED] `string.from(x)` without `import std/string` passes Glyph's
   checker.** `io.println(string.from(5))` in a module that does not import
   `std/string` is `no diagnostics` under `check --no-tsc`; `tsc` refuses the
   emitted code with ``[TS2693] 'string' only refers to a type, but is being
@@ -18907,6 +18907,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe): `io.println(string.from(5))` without `import std/string` is `no diagnostics` under `--no-tsc`, full `check` and `glyph run` stop on TS2693 (`'string' only refers to a type`), and `array.len([1])` without its import is E0103.*
 
   *Reproduced against 0.1.293 (the stored probe): `io.println(string.from(5))` without `import std/string` is `no diagnostics` under `--no-tsc`, full `check` and `glyph run` stop on TS2693 (`'string' only refers to a type`), and `array.len([1])` without its import is E0103.*
+
+  Fixed in 0.1.298. A value read of `string` or `bigint`, the two prelude
+  types that share a name with a standard-library module, in a module that
+  does not import that module is E0103 at resolution, with the import as its
+  help: `` `string` is a type, and the string functions (`string.from`,
+  `string.len`, ...) are the module `std/string`. Add `import std/string` at
+  the top of the module. `` `io.println(string.from(5))` without the import
+  is E0103 under `check --no-tsc` and under full `check`, where 0.1.296
+  passed `--no-tsc`. A local binding or an import of the name is found
+  first, a type annotation (`s: string`) resolves as before, and
+  `number.parse`, a prelude value, is unchanged. `array.len([1])` without
+  its import stays E0103. G917 filed the same hole again in 0.1.297 and is
+  closed as its duplicate. The stored probe is deleted, as is G917's.
 
 - **G433. [FIXED] An unannotated module `const` is typed `Unknown`, so nothing read
   off it is checked.** `const ITEMS = [1, 2]` then a bare `ITEMS.push(3)`
@@ -27482,7 +27495,7 @@ and is the owner's to confirm.
   = extern_ts("number[]")`, the same body passes `check` and prints `0` and
   `1`.*
 
-- **G917. `string.from` with no `import std/string` passes `check --no-tsc`.**
+- **G917. [DECIDED - duplicate of G440] `string.from` with no `import std/string` passes `check --no-tsc`.**
   `io.println(string.from(1))` in a module that imports only `std/io` checks
   clean under `--no-tsc`, and full `check` refuses it with TS2693 "'string'
   only refers to a type, but is being used as a value here." The emitted
@@ -27495,6 +27508,9 @@ and is the owner's to confirm.
   *Reproduced against 0.1.297 (the dev build): the program above passes
   `check --no-tsc` and full `check` gives TS2693; the published 0.1.296 is
   the same.*
+
+  Filed twice: G440 is the same hole, found for 0.1.162, and the fix and
+  its note are there.
 
 - **G918. One unresolved import gives more errors in a two-binding `for`.**
   With `import catalog { Col, Spec }` unresolved (E0104), `for j, col in

@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-779 entries, 585 are fixed, 22 are partly fixed, 24 are decided, and
-148 are open. G144, the D28 boundary cast that never reached the returns a
+779 entries, 586 are fixed, 22 are partly fixed, 24 are decided, and
+147 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -13320,7 +13320,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.293 (the stored probe): unchanged, `return <p>abc` in a `pub component` then the function's `}` is ``[E0012] Error: parse: `}` cannot appear in JSX text`` at that brace (main:5:1) with the `{"}"}` help, and nothing names the open `<p>`.*
 
-- **G332. An entity in a JSX attribute string is emitted as written.**
+- **G332. [FIXED] An entity in a JSX attribute string is emitted as written.**
   `<p title="&amp;">x</p>` compiles and emits the five characters `&amp;`,
   where TSX decodes it to `&`. Record 93 refused entities in JSX text for this
   reason and left attribute strings alone; the divergence there is the same.
@@ -13388,6 +13388,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.287 (the stored probe), with react and react-dom 18.3.1: unchanged, `<p title="&amp;">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), and `run` prints `renderToStaticMarkup` of it as `<p title="&amp;amp;">x</p>`, so the attribute holds the five characters `&amp;` where TSX gives `&`.*
 
   *Reproduced against 0.1.293 (the stored probe), with react and react-dom 18.3.1: unchanged, `<p title="&amp;">x</p>` in a `pub component` is `no diagnostics` under `check --no-tsc` (exit 0), and `run` prints `renderToStaticMarkup` of it as `<p title="&amp;amp;">x</p>`, so the attribute holds the five characters `&amp;` where TSX gives `&`.*
+
+  Fixed in 0.1.298. An attribute string's entities are decoded as
+  TypeScript's JSX transform decodes them: its table of 253 named entities,
+  `&#38;` and `&#x26;`, one pass, and a name the table does not list kept
+  as written. `<p title="&amp;">x</p>` renders as `<p title="&amp;">x</p>`
+  through `renderToStaticMarkup`, the markup TSX gives, where 0.1.296 gave
+  `&amp;amp;`. The `key` attribute is decoded too. The literal type the
+  prop is checked against stays the string as written, because `tsc` types
+  `mode="&amp;"` as `"&amp;"`. A code point past U+10FFFF, where
+  TypeScript's emit throws, and a lone surrogate, which a Rust `char`
+  cannot hold, stay as written. The help for an entity refused in JSX text
+  reads the same table. The stored probe is deleted.
 
 - **G333. A `<` in JSX text is E0002 "expected JSX element or attribute name".**
   `<p>a < b</p>` reads the `<` as the start of an element. The four E0012

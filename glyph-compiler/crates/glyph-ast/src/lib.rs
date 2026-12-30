@@ -27,6 +27,9 @@ use std::sync::Arc;
 
 pub use glyph_lexer::{Comment, Span};
 
+mod jsx_entities;
+pub use jsx_entities::{decode_jsx_entities, named_jsx_entity, JSX_ENTITIES};
+
 pub type Ident = Arc<str>;
 
 // ============================================================================

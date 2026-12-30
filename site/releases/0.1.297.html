@@ -1,0 +1,74 @@
+---
+version: 0.1.297
+month: 2026-12
+date: 2026-12-30
+tags: breaking
+headline: A two-name loop over an untyped value binds unknown, and tsc errors no longer print the check's temp directory
+title: Typed loop bindings over untyped values in Glyph
+description: Glyph 0.1.297 binds both names of a for loop over an untyped value as unknown, so a misuse is refused, and prints stable paths in tsc errors.
+related: /releases/0.1.296/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its own checker runs in the editor and in the agent tools without <code>tsc</code>. This is a small release with two fixes: a checked program that could throw at run time is now refused, and diagnostics print the same paths on every run.</p>
+            <h3>A loop over an untyped value binds unknown</h3>
+            <p>A <code>for</code> with two names, <code>for i, x in v</code>, gives an index and an element for an array and a key and a value for a record. When Glyph's checker does not know the type of <code>v</code>, for example a value from <code>extern_ts</code>, the loop decides at run time which one it has. Until now both names reached <code>tsc</code> as <code>any</code>, so nothing checked them. This program passed both checkers and then threw <code>TypeError: s.toUpperCase is not a function</code>, because <code>i</code> held a number:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+import std/io
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let v = extern_ts("[10, 20] as number[]")
+  for i, x in v {
+    let s: string = i
+    io.println(s.toUpperCase())
+  }
+  return 0
+}</code></pre>
+            <p>Both names are now <code>unknown</code>, to Glyph's checker and to <code>tsc</code>:</p>
+<pre><code>$ glyph check --no-tsc .
+[E0204] Error: typecheck: type mismatch: expected `string`, found `unknown`</code></pre>
+            <p>Check the value before you use it as a type, the same way you would with any <code>unknown</code>:</p>
+<pre><code>module main
+
+import std/io
+import std/string
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let v = extern_ts("[10, 20] as number[]")
+  let total = 0
+  for i, x in v {
+    io.println(string.from(i))
+    match x {
+      is number =&gt; {
+        mut total = total + x
+      },
+      else =&gt; io.println("not a number"),
+    }
+  }
+  io.println(string.from(total))
+  return 0
+}</code></pre>
+            <p>A loop with one name, <code>for x in v</code>, is unchanged. It compiles to a plain <code>for...of</code>, so <code>tsc</code> reads the value's own type.</p>
+            <h3>Stable paths in tsc errors</h3>
+            <p><code>glyph check</code> type-checks the TypeScript it emits in a temp directory whose name holds the process id. A <code>tsc</code> error inside Glyph's runtime files, or one that names a module in its message, printed that directory, so two runs of one program gave different output. Those paths are now written relative to the build, and a runtime file under a fixed name:</p>
+<pre><code>&lt;glyph-runtime&gt;/internal/react.ts(33,26): error TS2307: Cannot find module 'react/jsx-runtime' or its corresponding type declarations.</code></pre>
+            <p>The same holds for the <code>file</code> field and the message in <code>glyph check --json</code>, and for <code>glyph run</code>.</p>
+
+<h2 id="why">Why</h2>
+            <p>A program that passes <code>glyph check</code> should not throw a type error when it runs. The loop above did, because the helper behind it was declared with <code>any</code>, and <code>any</code> switches <code>tsc</code> off for everything it touches. A declared <code>unknown</code> iterand already gave both names <code>unknown</code>. A value the checker does not type now does too.</p>
+            <p>We compare Glyph's checker with <code>tsc</code> over thousands of programs, and compare each release's output with the last. A path that changes on every run shows up as a difference in both comparisons and hides the real ones.</p>
+
+<h2 id="decisions">Decisions</h2>
+            <p>G419: the names are <code>unknown</code> to both checkers. The other design was a generic helper that shows <code>tsc</code> the real pair, here <code>[number, number]</code>. It would accept more correct programs, but then <code>tsc</code> would refuse a misuse that Glyph's own checker cannot see. The editor and the agent tools run without <code>tsc</code>, so the two would disagree there.</p>
+            <p>A loop over a value typed in another module, or by a <code>type</code> whose body is <code>extern_ts</code>, takes a different route through the compiler and is still open (G916). Fixing it so that <code>tsc</code> sees the real pair needs Glyph to type the loop index first (G451), so the two are planned together.</p>
+            <p>G914: paths under the temp build are written relative to it, and the runtime under the fixed name <code>&lt;glyph-runtime&gt;</code>. Paths outside the build, such as a package in your <code>node_modules</code>, are printed as <code>tsc</code> prints them. A test now runs full <code>check</code> five times on two such programs and fails if any byte differs.</p>
+            <p>G394 and G472 are a separate hole: an <code>Array&lt;Tier&gt;</code> passed on as an <code>Array&lt;string&gt;</code> can be written through with a string <code>Tier</code> excludes, as in TypeScript. Every way to close it changes the language, so it is planned for after v2. The <code>std/array</code> reference and D30 now say so.</p>
+
+<h2 id="for-you">What it means for you</h2>
+            <p>If you loop with two names over a value from <code>extern_ts</code> or an npm package Glyph does not read, the editor now treats both names as <code>unknown</code>. Read them with <code>string.from</code>, or check them with an <code>is</code> arm first. If you know the type, annotate the value instead, and the loop takes its typed form.</p>
+            <p>If you or an agent diff the output of <code>glyph check</code>, it no longer changes between runs when <code>tsc</code> reports an error in the runtime.</p>
+            <p>Until arrays get a read-only view, write through the narrowest name, or copy an array before you pass it on under a wider type.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. We ran the published 0.1.296 and this build on the loop program above and compared exit codes. It goes from 0 to 1 under <code>check --no-tsc</code> and under full <code>check</code>, and <code>tsc</code> refuses the same line once the loop's names are no longer <code>any</code>. The path fix changes no exit code.</p>
+            <p>The 32 sample apps give the same output with their examples on, and the 78-module application gives the same output with all 1,304 of its examples passing. Over 5,000 generated programs, no verdict moves.</p>

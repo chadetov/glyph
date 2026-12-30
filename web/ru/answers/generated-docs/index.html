@@ -43,7 +43,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/answer-kit.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Генерируется ли документация, которую читает агент?","item":"https://glyphlang.io/ru/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/generated-docs/#article","headline":"Генерируется ли документация, которую читает агент?","description":"glyph llms --json выдаёт диагностики, прелюдию, сигнатуры стандартной библиотеки и решения по языку из собственных таблиц компилятора, поэтому они не могут разойтись с ним.","url":"https://glyphlang.io/ru/answers/generated-docs/","inLanguage":"ru","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/generated-docs/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/ru/answers/generated-docs/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/ru/"},{"@type":"ListItem","position":2,"name":"Ответы","item":"https://glyphlang.io/ru/answers/"},{"@type":"ListItem","position":3,"name":"Генерируется ли документация, которую читает агент?","item":"https://glyphlang.io/ru/answers/generated-docs/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/ru/answers/generated-docs/#article","headline":"Генерируется ли документация, которую читает агент?","description":"glyph llms --json выдаёт диагностики, прелюдию, сигнатуры стандартной библиотеки и решения по языку из собственных таблиц компилятора, поэтому они не могут разойтись с ним.","url":"https://glyphlang.io/ru/answers/generated-docs/","inLanguage":"ru","dateModified":"2026-12-31","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/ru/answers/generated-docs/#breadcrumb"}}]}</script>
 
     <link rel="alternate" hreflang="en" href="https://glyphlang.io/answers/generated-docs/" />
     <link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/answers/generated-docs/" />
@@ -558,7 +558,7 @@
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">Прелюдия, стандартная библиотека и решения<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 375 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать.
+        Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 376 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать.
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -574,7 +574,7 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">310</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"modeled"</span>: <span class="n">311</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
 <span class="pk">"unmodeled"</span>: <span class="n">53</span></pre>
         </div>
         <div class="code">
@@ -596,7 +596,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как делятся экспорты</span></summary><div class="body">
         <p>
-          Экспорты делятся на три группы. 310 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 53 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
+          Экспорты делятся на три группы. 311 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 53 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">зачем существует <code>duplicate_numbers</code></span></summary><div class="body">
@@ -680,7 +680,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> выдаёт из компилятора семь разделов</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 375 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
+                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 107 кодов диагностик, 62 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 376 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> и таблица диагностик стартового документа пишутся из собственной таблицы кодов компилятора</span></span>
@@ -707,17 +707,17 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 из 375 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 из 376 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>53 из 375 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>.</p>
+                <p>53 из 376 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 322, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 323, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Документ это снимок, который вы скачиваете. Над ним нет ни слоя поиска, ни эмбеддингов, ни чата.</span></span></li>
           </ul>
         </section>
       </div>
-      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.298 при каждой сборке. Последнее изменение: <time datetime="2026-12-29">29 дек 2026</time>.</p>
+      <p class="page-stamp">Примеры кода на этой странице проверяются Glyph 0.1.298 при каждой сборке. Последнее изменение: <time datetime="2026-12-31">31 дек 2026</time>.</p>
       <nav class="prevnext" aria-label="Назад и вперёд">
         <a href="/ru/answers/repair-protocol/">
           <span class="dir">&larr; Назад</span>

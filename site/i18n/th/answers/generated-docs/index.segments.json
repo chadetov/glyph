@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "th",
-  "source_hash": "5e0a5f7588046877",
+  "source_hash": "f77896dd7e051469",
   "segments": [
     {
       "id": "title",
@@ -203,10 +203,10 @@
       "tr": "prelude, stdlib และ decision"
     },
     {
-      "id": "h-c2d3f51e",
+      "id": "h-2298d703",
       "kind": "html",
-      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 375 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "prelude คือ 25 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 43 module กับ 375 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ"
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 376 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "prelude คือ 25 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 43 module กับ 376 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ"
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "รายละเอียด <span class=\"hint\">export แบ่งกลุ่มอย่างไร</span>"
     },
     {
-      "id": "h-165cc36f",
+      "id": "h-aa329730",
       "kind": "html",
-      "en": "The exports split three ways: 310 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "export แบ่งเป็นสามกลุ่ม: 310 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 53 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์"
+      "en": "The exports split three ways: 311 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 53 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "export แบ่งเป็นสามกลุ่ม: 311 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 53 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์"
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "รายละเอียด"
     },
     {
-      "id": "h-c0f44fd2",
+      "id": "h-e77ceb34",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 375 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 107 ตัว 62 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 25 ชื่อ stdlib 43 module ที่มี export 375 ตัว decision ของภาษา 85 ข้อที่ parse จากสเปก และเครื่องมือสิบแปดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 107 diagnostic codes, 62 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 376 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 107 ตัว 62 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 25 ชื่อ stdlib 43 module ที่มี export 376 ตัว decision ของภาษา 85 ข้อที่ parse จากสเปก และเครื่องมือสิบแปดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม"
     },
     {
       "id": "h-4b53aa9d",
@@ -467,22 +467,22 @@
       "tr": "ใน 0.1.229 มี 32 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมัน"
     },
     {
-      "id": "h-ecd113a9",
+      "id": "h-55802177",
       "kind": "html",
-      "en": "53 of the 375 stdlib exports come back with no signature",
-      "tr": "53 จาก 375 export ของ stdlib กลับมาโดยไม่มี signature"
+      "en": "53 of the 376 stdlib exports come back with no signature",
+      "tr": "53 จาก 376 export ของ stdlib กลับมาโดยไม่มี signature"
     },
     {
-      "id": "h-dfe76e6c",
+      "id": "h-38770ce0",
       "kind": "html",
-      "en": "53 of the 375 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
-      "tr": "export ของ stdlib 53 จาก 375 รายการกลับมาโดยไม่มี signature ส่วนใหญ่เป็นชนิดและค่าคงที่ เช่น <code>std/schema::MAX_DEPTH</code> และ <code>glyph_symbol</code> บนรายการเหล่านั้นจะรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น <code>std/schema::schema</code> ก็เป็นหนึ่งในนั้น: checker ปฏิเสธทุกการเรียก และ <code>glyph_symbol</code> บอกเหตุผลพร้อมชี้ไปที่ <code>T.schema</code>"
+      "en": "53 of the 376 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "export ของ stdlib 53 จาก 376 รายการกลับมาโดยไม่มี signature ส่วนใหญ่เป็นชนิดและค่าคงที่ เช่น <code>std/schema::MAX_DEPTH</code> และ <code>glyph_symbol</code> บนรายการเหล่านั้นจะรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น <code>std/schema::schema</code> ก็เป็นหนึ่งในนั้น: checker ปฏิเสธทุกการเรียก และ <code>glyph_symbol</code> บอกเหตุผลพร้อมชี้ไปที่ <code>T.schema</code>"
     },
     {
-      "id": "h-72bcfc29",
+      "id": "h-405db8af",
       "kind": "html",
-      "en": "Of the 322 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "ใน 322 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter"
+      "en": "Of the 323 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "ใน 323 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter"
     },
     {
       "id": "h-8ba5c2ac",

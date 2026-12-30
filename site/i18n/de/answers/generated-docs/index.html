@@ -1,7 +1,7 @@
 ---
 title: Wird die Dokumentation, die mein Agent liest, generiert? · Glyph
 description: glyph llms --json gibt die Diagnosen, das Prelude, die Stdlib-Signaturen und die Sprachentscheidungen aus den eigenen Tabellen des Compilers aus, also können sie nicht veralten.
-source_hash: 5e0a5f7588046877
+source_hash: f77896dd7e051469
 prev: /answers/repair-protocol/ | &larr; Zurück | Wenn der Build fehlschlägt, sagt der Compiler meinem Agenten, wie er es behebt?
 next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein Agent die rohe Bibliothek importiert, wenn wir einen Wrapper dafür haben?
 ---
@@ -79,7 +79,7 @@ next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein A
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">Das Prelude, die Stdlib und die Entscheidungen<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Link zu diesem Abschnitt"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Das Prelude sind die 25 Namen, gegen die der Resolver auflöst, mit dem, was jeder davon ist. Die Stdlib sind 43 Module und 375 Exports, und jede Signatur wird aus den eigenen Tabellen des Checkers gelesen und vom selben Typ-Printer ausgegeben, den eine Diagnose verwendet, also ist die Signatur im Dokument die Signatur, an die dich der Checker hält.
+        Das Prelude sind die 25 Namen, gegen die der Resolver auflöst, mit dem, was jeder davon ist. Die Stdlib sind 43 Module und 376 Exports, und jede Signatur wird aus den eigenen Tabellen des Checkers gelesen und vom selben Typ-Printer ausgegeben, den eine Diagnose verwendet, also ist die Signatur im Dokument die Signatur, an die dich der Checker hält.
       </p>
       <div class="two-up">
         <div class="code">
@@ -95,7 +95,7 @@ next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein A
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 310, "partially_modeled": 12,
+"modeled": 311, "partially_modeled": 12,
 "unmodeled": 53</pre>
         </div>
         <div class="code">
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein A
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details <span class="hint">wie sich die Exports aufteilen</span></summary><div class="body">
         <p>
-          Die Exports teilen sich in drei Gruppen: 310 Signaturen sind an jeder Position modelliert, 12 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 53 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht.
+          Die Exports teilen sich in drei Gruppen: 311 Signaturen sind an jeder Position modelliert, 12 haben ein <code>?</code>, wo ein Parametertyp hingehört, und werden als <code>partially_modeled</code> gezählt, mit einer Zeile, die sagt, wie viele Positionen noch offen sind, und 53 haben überhaupt keine Signatur. Ein <code>?</code> ist gerendertes <code>unknown</code>, also wird es nie als vollständige Signatur veröffentlicht.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geschichte <span class="hint">warum es <code>duplicate_numbers</code> gibt</span></summary><div class="body">
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein A
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p><code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus: 107 Diagnosecodes, 62 davon mit einem kompilierten Gegenbeispiel, die 32 reservierten Wörter, die 25 Prelude-Namen, 43 Stdlib-Module mit 375 Exports, 85 aus der Spezifikation geparste Sprachentscheidungen und die achtzehn Tools mit ihren Verben von <code>glyph query</code> und vollständigen Handbüchern.</p>
+                <p><code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus: 107 Diagnosecodes, 62 davon mit einem kompilierten Gegenbeispiel, die 32 reservierten Wörter, die 25 Prelude-Namen, 43 Stdlib-Module mit 376 Exports, 85 aus der Spezifikation geparste Sprachentscheidungen und die achtzehn Tools mit ihren Verben von <code>glyph query</code> und vollständigen Handbüchern.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> und die Diagnosetabelle des Einstiegsdokuments werden aus der eigenen Code-Tabelle des Compilers geschrieben</span></span>
@@ -228,12 +228,12 @@ next: /answers/banned-imports/ | Weiter &rarr; | Kann ich verhindern, dass ein A
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">In 0.1.229 haben 32 Codes in keinem der beiden Korpora ein fehlerhaftes Programm, und die Antwort nennt sie.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 der 375 Stdlib-Exports kommen ohne Signatur zurück</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">53 der 376 Stdlib-Exports kommen ohne Signatur zurück</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Details</summary><div class="body">
-                <p>53 der 375 Stdlib-Exports kommen ohne Signatur zurück. Die meisten sind Typen und Konstanten wie <code>std/schema::MAX_DEPTH</code>, und <code>glyph_symbol</code> meldet für einen davon <code>kind: null</code> mit diesem Grund. <code>std/schema::schema</code> gehört auch dazu: Der Checker lehnt jeden Aufruf ab, und <code>glyph_symbol</code> sagt warum und verweist auf <code>T.schema</code>.</p>
+                <p>53 der 376 Stdlib-Exports kommen ohne Signatur zurück. Die meisten sind Typen und Konstanten wie <code>std/schema::MAX_DEPTH</code>, und <code>glyph_symbol</code> meldet für einen davon <code>kind: null</code> mit diesem Grund. <code>std/schema::schema</code> gehört auch dazu: Der Checker lehnt jeden Aufruf ab, und <code>glyph_symbol</code> sagt warum und verweist auf <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Von den 322, die eine haben, tragen 12 noch ein <code>?</code>, wo ein Parametertyp hingehört.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Von den 323, die eine haben, tragen 12 noch ein <code>?</code>, wo ein Parametertyp hingehört.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Das Dokument ist ein Schnappschuss, den du abrufst. Es gibt keine Retrieval-Schicht, keine Embeddings und keine Chat-Oberfläche darüber.</span></span></li>
           </ul>
         </section>

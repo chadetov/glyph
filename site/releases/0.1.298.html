@@ -55,6 +55,21 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
   return 0
 }</code></pre>
             <p>This prints <code>😀</code> twice, then stops at <code>s[2]</code> with <code>RangeError: s[i]: index 2 is the second half of a character that takes two UTF-16 code units, which starts at 1</code>. Before, <code>s[1]</code> printed a broken half and <code>s[2]</code> printed the other one.</p>
+            <p>To step through a string by character, write <code>for c in s</code>, or call the new <code>string.chars(s)</code>, which gives the characters in order. Neither ever stops on half of a pair:</p>
+<pre><code>module main
+
+import std/io
+import std/string
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let s = "a😀b"
+  for c in s {
+    io.println(c)
+  }
+  io.println(string.join(string.chars(s), "|"))
+  return 0
+}</code></pre>
+            <p>This prints <code>a</code>, <code>😀</code> and <code>b</code> on their own lines, then <code>a|😀|b</code>.</p>
             <h3>A standard-library module must be imported</h3>
             <p><code>string.from(1)</code> in a module that does not import <code>std/string</code> passed Glyph's checker, because <code>string</code> is also the name of a type. It is refused now, and the help names the import:</p>
 <pre data-check="expect-error E0103"><code>module main
@@ -73,14 +88,14 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
 <h2 id="decisions">Decisions</h2>
             <p>G915: a record pattern reads its fields where the payload is stored, as a single name already did. A payload written inline sits in the tag object, and a named record sits under <code>value</code>. A standard-library union such as <code>fs.ErrorKind</code> is now read from the compiler's own table, so <code>fs.ErrorKind.Other(o)</code> binds the right object too. The test that runs every generated <code>match</code> now has each arm return what it bound, so a field read from the wrong place fails it.</p>
-            <p>G378 and G272: the first 64 levels of <code>==</code> still recurse, so a shallow comparison runs the code it ran before, at the same speed. Below that the comparison keeps a set of the pairs it has met, and a pair met again counts as equal, which is the cycle rule D42 already states. We checked 3,000 generated pairs up to 900 levels deep against the old helper, and every answer matched. A checker refusal of <code>==</code> on a host handle was the other option. It was not taken, and <code>==</code> on two handles still gives D42's answer.</p>
+            <p>G378 and G272: the first 64 levels of <code>==</code> still recurse, so a shallow comparison runs the code it ran before, at the same speed. Below that the comparison keeps a set of the pairs it has met, and a pair met again counts as equal, which is the cycle rule D42 already states. We checked 3,000 generated pairs up to 900 levels deep against the old helper, and every answer matched. A checker refusal of <code>==</code> on a host handle was the other option. It was not taken for now: comparing opaque host values by <code>==</code> compares their visible structure, not their identity. Refusing it and adding an explicit identity comparison is a proposal for after v2.</p>
             <p>G332: the type a prop is checked against stays the attribute as written, because that is how <code>tsc</code> types it. A number past U+10FFFF, where TypeScript's own emit throws, stays as written.</p>
-            <p>G428: the rule is the one the spec already stated: indexes count UTF-16 code units, and no accessor returns half of a surrogate pair. Where an index falls on the second half, there is no character to return, so the read throws, as an array read past the end does (G30). An index out of range reads as it did. <code>s.substring</code>, <code>s.substr</code> and <code>string.split(s, "")</code> still cut in code units without the check.</p>
+            <p>G428: the rule is the one the spec already stated: indexes count UTF-16 code units, and no accessor returns half of a surrogate pair. Where an index falls on the second half, there is no character to return, so the read throws, as an array read past the end does (G30). An index out of range reads as it did. The spec now says it in one sentence: indexing or slicing at a position inside a surrogate pair throws a <code>RangeError</code> naming the index, and <code>for c in s</code> or <code>string.chars(s)</code> steps by character. <code>s.substring</code>, <code>s.substr</code> and <code>string.split(s, "")</code> still cut in code units. They are filed as G919 and planned before the next pin: <code>substring</code> takes <code>slice</code>'s rule, <code>substr</code> is refused in favour of <code>slice</code>, and <code>split(s, "")</code> splits into characters.</p>
             <p>G440, filed again as G917: <code>string</code> and <code>bigint</code> are the two prelude types that share a name with a standard-library module. A member read on either, such as <code>string.from</code>, needs the import (D15). A bare <code>string</code> used as a value keeps the refusal it had.</p>
 
 <h2 id="for-you">What it means for you</h2>
             <p>If you match a variant that carries a named record with a record pattern, you get the fields now instead of <code>undefined</code>. If you compare deep structures with <code>==</code>, they no longer crash.</p>
-            <p>If you index into text that may hold emoji or other characters outside the Basic Multilingual Plane, an index on the second half of one now throws instead of returning half of it. Use <code>string.char_at</code>, which returns <code>None</code> there, to walk such text safely.</p>
+            <p>If you index into text that may hold emoji or other characters outside the Basic Multilingual Plane, an index on the second half of one now throws instead of returning half of it. Walk such text with <code>for c in s</code> or <code>string.chars(s)</code>, or read one position with <code>string.char_at</code>, which returns <code>None</code> there.</p>
             <p>If you call <code>string.from</code> or <code>bigint.from_number</code> without the import, add <code>import std/string</code> or <code>import std/bigint</code>.</p>
 
 <h2 id="upgrading">Upgrading</h2>

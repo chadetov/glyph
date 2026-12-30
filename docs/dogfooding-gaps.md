@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-779 entries, 588 are fixed, 22 are partly fixed, 25 are decided, and
-144 are open. G144, the D28 boundary cast that never reached the returns a
+780 entries, 588 are fixed, 22 are partly fixed, 25 are decided, and
+145 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -11440,6 +11440,14 @@ and is the owner's to confirm.
   opaque handle, the other remedy this entry named, was not taken: record
   412 scheduled the runtime fix, and `==` on two handles keeps D42's
   answer.
+
+  Decided for now (record 419 §4): `==` on an opaque value runs D42's
+  structural walk, which is now safe, so comparing opaque host values by
+  `==` compares their visible structure, not their identity. The reference
+  says so. Refusing `==` on an opaque value and adding an explicit identity
+  comparison (for example `same(a, b)`) is a phase-4 proposal for the owner
+  in `docs/roadmap/releases.md`. The marker stays `[FIXED]` for the
+  recursion.
 
 - **G273. [FIXED] A fresh object literal with a field the declaration does not name is
   accepted.** `let u: User = { name: "a", extra: 1 }` passes Glyph and is TS2353
@@ -27743,6 +27751,30 @@ and is the owner's to confirm.
   *Reproduced against 0.1.297 (the dev build): the stored probe gives E0104,
   E0265 at `col.name` and E0204 at `row[j]`; the published 0.1.296 gives the
   E0104 alone.*
+- **G919. `s.substring`, `s.substr` and `string.split(s, "")` still cut a
+  string in code units.** Since 0.1.298 `s[i]`, `s.charAt(i)`,
+  `string.slice` and `s.slice` never hand back half of a surrogate pair
+  (G428), but three other spellings do: on `s = "a😀"`, `s.substring(2, 3)`
+  and `s.substr(2, 1)` give the lone second half `"\ude00"`, and
+  `string.split(s, "")` gives three parts, two of them halves. Spec line 11
+  rules all three out. The rules to come (record 419 §3): `s.substring(a, b)`
+  follows `slice`'s rule and throws on a bound inside a pair; `s.substr`,
+  deprecated in JavaScript and a second spelling of `slice`, is refused in
+  E0242's family with `slice` as the replacement (today it draws warning
+  E0244 only); and `string.split(s, "")` splits into characters. No app,
+  corpus unit, fuzz seed or `app-v1.1` module uses `substr` or
+  `substring`. `string.split(s, "")` is used by `examples/apps/minilang`
+  (`main.glyph:188`), `examples/apps/bracket` (`main.glyph:574` and `:971`)
+  and `app-v1.1` (`ledger/period.glyph:36-37`, `core/money.glyph:44`,
+  `core/clock.glyph:120`), whose results change only on text outside the
+  Basic Multilingual Plane. Found reviewing 0.1.298's G428 fix.
+
+  *Reproduced against 0.1.298 (the stored probe): with `s = "a😀"`,
+  `s.substring(2, 3)` and `s.substr(2, 1)` each give the lone low surrogate
+  `0xDE00` (56832), `s.substr` draws only warning E0244, and
+  `string.split(s, "")` gives three parts; the program passes full
+  `check`.*
+
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and
   `type Doc = { meta: { b: Box<Hole>, }, }`, `Doc.is(v)` and

@@ -1497,6 +1497,11 @@ timers.sleep(delay_ms: number) -> Promise<void>            // for `await`
 `cancel` takes a timer from either constructor, and cancelling one that has
 already fired does nothing, so teardown paths are safe to run more than once.
 
+A `Timer` is an opaque host value, like a socket or a `dom.Element`.
+Comparing opaque host values by `==` compares their visible structure, not
+their identity (D42, G272). To keep track of one timer, hold it in a binding
+rather than finding it again by `==`.
+
 A handler is a sync `fn()`. The timer calls it and waits for nothing, so an
 `async fn` handler is E0211: each tick would start work nobody awaits and a
 failure would be lost. Start the work from a sync handler with `task.detach`

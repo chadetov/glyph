@@ -1,0 +1,15 @@
+{
+  "gap": "G919",
+  "kind": "other",
+  "commands": [
+    {
+      "args": ["check", "--no-test", "."],
+      "expect": { "exit": 0, "contains": ["`s.substr` is deprecated", "tsc --strict passed"] }
+    },
+    {
+      "args": ["run", "src/main.glyph"],
+      "expect": { "exit": 0, "contains": ["56832 56832 3"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `s = \"a😀\"`, `s.substring(2, 3)` and `s.substr(2, 1)` each give the lone low surrogate `0xDE00` (56832), `s.substr` draws only warning E0244, and `string.split(s, \"\")` gives three parts, two of them halves of the emoji; the program passes full `check`."
+}

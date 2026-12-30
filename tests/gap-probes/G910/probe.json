@@ -1,0 +1,14 @@
+{
+  "gap": "G910",
+  "kind": "other",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": {
+        "exit": 1,
+        "contains": ["[E0204] Error: typecheck: type mismatch: expected `string`, found `{ name: string, n: number }`", "glyph check: 1 error(s) across 1 module(s)"]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type Rec = { name: string, n: int }`, `let y = { ...r, n: 2, }` then `let q: string = y` is E0204 naming `{ name: string, n: number }` under `check --no-tsc`, and `let x: Rec = y` in the same function draws no error."
+}

@@ -1,0 +1,11 @@
+{
+  "gap": "G872",
+  "kind": "other",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[E0204] Error: typecheck: type mismatch: expected `string`, found `Option<string>`"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): with `type View = { name: string, note?: string }` and `note: Option<string>`, `return { name: name, note: note }` is E0204 \"expected `string`, found `Option<string>`\" under `check --no-tsc`."
+}

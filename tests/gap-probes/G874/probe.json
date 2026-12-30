@@ -1,0 +1,11 @@
+{
+  "gap": "G874",
+  "kind": "other",
+  "commands": [
+    {
+      "args": ["check", "--no-tsc", "--no-test", "."],
+      "expect": { "exit": 1, "contains": ["[E0002] Error: parse: expected variant name, found String(\"created\")"] }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `type Kind =` followed by `| \"created\"` and `| \"deleted\"` on their own lines is E0002 \"expected variant name, found String(\"created\")\" under `check --no-tsc`."
+}

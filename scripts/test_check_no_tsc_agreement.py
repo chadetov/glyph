@@ -739,6 +739,42 @@ def case_negative_with_a_warning_code_checks_the_warning():
     assert not v.agrees, v.problems
 
 
+def case_an_examples_file_is_staged_with_its_projects_types_as_the_ci_build_does():
+    # Record 417 section 1: CI builds `examples/` as one tree, so a file in the
+    # examples root's project gets that root's `.types/` (the React stub), and
+    # a file inside an app with its own `package.json` gets the app's, or none.
+    with tempfile.TemporaryDirectory() as tmp:
+        ex = pathlib.Path(tmp) / "examples"
+        (ex / ".types").mkdir(parents=True)
+        (ex / ".types" / "stub.d.ts").write_text('declare module "react" {}\n')
+        (ex / "corpus").mkdir()
+        jsx = ex / "corpus" / "comp.glyph"
+        jsx.write_text("module comp\n")
+        app = ex / "apps" / "a"
+        app.mkdir(parents=True)
+        (app / "package.json").write_text('{ "name": "a", "glyph": {} }\n')
+        inner = app / "main.glyph"
+        inner.write_text("module main\n")
+        (ex / "apps" / "b").mkdir()
+        (ex / "apps" / "b" / "package.json").write_text('{ "name": "b" }\n')
+        loose = ex / "apps" / "b" / "x.glyph"
+        loose.write_text("module x\n")
+        assert c.ci_examples_types(jsx, ex) == ex / ".types"
+        assert c.ci_examples_types(inner, ex) is None
+        # A package.json with no "glyph" key is not a project root.
+        assert c.ci_examples_types(loose, ex) == ex / ".types"
+        (app / ".types").mkdir()
+        assert c.ci_examples_types(inner, ex) == app / ".types"
+        scratch = pathlib.Path(tmp) / "s"
+        scratch.mkdir()
+        d, target = c._types_file_stage(jsx, ex / ".types")(scratch)
+        assert target == "." and (d / "comp.glyph").is_file(), list(d.iterdir())
+        assert (d / ".types" / "stub.d.ts").read_text().startswith("declare module"), list(d.iterdir())
+    # The real tree: the corpus file the CI build checks against the stub.
+    real = c.ROOT / "examples" / "corpus" / "generic_component.glyph"
+    assert c.ci_examples_types(real) == c.ROOT / "examples" / ".types"
+
+
 def main() -> int:
     cases = [v for k, v in sorted(globals().items()) if k.startswith("case_")]
     failed = 0

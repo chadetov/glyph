@@ -1,0 +1,5 @@
+module main
+
+pub type Kind =
+  | "created"
+  | "deleted"

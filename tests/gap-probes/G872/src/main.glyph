@@ -1,0 +1,7 @@
+module main
+
+type View = { name: string, note?: string }
+
+pub fn view(name: string, note: Option<string>) -> View {
+  return { name: name, note: note }
+}

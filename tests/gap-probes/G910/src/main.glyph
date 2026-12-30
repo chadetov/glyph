@@ -1,0 +1,10 @@
+module main
+
+type Rec = { name: string, n: int }
+
+pub fn f(r: Rec) -> Rec {
+  let y = { ...r, n: 2, }
+  let q: string = y
+  let x: Rec = y
+  return x
+}

@@ -25,6 +25,15 @@
 //! An arm list with an array pattern below the top must emit whenever the
 //! checker accepts it: `Some([]) => .., Some([x, ...rest]) => ..` was E0300
 //! until both shapes took the chain.
+//!
+//! An arm also reads what it binds. Over `Pay`, whose `Paid` carries the named
+//! record `Receipt` and whose `Card` writes the same fields inline, and over
+//! `Option<Receipt>`, record patterns bind the number field `n` (shorthand and
+//! renamed), and the arm returns its index plus 100 times what it bound, so a
+//! field read from the wrong place is a wrong answer and not a pass. A named
+//! record payload is stored under `value` and an inline one is spread flat
+//! into the tag object; `Paid({ n })` read the tag object and bound
+//! `undefined` (G915).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -43,6 +52,10 @@ enum V {
 enum P {
     Wild,
     Bind(&'static str),
+    /// A binding the arm adds into its answer: the field it binds is a number
+    /// in every value it matches. Under a record field whose key is the same
+    /// name it renders as the shorthand (`{ n }`).
+    NBind(&'static str),
     Else,
     S(&'static str),
     N(i64),
@@ -84,14 +97,20 @@ fn render_v(v: &V) -> String {
 fn render_p(p: &P) -> String {
     match p {
         P::Wild => "_".into(),
-        P::Bind(b) => b.to_string(),
+        P::Bind(b) | P::NBind(b) => b.to_string(),
         P::Else => "else".into(),
         P::S(s) => format!("\"{s}\""),
         P::N(n) => n.to_string(),
         P::Tag(n, None) => n.to_string(),
         P::Tag(n, Some(sub)) => format!("{n}({})", render_p(sub)),
         P::Rec(fs) => {
-            let inner: Vec<String> = fs.iter().map(|(k, p)| format!("{k}: {}", render_p(p))).collect();
+            let inner: Vec<String> = fs
+                .iter()
+                .map(|(k, p)| match p {
+                    P::NBind(b) if b == k => k.to_string(),
+                    _ => format!("{k}: {}", render_p(p)),
+                })
+                .collect();
             format!("{{ {} }}", inner.join(", "))
         }
         P::Arr(els, rest) => {
@@ -107,7 +126,7 @@ fn render_p(p: &P) -> String {
 /// The reference: does `p` match `v`, read the way D9 states it.
 fn matches(p: &P, v: &V) -> bool {
     match (p, v) {
-        (P::Wild | P::Bind(_) | P::Else, _) => true,
+        (P::Wild | P::Bind(_) | P::NBind(_) | P::Else, _) => true,
         (P::S(a), V::S(b)) => a == b,
         (P::N(a), V::N(b)) => a == b,
         (P::Tag(a, sub), V::Tag(b, payload)) => {
@@ -135,6 +154,38 @@ fn matches(p: &P, v: &V) -> bool {
     }
 }
 
+/// The sum of the numbers `p`'s `NBind`s take from `v`, which `p` matches.
+fn bound_sum(p: &P, v: &V) -> i64 {
+    match (p, v) {
+        (P::NBind(_), V::N(n)) => *n,
+        (P::NBind(_), _) => panic!("an NBind over a value that is not a number"),
+        (P::Tag(_, Some(sp)), V::Tag(_, Some(pv))) => bound_sum(sp, pv),
+        (P::Rec(fs), V::Rec(vs)) => fs
+            .iter()
+            .map(|(k, sp)| vs.iter().find(|(vk, _)| vk == k).map_or(0, |(_, fv)| bound_sum(sp, fv)))
+            .sum(),
+        (P::Arr(els, _), V::Arr(xs)) => els.iter().zip(xs).map(|(ep, ev)| bound_sum(ep, ev)).sum(),
+        _ => 0,
+    }
+}
+
+/// The names `p`'s `NBind`s introduce, in source order.
+fn nbinds(p: &P, out: &mut Vec<&'static str>) {
+    match p {
+        P::NBind(b) => out.push(b),
+        P::Tag(_, Some(sp)) => nbinds(sp, out),
+        P::Rec(fs) => fs.iter().for_each(|(_, sp)| nbinds(sp, out)),
+        P::Arr(els, _) => els.iter().for_each(|e| nbinds(e, out)),
+        _ => {}
+    }
+}
+
+/// The answer an arm gives on a value it takes: its index, plus 100 times the
+/// numbers it bound.
+fn answer(arm: usize, p: &P, v: &V) -> i64 {
+    arm as i64 + 100 * bound_sum(p, v)
+}
+
 struct Family {
     ty: &'static str,
     values: Vec<V>,
@@ -148,6 +199,10 @@ fn shape_values() -> Vec<V> {
         tag("Square", V::N(1)),
         unit("Empty"),
     ]
+}
+
+fn receipt(n: i64, s: &'static str) -> V {
+    V::Rec(vec![("n", V::N(n)), ("s", V::S(s))])
 }
 
 fn boxes() -> Vec<V> {
@@ -302,6 +357,39 @@ fn families() -> Vec<Family> {
             ],
         },
         Family {
+            ty: "Pay",
+            values: vec![
+                unit("Pending"),
+                tag("Paid", receipt(1, "a")),
+                tag("Paid", receipt(2, "b")),
+                tag("Card", receipt(1, "a")),
+                tag("Card", receipt(3, "b")),
+            ],
+            patterns: vec![
+                punit("Pending"),
+                ptag("Paid", P::Rec(vec![("n", P::NBind("n"))])),
+                ptag("Paid", P::Rec(vec![("n", P::NBind("x")), ("s", P::Wild)])),
+                ptag("Paid", P::Rec(vec![("s", P::S("b")), ("n", P::NBind("n"))])),
+                ptag("Paid", P::Bind("r")),
+                ptag("Paid", P::Wild),
+                ptag("Card", P::Rec(vec![("n", P::NBind("n"))])),
+                ptag("Card", P::Rec(vec![("n", P::NBind("k")), ("s", P::S("a"))])),
+                ptag("Card", P::Bind("c")),
+            ],
+        },
+        Family {
+            ty: "Option<Receipt>",
+            values: vec![unit("None"), tag("Some", receipt(1, "a")), tag("Some", receipt(2, "b"))],
+            patterns: vec![
+                punit("None"),
+                ptag("Some", P::Rec(vec![("n", P::NBind("n"))])),
+                ptag("Some", P::Rec(vec![("n", P::NBind("x")), ("s", P::S("b"))])),
+                ptag("Some", P::Rec(vec![("s", P::Wild), ("n", P::NBind("y"))])),
+                ptag("Some", P::Bind("r")),
+                ptag("Some", P::Wild),
+            ],
+        },
+        Family {
             ty: "Array<Array<Mode>>",
             values: vec![
                 V::Arr(vec![]),
@@ -338,7 +426,7 @@ fn array_below_top(p: &P, below: bool) -> bool {
     }
 }
 
-const PRELUDE: &str = "module main\n\ntype Mode = \"r\" | \"w\" | \"x\"\ntype Shape = Circle(number) | Square(number) | Empty\ntype Box = { k: Shape, s: string }\n\n";
+const PRELUDE: &str = "module main\n\ntype Mode = \"r\" | \"w\" | \"x\"\ntype Shape = Circle(number) | Square(number) | Empty\ntype Box = { k: Shape, s: string }\ntype Receipt = { n: number, s: string }\ntype Pay = Pending | Paid(Receipt) | Card({ n: number, s: string })\n\n";
 
 /// The options `glyph build` writes for the emitted code.
 const TSCONFIG: &str = r#"{
@@ -369,7 +457,13 @@ impl Lcg {
 fn function_src(name: &str, ty: &str, arms: &[P]) -> String {
     let mut s = format!("pub fn {name}(v: {ty}) -> number {{\n  return match v {{\n");
     for (i, a) in arms.iter().enumerate() {
-        let _ = writeln!(s, "    {} => {i},", render_p(a));
+        let mut names = Vec::new();
+        nbinds(a, &mut names);
+        if names.is_empty() {
+            let _ = writeln!(s, "    {} => {i},", render_p(a));
+        } else {
+            let _ = writeln!(s, "    {} => {i} + 100 * ({}),", render_p(a), names.join(" + "));
+        }
     }
     s.push_str("  }\n}\n\n");
     s
@@ -456,6 +550,9 @@ struct Case {
     arms: Vec<P>,
     /// The source-order arm per value.
     expected: Vec<usize>,
+    /// What that arm answers on the value: its index plus 100 times what it
+    /// bound.
+    answers: Vec<i64>,
 }
 
 #[test]
@@ -529,9 +626,13 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
                 continue;
             }
             let mut expected = Vec::new();
+            let mut answers = Vec::new();
             for v in &fam.values {
                 match arms.iter().position(|a| matches(a, v)) {
-                    Some(arm) => expected.push(arm),
+                    Some(arm) => {
+                        expected.push(arm);
+                        answers.push(answer(arm, &arms[arm], v));
+                    }
                     None => missed.push(format!(
                         "match v {{ {} }} misses {}",
                         arms.iter().map(render_p).collect::<Vec<_>>().join(", "),
@@ -540,7 +641,7 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
                 }
             }
             stats[fi].3 += 1;
-            cases.push(Case { family: fi, arms, expected });
+            cases.push(Case { family: fi, arms, expected, answers });
         }
     }
     for (fi, (gen, acc, refused, run)) in stats.iter().enumerate() {
@@ -584,7 +685,7 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
         .filter(|c| {
             c.expected
                 .iter()
-                .any(|&a| matches!(c.arms[a], P::Else | P::Wild | P::Bind(_)))
+                .any(|&a| matches!(c.arms[a], P::Else | P::Wild | P::Bind(_) | P::NBind(_)))
                 && c.arms.iter().any(|a| matches!(a, P::Tag(_, Some(_)) | P::Rec(_) | P::Arr(..)))
         })
         .count();
@@ -619,7 +720,9 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
     copy_dir(&runtime, &dir.join(".glyph-runtime"));
     std::fs::write(dir.join("main.ts"), &ts).unwrap();
     let mut driver = String::from("import * as m from \"./main\";\nconst out: number[][] = [];\n");
-    driver.push_str("function run(f: (v: any) => number, vs: any[]): number[] {\n  return vs.map((v) => { try { return f(v); } catch { return -1; } });\n}\n");
+    // A throw is -1; an answer that is not a number (a binding that read
+    // `undefined`) is -3.
+    driver.push_str("function run(f: (v: any) => number, vs: any[]): number[] {\n  return vs.map((v) => { try { const r = f(v); return Number.isFinite(r) ? r : -3; } catch { return -1; } });\n}\n");
     for (i, c) in cases.iter().enumerate() {
         let _ = writeln!(driver, "out.push(run(m.f{i}, m.values{}()));", c.family);
     }
@@ -649,13 +752,17 @@ fn every_accepted_match_takes_the_source_order_arm_at_run_time() {
     assert_eq!(rows.len(), cases.len());
     let mut failures = Vec::new();
     for (c, row) in cases.iter().zip(&rows) {
-        for ((v, want), got) in fams[c.family].values.iter().zip(&c.expected).zip(row) {
-            if *got != *want as i64 {
+        for ((v, want), got) in fams[c.family].values.iter().zip(&c.answers).zip(row) {
+            if got != want {
                 failures.push(format!(
-                    "match v {{ {} }} on {}: expected arm {want}, got {}",
+                    "match v {{ {} }} on {}: expected {want}, got {}",
                     c.arms.iter().map(render_p).collect::<Vec<_>>().join(", "),
                     render_v(v),
-                    if *got < 0 { "a throw".to_string() } else { format!("arm {got}") }
+                    match got {
+                        -1 => "a throw".to_string(),
+                        -3 => "a value that is not a number (a binding read `undefined`)".to_string(),
+                        _ => got.to_string(),
+                    }
                 ));
             }
         }

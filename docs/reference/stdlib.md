@@ -289,7 +289,11 @@ starts there, as a one- or two-unit string or as its code point. They answer
 included), and when it falls on the second half of a pair or on a lone
 surrogate. On `"a😀"`, `char_at` at 1 is `Some("😀")` and at 2 is `None`. They
 are the `Option` forms of `s.at(i)` and `s.codePointAt(i)`, which E0242 refuses
-(G392). There is no `chars`. A program that has to walk
+(G392). There is no `chars`. `slice` and its method spelling `s.slice(a, b)`
+cut only between characters, and `s[i]` and `s.charAt(i)` give the whole
+character that starts at `i` (G428). On `"a😀"`, `slice(s, 1, 3)` and `s[1]`
+are `"😀"`; `slice(s, 2, 3)`, `slice(s, 0, 2)`, `s[2]` and `s.charAt(2)` throw a
+`RangeError` that names the index, as an array read past the end does. A program that has to walk
 codepoints (a percent-encoder, a width calculator) can also encode to bytes
 first with `encoding.hex_encode` and read two hex digits at a time;
 `examples/apps/shortlink/main.glyph` does that in its slug encoder.

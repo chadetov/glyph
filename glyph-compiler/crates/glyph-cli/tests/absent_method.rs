@@ -298,8 +298,8 @@ fn the_string_accessors_never_return_half_a_pair() {
         \x20 let s = \"a😀\"\n\
         \x20 io.println(\"${show(string.char_at(s, 0))} ${show(string.char_at(s, 1))} ${show(string.char_at(s, 2))} ${show(string.char_at(s, 0 - 1))} ${show(string.char_at(s, 3))}\")\n\
         \x20 io.println(\"${num(string.code_point_at(s, 0))} ${num(string.code_point_at(s, 1))} ${num(string.code_point_at(s, 2))} ${num(string.code_point_at(s, 0 - 1))} ${num(string.code_point_at(s, 3))}\")\n\
-        \x20 let hi = string.slice(\"😀\", 0, 1)\n\
-        \x20 let lo = string.slice(\"😀\", 1, 2)\n\
+        \x20 let hi: string = extern_ts(\"\\\"\\\\uD83D\\\"\")\n\
+        \x20 let lo: string = extern_ts(\"\\\"\\\\uDE00\\\"\")\n\
         \x20 let mid = \"x${hi}y\"\n\
         \x20 io.println(\"${show(string.char_at(s, 1.5))} ${show(string.char_at(mid, 1))} ${num(string.code_point_at(hi, 0))} ${show(string.char_at(lo, 0))} ${num(string.code_point_at(lo, 0))} ${show(string.char_at(mid, 2))}\")\n\
         \x20 return 0\n\
@@ -312,6 +312,45 @@ fn the_string_accessors_never_return_half_a_pair() {
     assert!(
         stdout.contains(
             "Some(a) Some(😀) None None None\nSome(97) Some(128512) None None None\nNone None None None None Some(y)"
+        ),
+        "unexpected output:\n{stdout}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+/// G428: `s[i]`, `s.charAt(i)`, `string.slice` and `s.slice` read by code
+/// point. Indexes count UTF-16 code units, a character outside the Basic
+/// Multilingual Plane is read whole where it starts, and an index on its
+/// second half, or a cut between its halves, throws instead of handing back
+/// half of it.
+#[test]
+fn the_string_reads_go_by_code_point() {
+    let src = "module main\n\
+        \n\
+        import std/io\n\
+        import std/string\n\
+        \n\
+        fn attempt(f: fn() -> string) -> string {\n\
+        \x20 let r: string = extern_ts(\"(() => { try { return f(); } catch (e) { return (e as Error).name; } })()\")\n\
+        \x20 return r\n\
+        }\n\
+        \n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 let s = \"a😀b\"\n\
+        \x20 let t = \"xyz\"\n\
+        \x20 io.println(\"${s[0]} ${s[1]} ${s[3]} ${s.charAt(1)} ${string.slice(s, 1, 3)} ${s.slice(1, 3)} ${string.slice(s, 3)}\")\n\
+        \x20 io.println(\"${attempt(fn() -> string { return s[2] })} ${attempt(fn() -> string { return s.charAt(2) })} ${attempt(fn() -> string { return string.slice(s, 2, 3) })} ${attempt(fn() -> string { return string.slice(s, 0, 2) })} ${attempt(fn() -> string { return s.slice(2) })}\")\n\
+        \x20 io.println(\"[${s.charAt(9)}] [${string.slice(s, 2, 2)}] ${t[1]}${t.charAt(2)}${string.slice(t, 0, 2)}${t.slice(-1)}\")\n\
+        \x20 return 0\n\
+        }\n";
+    let dir = project("codepoint", src);
+    let v = check(&dir, false);
+    assert!(v["ok"] == true && errors(&v).is_empty(), "{v:#}");
+    let out = glyph(&dir, &["run", "src/main.glyph"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains(
+            "a 😀 b 😀 😀 😀 b\nRangeError RangeError RangeError RangeError RangeError\n[] [] yzxyz"
         ),
         "unexpected output:\n{stdout}\n{}",
         String::from_utf8_lossy(&out.stderr)

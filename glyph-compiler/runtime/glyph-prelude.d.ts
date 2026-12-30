@@ -44,6 +44,14 @@ declare var __glyph$held: unknown;
 /// string key, decided at run time.
 declare function __glyph_pairs(it: unknown): Iterable<[any, any]>;
 
+/// String reads by code point (G428). The emitter writes `s[i]`, `s.charAt(i)`
+/// and `s.slice(a, b)` on a string as these, so no read hands back half of a
+/// surrogate pair: a character outside the Basic Multilingual Plane is read
+/// whole where it starts, and an index on its second half throws.
+declare function __glyph_str_index(s: string, i: number): string;
+declare function __glyph_str_char_at(s: string, i: number): string;
+declare function __glyph_str_slice(s: string, start: number, end?: number): string;
+
 /// Assert a condition (D26 `@doc @run` blocks). A false condition throws,
 /// failing the build that runs the doc example.
 declare function assert(condition: boolean): void;

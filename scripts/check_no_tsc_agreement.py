@@ -96,7 +96,7 @@ Rules decided before the first run
 
 Corrected after the first run
 -----------------------------
-Four corrections to how this script implemented the method above. The method
+Five corrections to how this script implemented the method above. The method
 itself is unchanged.
 
   * Glyph's scratch directory. `glyph check` writes its per-process scratch
@@ -115,6 +115,12 @@ itself is unchanged.
     lockfile, or a dependency with no exact version in it) stops the run.
   * A negative case whose expected code is a warning (its row in
     docs/error-codes.md says so) is checked for that warning in N.
+  * A file under examples/ is staged as the CI examples build checks it. CI
+    builds the whole tree, so a file is built in the project it belongs to
+    (the nearest directory with a `package.json` holding a `"glyph"` key, else
+    examples/) and that project's `.types/` declarations are inputs to it. The
+    examples root's hold the React stub, so a file writing JSX without React
+    installed is checked against the stub, as CI checks it (`ci_examples_types`).
 
 Output
 ------
@@ -943,12 +949,58 @@ def corpus_programs(excluded: list[tuple[str, str]]) -> list[Program]:
             src = ROOT / rel
             if REACT_IMPORT.search(src.read_text()):
                 stage = _react_file_stage(src, dc)
+            elif rel.startswith("examples/"):
+                types = ci_examples_types(src)
+                if types is not None:
+                    stage = _types_file_stage(src, types)
         out.append(Program(f'{kind} {u["id"]}', kind, stage, expected, declares=frozenset(declares),
                            lockset=lockset))
     if unpinned_apps:
         raise RunError("these apps' npm dependencies cannot be pinned:\n"
                        + "\n".join(f"  {b}" for b in sorted(unpinned_apps)))
     return out
+
+
+def glyph_project_root(path: pathlib.Path, top: pathlib.Path) -> pathlib.Path:
+    """The project a file under `top` belongs to when `top` is built as one
+    tree (D41): the nearest directory from the file's own up to `top` holding a
+    `package.json` with a `"glyph"` key, else `top` itself."""
+    d = path.parent
+    while True:
+        manifest = d / "package.json"
+        if manifest.is_file():
+            try:
+                if "glyph" in json.loads(manifest.read_text()):
+                    return d
+            except (json.JSONDecodeError, ValueError):
+                pass
+        if d == top or top not in d.parents:
+            return top
+        d = d.parent
+
+
+def ci_examples_types(src: pathlib.Path, examples: pathlib.Path | None = None) -> pathlib.Path | None:
+    """The `.types/` directory the CI examples build gives `src` (record 417 §1).
+
+    CI runs `glyph build ../examples` over the whole tree, so a file there is
+    built in the project it belongs to, and that project's `<root>/.types/`
+    ambient declarations are build inputs for it. The examples root's holds
+    the React stub, so `examples/corpus/generic_component.glyph`, which writes
+    JSX and imports nothing, is checked against it. Returns that directory, or
+    None when the file's project has none."""
+    examples = examples or ROOT / "examples"
+    types = glyph_project_root(src, examples) / ".types"
+    return types if types.is_dir() else None
+
+
+def _types_file_stage(src: pathlib.Path, types: pathlib.Path):
+    def stage(scratch: pathlib.Path):
+        d = scratch / "u"
+        d.mkdir()
+        shutil.copytree(types, d / ".types")
+        shutil.copy2(src, d / src.name)
+        return d, "."
+    return stage
 
 
 def _react_file_stage(src: pathlib.Path, dc):

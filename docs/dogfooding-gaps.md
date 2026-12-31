@@ -22660,6 +22660,23 @@ and is the owner's to confirm.
   bound that admits a primitive keeps only the literals that are written.
   The fix adds a sentence to D92 and comes with a probe; placed in 0.1.301.
 
+  Re-ruled on 2026-12-31 (b): an operator result is a candidate of its own
+  D31 type, `int` when every operand is an `int`, and never a fresh
+  literal. Built for 0.1.302, that reading leaves `c_h`, `c_pair` and
+  `c_pairu` refused and makes `a_op` and `a_match` refused too, each with
+  E0204 on `mut r = 0.5`; fuzz seeds 236, 254 main and 254 int do not
+  move. The cause is not a missing `int`/`number` join: in all five
+  programs both candidates are `int` (`a: int` and `1 + 2`), so no
+  `number` candidate or slot meets an `int`, and the join already applies
+  where one does (`pair(n, a)` and `g([n, a])` with `n: number` are
+  accepted). `g([a, a])` is refused the same way on 0.1.301. Accepting the
+  five programs needs `1 + 2` read as a `number` somewhere, at the call
+  (the parked option (a)) or at the unannotated `let` after the binding,
+  with each written candidate widened as it would be alone and then
+  joined, as G757 does for `match` arms. Also, `let r = 1 + 2` is a
+  `number` today (D31 as amended by G723), not an `int`. Back to the owner
+  with this diagnosis; not landed.
+
 - **G763. [HALF FIXED] A function value inside `Some(...)` where `Option<fn(...)>` is
   declared is not compared.** `let h: Option<fn(number) -> number> =
   Some(width)` with `width(n: string)` passes `check --no-tsc`, and full
@@ -30693,6 +30710,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.231 (the release build): `takes_fn(xs)`, `takes_fn(d)` and `takes_fn(o)` into `fn(string) -> string`, and `takes_timer(s)` and `takes_timer(d)` into `timers.Timer` (with `xs: Array<string>`, a record `D`, `o: Option<string>`, `s: string`) pass `check --no-tsc` with no diagnostics; full `check` reports TS2345 five times.*
 
   *Reproduced against 0.1.237 (the release build): the primitive half stays closed (`takes_timer(s)` on a `string` is E0211); `takes_fn(xs)`, `takes_fn(d)` and `takes_fn(o)` into `fn(string) -> string`, and `takes_timer(d)` into `timers.Timer` (with `xs: Array<string>`, a record `D`, `o: Option<string>`) pass `check --no-tsc` with no diagnostics; full `check` reports TS2345 four times.*
+
+  Re-read for 0.1.302: the remaining half needs a choice before it is
+  built. `tsc` reads each opaque type as its runtime declaration, so a
+  record lacking `Timer`'s brand is refused (TS2345) while `takes_dur(m)`
+  with `type Ms = { ms: number }` against `time.Duration` (`{ readonly ms:
+  number }`) is accepted. Reading each opaque type's members from its
+  runtime file, held to it by a gate, agrees with `tsc` on every pairing.
+  D49's identity, which already keeps two declared records apart, would
+  refuse `Ms` there, a refusal only Glyph makes. Not built until that is
+  decided.
 
 - **G705. Signature search leaves undecided a bound or a structural pairing
   the call accepts.** With `by_name<T: HasName>(x: T)` (`interface HasName {

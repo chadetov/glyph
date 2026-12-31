@@ -14308,21 +14308,29 @@ impl Assigner<'_> {
     /// - a member both have is compared through this relation, where the
     ///   table gives the receiver's member a type; where it does not, that
     ///   member is undecided;
-    /// - an optional member the receiver does not have is fine.
+    /// - an optional member the receiver does not have is fine, unless every
+    ///   member is optional and the receiver has none of them: that is
+    ///   TypeScript's weak-type rule (TS2559, G526), the one records meet in
+    ///   `weak_record_disjoint`.
     ///
     /// `None` when `found` is not a primitive or an array, so the caller
     /// decides the pairing some other way. `Some(Ok(()))` is "not refused",
     /// which is not an acceptance: see `apparent_acceptance`.
     fn apparent_gap(&self, found: &Ty, members: &[RecordField]) -> Option<Result<(), ApparentGap>> {
         let (recv, elem) = self.apparent_receiver(found)?;
+        let mut shared = false;
         for m in members {
             match self.apparent_member_ty(recv, &elem, m.name.as_ref()) {
                 None if !m.optional => return Some(Err(ApparentGap::Missing(m.name.to_string()))),
                 Some(have) if self.assign_incompatible(&have, &m.ty) => {
                     return Some(Err(ApparentGap::Mismatch(m.name.to_string())));
                 }
-                None | Some(_) => {}
+                None => {}
+                Some(_) => shared = true,
             }
+        }
+        if !shared && !members.is_empty() && members.iter().all(|m| m.optional) {
+            return Some(Err(ApparentGap::NoneShared));
         }
         Some(Ok(()))
     }
@@ -14332,7 +14340,7 @@ impl Assigner<'_> {
     /// relation accepts, and every optional member the receiver has is
     /// accepted the same way. An interface whose members are all optional
     /// and none of which the receiver has is not accepted: TypeScript refuses
-    /// that pairing (TS2559), and `apparent_gap` leaves it undecided.
+    /// that pairing (TS2559), and so does `apparent_gap` (G526).
     fn apparent_acceptance(&self, found: &Ty, members: &[RecordField]) -> bool {
         let Some((recv, elem)) = self.apparent_receiver(found) else {
             return false;
@@ -14401,6 +14409,9 @@ impl Assigner<'_> {
                 }
                 Err(ApparentGap::Mismatch(name)) => Some(format!(
                     "`{shown}` has a member `{name}`, and it does not match the `{name}` `{iface}` declares"
+                )),
+                Err(ApparentGap::NoneShared) => Some(format!(
+                    "`{shown}` has no member in common with `{iface}`, whose members are all optional"
                 )),
                 Ok(()) => None,
             };
@@ -20416,6 +20427,9 @@ enum ApparentGap {
     Missing(String),
     /// Both have it, and the relation refuses the value's member there.
     Mismatch(String),
+    /// Every member of the interface is optional, and the value has none of
+    /// them (TypeScript's weak-type rule, TS2559).
+    NoneShared,
 }
 
 /// The answer of the record-against-map rule (G775).
@@ -37898,8 +37912,8 @@ fn f(a: Answer) -> number {
     /// TS2345), and each accepted one `tsc` accepts: a `string` and an array
     /// have a `length`, a `string` a `trim`, a `bool` a `toString`, an array
     /// an `indexOf` and a `join`, and an interface with no members takes
-    /// anything. `weak` is TS2559 in `tsc` (a weak type sharing no member);
-    /// the rule does not judge it, so it passes here.
+    /// anything. `weak` is TS2559 in `tsc` (a weak type sharing no member),
+    /// and refused here by the same rule (G526).
     #[test]
     fn a_primitive_and_an_interface_are_compared_through_apparent_members() {
         let src = "module m\n\
@@ -37970,6 +37984,7 @@ fn f(a: Answer) -> number {
                 "slug_name",
                 "str_name",
                 "str_opt_len",
+                "weak",
             ]
         );
     }
@@ -37986,7 +38001,9 @@ fn f(a: Answer) -> number {
              fn a() -> number { return take(5) }\n\
              fn b(h: HasName) -> string { return h }\n\
              fn c(b: bool) -> ShowsNum { return b }\n\
-             fn d<T: HasName>(x: T) -> Array<string> { return x }\n";
+             fn d<T: HasName>(x: T) -> Array<string> { return x }\n\
+             interface Weak { label?: string }\n\
+             fn e(s: string) -> Weak { return s }\n";
         let msgs: Vec<String> = errors_of(src)
             .iter()
             .filter(|e| matches!(e, TypeError::TypeMismatch { .. } | TypeError::ArgumentTypeMismatch { .. }))
@@ -37999,6 +38016,7 @@ fn f(a: Answer) -> number {
                 "type mismatch: expected `string`, found `HasName`: `HasName` is an interface, so its value is an object, never a `string`",
                 "type mismatch: expected `ShowsNum`, found `bool`: `bool` has a member `toString`, and it does not match the `toString` `ShowsNum` declares",
                 "type mismatch: expected `Array<string>`, found `T`: `T` is bounded by `HasName`, an interface, so its value is an object, never an `Array<string>`",
+                "type mismatch: expected `Weak`, found `string`: `string` has no member in common with `Weak`, whose members are all optional",
             ]
         );
     }
@@ -38008,7 +38026,7 @@ fn f(a: Answer) -> number {
     /// claimed only when every member is typed by the table and accepted. A
     /// method member is compared in full since G491, so `string` against
     /// `Trims` is accepted; an all-optional interface the value shares no
-    /// member with stays without a rule.
+    /// member with is refused, as `tsc` refuses it (TS2559, G526).
     #[test]
     fn assignability_answers_a_primitive_against_an_interface() {
         const IFACES: &str = "module m\n\
@@ -38016,7 +38034,13 @@ fn f(a: Answer) -> number {
              interface HasLen { length: number }\n\
              interface Trims { fn trim() -> string }\n\
              interface Weak { label?: string }\n";
-        for (from, to) in [("string", "HasName"), ("HasName", "string"), ("bool", "HasName"), ("HasLen", "Array<string>")] {
+        for (from, to) in [
+            ("string", "HasName"),
+            ("HasName", "string"),
+            ("bool", "HasName"),
+            ("HasLen", "Array<string>"),
+            ("string", "Weak"),
+        ] {
             assert_eq!(assignability_of(IFACES, from, to), Assignability::Incompatible, "{from} -> {to}");
         }
         for (from, to) in [
@@ -38030,7 +38054,6 @@ fn f(a: Answer) -> number {
                 "{from} -> {to}"
             );
         }
-        assert_eq!(assignability_of(IFACES, "string", "Weak"), Assignability::NoRule, "string -> Weak");
     }
 
     /// G263 (record 182). The bound is compared by the relation as it is,

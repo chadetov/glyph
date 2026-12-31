@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2027-01-01T00:00:00Z</updated>
+  <updated>2027-01-02T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
+  <entry>
+    <title>Glyph 0.1.304 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.304/" />
+    <id>https://glyphlang.io/versions/2027-01/#0.1.304</id>
+    <updated>2027-01-02T00:00:00Z</updated>
+    <summary>Glyph 0.1.304 runs code that reads a name before shadowing it, and refuses a reassigned loop variable, a let written twice and a ? in the wrong lambda.</summary>
+  </entry>
   <entry>
     <title>Glyph 0.1.303 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.303/" />
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.275</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.275 fixes npm start in a project with two modules and @example tests, warns on a /// @example that never runs, and checks nested match patterns.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.274 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.274/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.274</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.274 cuts what an MCP client reads at connect from 17,441 bytes to 9,091, and answers a clean verify in one line instead of 1,348 bytes.</summary>
   </entry>
 </feed>

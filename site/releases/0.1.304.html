@@ -1,0 +1,84 @@
+---
+version: 0.1.304
+month: 2027-01
+date: 2027-01-02
+tags: breaking
+headline: Code that reads a name before shadowing it now runs, and a reassigned loop variable, a let written twice, a ? in a lambda that returns a number and an alias cycle across modules are caught without tsc
+title: Shadowed names that run, and lambda ? errors caught early
+description: Glyph 0.1.304 runs code that reads a name before shadowing it, and refuses a reassigned loop variable, a let written twice and a ? in the wrong lambda.
+related: /releases/0.1.303/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Last release added a test that generates thousands of small programs, runs each one, and compares what it prints with what a reference evaluator says it should print. This release fixes the three wrong results it found, and moves four refusals that only the TypeScript stage made into Glyph's own checker.</p>
+            <h3>Reading a name before shadowing it</h3>
+            <p>In Glyph a <code>let</code> binds after its value is computed, so the <code>tax</code> on the right below is the parameter. JavaScript hoists the inner <code>let</code> to the top of the loop body, so the code as emitted read the inner <code>tax</code> before it existed and threw a <code>ReferenceError</code>. The emitter now gives the inner binding a name of its own, and this program builds and runs:</p>
+<pre><code>module main
+
+pub fn total(prices: Array&lt;number&gt;, tax: number) -&gt; number {
+  let sum = 0
+  for p in prices {
+    let tax = tax * p
+    mut sum = sum + p + tax
+  }
+  return sum
+}</code></pre>
+            <p>The same fix covers a read earlier in the block, a <code>match</code> arm, a lambda body and <code>for x in x</code>. One accepted program changes what it does: a lambda written before the inner <code>let</code> that reads the outer name read the inner binding when it ran. It now reads the outer one, which is the one the checker typed.</p>
+            <p>A <code>match</code> with a single catch-all arm now gets a block of its own, so a <code>let</code> in that arm no longer collides with an outer name. Two <code>let _ = match ..</code> in one block no longer declare <code>_</code> twice. Both programs failed before they ran and now run.</p>
+            <h3>A loop's variable cannot be reassigned</h3>
+            <p>Since 0.1.303 a loop binds its variable as a <code>const</code>, and the TypeScript stage refused a write to it. Glyph's checker now refuses it first:</p>
+<pre data-check="expect-error E0212"><code>module main
+
+import std/array
+
+pub fn visits(n: number) -&gt; number {
+  let seen = 0
+  for i in array.range(n) {
+    mut i = i + 1
+    mut seen = seen + 1
+  }
+  return seen
+}</code></pre>
+<pre><code>[E0212] Error: typecheck: cannot reassign `i`: it is a `for` loop's binding</code></pre>
+            <p>Before 0.1.303 this program passed and the body ran twice instead of four times. Bind a new name with <code>let</code> instead.</p>
+            <h3>A name is bound once per block</h3>
+            <p>A second <code>let</code> of the same name in one block is now E0100, with a help that suggests <code>mut</code>. A <code>let</code> in an inner block still shadows, and <code>let _</code> can repeat:</p>
+<pre data-check="expect-error E0100"><code>module main
+
+pub fn twice() -&gt; number {
+  let x = 1
+  let x = x + 1
+  return x
+}</code></pre>
+<pre><code>[E0100] Error: resolve: `x` is already bound by a `let` in this block</code></pre>
+            <h3>A <code>?</code> in a lambda is held to the lambda's return</h3>
+            <p>A <code>?</code> hands its error back to the caller, so the function it sits in has to return a <code>Result</code>. A lambda with no written return type was not judged. It is now held to the return its slot declares, or with no slot to the return its last expression gives it, and the message names the lambda:</p>
+<pre data-check="expect-error E0201"><code>module main
+
+import std/result { Result, Ok }
+
+fn parse_qty(s: string) -&gt; Result&lt;int, string&gt; {
+  return Ok(1)
+}
+
+pub fn quantities(lines: Array&lt;string&gt;) -&gt; Result&lt;Array&lt;int&gt;, string&gt; {
+  let qty: fn(string) -&gt; int = fn(s) { parse_qty(s)? }
+  return Ok(lines.map(qty))
+}</code></pre>
+<pre><code>[E0201] Error: typecheck: the `?` operator needs a `Result` return, and the lambda `fn(s)` returns `int`</code></pre>
+            <p>The TypeScript stage refused the same line with a message about the emitted function types. A lambda written inside an array literal, or passed through a generic function such as <code>same(fn(x) { .. })</code>, is still left to the TypeScript stage.</p>
+            <h3>Alias cycles across modules</h3>
+            <p>Last release refused a type alias that reaches itself through names alone (E0278). The check now follows imports: <code>pub type A&lt;T&gt; = other.B&lt;T&gt;</code> in one module beside <code>pub type B&lt;T&gt; = main.A&lt;T&gt;</code> in the other is E0278 at both declarations, each in its own module, as TypeScript refuses both (TS2456).</p>
+            <p>The run-time test now runs 2000 programs in each of its five categories with no known failures left on its list.</p>
+<h2 id="why">Why</h2>
+            <p>The first three fixes are wrong results: programs Glyph accepted that crashed, or computed a different value from the one the checker described. Those come first because the checker's claims are only worth what the running program does.</p>
+            <p>The four refusals each passed <code>glyph check --no-tsc</code> and failed only at the TypeScript stage. An agent that edits and re-checks with the fast mode should get the answer the full build gives, with a message about the Glyph code it wrote.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D21 (G930): a loop's bindings are not <code>let</code>s, so a <code>mut</code> that writes one is E0212. D20 (G929): a <code>let</code> binds a name once per block; a second one is E0100. D18 (G934): a <code>?</code> is E0201 in a lambda whose return, written, declared by its slot, or given by its last expression, is a value that is not a <code>Result</code>. D46 (G933): E0278's walk follows imports.</p>
+            <p>G927 renames the inner binding rather than refusing the program, because Glyph's scoping already gives it a meaning and the checker typed it that way. A <code>let</code> that reuses a parameter's name with no read of it is still refused only by the TypeScript stage; whether to refuse it or rename it is G935, open. G926 and G928 change only how a <code>match</code> is lowered.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If a program crashed at startup with "has already been declared" or "Cannot access before initialization", rebuild it: it now runs as written.</p>
+            <p>If <code>glyph check --no-tsc</code> now reports E0212, E0100, E0201 or E0278 on code it accepted, the full <code>glyph check</code> already refused the same code, apart from one case: a lambda with no written return type and no slot, whose last expression is a number and which holds a <code>?</code>. TypeScript accepted that lambda when nothing used its result in a typed position. Make the lambda end in <code>Ok(...)</code>, or handle the error with <code>match</code> inside it.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.303 and this build on the smallest program for each change and compared the exit codes and the output.</p>
+            <p>The loop variable, second <code>let</code>, alias cycle and declared lambda slot examples each exit 0 under <code>check --no-tsc</code> on 0.1.303 and 1 here; full <code>check</code> exits 1 on both. A lambda with no slot that ends in a number and holds a <code>?</code> exits 0 under both modes on 0.1.303 and 1 here. A lambda written before an inner <code>let</code> that reads the outer name exits 0 under both modes on both versions, and prints 108 here where it printed 201. The shadowing, single-arm <code>match</code> and discarded <code>match</code> examples exit 0 under <code>check --no-tsc</code> on 0.1.303 but fail before they run, and full <code>check</code> refused them; here they exit 0 under both modes and run.</p>
+            <p>Apart from those, no accepted program changes what it does. The 32 sample apps and a larger frozen application give the same diagnostics and example results as before.</p>

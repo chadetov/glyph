@@ -19453,9 +19453,9 @@ impl Assigner<'_> {
             // accepted: the same kind, no more required parameters than the
             // slot passes, each slot parameter accepted where the function's
             // is declared, and the return accepted or a `void` declared. A
-            // `void` returned where a value is declared is refused (G662), or
-            // undecided where the relation has no rule for the pairing (a
-            // `void` against an `Option`, G923), and accepted by neither.
+            // `void` returned where a value is declared is refused (G662), an
+            // `Option` or a `Nullable` of a value included (G923), and
+            // accepted by neither.
             (Ty::Fn { .. }, Ty::Fn { .. }) => {
                 let found = self.instantiate_fn_value(&found, &expected)?;
                 let (
@@ -19529,9 +19529,11 @@ impl Assigner<'_> {
     /// `let v: Nullable<int> = "a"` becomes a mismatch while `let v:
     /// Nullable<int> = 3` stays correct.
     ///
-    /// Undetermined, and left that way: a container against `void` (excluded
-    /// by `is_concrete_scalar` for the same reason the scalar-versus-record arm
-    /// excludes it), a container against a name whose declaration this does not
+    /// A `void` where a container is declared is decided the way a scalar
+    /// is, `Nullable<T>` against `T` and the other four refused (G923).
+    ///
+    /// Undetermined, and left that way: a container where `void` is declared
+    /// (a return the function relation skips), a container against a name whose declaration this does not
     /// read, and an alias of a container against anything, because
     /// `alias_target` does not follow a body that is a generic application and
     /// so `type MaybeInt = Option<int>` never reaches here as an `App`.
@@ -19549,6 +19551,24 @@ impl Assigner<'_> {
         if matches!(found, Ty::Prim(p) if is_concrete_scalar(*p))
             || self.string_literal_union_values(found).is_some()
         {
+            match self.prelude_container(expected) {
+                Some(("Nullable", args)) => {
+                    return args
+                        .first()
+                        .is_some_and(|inner| self.assign_incompatible(found, inner));
+                }
+                Some(_) => return true,
+                None => {}
+            }
+        }
+        // G923. A `void` where a container is declared: a function's `void`
+        // return compared since G662, or a call of one. A `Nullable<T>` is
+        // `T | null` and is the pairing against `T`, as for a scalar, so a
+        // `Nullable<unknown>` takes it; every other container is an object
+        // and never `void`, as `tsc` refuses it (TS2322). The other
+        // direction stays undecided: a container where `void` is declared is
+        // a return the function relation skips.
+        if matches!(found, Ty::Prim(Primitive::Void)) {
             match self.prelude_container(expected) {
                 Some(("Nullable", args)) => {
                     return args
@@ -25087,16 +25107,21 @@ mod tests {
     }
 
     /// The rule that outranks the rest: a pairing no rule reads comes back as
-    /// no rule, never as an acceptance. A function returning `void` where one
-    /// returning an `Option` is declared is the shape of it, because the
-    /// relation has no rule for a `void` against an `Option` (G923). Since
-    /// G662 a `void` return where a `bool` is declared is refused.
+    /// no rule, never as an acceptance. A primitive against a declared type
+    /// whose body the checker does not read (`extern_ts`) is the shape of it.
+    /// A function returning `void` where one returning an `Option` is
+    /// declared was the shape until G923 refused it, and since G662 a `void`
+    /// return where a `bool` is declared is refused.
     #[test]
     fn assignability_reports_no_rule_where_the_relation_only_stayed_silent() {
         assert!(matches!(
-            assignability_of("module m\n", "fn(string) -> void", "fn(string) -> Option<bool>"),
+            assignability_of("module m\ntype Raw = extern_ts(\"any\")\n", "string", "Raw"),
             Assignability::NoRule
         ));
+        assert_eq!(
+            assignability_of("module m\n", "fn(string) -> void", "fn(string) -> Option<bool>"),
+            Assignability::Incompatible
+        );
         assert_eq!(
             assignability_of("module m\n", "fn(string) -> void", "fn(string) -> bool"),
             Assignability::Incompatible
@@ -39986,9 +40011,9 @@ pub fn f() -> number {
     }
 
     /// G491, the accepting face: `glyph query assignable` answers COMPATIBLE
-    /// only where every position is accepted, and UNDETERMINED where the
-    /// relation has no rule (a `void` return where an `Option` is declared,
-    /// G923). A `void` return where a `number` is declared is refused (G662).
+    /// only where every position is accepted. A `void` return where a
+    /// `number` is declared is refused (G662), and so is one where an
+    /// `Option` or a `Nullable<number>` is declared (G923).
     #[test]
     fn assignability_decides_two_function_types() {
         let src = "module m\n";
@@ -40018,6 +40043,14 @@ pub fn f() -> number {
         ));
         assert!(matches!(
             assignability_of(src, "fn(string) -> void", "fn(string) -> Option<number>"),
+            Assignability::Incompatible
+        ));
+        assert!(matches!(
+            assignability_of(src, "fn(string) -> void", "fn(string) -> Nullable<number>"),
+            Assignability::Incompatible
+        ));
+        assert!(matches!(
+            assignability_of("module m\ntype Raw = extern_ts(\"number\")\n", "fn(string) -> void", "fn(string) -> Raw"),
             Assignability::NoRule
         ));
         assert!(matches!(

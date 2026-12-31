@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-786 entries, 611 are fixed, 19 are partly fixed, 25 are decided, and
-131 are open. G144, the D28 boundary cast that never reached the returns a
+786 entries, 612 are fixed, 19 are partly fixed, 25 are decided, and
+130 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -28106,7 +28106,7 @@ and is the owner's to confirm.
   had none. A constant `$` replacement left on `replace_all` now inserts
   literally, which is the breaking part.
 
-- **G922. A one-binding `for` over a second name for an array leaves its
+- **G922. [FIXED] A one-binding `for` over a second name for an array leaves its
   element untyped.** With `type Rows = Array<string>` and `rows: Rows`, `for
   x in rows { let n: number = x }` passes `check --no-tsc`, and full `check`
   refuses it at its `tsc` stage (TS2322). The loop reads the element off the
@@ -28118,6 +28118,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.301 (the dev build): the loop above exits 0 under
   `check --no-tsc` and 1 under full `check` (TS2322 "Type 'string' is not
   assignable to type 'number'."), as on 0.1.300.*
+
+  Fixed in 0.1.303. The one-binding form reads its iterand through second
+  names, local or imported, as G916 taught the two-binding form: with
+  `type Rows = Array<string>` and `rows: Rows`, `for x in rows` binds a
+  `string`, so `let n: number = x` is E0204 under `check --no-tsc`, and a
+  `Grid` of `Rows` is read at each level. An iterand that is not an array
+  under its names keeps the type it had. D21 states it and a unit test
+  holds it; the entry had no stored probe.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

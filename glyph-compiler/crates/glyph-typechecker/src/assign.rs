@@ -4350,6 +4350,17 @@ impl Assigner<'_> {
                             }
                             canon
                         }
+                        // The one-binding form reads a second name for an
+                        // array the same way (G922): with `type Rows =
+                        // Array<string>`, `for x in rows` binds a `string`,
+                        // the element the emitted `for...of` gives `tsc`.
+                        (1, None) => {
+                            let canon = self.canonicalize_aliases(&iter_ty);
+                            match self.is_prelude_array(&canon) {
+                                true => canon,
+                                false => iter_ty,
+                            }
+                        }
                         _ => iter_ty,
                     };
                     if let Some(elem) = array_elem_ty(&iter_ty) {
@@ -29069,6 +29080,35 @@ fn outer() -> string {
         assert!(msgs[0].contains("expected `string`, found `number`"), "{msgs:?}");
         assert!(msgs[1].contains("expected `number`, found `string`"), "{msgs:?}");
         assert!(msgs[2].contains("found `unknown`"), "{msgs:?}");
+    }
+
+    /// G922. The one-binding form reads its iterand through second names as
+    /// the two-binding form does: over `rows: Rows` with `type Rows =
+    /// Array<string>` the element is a `string`, and over a `Grid` of `Rows`
+    /// each level is read. Untyped on 0.1.302.
+    #[test]
+    fn a_one_binding_for_reads_its_iterand_through_second_names() {
+        let src = "module x\n\
+                   type Rows = Array<string>\n\
+                   type Grid = Array<Rows>\n\
+                   pub fn f(rows: Rows, grid: Grid) -> number {\n\
+                   \x20 for x in rows {\n\
+                   \x20   let n: number = x\n\
+                   \x20 }\n\
+                   \x20 for row in grid {\n\
+                   \x20   for cell in row {\n\
+                   \x20     let m: number = cell\n\
+                   \x20   }\n\
+                   \x20 }\n\
+                   \x20 for ok in rows {\n\
+                   \x20   let s: string = ok\n\
+                   \x20 }\n\
+                   \x20 return 1\n\
+                   }\n";
+        let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+        let msgs: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+        assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), vec!["E0204", "E0204"], "{msgs:?}");
+        assert!(msgs.iter().all(|m| m.contains("expected `number`, found `string`")), "{msgs:?}");
     }
 
     /// G532. A generic function value whose binding fails on the slot's

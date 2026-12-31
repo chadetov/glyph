@@ -1,7 +1,7 @@
 ---
 title: Para agentes e quem constrói ferramentas · Glyph
 description: Como um agente trabalha com o Glyph: um servidor MCP com dezoito ferramentas, uma verificação para rodar depois de cada edição e glyph check --agent para consertar um build vermelho.
-source_hash: 73d812e6f09922c5
+source_hash: ae7263e564b1d686
 next_steps: |
   Cada parte em detalhe
   Comece aqui | /mcp/ | agents | O servidor MCP | Configuração, as dezoito ferramentas com seus argumentos, os verbos do <code>glyph query</code> e o que o servidor ainda não faz. | Configurar o servidor
@@ -241,7 +241,7 @@ unindexed: []</pre>
 
         <h2 class="block-label">Lendo a linguagem offline</h2>
         <p>
-          <code>glyph llms</code> imprime o guia principal: como trabalhar, as regras que causam mais erros e os dez erros comuns. Ele tem menos de 6 KB porque os harnesses o colocam no contexto do agente a cada turno, e deixa as ferramentas para os próprios schemas. <code>glyph llms --topic language</code> é a linguagem em uma página, para ler antes de escrever código novo. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 108 códigos de diagnóstico, 25 nomes do prelude, 43 módulos da stdlib com 397 exports, 85 decisões da linguagem e as dezoito ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador.
+          <code>glyph llms</code> imprime o guia principal: como trabalhar, as regras que causam mais erros e os dez erros comuns. Ele tem menos de 6 KB porque os harnesses o colocam no contexto do agente a cada turno, e deixa as ferramentas para os próprios schemas. <code>glyph llms --topic language</code> é a linguagem em uma página, para ler antes de escrever código novo. A referência completa é <code>glyph llms --full</code>, e <code>/llms.txt</code> neste site é o mesmo documento. Ela é dividida em tópicos pelos próprios títulos: <code>glyph llms --list-topics</code> os lista, <code>glyph llms --topic std/array</code> imprime um, e o servidor MCP serve cada um como resource em <code>glyph://guide/&lt;topic&gt;</code>. <code>glyph llms --json</code> é esse conhecimento em forma de dados, lido das tabelas do próprio compilador: 108 códigos de diagnóstico, 25 nomes do prelude, 43 módulos da stdlib com 395 exports, 85 decisões da linguagem e as dezoito ferramentas. <code>glyph llms --negative</code> devolve 172 programas errados na 0.1.229 com o código que cada um provoca, compilados na hora em que você pede. <code>scripts/check_llms_sync.py</code> falha quando as tabelas de diagnósticos e de palavras reservadas da referência divergem das do próprio compilador.
         </p>
       </div>
 

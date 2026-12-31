@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-786 entries, 612 are fixed, 19 are partly fixed, 25 are decided, and
-130 are open. G144, the D28 boundary cast that never reached the returns a
+786 entries, 613 are fixed, 19 are partly fixed, 25 are decided, and
+129 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -28972,7 +28972,7 @@ and is the owner's to confirm.
   against either; that is G923. D98 states the rule, and the stored probe
   is deleted.
 
-- **G923. A `void` return where an `Option` or a `Nullable` is declared is
+- **G923. [FIXED] A `void` return where an `Option` or a `Nullable` is declared is
   not judged.** With `fn tick() { io.println("t") }`, `let h: fn() ->
   Nullable<number> = tick` and `let k: fn() -> Option<number> = tick` pass
   `check --no-tsc`, and full `check` refuses each at its `tsc` stage
@@ -28985,6 +28985,18 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.302 (the dev build): both lets exit 0 under
   `check --no-tsc` and 1 under full `check`, with TS2322 for each.*
+
+  Fixed in 0.1.303. A `void` where a prelude container is declared is
+  decided the way a scalar is: against a `Nullable<T>` it is the pairing
+  against `T`, and against an `Option`, a `Result`, an `Array` or a
+  `Record` it is refused, as `tsc` refuses it (TS2322). So both lets are
+  E0204 under `check --no-tsc`, `let n: Nullable<number> = tick()` is
+  E0204, and `glyph_assignable` answers `WILL_FAIL` for `fn() -> void`
+  against `fn() -> Option<number>`. A `Nullable<unknown>` still takes a
+  `void`, as `tsc` reads it as `unknown | null`. A container where `void`
+  is declared stays undecided, since the function relation skips a
+  declared `void` return. D98 states the rule, unit tests hold it, and
+  the stored probe is deleted.
 
 - **G924. A recursive declaration through an `Option` or a `Result` passes
   `check --no-tsc`, and `tsc` refuses the declaration.** `type F =

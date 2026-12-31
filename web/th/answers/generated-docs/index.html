@@ -562,7 +562,7 @@
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude, stdlib และ decision<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="ลิงก์มายังหัวข้อนี้"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude คือ 25 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 43 module กับ 397 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ
+        prelude คือ 25 ชื่อที่ resolver ใช้ resolve พร้อมบอกว่าแต่ละตัวคืออะไร stdlib คือ 43 module กับ 395 export และแต่ละ signature อ่านออกมาจากตารางของตัวตรวจเอง และพิมพ์ด้วย type printer ตัวเดียวกับที่ diagnostic ใช้ signature ในเอกสารจึงเป็น signature ที่ตัวตรวจจะบังคับคุณ
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -578,7 +578,7 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">326</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"modeled"</span>: <span class="n">324</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
 <span class="pk">"unmodeled"</span>: <span class="n">59</span></pre>
         </div>
         <div class="code">
@@ -600,7 +600,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด <span class="hint">export แบ่งกลุ่มอย่างไร</span></summary><div class="body">
         <p>
-          export แบ่งเป็นสามกลุ่ม: 326 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 59 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
+          export แบ่งเป็นสามกลุ่ม: 324 signature ถูก model ครบทุกตำแหน่ง 12 ตัวมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter และนับเป็น <code>partially_modeled</code> พร้อมบรรทัดที่บอกว่ายังเหลืออีกกี่ตำแหน่ง และ 59 ตัวไม่มี signature เลย <code>?</code> คือ <code>unknown</code> ที่ถูก render จึงไม่เคยถูกเผยแพร่เป็น signature ที่สมบูรณ์
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>ที่มา <span class="hint">ทำไมจึงมี <code>duplicate_numbers</code></span></summary><div class="body">
@@ -684,7 +684,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 108 ตัว 63 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 25 ชื่อ stdlib 43 module ที่มี export 397 ตัว decision ของภาษา 85 ข้อที่ parse จากสเปก และเครื่องมือสิบแปดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
+                <p><code>glyph llms --json</code> emit เจ็ดส่วนออกมาจากคอมไพเลอร์: รหัส diagnostic 108 ตัว 63 ตัวมีตัวอย่างค้านที่คอมไพล์แล้ว คำสงวน 32 คำ ชื่อใน prelude 25 ชื่อ stdlib 43 module ที่มี export 395 ตัว decision ของภาษา 85 ข้อที่ parse จากสเปก และเครื่องมือสิบแปดตัวพร้อมคำสั่งย่อย <code>glyph query</code> และคู่มือเต็ม</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> และตาราง diagnostic ของเอกสารเริ่มต้นถูกเขียนจากตารางรหัสของคอมไพเลอร์เอง</span></span>
@@ -711,12 +711,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 0.1.229 มี 32 รหัสที่ไม่มีโปรแกรมที่ผิดในชุดไหนเลย และคำตอบระบุชื่อมัน</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 จาก 397 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 จาก 395 export ของ stdlib กลับมาโดยไม่มี signature</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>รายละเอียด</summary><div class="body">
-                <p>export ของ stdlib 59 จาก 397 รายการกลับมาโดยไม่มี signature ส่วนใหญ่เป็นชนิดและค่าคงที่ เช่น <code>std/schema::MAX_DEPTH</code> และ <code>glyph_symbol</code> บนรายการเหล่านั้นจะรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น <code>std/schema::schema</code> ก็เป็นหนึ่งในนั้น: checker ปฏิเสธทุกการเรียก และ <code>glyph_symbol</code> บอกเหตุผลพร้อมชี้ไปที่ <code>T.schema</code></p>
+                <p>export ของ stdlib 59 จาก 395 รายการกลับมาโดยไม่มี signature ส่วนใหญ่เป็นชนิดและค่าคงที่ เช่น <code>std/schema::MAX_DEPTH</code> และ <code>glyph_symbol</code> บนรายการเหล่านั้นจะรายงาน <code>kind: null</code> พร้อมเหตุผลนั้น <code>std/schema::schema</code> ก็เป็นหนึ่งในนั้น: checker ปฏิเสธทุกการเรียก และ <code>glyph_symbol</code> บอกเหตุผลพร้อมชี้ไปที่ <code>T.schema</code></p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 338 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">ใน 336 ตัวที่มี มี 12 ตัวที่ยังมี <code>?</code> ในตำแหน่งที่ควรเป็น type ของ parameter</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">เอกสารเป็น snapshot ที่คุณดึงมา ไม่มีชั้น retrieval, embedding หรือช่องทางแชทครอบมัน</span></span></li>
           </ul>
         </section>

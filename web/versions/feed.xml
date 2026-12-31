@@ -8,6 +8,13 @@
   <updated>2026-12-31T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.301 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.301/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.301</id>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <summary>Glyph 0.1.301 accepts a Box or Option where a Nullable of it is declared, types a loop index, checks match-arm lambdas and drops replace_all_literal.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.300 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.300/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.300</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.272</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.272 refuses a match arm that can never match its value, like "a" over a record or a variant over an array, as E0274, before tsc runs.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.271 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.271/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.271</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.271 accepts a literal record field inside Err(...) in a generic Result slot again, and checks async lambda returns the way tsc does.</summary>
   </entry>
 </feed>

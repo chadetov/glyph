@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 590 are fixed, 20 are partly fixed, 25 are decided, and
-147 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 591 are fixed, 20 are partly fixed, 25 are decided, and
+146 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27807,7 +27807,7 @@ and is the owner's to confirm.
   `string.split(s, "")` gives three parts; the program passes full
   `check`.*
 
-- **G920. Static markup reaches a page only through `html.raw` and a trust.**
+- **G920. [FIXED] Static markup reaches a page only through `html.raw` and a trust.**
   Since 0.1.299 `http.html` takes an `html.Html`, and `std/html` builds one
   from text (`html.text`, escaped), from trusted markup (`html.raw`, which
   takes a `taint.Trusted<string>`) and from pieces (`html.join`). Markup the
@@ -27824,6 +27824,18 @@ and is the owner's to confirm.
   E0105 "`markup` is not exported by `std/html` (exports: Html, escape, join,
   raw, text)", and `shortlink/main.glyph` writes `html.raw(trust_unchecked(`
   for each of its static pieces.*
+
+  Fixed in 0.1.300. `html.markup(s: html.Markup) -> html.Html` takes markup
+  the program writes. `html.Markup` is a `string` held to D52's rule by the
+  same code as a query and a pattern, so a literal, a module `const` or
+  unreassigned `let` holding a constant, a `+` or `${}` of constants and a
+  `match` of constant arms pass, and markup built from a run-time value is
+  E0239, whose help names `html.text` and `html.raw`. The unit test that holds
+  queries and patterns to one accepted and refused set holds markup to it too.
+  `shortlink` moves its 29 static pieces and `webhook_ingress` its 10 to
+  `html.markup`, and neither imports `trust_unchecked` any more. The rule is
+  Glyph's alone (`tsc` sees a `string` parameter), entry b29 in
+  `scripts/glyph_only_refusals.json`.
 
 - **G921. `regex.replace_all` called through a function value expands `$&`
   in a run-time replacement.** 0.1.299 inserts a replacement that is not

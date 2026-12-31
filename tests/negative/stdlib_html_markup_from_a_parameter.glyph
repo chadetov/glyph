@@ -1,0 +1,10 @@
+module neg
+
+import std/html
+
+// E0239. Markup a page writes is fixed when the program is written (D52,
+// widened to `std/html`). With `name` set to `<script>` this puts a script on
+// the page. Text from outside the program goes through `html.text(name)`.
+pub fn greet(name: string) -> html.Html {
+  return html.markup("<p>${name}</p>")
+}

@@ -252,6 +252,15 @@
       "also": ["D52"],
       "releases": ["0.1.299"],
       "page": "A constant pattern that does not compile is E0276 ... tsc accepts any string as a pattern, so this refusal is Glyph's own too"
+    },
+    {
+      "id": "b29",
+      "codes": ["E0239"],
+      "pattern": "inserts this argument into a page as markup|as an `html\\.Markup`|is declared `html\\.Markup`|returns an `html\\.Markup`|held as an `html\\.Markup`",
+      "decision": "D52",
+      "also": ["G920"],
+      "releases": ["0.1.300"],
+      "page": "Markup built from a run-time value is E0239 ... tsc accepts any string there, so the markup rule is Glyph's own"
     }
   ],
   "without_matcher": [

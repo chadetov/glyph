@@ -1,4 +1,4 @@
-//! Patterns and pages that are safe by default (G409, G410).
+//! Patterns and pages that are safe by default (G409, G410, G920).
 //!
 //! A `std/regex` pattern is constant: a run-time one is E0239 and a constant
 //! one that does not compile is E0276. A pattern decided at run time goes
@@ -6,8 +6,9 @@
 //! compile, and its `Regex` through the `*_with` functions. A replacement
 //! built at run time is inserted as written. `http.html` serves an
 //! `html.Html`, which `html.text` escapes, `html.raw` takes only by a trust,
-//! and `html.join` concatenates; a `string` there is refused by Glyph and by
-//! `tsc`, and an `Html` has no text form in `${}`.
+//! `html.markup` takes only as a constant, and `html.join` concatenates; a
+//! `string` there is refused by Glyph and by `tsc`, and an `Html` has no text
+//! form in `${}`.
 
 mod support;
 
@@ -72,11 +73,25 @@ pub fn put_with(text: string, replacement: string) -> string {
 @example page("Tom & 'Jerry'") == "<p>Hello, Tom &amp; &#39;Jerry&#39;</p>"
 pub fn page(name: string) -> string {
   let body = html.join([
-    html.raw(taint.trust_unchecked("<p>Hello, ")),
+    html.markup("<p>Hello, "),
     html.text(name),
-    html.raw(taint.trust_unchecked("</p>")),
+    html.markup(CLOSE),
   ])
   return http.html(200, body).raw
+}
+
+const CLOSE: string = "</p>"
+
+@example card("<b>") == "<div class=\"card\">&lt;b&gt;</div>"
+pub fn card(name: string) -> string {
+  let open = "<div class=${CLASS}>"
+  return http.html(200, html.join([wrap(open), html.text(name), wrap("</div>")])).raw
+}
+
+const CLASS: string = "\"card\""
+
+pub fn wrap(piece: html.Markup) -> html.Html {
+  return html.markup(piece)
 }
 "#;
 
@@ -91,7 +106,7 @@ fn trusted_patterns_literal_replacements_and_pages_run() {
     let dir = project("runs", RUNS);
     let (code, out) = glyph(&dir, &["check", "src"]);
     assert_eq!(code, Some(0), "the examples should pass:\n{out}");
-    assert!(out.contains("10 example(s)"), "all ten examples ran:\n{out}");
+    assert!(out.contains("11 example(s)"), "all eleven examples ran:\n{out}");
 
     let wrong = RUNS.replace(
         "@example put(\"foo\", \"$&\") == \"f$&$&\"",
@@ -140,4 +155,50 @@ fn run_time_patterns_invalid_ones_strings_as_pages_and_html_in_text_are_refused(
     }
     assert!(out.contains("expected `html.Html`, found `string`"), "{out}");
     assert!(out.contains("unterminated group at position 6 of `[a-z]+(`"), "{out}");
+}
+
+const MARKUP_REFUSED: &str = r#"module main
+
+import std/html
+import std/io
+
+pub fn greet(name: string) -> html.Html {
+  return html.markup("<p>Hello, ${name}</p>")
+}
+
+pub fn passed(m: string) -> html.Html {
+  return html.markup(m)
+}
+
+pub fn held(name: string) -> html.Html {
+  let piece: html.Markup = "<b>${name}</b>"
+  return html.markup(piece)
+}
+
+pub fn changed(name: string) -> html.Html {
+  let piece = "<p>"
+  mut piece = name
+  io.println(piece)
+  return html.markup(piece)
+}
+"#;
+
+/// G920: `html.markup` takes markup only when its text is a constant under
+/// D52's rule. Each run-time piece is E0239, naming `html.text` and
+/// `html.raw` as the ways out; `tsc` accepts all four, since the runtime
+/// declares the parameter `string`.
+#[test]
+fn markup_built_from_a_run_time_value_is_e0239() {
+    let dir = project("markup_refused", MARKUP_REFUSED);
+    let (code, out) = glyph(&dir, &["check", "--no-tsc", "--no-test", "src"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(out.matches("[E0239]").count(), 4, "four E0239:\n{out}");
+    assert!(
+        out.contains("`html.markup` inserts this argument into a page as markup, and this one is built from `name` at run time, so a `<` in it is read as markup"),
+        "{out}"
+    );
+    assert!(out.contains("this one is `m`, a value known only at run time"), "{out}");
+    assert!(out.contains("`piece` is declared `html.Markup`, which is inserted into a page as markup"), "{out}");
+    assert!(out.contains("`piece` is reassigned with `mut`"), "{out}");
+    assert!(out.contains("Text decided at run time goes through `html.text`"), "{out}");
 }

@@ -1104,6 +1104,7 @@ Text that goes into an HTML page.
 
 ```
 text(s: string) -> Html                  // s as text: & < > " ' written as entities
+markup(s: Markup) -> Html                // markup the program writes; s is a constant
 raw(markup: Trusted<string>) -> Html     // markup inserted as written, by an explicit trust
 join(parts: Array<Html>) -> Html         // the pieces in order
 escape(text: string) -> string           // the same entities, into a string
@@ -1111,15 +1112,25 @@ escape(text: string) -> string           // the same entities, into a string
 
 `http.html` serves an `html.Html`, and a `string` there is refused (E0211, and
 `tsc` refuses it too). So a page that puts in text it did not write itself (a
-name from a form, a line from a file) passes it through `html.text`:
+name from a form, a line from a file) passes it through `html.text`, and the
+markup it writes goes through `html.markup`:
 
 ```
 http.html(200, html.join([
-  html.raw(taint.trust_unchecked("<p>Hello, ")),
+  html.markup("<p>Hello, "),
   html.text(name),
-  html.raw(taint.trust_unchecked("</p>")),
+  html.markup("</p>"),
 ]))
 ```
+
+`html.markup` takes an `html.Markup`, a `string` whose text is fixed when the
+program is written. It is held to the same rule as a query and a pattern
+(D52): a literal, a module `const` or unreassigned `let` holding a constant, a
+`+` or `${}` of constants, or a `match` of constant arms. Markup built from a
+run-time value is E0239, so text from a user reaches a page only through
+`html.text`. Markup the program decides at run time goes through `html.raw`,
+which takes it only by an explicit trust. A function that passes markup along
+declares the parameter `html.Markup`, so each caller's is checked.
 
 `html.text` is safe inside an element and inside a quoted attribute value. It
 is not a URL, a script or a style: a link's `href` built from user text still
@@ -2139,11 +2150,10 @@ import std/http { path, form, redirect, text, Request, Response }
 import std/record
 import std/result { Result, Ok }
 import std/option { Some, None }
-import std/taint { trust_unchecked }
 
 pub fn route(req: Request) -> Result<Response, string> {
   return match path(req) {
-    "/" => Ok(http.html(200, html.raw(trust_unchecked("<form method=\"post\" action=\"/new\"><input name=\"url\"></form>")))),
+    "/" => Ok(http.html(200, html.markup("<form method=\"post\" action=\"/new\"><input name=\"url\"></form>"))),
     "/new" => match record.get(form(req), "url") {
       Some(url) => Ok(redirect(302, "/")),
       None => Ok(http.html(400, html.text("missing url"))),

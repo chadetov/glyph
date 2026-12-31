@@ -742,7 +742,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `RegexError`) have no call signature (G409).
         // `html.text`, `raw` and `join` add three, each modeled, and
         // `html.Html` has no call signature (G410).
-        (323, 12, 57),
+        // `html.markup` adds one, modeled, and `html.Markup` has no call
+        // signature (G920).
+        (324, 12, 58),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

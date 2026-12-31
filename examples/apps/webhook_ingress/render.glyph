@@ -4,7 +4,7 @@
 // send whatever it likes), and so is the event type, which comes straight from
 // the payload. The page is an `Html` from `std/html`: every value from an event
 // goes in through `html.text`, which escapes it, and the markup this module
-// writes goes in through `html.raw`, which takes it only by an explicit trust.
+// writes goes in through `html.markup`, which takes only constant text.
 // A `string` is not an `Html`, so `http.html` cannot be handed a page that
 // skipped the builder.
 module render
@@ -12,7 +12,6 @@ module render
 import std/array
 import std/html
 import std/html { Html }
-import std/taint { trust_unchecked }
 import store
 import store { Event, Ring }
 
@@ -20,15 +19,15 @@ fn event_row(event: Event) -> Html {
   let at = number.to_string(event.received_at)
   return html.join(
     [
-      html.raw(trust_unchecked("<tr><td>")),
+      html.markup("<tr><td>"),
       html.text(event.source),
-      html.raw(trust_unchecked("</td><td>")),
+      html.markup("</td><td>"),
       html.text(event.event_type),
-      html.raw(trust_unchecked("</td><td>")),
+      html.markup("</td><td>"),
       html.text(at),
-      html.raw(trust_unchecked("</td><td><pre>")),
+      html.markup("</td><td><pre>"),
       html.text(event.raw_body),
-      html.raw(trust_unchecked("</pre></td></tr>")),
+      html.markup("</pre></td></tr>"),
     ],
   )
 }
@@ -38,15 +37,13 @@ fn source_section(ring: Ring) -> Html {
   let count = number.to_string(array.len(rows))
   return html.join(
     [
-      html.raw(trust_unchecked("<h2>")),
+      html.markup("<h2>"),
       html.text("${ring.source} (${count})"),
-      html.raw(
-        trust_unchecked(
-          "</h2><table><tr><th>source</th><th>type</th><th>received_at</th><th>body</th></tr>",
-        ),
+      html.markup(
+        "</h2><table><tr><th>source</th><th>type</th><th>received_at</th><th>body</th></tr>",
       ),
       html.join(rows),
-      html.raw(trust_unchecked("</table>")),
+      html.markup("</table>"),
     ],
   )
 }
@@ -54,13 +51,11 @@ fn source_section(ring: Ring) -> Html {
 pub fn admin_page(rings: Array<Ring>) -> Html {
   return html.join(
     [
-      html.raw(
-        trust_unchecked(
-          "<!doctype html><html><head><title>Webhook Ingress</title></head><body><h1>Webhook Ingress — recent events</h1>",
-        ),
+      html.markup(
+        "<!doctype html><html><head><title>Webhook Ingress</title></head><body><h1>Webhook Ingress — recent events</h1>",
       ),
       html.join(array.map(rings, source_section)),
-      html.raw(trust_unchecked("</body></html>")),
+      html.markup("</body></html>"),
     ],
   )
 }

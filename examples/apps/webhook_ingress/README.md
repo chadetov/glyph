@@ -28,7 +28,8 @@ a script tag in that field rendered it live. The discipline holds where it is
 applied and says nothing where it is not. The renderer tainted and sanitized
 both fields until 0.1.299, when `http.html` began to take an `html.Html`. Every
 event value now goes into the page through `html.text`, which escapes it, and
-text reaches the page as markup only through `html.raw` and an explicit trust.
+the markup the renderer writes goes in through `html.markup`, which takes only
+constant text.
 
 It consumes features an earlier trip produced. Raw request body access is what
 lets a signature-verifying server stay in Glyph at all, because HMAC must run

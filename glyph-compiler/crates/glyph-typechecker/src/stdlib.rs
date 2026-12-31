@@ -860,6 +860,8 @@ pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
             "escape" => (vec![required(string())], string()),
             "text" => (vec![required(string())], html()),
             "raw" => (vec![required(trusted_string())], html()),
+            // Markup the program writes: a constant under D52's rule (G920).
+            "markup" => (vec![required(stdlib_named("html", "Markup"))], html()),
             "join" => (vec![required(array_ty(prelude, html())?)], html()),
             _ => return None,
         };

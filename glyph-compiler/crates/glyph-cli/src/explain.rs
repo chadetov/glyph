@@ -1501,7 +1501,7 @@ pub fn explain(code: &str) -> Option<&'static str> {
             that rule needs the callback slots modeled and is planned \
             separately.",
 
-        "E0239" => "E0239: a SQL query or a pattern built from a run-time value\n\n\
+        "E0239" => "E0239: a SQL query, a pattern or markup built from a run-time value\n\n\
             The first argument of `std/sqlite`'s `exec`, `run`, `query` and \
             `query_one` is run as SQL. Its type is `sqlite.Sql`, and its text \
             has to be fixed when the program is written (D52). A value that \
@@ -1579,7 +1579,20 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `regex.from_trusted`, which answers `Result<regex.Regex, \
             regex.RegexError>`, and the `*_with` functions \
             (`regex.matches_with(r, s)`) take that `Regex`. A constant pattern \
-            is also compiled when checking (E0276).",
+            is also compiled when checking (E0276).\n\n\
+            Markup a page writes is held to the same rule. `html.markup(s)` \
+            takes an `html.Markup`, so its text is fixed when the program is \
+            written and needs no trust:\n\n\
+            fn greet(name: string) -> html.Html {\n  \
+            return html.markup(\"<p>${name}</p>\")                   // E0239\n\
+            }\n\n\
+            fn greet(name: string) -> html.Html {\n  \
+            return html.join([html.markup(\"<p>\"), html.text(name), html.markup(\"</p>\")])  // fine\n\
+            }\n\n\
+            With `name` set to `<script>` the first version puts a script on \
+            the page. Text decided at run time goes through `html.text`, which \
+            escapes it; markup decided at run time goes through `html.raw`, \
+            which takes a `taint.Trusted<string>`.",
 
         "E0240" => "E0240: a call that changes its receiver, outside a `mut` statement\n\n\
             Every change to a value whose type Glyph knows is a `mut` \
@@ -3450,8 +3463,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0239",
         phase: "typechecker",
-        meaning: "A SQL query or a regular expression pattern built from a run-time value (G387, G409, D52): the `sql` argument of `std/sqlite`'s `exec`, `run`, `query` or `query_one`, or any parameter, `let`, `const` or `return` declared `sqlite.Sql`, holds text that is not a constant string expression. Constant is a literal with no `${}`, a literal whose every `${}` is constant, a `+` of constants, a `match` whose every arm is constant, a module `const` or a `let` no `mut` reassigns whose initializer is constant, or a `sqlite.Sql` value; a name is followed to its initializer, so `let q = \"...${name}...\"` then `db.query(q, [])` is refused. A constant from another module counts only when declared `sqlite.Sql`. The same rule holds a `std/regex` pattern, a `regex.Pattern`, where a constant is also a `regex.escape(s)` result. `tsc` accepts all of these: the emitted type is `string`",
-        fix: "Put the value in the parameter array: `db.query(\"SELECT * FROM users WHERE name = ?\", [name])` (the help computes this rewrite); `exec` takes no values, so use `db.run(sql, [values])`. A column or table picked at run time is a `match` whose arms are constant strings; text that no `match` can list goes through `taint.sanitize` or `taint.trust_unchecked` and `sqlite.from_trusted`. For a pattern, `regex.escape(text)` matches the text as written, a pattern passed in is declared `regex.Pattern`, and one decided at run time goes through `regex.from_trusted` and the `*_with` functions",
+        meaning: "A SQL query, a regular expression pattern or markup built from a run-time value (G387, G409, G920, D52): the `sql` argument of `std/sqlite`'s `exec`, `run`, `query` or `query_one`, or any parameter, `let`, `const` or `return` declared `sqlite.Sql`, holds text that is not a constant string expression. Constant is a literal with no `${}`, a literal whose every `${}` is constant, a `+` of constants, a `match` whose every arm is constant, a module `const` or a `let` no `mut` reassigns whose initializer is constant, or a `sqlite.Sql` value; a name is followed to its initializer, so `let q = \"...${name}...\"` then `db.query(q, [])` is refused. A constant from another module counts only when declared `sqlite.Sql`. The same rule holds a `std/regex` pattern, a `regex.Pattern`, where a constant is also a `regex.escape(s)` result, and the markup `html.markup` takes, an `html.Markup` (G920). `tsc` accepts all of these: the emitted type is `string`",
+        fix: "Put the value in the parameter array: `db.query(\"SELECT * FROM users WHERE name = ?\", [name])` (the help computes this rewrite); `exec` takes no values, so use `db.run(sql, [values])`. A column or table picked at run time is a `match` whose arms are constant strings; text that no `match` can list goes through `taint.sanitize` or `taint.trust_unchecked` and `sqlite.from_trusted`. For a pattern, `regex.escape(text)` matches the text as written, a pattern passed in is declared `regex.Pattern`, and one decided at run time goes through `regex.from_trusted` and the `*_with` functions. For markup, text goes through `html.text`, markup passed in is declared `html.Markup`, and markup decided at run time goes through `html.raw`",
     },
     CodeEntry {
         code: "E0240",

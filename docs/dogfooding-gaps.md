@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-796 entries, 620 are fixed, 20 are partly fixed, 25 are decided, and
-131 are open. G144, the D28 boundary cast that never reached the returns a
+797 entries, 620 are fixed, 20 are partly fixed, 25 are decided, and
+132 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29502,9 +29502,10 @@ and is the owner's to confirm.
   and the `?` is not judged. Reaching it means typing a lambda from an
   array element's declared type and from a generic call's result
   position, which types the parameters of every lambda written there;
-  that is a fork for the decision record. The probe stays, unit tests and
-  the case `tests/negative/question_in_a_lambda_returning_int.glyph` hold
-  the refusals.
+  that is a fork for the decision record. The open half is that shape. It
+  goes to the decision record, and the release after the ruling takes it. The probe stays, unit tests and the
+  case `tests/negative/question_in_a_lambda_returning_int.glyph` hold the
+  refusals.
 
 - **G935. A `let` that binds a parameter's or a match arm binding's name in
   the body's top block is accepted by Glyph's checker.** `fn param(x:
@@ -29524,6 +29525,22 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
   with TS2300 and TS2451, and `run --no-tsc` refuses the emitted `let x`.*
+
+- **G936. A `?` in a callable with no written return drops the `Err`.**
+  With `fn load() -> Result<int, string>` returning `Err("disk full")`,
+  `fn save() { let n = load()? .. }` passes `check --no-tsc` and full
+  `check`. A callable with no written return type is not held to a
+  `Result` return, so the `?` is accepted, and the emitted function
+  returns the `Err` to a caller that discards a `void` result: `glyph run`
+  prints `done` and nothing about the error. A lambda that returns nothing
+  is judged the same way since G934. Refusing the `?` there (E0201), as a
+  written non-`Result` return is refused, follows D18; it would refuse
+  programs `tsc` accepts, so it is a ruling for the decision record. Found
+  fixing G934.
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the probe exits 0 under `check --no-tsc` and full `check`, and
+  `glyph run` prints `done`.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

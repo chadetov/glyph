@@ -173,11 +173,42 @@ pub struct ExampleReport {
     /// module importing an npm package the copy could not resolve reported its
     /// failing `@example` as passed (G280).
     pub incomplete: Option<String>,
-    /// How many tests were left out of `total` because their module cannot be
-    /// loaded: it does not compile, or it imports one that does not. Only for a
-    /// program that reaches none of those modules (`run_examples_for_program`);
-    /// everywhere else such a module fails the gate.
-    pub unreachable: usize,
+    /// The tests left out of `total` because their module cannot be loaded: it
+    /// does not compile, or it imports one that does not. One entry per module
+    /// holding such tests, in project order. Only for a program that reaches
+    /// none of those modules (`run_examples_for_program`); everywhere else such
+    /// a module fails the gate.
+    pub unreachable: Vec<UnreachableTests>,
+}
+
+/// The tests of one module that the gate before `glyph run` did not run,
+/// because the module cannot be loaded and the program does not use it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnreachableTests {
+    /// The module's file, relative to the project root, e.g. `broken.glyph`.
+    pub file: String,
+    /// How many `@example`s and `@doc @run` blocks were not run.
+    pub count: usize,
+    /// `None` when the module itself does not compile. Otherwise the file of a
+    /// module it imports, directly or not, that does not.
+    pub broken_import: Option<String>,
+}
+
+impl UnreachableTests {
+    /// The line `glyph run` prints for these tests, e.g. "3 examples in
+    /// `broken.glyph` were not run: the module does not compile".
+    pub fn message(&self) -> String {
+        let (noun, verb) = if self.count == 1 {
+            ("example", "was")
+        } else {
+            ("examples", "were")
+        };
+        let why = match &self.broken_import {
+            None => "the module does not compile".to_string(),
+            Some(dep) => format!("it imports `{dep}`, which does not compile"),
+        };
+        format!("{} {noun} in `{}` {verb} not run: {why}", self.count, self.file)
+    }
 }
 
 impl ExampleReport {
@@ -497,9 +528,22 @@ fn run_examples_from(src: &Path, entry: Option<&str>) -> Result<ExampleReport, E
             report.compile = compile;
             return Ok(report);
         };
-        per_file.retain(|fe| reached_from(&fe.module_path, &imports).is_disjoint(&broken));
+        per_file.retain(|fe| {
+            let reached = reached_from(&fe.module_path, &imports);
+            let Some(first) = reached.iter().find(|m| broken.contains(*m)) else {
+                return true;
+            };
+            let count = fe.cases.len() + fe.runs.len();
+            if count > 0 {
+                report.unreachable.push(UnreachableTests {
+                    file: fe.rel.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/"),
+                    count,
+                    broken_import: (!broken.contains(&fe.module_path)).then(|| format!("{first}.glyph")),
+                });
+            }
+            false
+        });
         report.total = per_file.iter().map(|fe| fe.cases.len() + fe.runs.len()).sum();
-        report.unreachable = total - report.total;
         if report.total == 0 {
             return Ok(report);
         }

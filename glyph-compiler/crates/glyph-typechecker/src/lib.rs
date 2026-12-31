@@ -69,7 +69,7 @@ pub use ty::{
     DeclBounds, ImportedInterfaceDecl, ImportedTypeDecl, IssueSpelling, ModuleKey, ParamOwner, Primitive, RecordField, SymbolRef, Ty,
     UnionVariant,
 };
-pub use type_map::{DeclaredName, FnSlotKind, FnValueSlot, IdentPattern, TypeMap, ValueSlot, Written};
+pub use type_map::{DeclaredName, FnSlotKind, FnValueSlot, IdentPattern, PairShape, TypeMap, ValueSlot, Written};
 
 pub use glyph_resolver::AlternativesKind;
 

@@ -127,7 +127,7 @@ use glyph_typechecker::ty::SymbolRef;
 use glyph_typechecker::{
     alias_target, direct_type_decl, prelude_app, resolve_alias_chain, split_type_app,
     imported_string_literal_union_values, DeclTyResolver, IdentPattern, ImportedTypeDecl,
-    Lowerer, Primitive, Ty, TypeMap,
+    Lowerer, PairShape, Primitive, Ty, TypeMap,
 };
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
@@ -4704,6 +4704,15 @@ impl<'a> Emitter<'a> {
     /// anything the checker did not resolve answers `Unknown` and is settled at
     /// run time instead of guessed here.
     fn iter_shape(&self, iter: &Expr) -> IterShape {
+        // The checker's reading through second names, local or imported, and
+        // of a body it does not read, so the pairs and the bindings' types
+        // come from one answer (G916).
+        match self.types.pair_shape(iter.span()) {
+            Some(PairShape::Array) => return IterShape::Array,
+            Some(PairShape::Record) => return IterShape::Record,
+            Some(PairShape::Opaque) => return IterShape::DeclaredUnknown,
+            None => {}
+        }
         let ty = self.types.get(iter.span());
         // The prelude's `Array`, by the checker's guard: the base has to carry
         // the prelude's own symbol, so a user's `Array<T>` is a record here.
@@ -13878,6 +13887,33 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
             "got:\n{ts}"
         );
         assert!(!ts.contains("of __glyph_pairs(v))"), "got:\n{ts}");
+    }
+
+    /// G916: a two-binding loop reads its iterand through second names, so a
+    /// local `type Rows = Array<string>` lowers to `rows.entries()` and binds
+    /// a numeric index, where the record lowering bound the string `"0"`. An
+    /// iterand typed by an `extern_ts` body is decided at run time and hands
+    /// `tsc` the pair `[unknown, unknown]`, where `Object.entries` turned a
+    /// `number[]`'s index into a string.
+    #[test]
+    fn a_two_binding_loop_reads_its_iterand_through_second_names() {
+        let ts = emit(
+            "module m\n\
+             type Rows = Array<string>\n\
+             type Raw = extern_ts(\"number[]\")\n\
+             fn walk(rows: Rows, v: Raw) -> number {\n\
+             \x20 let n = 0\n\
+             \x20 for i, x in rows { mut n = n + i }\n\
+             \x20 for j, y in v { mut n = n + 1 }\n\
+             \x20 return n\n\
+             }\n",
+        );
+        assert!(ts.contains("for (const [i, x] of rows.entries())"), "got:\n{ts}");
+        assert!(
+            ts.contains("for (const [j, y] of (__glyph_pairs(v) as Iterable<[unknown, unknown]>))"),
+            "got:\n{ts}"
+        );
+        assert!(!ts.contains("Object.entries"), "got:\n{ts}");
     }
 
     /// A single-binding loop over the same value is unchanged: it emits a

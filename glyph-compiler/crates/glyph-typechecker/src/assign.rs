@@ -54,7 +54,7 @@ use crate::ty::{
     RecordField, SymbolRef, Ty, UnionRef, UnionVariant,
 };
 use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
-use crate::type_map::{DeclaredName, FnSlotKind, FnValueSlot, IdentPattern, TypeMap, ValueSlot, Written};
+use crate::type_map::{DeclaredName, FnSlotKind, FnValueSlot, IdentPattern, PairShape, TypeMap, ValueSlot, Written};
 use crate::{
     MutPlaceOrigin, NotSpreadable, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
     PropsRefusal, TypeError,
@@ -4288,7 +4288,16 @@ impl Assigner<'_> {
                 // say more about either binding than that it holds a value.
                 let iter_canon = self.canonicalize_aliases(self.tm.get(f.iter.span()));
                 let untyped_pairs = matches!(iter_canon, Ty::Unknown) && f.bindings.len() == 2;
-                if matches!(iter_canon, Ty::UnknownTop) || untyped_pairs {
+                // An iterand whose type is a declaration with a body the
+                // checker does not read (`type Raw = extern_ts("number[]")`)
+                // is decided at run time the same way, and both bindings are
+                // the declared `unknown` (G916). The record lowering bound an
+                // array's index as the string `"0"`.
+                let opaque_pairs = f.bindings.len() == 2 && self.has_opaque_body(&iter_canon);
+                if opaque_pairs {
+                    self.tm.insert_pair_shape(f.iter.span(), PairShape::Opaque);
+                }
+                if matches!(iter_canon, Ty::UnknownTop) || untyped_pairs || opaque_pairs {
                     for b in &f.bindings {
                         self.local_tys.insert(b.span.start, Ty::UnknownTop);
                     }
@@ -4310,6 +4319,27 @@ impl Assigner<'_> {
                     // (G447).
                     let iter_ty = self.read_through_bound(self.tm.get(f.iter.span()));
                     let iter_ty = self.widen_fresh_literals(&f.iter, iter_ty);
+                    // A two-binding loop reads its iterand through second
+                    // names, local or imported (G916): `rows: Rows` with `pub
+                    // type Rows = Array<string>` in a sibling is an array, and
+                    // the emitter lowers it to `rows.entries()` on this
+                    // reading rather than guessing at the name.
+                    let iter_ty = match (f.bindings.len(), array_elem_ty(&iter_ty)) {
+                        (2, None) => {
+                            let canon = self.canonicalize_aliases(&iter_ty);
+                            if self.is_prelude_array(&canon) {
+                                self.tm.insert_pair_shape(f.iter.span(), PairShape::Array);
+                            } else if self.record_fields_of(&canon).is_some() || self.is_written_map(&canon) {
+                                // A record or a map is `Object.entries`,
+                                // imported as well as local; the run-time
+                                // helper's `any` pair left both bindings of an
+                                // imported one unchecked by `tsc`.
+                                self.tm.insert_pair_shape(f.iter.span(), PairShape::Record);
+                            }
+                            canon
+                        }
+                        _ => iter_ty,
+                    };
                     if let Some(elem) = array_elem_ty(&iter_ty) {
                         self.local_tys.insert(v.span.start, elem);
                         // The index of `for i, x in xs` over an array is a
@@ -28611,6 +28641,34 @@ fn outer() -> string {
         let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
         assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), vec!["E0204"], "{errs:?}");
         assert!(errs[0].to_string().contains("expected `string`, found `number`"), "{errs:?}");
+    }
+
+    /// G916. A two-binding loop reads its iterand through second names: over
+    /// `rows: Rows` with `type Rows = Array<string>` the index is a `number`
+    /// and the element a `string`, and over a `type Raw = extern_ts(..)`
+    /// iterand both bindings are the declared `unknown`. Each was untyped on
+    /// 0.1.300.
+    #[test]
+    fn a_two_binding_for_reads_its_iterand_through_second_names() {
+        let src = "module x\n\
+                   type Rows = Array<string>\n\
+                   type Raw = extern_ts(\"number[]\")\n\
+                   pub fn f(rows: Rows, v: Raw) -> number {\n\
+                   \x20 for i, x in rows {\n\
+                   \x20   let c: string = i\n\
+                   \x20   let n: number = x\n\
+                   \x20 }\n\
+                   \x20 for j, y in v {\n\
+                   \x20   let d: string = j\n\
+                   \x20 }\n\
+                   \x20 return 1\n\
+                   }\n";
+        let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+        let msgs: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+        assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), vec!["E0204", "E0204", "E0204"], "{msgs:?}");
+        assert!(msgs[0].contains("expected `string`, found `number`"), "{msgs:?}");
+        assert!(msgs[1].contains("expected `number`, found `string`"), "{msgs:?}");
+        assert!(msgs[2].contains("found `unknown`"), "{msgs:?}");
     }
 
     /// G291. A literal match over a type declared in a module this compile

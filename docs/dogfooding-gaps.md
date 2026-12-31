@@ -62,7 +62,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-785 entries, 609 are fixed, 19 are partly fixed, 25 are decided, and
+786 entries, 610 are fixed, 19 are partly fixed, 25 are decided, and
 132 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -22970,7 +22970,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): for `fn(string) -> string`, `string#slice` carries `signature` `fn(string, number?, number?) -> string` and `read_as` `fn(string, number, number) -> string`.*
 
-- **G769. A second name for an opaque stdlib type is not refused against a
+- **G769. [FIXED] A second name for an opaque stdlib type is not refused against a
   primitive.** With `type MyTimer = timers.Timer`, a `MyTimer` value where a
   `string` is declared, and the reverse, pass `check --no-tsc`, and
   `glyph_assignable` answers `UNDETERMINED`; `tsc` reports TS2322. D46 says
@@ -23002,6 +23002,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways.*
 
   *Reproduced against 0.1.298 (the stored probe): with `type MyTimer = timers.Timer`, a `MyTimer` returned as `string` and a `string` returned as `MyTimer` pass `check --no-tsc` while `timers.Timer` returned as `string` is E0204, and `glyph query assignable` answers `UNDETERMINED` both ways.*
+
+  Fixed in 0.1.303. The relation reads a stdlib object type through any
+  chain of local second names before the primitive rule G563 added, so
+  with `type MyTimer = timers.Timer`, `al1` returning a `MyTimer` where a
+  `string` is declared and `al2` returning a `string` where a `MyTimer`
+  is declared are E0204 under `check --no-tsc`, as `direct` already was,
+  and `glyph_assignable` answers `WILL_FAIL` both ways. A second name
+  declared in a sibling module is not read: G925. D49 states the rule, a
+  unit test holds it, and the stored probe is deleted.
 
 - **G770. [FIXED] Four more stdlib object types are not refused against a
   primitive.** `websocket.Socket`, `http.Request`, `random.Rng` and
@@ -28973,6 +28982,19 @@ and is the owner's to confirm.
   build: `type F = Option<F>` with `depth(x: F)` exits 0 under `check
   --no-tsc` and 1 under full `check`, with TS2456.*
 
+- **G925. A second name for an opaque stdlib type declared in another
+  module is not refused against a primitive.** With `pub type MyTimer =
+  timers.Timer` in module `names` and `import names`, a `names.MyTimer`
+  returned where a `string` is declared, and the reverse, pass `check
+  --no-tsc`, and full `check` refuses each at its `tsc` stage (TS2322).
+  The same second name declared locally is refused since G769: the
+  relation reads the local chain, and the sibling's declaration does not
+  reach it through the cross-module type query, which answers nothing
+  for this name. Found fixing G769.
+
+  *Reproduced against 0.1.302 (the published release) and the 0.1.303
+  build: `al1` and `al2` exit 0 under `check --no-tsc` and 1 under full
+  `check`, with TS2322 twice.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

@@ -16428,6 +16428,90 @@ process.exit(failures);
     );
 }
 
+/// `websocket.listen` takes a message limit after its handler. Set to 16
+/// bytes, a 16-byte message is delivered and a 17-byte one closes the
+/// connection with 1009, which the default of 8 MiB would have delivered. The
+/// option is typed: a field the record does not have is refused before `tsc`.
+#[test]
+fn websocket_listen_takes_a_message_limit() {
+    if !js_toolchain_available() {
+        eprintln!("skipping std/websocket message limit: node/tsx not available");
+        return;
+    }
+    let program = |options: &str| {
+        format!(
+            r#"module main
+
+import std/io
+import std/result {{ Ok, Err }}
+import std/websocket
+import std/websocket {{ Server, Socket }}
+
+pub async fn main() -> void {{
+  match await websocket.listen("127.0.0.1", 0, fn(peer: Socket) {{
+    websocket.on_message(peer, fn(text: string) {{
+      io.println("server_text=${{text}}")
+      websocket.send(peer, "echo:${{text}}")
+    }})
+    websocket.on_error(peer, fn() {{ io.println("server_error") }})
+  }}, {options}) {{
+    Err(why) => io.eprintln("cannot bind: ${{why.message}}"),
+    Ok(server) => drive(server),
+  }}
+}}
+
+fn drive(server: Server) -> void {{
+  let c = websocket.connect("ws://127.0.0.1:${{number.to_string(websocket.port(server))}}")
+  websocket.on_open(c, fn() {{ websocket.send(c, "sixteen bytes ok") }})
+  websocket.on_message(c, fn(text: string) {{
+    io.println("client_text=${{text}}")
+    websocket.send(c, "seventeen bytes!!")
+  }})
+  websocket.on_close(c, fn(code: int, reason: string) {{
+    io.println("client_close=${{number.to_string(code)}}")
+    websocket.stop(server)
+  }})
+}}
+"#
+        )
+    };
+
+    let root = unique_tmp("wslimit");
+    let src = root.join("src");
+    write_file(&src, "main.glyph", &program("{ max_message_bytes: 16 }"));
+    let entry = src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[std::ffi::OsStr::new("run"), entry.as_os_str()]);
+    assert_eq!(code, 0, "the program should run: {stdout}\n{stderr}");
+    assert!(
+        stdout.contains("client_text=echo:sixteen bytes ok"),
+        "a message at the limit is delivered: {stdout}"
+    );
+    assert!(
+        !stdout.contains("server_text=seventeen"),
+        "a message one byte past it is not: {stdout}"
+    );
+    assert!(stdout.contains("server_error"), "the server reports it: {stdout}");
+    assert!(
+        stdout.contains("client_close=1009"),
+        "and closes with 1009, message too big: {stdout}"
+    );
+
+    let bad = unique_tmp("wslimitbad");
+    let bad_src = bad.join("src");
+    write_file(&bad_src, "main.glyph", &program("{ max_bytes: 16 }"));
+    let bad_entry = bad_src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[
+        std::ffi::OsStr::new("check"),
+        std::ffi::OsStr::new("--no-tsc"),
+        bad_entry.as_os_str(),
+    ]);
+    assert_ne!(code, 0, "an unknown option field is refused: {stdout}");
+    assert!(
+        stderr.contains("E0211") || stdout.contains("E0211"),
+        "as an argument mismatch: {stdout}\n{stderr}"
+    );
+}
+
 /// A record payload's field matched against a nested pattern, two levels deep:
 /// the Okasaki red-black `balance` rotation, which is the shape D8 forces on
 /// any multi-field variant payload. The arm names a variant tag in one field

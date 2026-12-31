@@ -1600,7 +1600,8 @@ websocket.connect(url: string) -> Socket            // ws:// or wss://; returns 
 websocket.connect_with(url: string, protocols: Array<string>) -> Socket
 websocket.protocol(socket: Socket) -> string        // the subprotocol the server accepted, or ""
 
-websocket.listen(host: string, port: int, on_connection: fn(Socket) -> void)
+websocket.listen(host: string, port: int, on_connection: fn(Socket) -> void,
+    options?: { max_message_bytes?: number })
     -> Result<Server, ServerError>                  // async; resolves when BOUND
 websocket.stop(server: Server) -> void              // graceful; safe to call twice
 websocket.port(server: Server) -> int
@@ -1647,12 +1648,27 @@ The server implements RFC 6455: the handshake, masked client frames, the three
 payload-length encodings, fragmented messages reassembled before delivery, and
 ping answered with pong. It closes with status 1000 rather than no status, so a
 peer can tell a deliberate close from a connection that just ended. A message
-may hold at most 8 MB (8 388 608 bytes), whole or in fragments, the limit
-`std/http` puts on a request body. A frame that would pass it is refused as soon
-as its length arrives: the peer gets close code 1009, `on_error` fires, and
-`on_close` follows. A handshake request over 16 KB is answered with a 431. These
-are the server's limits. A client connection is the host's own `WebSocket`, and
-this module puts no limit on what it receives. Compression
+may hold at most 8 MB (8 388 608 bytes) by default, whole or in fragments, the
+limit `std/http` puts on a request body. A frame that would pass it is refused
+as soon as its length arrives: the peer gets close code 1009, `on_error` fires,
+and `on_close` follows. A handshake request over 16 KB is answered with a 431.
+These are the server's limits. A client connection is the host's own
+`WebSocket`, and this module puts no limit on what it receives.
+
+Pass `max_message_bytes` after the handler to set a connection's message limit
+in bytes. It must be a whole number of at least 1; any other value throws a
+`RangeError` before the port is bound.
+
+```
+match await websocket.listen("127.0.0.1", 8080, fn(peer: Socket) {
+  websocket.on_binary(peer, fn(data) { io.println("${number.to_string(bytes.len(data))} bytes") })
+}, { max_message_bytes: 64 * 1024 * 1024 }) {
+  Ok(server) => io.println("on ${number.to_string(websocket.port(server))}"),
+  Err(e) => io.eprintln("cannot listen: ${e.message}"),
+}
+```
+
+Compression
 (`permessage-deflate`) is not implemented, and neither is a TLS (`wss://`)
 listener; terminate TLS in front.
 

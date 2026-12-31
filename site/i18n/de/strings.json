@@ -173,7 +173,8 @@
     "Ask the compiler": "Den Compiler fragen",
     "Look up a symbol, a type or a change before editing": "Symbol, Typ oder Änderung vor dem Bearbeiten nachschlagen",
     "The four pillars": "Die vier Säulen",
-    "Verifiability, greppability, abstraction, diff stability": "Überprüfbarkeit, Durchsuchbarkeit, Abstraktion, stabile Diffs"
+    "Verifiability, greppability, abstraction, diff stability": "Überprüfbarkeit, Durchsuchbarkeit, Abstraktion, stabile Diffs",
+    "Contributors": "Mitwirkende"
   },
   "subnav": {
     "/answers/ai-authoring/": "Von KI geschrieben",

@@ -173,7 +173,8 @@
     "Diary": "Günlük",
     "How each decision was made, and what it cost": "Her karar nasıl verildi ve bedeli ne oldu",
     "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc, Flow, ReScript, Elm, Dart ve diğerleri, yan yana",
-    "TypeScript alternatives compared": "TypeScript alternatiflerinin karşılaştırması"
+    "TypeScript alternatives compared": "TypeScript alternatiflerinin karşılaştırması",
+    "Contributors": "Katkıda bulunanlar"
   },
   "subnav": {
     "/answers/ai-authoring/": "Yapay zekâ ile yazılan kod",

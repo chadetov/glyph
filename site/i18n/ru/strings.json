@@ -173,7 +173,8 @@
     "Ask the compiler": "Спросите компилятор",
     "Look up a symbol, a type or a change before editing": "Узнайте о символе, типе или изменении до правки",
     "The four pillars": "Четыре принципа",
-    "Verifiability, greppability, abstraction, diff stability": "Проверяемость, удобство поиска, абстракция, стабильные диффы"
+    "Verifiability, greppability, abstraction, diff stability": "Проверяемость, удобство поиска, абстракция, стабильные диффы",
+    "Contributors": "Участники"
   },
   "subnav": {
     "/answers/verifiability/": "Тихие поломки",

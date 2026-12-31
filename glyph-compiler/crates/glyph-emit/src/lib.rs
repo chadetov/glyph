@@ -4105,7 +4105,13 @@ impl<'a> Emitter<'a> {
                         // temporary in that case and copy it out afterward. The
                         // non-colliding case — every program that has ever
                         // compiled — emits byte-identical TS.
-                        let target = if match_binds_name(arms, name.as_ref()) {
+                        //
+                        // `let _ = match ..` discards, as `let _ = expr` does
+                        // below: the arms assign a temporary and nothing is
+                        // declared under `_`, so two of them in one scope do
+                        // not redeclare it (G928, TS2451).
+                        let discard = name.as_ref() == "_";
+                        let target = if discard || match_binds_name(arms, name.as_ref()) {
                             let t = self.fresh_temp("__a");
                             self.line(&format!("let {t}{ty};"));
                             Some(t)
@@ -4119,11 +4125,11 @@ impl<'a> Emitter<'a> {
                             scrutinee,
                             arms,
                             ArmTerm::Assign,
-                            target.is_some(),
+                            target.is_some() && !discard,
                         );
                         *self.assign_target.borrow_mut() = prev;
                         res?;
-                        if let Some(t) = target {
+                        if let (Some(t), false) = (target, discard) {
                             self.line(&format!("let {name}{ty} = {t};"));
                         }
                     }
@@ -17154,6 +17160,20 @@ pub fn n() -> number {\n  return 1\n}
         );
         assert!(ts.contains("let j = k;"), "{ts}");
         assert!(!ts.contains('$'), "{ts}");
+    }
+
+    #[test]
+    fn two_discarded_matches_in_one_scope_declare_no_underscore() {
+        // G928: each `let _ = match ..` declared `let _`, and the second one
+        // redeclared it (TS2451). The arms assign a temporary instead.
+        let ts = emit(
+            "module x\nfn tick(n: number) -> number {\n  return n\n}\npub fn f(n: number) -> number {\n  let _ = match n {\n    0 => tick(1),\n    else => 2,\n  }\n  let _ = match n {\n    0 => tick(3),\n    else => 4,\n  }\n  return n\n}\n",
+        );
+        assert!(!ts.contains("let _;") && !ts.contains("_ = "), "{ts}");
+        assert!(ts.contains("let __a0;"), "{ts}");
+        assert!(ts.contains("__a0 = tick(1);"), "{ts}");
+        assert!(ts.contains("let __a2;"), "{ts}");
+        assert!(ts.contains("__a2 = tick(3);"), "{ts}");
     }
 
     #[test]

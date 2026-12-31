@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-796 entries, 617 are fixed, 19 are partly fixed, 25 are decided, and
-135 are open. G144, the D28 boundary cast that never reached the returns a
+796 entries, 618 are fixed, 19 are partly fixed, 25 are decided, and
+134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29138,7 +29138,7 @@ and is the owner's to confirm.
   binds a parameter's or an arm binding's name in the body's top block
   with no read of it is still TS2300 or TS2451; that is G935.
 
-- **G928. Two `let _ = match ..` in one scope redeclare `_`.** G97 made a
+- **G928. [FIXED] Two `let _ = match ..` in one scope redeclare `_`.** G97 made a
   bare `let _ = expr` emit its initializer as a statement, so two of them
   never collide. A `match` value is lowered through a temporary each arm
   assigns, and that path still declares `let _`, so a second `let _ = match
@@ -29150,6 +29150,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the dev build, the stored probe): two `let _
   = match n { .. }` in one function exit 0 under `check --no-tsc` and 1
   under full `check`, with TS2451.*
+
+  Fixed in 0.1.304. A `let _ = match ..` is lowered the way a bare `let _
+  = expr` is since G97: the arms assign a temporary and nothing is
+  declared under `_`, so two of them in one scope do not collide. The
+  probe exits 0 under both modes and prints `tick 1`, `tick 3` and `0`,
+  every arm's effect running as before. An emitter unit test holds it,
+  suite 1's last known-failure entry is deleted and `KNOWN_CEILING` is 0,
+  with `scripts/check_runtime_semantics.py` passing at 2000 programs per
+  category, and the stored probe is deleted.
 
 - **G929. `let x = 1` then `let x = 2` in the same scope passes `check
   --no-tsc`.** Glyph's checker reads the second `let` as shadowing the first.

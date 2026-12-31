@@ -1719,91 +1719,11 @@ struct Known {
     matches: fn(&Prog) -> bool,
 }
 
-const KNOWN: &[Known] = &[
-    Known {
-        shape: "two `let _ = match ..` in one scope",
-        fixed_by: "G928",
-        matches: has_two_discarded_matches,
-    },
-];
+const KNOWN: &[Known] = &[];
 
 /// The most entries `KNOWN` may hold. Lower it when an entry goes; never raise
 /// it.
-const KNOWN_CEILING: usize = 1;
-
-/// Calls `f` on every statement and expression of `p`.
-fn walk(p: &Prog, f: &mut dyn FnMut(Node<'_>)) {
-    walk_sts(&p.body, f);
-    walk_ex(&p.tail, f);
-}
-
-#[derive(Clone, Copy)]
-enum Node<'a> {
-    St(&'a St),
-    Ex(&'a Ex),
-}
-
-fn walk_sts(sts: &[St], f: &mut dyn FnMut(Node<'_>)) {
-    for st in sts {
-        f(Node::St(st));
-        match st {
-            St::Let(_, _, e) | St::Assign(_, e) | St::Discard(e) | St::Push(_, e) | St::BreakIf(e) | St::ContinueIf(e) => {
-                walk_ex(e, f)
-            }
-            St::For(_, it, body) => {
-                walk_ex(it, f);
-                walk_sts(body, f);
-            }
-        }
-    }
-}
-
-fn walk_ex(e: &Ex, f: &mut dyn FnMut(Node<'_>)) {
-    f(Node::Ex(e));
-    match e {
-        Ex::Fx(a) | Ex::Not(a) | Ex::Try(a) | Ex::CtorA(a) | Ex::CtorB(a, _) | Ex::Range(a) | Ex::Call(_, a) => {
-            walk_ex(a, f)
-        }
-        Ex::Bin(_, a, b) | Ex::And(a, b) | Ex::Or(a, b) | Ex::Coal(a, b) | Ex::RangeFrom(a, b) | Ex::RecLit(a, b) => {
-            walk_ex(a, f);
-            walk_ex(b, f);
-        }
-        Ex::Sum3(a, b, c) => {
-            walk_ex(a, f);
-            walk_ex(b, f);
-            walk_ex(c, f);
-        }
-        Ex::ArrLit(xs) => xs.iter().for_each(|x| walk_ex(x, f)),
-        Ex::Lambda(_, body, tail) => {
-            walk_sts(body, f);
-            walk_ex(tail, f);
-        }
-        Ex::Match(scr, arms) => {
-            walk_ex(scr, f);
-            for a in arms {
-                walk_sts(&a.body, f);
-                walk_ex(&a.tail, f);
-            }
-        }
-        _ => {}
-    }
-}
-
-/// A block with two `let _ = match ..`: each is lowered to a `let _`.
-fn has_two_discarded_matches(p: &Prog) -> bool {
-    let twice = |sts: &[St]| sts.iter().filter(|st| matches!(st, St::Discard(Ex::Match(..)))).count() >= 2;
-    let mut hit = twice(&p.body);
-    walk(p, &mut |n| {
-        hit = hit
-            || match n {
-                Node::St(St::For(_, _, body)) => twice(body),
-                Node::Ex(Ex::Lambda(_, body, _)) => twice(body),
-                Node::Ex(Ex::Match(_, arms)) => arms.iter().any(|a| twice(&a.body)),
-                _ => false,
-            }
-    });
-    hit
-}
+const KNOWN_CEILING: usize = 0;
 
 // ---------------------------------------------------------------------------
 // The pipeline
@@ -2507,6 +2427,9 @@ fn generated_programs_run_as_the_reference_evaluator_says() {
 /// The known-failure list only shrinks, and every entry names an open pull
 /// request.
 #[test]
+// With the ceiling at 0 the comparison can only fail by equality, which is the
+// point: an entry added to an empty list fails here.
+#[allow(clippy::absurd_extreme_comparisons)]
 fn known_failure_list_only_shrinks() {
     assert!(
         KNOWN.len() <= KNOWN_CEILING,

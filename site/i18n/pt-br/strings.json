@@ -173,7 +173,8 @@
     "Ask the compiler": "Pergunte ao compilador",
     "Look up a symbol, a type or a change before editing": "Consulte um símbolo, um tipo ou uma mudança antes de editar",
     "The four pillars": "Os quatro pilares",
-    "Verifiability, greppability, abstraction, diff stability": "Verificabilidade, buscabilidade, abstração, diffs estáveis"
+    "Verifiability, greppability, abstraction, diff stability": "Verificabilidade, buscabilidade, abstração, diffs estáveis",
+    "Contributors": "Contribuidores"
   },
   "subnav": {
     "/answers/ai-authoring/": "Escrito por IA",

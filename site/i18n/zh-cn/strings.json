@@ -173,7 +173,8 @@
     "Diary": "日志",
     "How each decision was made, and what it cost": "每个决策是怎么做出的，付出了什么代价",
     "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc、Flow、ReScript、Elm、Dart 等，逐一对比",
-    "TypeScript alternatives compared": "TypeScript 替代方案对比"
+    "TypeScript alternatives compared": "TypeScript 替代方案对比",
+    "Contributors": "贡献者"
   },
   "subnav": {
     "/answers/ai-authoring/": "AI 编写的代码",

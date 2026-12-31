@@ -194,6 +194,19 @@ gh attestation verify glyph-<version>-<platform>.tar.gz --repo chadetov/glyph   
 sha256sum -c SHA256SUMS                                                 # per-archive checksums
 ```
 
+## Contributors
+
+Glyph is better for the people who send fixes. Thank you to:
+
+- **Boban Karišik** ([@Kajme](https://github.com/Kajme)), 25 merged pull
+  requests: the order of effects around `?`, nested `match` results, range
+  loops, timers, task errors, HTTP and WebSocket safety, the build and run
+  tools, and more.
+
+Everyone is listed with their merged pull requests on the
+[contributors page](https://glyphlang.io/contributors/). To join them, start
+with [`CONTRIBUTING.md`](.github/CONTRIBUTING.md).
+
 ## License
 
 Dual-licensed under either of

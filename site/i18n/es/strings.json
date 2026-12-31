@@ -173,7 +173,8 @@
     "Diary": "Diario",
     "How each decision was made, and what it cost": "Cómo se tomó cada decisión y cuánto costó",
     "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc, Flow, ReScript, Elm, Dart y más, lado a lado",
-    "TypeScript alternatives compared": "Alternativas a TypeScript comparadas"
+    "TypeScript alternatives compared": "Alternativas a TypeScript comparadas",
+    "Contributors": "Colaboradores"
   },
   "subnav": {
     "/answers/ai-authoring/": "Escrito por IA",

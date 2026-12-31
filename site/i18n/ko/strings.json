@@ -173,7 +173,8 @@
     "TypeScript alternatives compared": "TypeScript 대안 비교",
     "JSDoc, Flow, ReScript, Elm, Dart and more, side by side": "JSDoc, Flow, ReScript, Elm, Dart 등을 나란히 비교",
     "Diary": "일지",
-    "How each decision was made, and what it cost": "각 결정이 내려진 과정과 치른 비용"
+    "How each decision was made, and what it cost": "각 결정이 내려진 과정과 치른 비용",
+    "Contributors": "기여자"
   },
   "subnav": {
     "/answers/verifiability/": "조용한 파손",

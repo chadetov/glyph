@@ -591,12 +591,8 @@ fn report_examples_for(
     if report.total > 0 {
         eprintln!("glyph {command}: {} example(s) passed.", report.total);
     }
-    if report.unreachable > 0 {
-        eprintln!(
-            "glyph {command}: {} example(s) not run: their module, or one it imports, does not \
-             compile. This program does not use it.",
-            report.unreachable
-        );
+    for skipped in &report.unreachable {
+        eprintln!("glyph {command}: {}", skipped.message());
     }
     false
 }

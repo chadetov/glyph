@@ -136,13 +136,21 @@ fn a_failing_example_still_stops_a_bare_glyph_run() {
     assert_runs("with a broken neighbour", &out, 1);
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(
-        stderr.contains("glyph run: 1 example(s) not run") && stderr.contains("[E0204]"),
+        stderr.contains("glyph run: 1 example in `broken.glyph` was not run: the module does not compile\n")
+            && stderr.contains("[E0204]"),
         "the neighbour is reported:\n{stderr}"
     );
     std::fs::write(dir.join("src/user.glyph"), on_broken).expect("write user.glyph");
     let out = glyph(&dir, &["run", "--no-tsc"]);
     assert_runs("with a module on the broken one", &out, 1);
-    assert!(String::from_utf8_lossy(&out.stderr).contains("glyph run: 2 example(s) not run"));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("glyph run: 1 example in `broken.glyph` was not run: the module does not compile\n")
+            && stderr.contains(
+                "glyph run: 1 example in `user.glyph` was not run: it imports `broken.glyph`, which does not compile\n"
+            ),
+        "one line per module whose examples were not run:\n{stderr}"
+    );
     std::fs::remove_file(dir.join("src/user.glyph")).expect("remove user.glyph");
     assert_eq!(glyph(&dir, &["check", "--no-tsc"]).status.code(), Some(1), "`check` still fails");
 
@@ -163,4 +171,42 @@ fn a_failing_example_still_stops_a_bare_glyph_run() {
     std::fs::write(dir.join("src/main.glyph"), main).expect("write main.glyph");
     let out = glyph(&dir, &["run"]);
     assert_eq!(out.status.code(), Some(1), "{}", String::from_utf8_lossy(&out.stderr));
+}
+
+/// The examples a broken neighbour holds are counted and named, the program's
+/// own exit status passes through `glyph run`, and `glyph check` still fails
+/// on the same project.
+#[test]
+fn a_broken_neighbour_names_its_examples_and_keeps_the_exit_status() {
+    if !js_toolchain_available() || !tsc_available() {
+        return;
+    }
+    let broken = "module broken\n\n@example two() == 2\n@example two() + 1 == 3\n@example two() * 2 == 4\npub fn two() -> number {\n  return \"2\"\n}\n";
+    for (status, expected) in [("3", Some(3)), ("0", Some(0))] {
+        let main = MAIN_PLAIN.replace("return 0", &format!("return {status}"));
+        let dir = scaffolded(&format!("glyph_run_examples_status_{status}"), &main, MODULE_A);
+        std::fs::write(dir.join("src/broken.glyph"), broken).expect("write broken.glyph");
+        let out = glyph(&dir, &["run"]);
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(
+            out.status.code(),
+            expected,
+            "`glyph run` exits with the program's status:\n{stdout}\n{stderr}"
+        );
+        assert!(stdout.contains("one is 1"), "the program runs:\n{stdout}\n{stderr}");
+        assert!(
+            stderr.contains("glyph run: 1 example(s) passed.")
+                && stderr.contains("glyph run: 3 examples in `broken.glyph` were not run: the module does not compile\n")
+                && stderr.contains("[E0204]"),
+            "the skipped examples are counted beside the module's error:\n{stderr}"
+        );
+        let check = glyph(&dir, &["check"]);
+        assert_eq!(
+            check.status.code(),
+            Some(1),
+            "`glyph check` still fails on the broken module:\n{}",
+            String::from_utf8_lossy(&check.stderr)
+        );
+    }
 }

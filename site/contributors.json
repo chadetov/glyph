@@ -7,5 +7,168 @@
     "url": "https://github.com/chadetov",
     "avatar": "/avatars/chadetov.jpg"
   },
-  "contributors": []
+  "contributors": [
+    {
+      "login": "Kajme",
+      "name": "Boban",
+      "url": "https://github.com/Kajme",
+      "avatar": "/avatars/kajme.jpg",
+      "merged_prs": 25,
+      "commits": 26,
+      "first": "2026-12-26",
+      "last": "2026-12-31",
+      "prs": [
+        {
+          "number": 434,
+          "title": "Stop only the process group a test started",
+          "url": "https://github.com/chadetov/glyph/pull/434",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 433,
+          "title": "Document that bytes.to_text leaves out a byte order mark",
+          "url": "https://github.com/chadetov/glyph/pull/433",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 432,
+          "title": "Say what `http.raw` holds for a body that is not UTF-8",
+          "url": "https://github.com/chadetov/glyph/pull/432",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 431,
+          "title": "Format an address without a host as it was written",
+          "url": "https://github.com/chadetov/glyph/pull/431",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 430,
+          "title": "Return an Err from listen for a port that does not exist",
+          "url": "https://github.com/chadetov/glyph/pull/430",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 429,
+          "title": "Print a decimal rounded to tens or hundreds in full",
+          "url": "https://github.com/chadetov/glyph/pull/429",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 428,
+          "title": "Leave node_modules alone in `glyph fmt` and `glyph regen`",
+          "url": "https://github.com/chadetov/glyph/pull/428",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 427,
+          "title": "Make `glyph init` work in a folder that has a package.json",
+          "url": "https://github.com/chadetov/glyph/pull/427",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 426,
+          "title": "Let `glyph run` pass a broken neighbour with examples too",
+          "url": "https://github.com/chadetov/glyph/pull/426",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 425,
+          "title": "Give each user their own `glyph run` cache",
+          "url": "https://github.com/chadetov/glyph/pull/425",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 424,
+          "title": "Stop the program when `glyph run` is stopped",
+          "url": "https://github.com/chadetov/glyph/pull/424",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 423,
+          "title": "Check types again in `glyph run` when a package changed",
+          "url": "https://github.com/chadetov/glyph/pull/423",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 422,
+          "title": "Tell a WebSocket peer that closed from one that vanished",
+          "url": "https://github.com/chadetov/glyph/pull/422",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 421,
+          "title": "Wait out timers longer than 24.8 days",
+          "url": "https://github.com/chadetov/glyph/pull/421",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 420,
+          "title": "Join every task when a plain fn throws in std/task",
+          "url": "https://github.com/chadetov/glyph/pull/420",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 419,
+          "title": "Report every project's type errors in `build --json`",
+          "url": "https://github.com/chadetov/glyph/pull/419",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 418,
+          "title": "Make a loop over `array.range` visit what the array holds",
+          "url": "https://github.com/chadetov/glyph/pull/418",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 417,
+          "title": "Keep the value of an inner `let` in a nested `match`",
+          "url": "https://github.com/chadetov/glyph/pull/417",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 416,
+          "title": "Limit the size of a WebSocket message a server will hold",
+          "url": "https://github.com/chadetov/glyph/pull/416",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 415,
+          "title": "Accept `data-*` attributes on HTML elements",
+          "url": "https://github.com/chadetov/glyph/pull/415",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 414,
+          "title": "Fix three wrong answers from std/http",
+          "url": "https://github.com/chadetov/glyph/pull/414",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 413,
+          "title": "Keep hand-written files in a build's output folder",
+          "url": "https://github.com/chadetov/glyph/pull/413",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 367,
+          "title": "Start the scaffold's MCP server through npx",
+          "url": "https://github.com/chadetov/glyph/pull/367",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 366,
+          "title": "Give the deployment guide steps that run",
+          "url": "https://github.com/chadetov/glyph/pull/366",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 365,
+          "title": "Keep a thrown exception's text out of the 500 body",
+          "url": "https://github.com/chadetov/glyph/pull/365",
+          "merged": "2026-12-31"
+        }
+      ]
+    }
+  ]
 }

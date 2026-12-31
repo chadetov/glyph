@@ -1,0 +1,67 @@
+---
+version: 0.1.302
+month: 2026-12
+date: 2026-12-31
+tags: breaking
+headline: Four checks TypeScript makes now run in Glyph's own checker: string constants in comparisons, weak interfaces, void callbacks, and index or call on a bare type parameter
+title: Catching void callbacks and weak interface mismatches early
+description: Glyph 0.1.302 refuses a void function where a value is expected, a string against an all-optional interface, and two more mistakes without tsc.
+related: /releases/0.1.301/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This is a small release. It moves four checks that only the TypeScript stage made into Glyph's own checker, so <code>glyph check --no-tsc</code>, the editor and the agent tools report them too.</p>
+            <h3>A string constant is compared by its value</h3>
+            <p>A module constant with no annotation was compared as a plain <code>string</code>, so a comparison that can never be true passed:</p>
+<pre data-check="expect-error E0270"><code>module main
+
+const MODE = "read"
+
+pub fn writing() -&gt; bool {
+  return MODE == "write"
+}</code></pre>
+<pre><code>[E0270] Error: typecheck: `MODE` is a `"read"`, which never holds `"write"`, so `MODE == "write"` is always false</code></pre>
+            <p>This holds for a constant imported by name or read through a module namespace. A numeric constant, and one holding a <code>match</code> of strings, are compared as before.</p>
+            <h3>A value has to share a member with an all-optional interface</h3>
+            <p>When every member of an interface is optional, TypeScript still refuses a value that has none of them. Records already met that rule. A primitive or an array now does too:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+interface Labeled {
+  label?: string,
+}
+
+pub fn wrap(s: string) -&gt; Labeled {
+  return s
+}</code></pre>
+<pre><code>[E0204] Error: typecheck: type mismatch: expected `Labeled`, found `string`: `string` has no member in common with `Labeled`, whose members are all optional</code></pre>
+            <h3>A void function is refused where a value is expected</h3>
+            <p>The function relation skipped a <code>void</code> return on both sides. It now skips only a declared <code>void</code>, so a function that returns a value still fits a callback that returns nothing, and the reverse is refused:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+import std/io
+
+pub fn count() -&gt; number {
+  let h: fn() -&gt; number = fn() { io.println("x") }
+  return h()
+}</code></pre>
+<pre><code>[E0204] Error: typecheck: type mismatch: expected `fn() -&gt; number`, found `fn() -&gt; void`: the return: the function returns a `void`, where the slot declares `number`</code></pre>
+            <h3>An index or a call on a bare type parameter is refused</h3>
+            <p>A type parameter with no bound, or bounded by <code>unknown</code>, says nothing about its values. A member read on one was already refused. An index and a call now are too, with a help that names the bound to write:</p>
+<pre data-check="expect-error E0265"><code>module main
+
+pub fn first&lt;T&gt;(x: T) -&gt; unknown {
+  return x[0]
+}</code></pre>
+<pre><code>[E0265] Error: typecheck: `x` is a `T`, a type parameter whose bound declares nothing, so it cannot be indexed</code></pre>
+            <p>Writing <code>T: Array&lt;string&gt;</code> makes the index legal, and <code>T: fn() -&gt; number</code> the call.</p>
+<h2 id="why">Why</h2>
+            <p>Each of these programs passed <code>glyph check --no-tsc</code> and failed only at the TypeScript stage, or in the comparison's case passed both and was always false. An agent that edits and re-checks with the fast mode should get the answer the full build gives, with a message written for the Glyph code it wrote.</p>
+            <p>The constant comparison is the one TypeScript itself never saw: Glyph writes structural equality as a helper call, which hid the literal types from it.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D42 (G438): a name for an unannotated constant holding one string literal keeps that literal type as an operand of <code>==</code> and <code>!=</code>, as TypeScript types the constant Glyph emits. The emitted comparison still goes through the helper.</p>
+            <p>D34 (G526): TypeScript's weak-type rule covers a primitive and an array. D98 (G662): a <code>void</code> return is compared where a value is declared. A <code>void</code> return where an <code>Option</code> or a <code>Nullable</code> is declared has no rule yet, and is filed as G923. D58 (G679): an index or a call on a type parameter whose bound declares nothing is E0265, the code the same use on an <code>unknown</code> value has.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>glyph check --no-tsc</code> now reports one of these errors on a weak interface, a void callback or a type parameter, the full <code>glyph check</code> already refused the same line at its TypeScript stage. Fix it as the message says.</p>
+            <p>A comparison of a string constant against a value it can never hold is new in both modes. It was always false, so the fix is to compare against the value you meant, or to drop the branch.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.301 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p>The constant comparison exits 0 on 0.1.301 and 1 on this build, under <code>check --no-tsc</code> and full <code>check</code>. The weak interface, void callback, index and call examples each exit 0 under <code>check --no-tsc</code> on 0.1.301 and 1 here; full <code>check</code> exits 1 on both. No accepted program changes what it does. The 32 sample apps and a larger frozen application give the same diagnostics and example results as before.</p>

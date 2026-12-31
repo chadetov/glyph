@@ -1,0 +1,58 @@
+// Recursive types that go through a constructor: an array's element, a
+// record's field, a tagged union's payload and a function type's parameter.
+// `tsc` defers each, so each declaration is accepted, and two declarations
+// of one shape are compared by their bodies, one level at a time (G455).
+// The same recursion through names alone (`type F = Option<F>`, or two
+// aliases that only name each other) is E0278 at the declaration (G924);
+// those programs live under tests/negative/.
+module alias_cycles
+
+type Nested = Array<Nested>
+
+type Deep = Array<Array<Deep>>
+
+type Tree = { label: string, kids: Array<Tree> }
+
+type Expr =
+  | Num(number)
+  | Add({ left: Expr, right: Expr })
+
+type Visitor = fn(Visitor) -> number
+
+type Maybe = Option<Array<Maybe>>
+
+type Table = Record<string, Array<Table>>
+
+pub fn as_deep(n: Nested) -> Deep {
+  return n
+}
+
+pub fn count(t: Tree) -> number {
+  let total = 1
+  for k in t.kids {
+    mut total = total + count(k)
+  }
+  return total
+}
+
+pub fn evaluate(e: Expr) -> number {
+  return match e {
+    Num(n) => n,
+    Add(a) => evaluate(a.left) + evaluate(a.right),
+  }
+}
+
+pub fn width(m: Maybe) -> number {
+  return match m {
+    Some(xs) => xs.length,
+    None => 0,
+  }
+}
+
+pub fn keys(t: Table) -> number {
+  return 0
+}
+
+pub fn depth(n: Nested) -> number {
+  return n.length
+}

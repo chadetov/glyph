@@ -1658,13 +1658,6 @@ Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
   judges the result. Glyph has no inferred union beyond the literal join,
   so these calls are judged only by `tsc`.
 
-### Glyph refuses and `tsc` accepts
-
-These are false refusals.
-
-- G749. An `Option` given to a `Nullable<T>` slot binds `T` to the `Option`,
-  and the argument is then refused against `Nullable<Option<..>>`.
-
 ### Glyph refuses by its own rule where `tsc` reads `any`
 
 Two refusals stay where `tsc` accepts, because each is a Glyph rule about

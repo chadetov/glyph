@@ -10856,11 +10856,14 @@ impl Assigner<'_> {
 
     /// The argument of the `Nullable` declared in `expected`, when `found`
     /// is a generic application that is never null (D45, D49). An `Array`, a
-    /// `Record` map (G738, record 251), a `Result` and an application of a
-    /// union or record with a declaration of its own (`Box<number>`, G748)
-    /// are each a value that is not null, so where a `Nullable<T>` is
-    /// declared the question is the pairing against `T`, as `tsc` reads `T |
-    /// null`. A `Nullable` and an `Option` answer `None` and keep their own
+    /// `Record` map (G738, record 251), a `Result`, an `Option` and an
+    /// application of a union or record with a declaration of its own
+    /// (`Box<number>`, G748) are each a value that is not null, so where a
+    /// `Nullable<T>` is declared the question is the pairing against `T`, as
+    /// `tsc` reads `T | null`. An `Option` pairs the same way, which accepts
+    /// the binding `g(o, o)` makes for `fn g<T>(p0: Nullable<T>, p1: T)`
+    /// (G749, record 252): E0227 judges a written `Nullable<Option<..>>`, not
+    /// one the checker infers. A `Nullable` answers `None` and keeps its own
     /// rule, and so does an application whose body may be its argument
     /// (`type Id<T> = T`), since that one can be null.
     fn application_under_nullable<'e>(&self, found: &Ty, expected: &'e Ty) -> Option<&'e Ty> {
@@ -10868,7 +10871,7 @@ impl Assigner<'_> {
             return None;
         };
         match self.prelude_container(found) {
-            Some(("Nullable" | "Option", _)) => None,
+            Some(("Nullable", _)) => None,
             Some(_) => Some(inner),
             None if matches!(found, Ty::App { .. }) && self.is_declared_type_with_identity(found) => Some(inner),
             None => None,
@@ -18102,9 +18105,9 @@ impl Assigner<'_> {
                 return self.declared_type_against_map_incompatible(found, expected, args);
             }
         }
-        // G738 and G748 (D45, record 251). A generic application that is
-        // never null, an array, a map, a `Result` or an applied record or
-        // union, where a `Nullable` of one is declared is the
+        // G738, G748 and G749 (D45, record 251). A generic application that
+        // is never null, an array, a map, an `Option`, a `Result` or an
+        // applied record or union, where a `Nullable` of one is declared is the
         // pairing against the `Nullable`'s argument, as D49 pairs a
         // `Nullable<T>` against `T`. The application arm below would compare
         // `Box` against `Nullable` as two bases and refuse `let x:
@@ -40609,8 +40612,7 @@ pub fn f() -> number {
     /// G738's controls (C2, C3). The pairing against the argument still
     /// refuses what `tsc` refuses: an `Array<number>` where a
     /// `Nullable<Array<string>>` is declared, and the reverse, are E0204
-    /// (TS2322). `Nullable<Option<string>>` is still E0227, and an `Option`
-    /// keeps its own rule.
+    /// (TS2322). A written `Nullable<Option<string>>` is still E0227.
     #[test]
     fn a_nullable_array_still_refuses_another_element_type() {
         let src = "module x\n\
@@ -40664,6 +40666,23 @@ pub fn f() -> number {
         assert_eq!(r251_codes(src), vec![(4, "E0204"), (8, "E0204"), (12, "E0204")], "{diags:?}");
         assert!(diags[0].2.contains("expected `Nullable<Box<number>>`, found `Box<string>`"), "{diags:?}");
         assert!(diags[2].2.contains("expected `Nullable<string>`, found `Option<string>`"), "{diags:?}");
+    }
+
+    /// G749 (record 252). An `Option` given to a `Nullable<T>` slot binds `T`
+    /// to the `Option`, as `tsc` does, and the argument is then the pairing
+    /// against `T`, so `g(o, o)` and `g<Option<string>>(o, o)` are accepted.
+    /// Each was E0211 "expected `Nullable<Option<string>>`, found
+    /// `Option<string>`" on 0.1.300. E0227 stays a rule about a written type.
+    #[test]
+    fn an_option_in_a_nullable_slot_binds_and_is_accepted() {
+        let src = "module x\n\
+                   fn g<T>(p0: Nullable<T>, p1: T) -> T {\n  return p1\n}\n\
+                   pub fn a(o: Option<string>) -> Option<string> {\n  let r: Option<string> = g(o, o)\n  return r\n}\n\
+                   pub fn b(o: Option<string>) -> Option<string> {\n  return g<Option<string>>(o, o)\n}\n";
+        assert_eq!(r251_diags(src), vec![], "{:?}", r251_diags(src));
+        assert_eq!(crate::display_ty(&object_ty(src, "g(o, o)")), "Option<string>");
+        let src = "module x\npub fn a(o: Option<string>) -> number {\n  let x: Nullable<Option<string>> = o\n  return 1\n}\n";
+        assert_eq!(r251_codes(src), vec![(3, "E0227")], "{:?}", r251_diags(src));
     }
 
     const G680_DECLS: &str = "module x\n\

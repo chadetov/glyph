@@ -1662,9 +1662,6 @@ Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
 
 These are false refusals.
 
-- G748. A generic application other than `Array` and `Record`
-  (`Box<number>`, `Result<number, string>`) is refused where a `Nullable` of
-  it is declared.
 - G749. An `Option` given to a `Nullable<T>` slot binds `T` to the `Option`,
   and the argument is then refused against `Nullable<Option<..>>`.
 

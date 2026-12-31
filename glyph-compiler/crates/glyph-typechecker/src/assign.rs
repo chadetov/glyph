@@ -10855,17 +10855,23 @@ impl Assigner<'_> {
     }
 
     /// The argument of the `Nullable` declared in `expected`, when `found`
-    /// is an `Array` or a `Record` map (D45, G738, record 251). A value of
-    /// either is not null, so where a `Nullable<T>` is declared the question
-    /// is the pairing against `T`. Any other application, `Option` and a
-    /// `Nullable` among them, answers `None` and keeps its own rule.
-    fn array_or_map_under_nullable<'e>(&self, found: &Ty, expected: &'e Ty) -> Option<&'e Ty> {
+    /// is a generic application that is never null (D45, D49). An `Array`, a
+    /// `Record` map (G738, record 251), a `Result` and an application of a
+    /// union or record with a declaration of its own (`Box<number>`, G748)
+    /// are each a value that is not null, so where a `Nullable<T>` is
+    /// declared the question is the pairing against `T`, as `tsc` reads `T |
+    /// null`. A `Nullable` and an `Option` answer `None` and keep their own
+    /// rule, and so does an application whose body may be its argument
+    /// (`type Id<T> = T`), since that one can be null.
+    fn application_under_nullable<'e>(&self, found: &Ty, expected: &'e Ty) -> Option<&'e Ty> {
         let ("Nullable", [inner]) = self.prelude_container(expected)? else {
             return None;
         };
-        match self.prelude_container(found)? {
-            ("Array" | "Record", _) => Some(inner),
-            _ => None,
+        match self.prelude_container(found) {
+            Some(("Nullable" | "Option", _)) => None,
+            Some(_) => Some(inner),
+            None if matches!(found, Ty::App { .. }) && self.is_declared_type_with_identity(found) => Some(inner),
+            None => None,
         }
     }
 
@@ -18096,12 +18102,14 @@ impl Assigner<'_> {
                 return self.declared_type_against_map_incompatible(found, expected, args);
             }
         }
-        // G738 (D45, record 251). An array or a map where a `Nullable` of
-        // one is declared is the pairing against the `Nullable`'s argument,
-        // as D49 pairs a `Nullable<T>` against `T`. The application arm below
-        // would compare `Array` against `Nullable` as two bases and refuse
-        // `let x: Nullable<Array<string>> = xs`, which `tsc` accepts.
-        if let Some(inner) = self.array_or_map_under_nullable(found, expected) {
+        // G738 and G748 (D45, record 251). A generic application that is
+        // never null, an array, a map, a `Result` or an applied record or
+        // union, where a `Nullable` of one is declared is the
+        // pairing against the `Nullable`'s argument, as D49 pairs a
+        // `Nullable<T>` against `T`. The application arm below would compare
+        // `Box` against `Nullable` as two bases and refuse `let x:
+        // Nullable<Box<number>> = b`, which `tsc` accepts.
+        if let Some(inner) = self.application_under_nullable(found, expected) {
             return self.assign_incompatible_at(found, inner, position);
         }
         // G883. Two applications of one generic record or union the program
@@ -18892,15 +18900,15 @@ impl Assigner<'_> {
                  interface declares is one the value has, with a type that is accepted",
             );
         }
-        // G738 (D45, record 251), the accepting face of the arm in
-        // `assign_incompatible_at`: an array or a map where a `Nullable` of
-        // one is declared is accepted when it is accepted against the
-        // `Nullable`'s argument.
-        if let Some(inner) = self.array_or_map_under_nullable(found, expected) {
+        // G738 and G748 (D45, record 251), the accepting face of the arm in
+        // `assign_incompatible_at`: a generic application that is never null
+        // where a `Nullable` of one is declared is accepted when it is
+        // accepted against the `Nullable`'s argument.
+        if let Some(inner) = self.application_under_nullable(found, expected) {
             self.accepting_rule(found, inner)?;
             return Some(
-                "an array or a map where a `Nullable<T>` is declared is compared against \
-                 `T` (D45, G738), and that pairing is itself accepted",
+                "a generic application that is never null where a `Nullable<T>` is declared \
+                 is compared against `T` (D45, G738, G748), and that pairing is itself accepted",
             );
         }
         // G775, the accepting face of the record-against-map rule, for a
@@ -40618,6 +40626,44 @@ pub fn f() -> number {
         assert!(diags[0].2.contains("expected `Mode`, found `\"x\"`"), "{diags:?}");
         let src = "module x\npub fn a(o: Option<string>) -> number {\n  let x: Nullable<Option<string>> = o\n  return 1\n}\n";
         assert!(r251_codes(src).contains(&(3, "E0227")), "{:?}", r251_diags(src));
+    }
+
+    /// G748 (D45, D49). Any generic application that is never null where a
+    /// `Nullable` of it is declared is the pairing against the argument: an
+    /// applied record of your own, a `Result` and an `Option`, at a `let`, an
+    /// argument, a `return` and a record field, as `tsc` accepts each. Each
+    /// was E0204 or E0211 on 0.1.300.
+    #[test]
+    fn a_generic_application_stands_where_a_nullable_of_it_is_declared() {
+        let src = "module x\n\
+                   type Box<T> = { v: T, }\n\
+                   type Held = { b: Nullable<Box<number>>, }\n\
+                   fn take(x: Nullable<Result<number, string>>) -> number {\n  return 1\n}\n\
+                   pub fn a(b: Box<number>) -> Nullable<Box<number>> {\n  let x: Nullable<Box<number>> = b\n  return x\n}\n\
+                   pub fn b(r: Result<number, string>) -> Nullable<Result<number, string>> {\n  let y: Nullable<Result<number, string>> = r\n  return y\n}\n\
+                   pub fn c(r: Result<number, string>) -> number {\n  return take(r)\n}\n\
+                   pub fn d(b: Box<number>) -> Nullable<Box<number>> {\n  return b\n}\n\
+                   pub fn e(b: Box<number>) -> Held {\n  return { b: b, }\n}\n\
+                   pub fn f(n: Nullable<Box<number>>) -> Nullable<Box<number>> {\n  let x: Nullable<Box<number>> = n\n  return x\n}\n";
+        assert_eq!(r251_diags(src), vec![], "{:?}", r251_diags(src));
+    }
+
+    /// G748's controls. The pairing against the argument refuses what `tsc`
+    /// refuses: a `Box<string>` where a `Nullable<Box<number>>` is declared,
+    /// a `Result` with another error type, and an `Option<string>` where a
+    /// `Nullable<string>` is declared are each E0204 (TS2322), with the
+    /// declared `Nullable` named in the headline.
+    #[test]
+    fn a_nullable_application_still_refuses_another_argument() {
+        let src = "module x\n\
+                   type Box<T> = { v: T, }\n\
+                   pub fn a(b: Box<string>) -> number {\n  let x: Nullable<Box<number>> = b\n  return 1\n}\n\
+                   pub fn b(r: Result<number, number>) -> number {\n  let y: Nullable<Result<number, string>> = r\n  return 1\n}\n\
+                   pub fn c(o: Option<string>) -> number {\n  let z: Nullable<string> = o\n  return 1\n}\n";
+        let diags = r251_diags(src);
+        assert_eq!(r251_codes(src), vec![(4, "E0204"), (8, "E0204"), (12, "E0204")], "{diags:?}");
+        assert!(diags[0].2.contains("expected `Nullable<Box<number>>`, found `Box<string>`"), "{diags:?}");
+        assert!(diags[2].2.contains("expected `Nullable<string>`, found `Option<string>`"), "{diags:?}");
     }
 
     const G680_DECLS: &str = "module x\n\

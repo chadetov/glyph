@@ -403,7 +403,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/answers/tooling/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/answers/tooling/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/answers/tooling/" />
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/zh-cn/answers/typed-apis/</loc>
@@ -823,7 +823,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/start/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/start/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/start/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/zh-cn/teams/</loc>

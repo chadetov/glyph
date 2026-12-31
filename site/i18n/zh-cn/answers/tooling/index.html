@@ -1,7 +1,7 @@
 ---
 title: 编辑器、调试和报错的体验如何？ · Glyph
 description: 适用于任何编辑器的语言服务器、一个 VS Code 扩展、带稳定错误码的报错以及 glyph --explain。调试时你面对的是它生成的可读 TypeScript。
-source_hash: afb41dbafb986da8
+source_hash: be86381555ba6514
 prev: /answers/banned-imports/ | &larr; 上一篇 | 我们已经有封装了，能阻止智能体直接导入原始库吗？
 next: /answers/early-errors/ | 下一篇 &rarr; | 为什么 Glyph 能发现 tsc 能发现的问题，而且更早？
 ---
@@ -51,7 +51,7 @@ next: /answers/early-errors/ | 下一篇 &rarr; | 为什么 Glyph 能发现 tsc 
         随附的 VS Code 扩展只是它外面的一层薄客户端，没有任何东西是 VS Code 专属的：把<strong>任何</strong>支持 LSP 的编辑器，比如 Neovim、Helix、Zed、Emacs（eglot），指向 <code>glyph lsp</code>，行为都一样。
       </p></div>
       <p>
-        它就是你已经安装的那个二进制文件（<code>npx @glyphlang/glyph lsp</code>），所以不需要另外获取服务器。
+        它就是你已经安装的那个二进制文件（<code>npx @glyphlang/glyph lsp</code>），所以不需要另外获取服务器。VS Code、Neovim、Helix 和 Emacs 的安装步骤和配置见<a href="/tooling/">编辑器与集成</a>。
       </p>
 
       <h3 class="ak-h3" id="what-the-server-implements">服务器实现了什么<a class="ak-anchor" href="#what-the-server-implements" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>

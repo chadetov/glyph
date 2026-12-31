@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-26. -->
+<!-- Markdown copy of https://glyphlang.io/answers/tooling/, generated from the same source as the page. Last changed 2026-12-31. -->
 
 27 · Day-to-day
 
@@ -27,7 +27,7 @@ A real one. The compiler ships a language server you launch as `glyph lsp`, whic
 
 The bundled VS Code extension is a thin client around it, but nothing is VS-Code-specific: point **any** LSP-capable editor, Neovim, Helix, Zed, Emacs (eglot), at `glyph lsp` and it behaves the same.
 
-It's the same binary you already installed (`npx @glyphlang/glyph lsp`), so there's no separate server to fetch.
+It's the same binary you already installed (`npx @glyphlang/glyph lsp`), so there's no separate server to fetch. [Editors and integrations](https://glyphlang.io/tooling/) has the install steps and the config for VS Code, Neovim, Helix and Emacs.
 
 ### What the server implements
 
@@ -115,4 +115,4 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 
 - Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).
 
-Code examples on this page are checked against Glyph 0.1.302 on every build. Last changed 26 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.302 on every build. Last changed 31 Dec 2026.

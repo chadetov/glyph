@@ -1,7 +1,7 @@
 ---
 title: ¿Cómo es la experiencia con el editor, la depuración y los errores? · Glyph
 description: Un servidor de lenguaje para cualquier editor, una extensión de VS Code, mensajes de error con códigos estables y glyph --explain. Depuras el TypeScript legible que genera.
-source_hash: afb41dbafb986da8
+source_hash: be86381555ba6514
 prev: /answers/banned-imports/ | &larr; Anterior | ¿Puedo impedir que un agente importe la librería directamente cuando tenemos un wrapper para ella?
 next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mismo que tsc, pero antes?
 ---
@@ -51,7 +51,7 @@ next: /answers/early-errors/ | Siguiente &rarr; | ¿Por qué Glyph detecta lo mi
         La extensión de VS Code incluida es un cliente ligero a su alrededor, pero nada es específico de VS Code: apunta <strong>cualquier</strong> editor con soporte LSP, Neovim, Helix, Zed, Emacs (eglot), a <code>glyph lsp</code> y se comporta igual.
       </p></div>
       <p>
-        Es el mismo binario que ya instalaste (<code>npx @glyphlang/glyph lsp</code>), así que no hay un servidor aparte que descargar.
+        Es el mismo binario que ya instalaste (<code>npx @glyphlang/glyph lsp</code>), así que no hay un servidor aparte que descargar. <a href="/tooling/">Editores e integraciones</a> tiene los pasos de instalación y la configuración para VS Code, Neovim, Helix y Emacs.
       </p>
 
       <h3 class="ak-h3" id="what-the-server-implements">Lo que implementa el servidor<a class="ak-anchor" href="#what-the-server-implements" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h3>

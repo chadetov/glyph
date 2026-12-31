@@ -1,0 +1,15 @@
+// G930: a `for` loop binds each pass's value as a `const`, so `tsc` refuses a
+// write to it (TS2588). Before Glyph refused it, a write to a range loop's
+// counter changed how many times the body ran. Glyph refuses it with E0212.
+module neg
+
+import std/array
+
+pub fn visits(n: number) -> number {
+  let seen = 0
+  for i in array.range(n) {
+    mut i = i + 1
+    mut seen = seen + 1
+  }
+  return seen
+}

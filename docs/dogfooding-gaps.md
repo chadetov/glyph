@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-795 entries, 614 are fixed, 19 are partly fixed, 25 are decided, and
-137 are open. G144, the D28 boundary cast that never reached the returns a
+795 entries, 615 are fixed, 19 are partly fixed, 25 are decided, and
+136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29133,7 +29133,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the dev build, the stored probe): exit 0
   under `check --no-tsc` and 1 under full `check`, with TS2451.*
 
-- **G930. `mut` on a loop binder is not refused by Glyph's checker.** In
+- **G930. [FIXED] `mut` on a loop binder is not refused by Glyph's checker.** In
   `for i in array.range(4) { mut i = i + 1  mut seen = seen + 1 }`, the
   write to `i` passes `check --no-tsc`. On 0.1.303 it also passes full
   `check`, because the range loop is lowered to a counting `for` whose
@@ -29148,6 +29148,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the dev build, the stored probe): exit 0
   under `check --no-tsc` and full `check`, and `run --no-tsc` prints `seen
   2`.*
+
+  Fixed in 0.1.304. A `mut` whose target is a `for` loop's binding is
+  E0212 in Glyph's checker, at the target, for every loop form: a range,
+  an array, the two-binding form over an array or a record, and a write
+  from a lambda in the body. A `let` in the body that shadows the binding
+  is reassigned as before, and so is a lambda parameter of the same name.
+  On the published 0.1.303 the probe exits 0 under `check --no-tsc`, 1
+  under full `check` (TS2588, since #418 binds the counter as a `const`),
+  and `run --no-tsc` throws "Assignment to constant variable"; here it
+  exits 1 under all three with E0212, so the run-time behaviour is not
+  reached. D21 states the rule, a unit test holds both sides, the case
+  `tests/negative/mut_loop_binding.glyph` holds the refusal, and the
+  stored probe is deleted.
 
 - **G931. `http.raw` gives no exact bytes for a body that is not UTF-8.**
   `raw(req)` returns the request body as a `string`: `std/http` calls

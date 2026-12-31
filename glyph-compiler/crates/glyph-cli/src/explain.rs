@@ -806,6 +806,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             (D20). Only a function-level `let` may be reassigned with `mut`.\n\n\
             Move the binding into a function as a `let`, or compute the new value \
             without reassigning the `const`.\n\n\
+            A `for` loop's binding is not a `let` either (G930). It holds the \
+            current pass's element or index, and the emitted loop binds it as a \
+            `const`, which `tsc` refuses to write (TS2588). Bind a new name:\n\n\
+            Before:  for i in array.range(4) { mut i = i + 1 }\n\
+            After:   for i in array.range(4) { let next = i + 1 }\n\n\
             The same code covers a field its type declares read-only. Under \
             `@types/react` 18, `useRef<T>(initialValue: T | null)` returns a \
             `RefObject<T>` whose `current` is `readonly`, so `tsc` refuses a \
@@ -3357,8 +3362,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0212",
         phase: "typechecker",
-        meaning: "`mut` reassigns a `const` binding (D20), or writes a field its type declares read-only: the `current` of the `RefObject<T>` that `useRef<T>(initialValue: T | null)` returns under `@types/react` 18 (G741, D82), which `tsc` refuses as TS2540",
-        fix: "Use a function-level `let`. For a ref the program writes, declare the type argument `Nullable`: `useRef<Nullable<T>>(nullable.none())`",
+        meaning: "`mut` reassigns a `const` binding (D20) or a `for` loop's binding (G930), or writes a field its type declares read-only: the `current` of the `RefObject<T>` that `useRef<T>(initialValue: T | null)` returns under `@types/react` 18 (G741, D82), which `tsc` refuses as TS2540",
+        fix: "Use a function-level `let`, or bind a new name in the loop body. For a ref the program writes, declare the type argument `Nullable`: `useRef<Nullable<T>>(nullable.none())`",
     },
     CodeEntry {
         code: "E0213",

@@ -6102,6 +6102,10 @@ impl Assigner<'_> {
                             self.errors.push(e);
                             continue;
                         }
+                        if let Some(e) = self.builtin_callback_refusal(callee, args, i, a) {
+                            self.errors.push(e);
+                            continue;
+                        }
                         let kind_help = self.fn_kind_help(callee, args, a, &found, &expected);
                         // G531, record 264: a parameter whose declared type
                         // names one of the callee's inferred type parameters has a slot
@@ -6255,6 +6259,8 @@ impl Assigner<'_> {
                     for (i, a) in args.iter().enumerate() {
                         let found = self.tm.get(a.span()).clone();
                         if let Some(e) = self.builtin_slot_kind_refusal(callee, args, i, a, &found) {
+                            self.errors.push(e);
+                        } else if let Some(e) = self.builtin_callback_refusal(callee, args, i, a) {
                             self.errors.push(e);
                         }
                     }
@@ -14869,6 +14875,72 @@ impl Assigner<'_> {
                 }
             }
         };
+        Some(TypeError::ArgumentTypeMismatch {
+            expected: ty_display(&slot),
+            found: ty_display(&found),
+            accepted: None,
+            missing_fields: Vec::new(),
+            no_common_field: false,
+            sql_escape: false,
+            record_key: None,
+            unknown_value: false,
+            interface_reason: None,
+            fn_cause: self.fn_cause(&found, &slot),
+            kind_help: Some(help),
+            bound: None,
+            non_whole: None,
+            declared_by: None,
+            span: arg.span(),
+        })
+    }
+
+    /// E0211 for a named function passed to a per-element built-in `Array<T>`
+    /// method (`forEach`, `map`, `flatMap`, `filter`, `find`, `findIndex`,
+    /// `findLast`, `findLastIndex`, `some`, `every`) whose parameters do not
+    /// take what the method passes, or which takes more required parameters
+    /// than it passes (G764). TypeScript declares the slot `(value: T, index:
+    /// number, array: T[]) => U`, and `builtin_callback_slot` holds it; the
+    /// parameters are compared through the relation (G491), as
+    /// `array.map(xs, f)` compares them. The return is not judged here: a
+    /// `map` callback returns what it likes, a predicate's `unknown` return
+    /// takes any value, and `forEach` ignores it. A lambda is typed by the
+    /// slot instead (D55) and is not compared again.
+    fn builtin_callback_refusal(&self, callee: &Expr, args: &[Expr], index: usize, arg: &Expr) -> Option<TypeError> {
+        let Expr::Member { field, .. } = callee else {
+            return None;
+        };
+        if !matches!(
+            field.as_ref(),
+            "forEach" | "map" | "flatMap" | "filter" | "find" | "findIndex" | "findLast" | "findLastIndex" | "some" | "every"
+        ) || matches!(arg, Expr::Lambda { .. })
+        {
+            return None;
+        }
+        let Ty::Fn { params, is_async, type_params, .. } = self.builtin_callback_slot(callee, args, index)? else {
+            return None;
+        };
+        let slot = Ty::Fn {
+            params,
+            return_ty: Arc::new(Ty::UnknownTop),
+            is_async,
+            type_params,
+        };
+        let found = self.tm.get(arg.span()).clone();
+        if !matches!(found, Ty::Fn { .. }) {
+            return None;
+        }
+        let help = match self.fn_mismatch(&found, &slot)? {
+            FnMismatch::Arity { takes, passes } => format!(
+                "`{field}` calls its callback with at most {passes} arguments (the element, its index and the array), and this function needs {takes}."
+            ),
+            FnMismatch::Param { index, passed, taken } => format!(
+                "`{field}` passes a `{}` as argument {index}, and this function takes a `{}` there. Write a function whose parameters take the element, its index and the array, or pass a lambda that calls it with the arguments it needs.",
+                ty_display(&passed),
+                ty_display(&taken)
+            ),
+            FnMismatch::Kind { .. } | FnMismatch::Return { .. } => return None,
+        };
+        self.value_refusal(arg, &found, &slot)?;
         Some(TypeError::ArgumentTypeMismatch {
             expected: ty_display(&slot),
             found: ty_display(&found),

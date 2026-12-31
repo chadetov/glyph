@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 594 are fixed, 20 are partly fixed, 25 are decided, and
-143 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 595 are fixed, 20 are partly fixed, 25 are decided, and
+142 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22240,7 +22240,7 @@ and is the owner's to confirm.
   `Nullable<Box<number>>` is declared stays E0204. The stored probe is
   deleted.
 
-- **G749. An `Option` given to a `Nullable<T>` slot binds `T` to the
+- **G749. [FIXED] An `Option` given to a `Nullable<T>` slot binds `T` to the
   `Option`, and the argument is then refused.** With `fn g<T>(p0:
   Nullable<T>, p1: T) -> T` and `o: Option<string>`, `g(o, o)` binds `T` to
   `Option<string>` (G680's rule) and is E0211 "expected
@@ -22291,6 +22291,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `g(o, o)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `o: Option<string>` draws the one E0211 "expected `Nullable<Option<string>>`, found `Option<string>`" at main:11:29 under `check --no-tsc`.*
 
   *Reproduced against 0.1.298 (the stored probe): `g(o, o)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `o: Option<string>` draws the one E0211 "expected `Nullable<Option<string>>`, found `Option<string>`" at main:11:29 under `check --no-tsc`.*
+
+  Fixed in 0.1.301, on G748's pairing. An `Option` where a `Nullable` of
+  it is declared is paired with the `Nullable`'s argument too, so `g(o,
+  o)` binds `T` to `Option<string>` and passes `check --no-tsc` and full
+  `check`, as does `g<Option<string>>(o, o)`. D45 now says E0227 judges a
+  written `Nullable<Option<..>>` or `Nullable<Nullable<..>>` and not a
+  binding the checker infers. The probes the ruling asked for pass under
+  `run`: `wrap(o)` with `fn wrap<T>(p0: T) -> Nullable<T>`, a field `f:
+  Nullable<T>` of `W<Option<string>>` written from `o`, and
+  `json.parse<W<Option<string>>>` of `{"f": null}` and of the stringified
+  record, which decode to `null` and to the tagged `Option`. `W.is(u)` on
+  the generic record is TS2554, which is G355. An `Option<string>` where a
+  `Nullable<string>` is declared stays E0204. The stored probe is deleted.
 
 - **G750. [FIXED] E0204's headline printed a literal-keyed `Record` with its
   key widened.** With `fn keyed<K: string>(k: K) -> Record<K, number>`,

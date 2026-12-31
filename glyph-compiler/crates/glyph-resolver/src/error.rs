@@ -632,6 +632,20 @@ mod tests {
 /// A near-miss gets a single suggestion, because one obviously-intended name is
 /// more useful than a list to read. Everything else gets the list, capped so a
 /// wide module does not bury the message.
+/// The tail of an E0105 for a name a `std/` module exported once and no
+/// longer does: what to write instead. `None` for any other name.
+pub fn removed_export(module: &str, name: &str) -> Option<&'static str> {
+    match (module, name) {
+        ("std/regex", "replace_all_literal") => Some(
+            " (removed in 0.1.301: `replace_all` now inserts the replacement as written, so write `regex.replace_all`)",
+        ),
+        ("std/regex", "replace_all_literal_with") => Some(
+            " (removed in 0.1.301: `replace_all_with` now inserts the replacement as written, so write `regex.replace_all_with`)",
+        ),
+        _ => None,
+    }
+}
+
 pub fn export_suggestion<'a>(wanted: &str, mut exports: impl Iterator<Item = &'a str>) -> String {
     const MAX_LISTED: usize = 8;
     let mut names: Vec<&str> = Vec::new();

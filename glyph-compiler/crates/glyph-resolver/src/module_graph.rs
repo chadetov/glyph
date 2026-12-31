@@ -198,11 +198,11 @@ impl StdlibStubs {
             "std/regex",
             &[
                 "matches", "find_all", "find_first", "captures", "captures_all", "replace_all",
-                "replace_all_literal", "replace_all_template", "split", "escape", "Pattern", "Regex",
-                "RegexError", "Template",
+                "replace_all_template", "split", "escape", "Pattern", "Regex", "RegexError",
+                "Template",
                 "from_trusted", "matches_with", "find_all_with", "find_first_with",
                 "captures_with", "captures_all_with", "replace_all_with",
-                "replace_all_literal_with", "replace_all_template_with", "split_with",
+                "replace_all_template_with", "split_with",
             ],
         );
         // Text that goes into HTML: `escape` for a string, and the `Html`
@@ -536,10 +536,10 @@ pub fn verify_imports(module: &Module, graph: &dyn ModuleGraph) -> Vec<ResolveEr
                     errors.push(ResolveError::UnknownExportedName {
                         name: n.to_string(),
                         module: path_key(&imp.path),
-                        suggestion: crate::error::export_suggestion(
-                            n,
-                            exports.names.iter().map(|e| e.as_ref()),
-                        ),
+                        suggestion: match crate::error::removed_export(&path_key(&imp.path), n) {
+                            Some(removed) => removed.to_string(),
+                            None => crate::error::export_suggestion(n, exports.names.iter().map(|e| e.as_ref())),
+                        },
                         exports: sorted_names(exports),
                         span: imp.span,
                     });
@@ -720,10 +720,10 @@ pub fn verify_qualified_type_refs(
             errors.push(ResolveError::UnknownExportedName {
                 name: r.name.to_string(),
                 module: path_key(&r.module),
-                suggestion: crate::error::export_suggestion(
-                    &r.name,
-                    exports.names.iter().map(|e| e.as_ref()),
-                ),
+                suggestion: match crate::error::removed_export(&path_key(&r.module), &r.name) {
+                    Some(removed) => removed.to_string(),
+                    None => crate::error::export_suggestion(&r.name, exports.names.iter().map(|e| e.as_ref())),
+                },
                 exports: sorted_names(exports),
                 span: r.span,
             });

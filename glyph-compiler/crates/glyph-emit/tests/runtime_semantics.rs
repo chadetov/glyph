@@ -1721,11 +1721,6 @@ struct Known {
 
 const KNOWN: &[Known] = &[
     Known {
-        shape: "a `match` whose only arm is a catch-all and binds a name",
-        fixed_by: "G926",
-        matches: has_lone_catch_all_binding,
-    },
-    Known {
         shape: "an inner scope reads an outer name and then binds the same name",
         fixed_by: "G927",
         matches: has_read_then_shadow,
@@ -1739,7 +1734,7 @@ const KNOWN: &[Known] = &[
 
 /// The most entries `KNOWN` may hold. Lower it when an entry goes; never raise
 /// it.
-const KNOWN_CEILING: usize = 3;
+const KNOWN_CEILING: usize = 2;
 
 /// Calls `f` on every statement and expression of `p`.
 fn walk(p: &Prog, f: &mut dyn FnMut(Node<'_>)) {
@@ -1799,12 +1794,6 @@ fn walk_ex(e: &Ex, f: &mut dyn FnMut(Node<'_>)) {
     }
 }
 
-fn any(p: &Prog, pred: &mut dyn FnMut(Node<'_>) -> bool) -> bool {
-    let mut found = false;
-    walk(p, &mut |n| found = found || pred(n));
-    found
-}
-
 /// Whether `e` reads the binding `name`, outside a lambda that rebinds it.
 fn reads(e: &Ex, name: &str) -> bool {
     let mut hit = false;
@@ -1818,20 +1807,6 @@ fn reads(e: &Ex, name: &str) -> bool {
         }
     });
     hit
-}
-
-fn has_lone_catch_all_binding(p: &Prog) -> bool {
-    any(p, &mut |n| match n {
-        Node::Ex(Ex::Match(_, arms)) => {
-            arms.len() == 1
-                && match &arms[0].pat {
-                    Pat::Bind(_) => true,
-                    Pat::Else | Pat::Wild => arms[0].body.iter().any(|st| matches!(st, St::Let(..))),
-                    _ => false,
-                }
-        }
-        _ => false,
-    })
 }
 
 /// A block with two `let _ = match ..`: each is lowered to a `let _`.

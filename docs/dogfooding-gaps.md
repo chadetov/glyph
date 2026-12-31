@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-795 entries, 615 are fixed, 19 are partly fixed, 25 are decided, and
-136 are open. G144, the D28 boundary cast that never reached the returns a
+795 entries, 616 are fixed, 19 are partly fixed, 25 are decided, and
+135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29075,7 +29075,7 @@ and is the owner's to confirm.
   build: `al1` and `al2` exit 0 under `check --no-tsc` and 1 under full
   `check`, with TS2322 twice.*
 
-- **G926. A `match` whose only arm is a catch-all and binds a name is lowered
+- **G926. [FIXED] A `match` whose only arm is a catch-all and binds a name is lowered
   without a block.** `let x = 0` then `let y = match n { else => { let x = 1
   x }, }` passes `check --no-tsc`. The match has one arm, so the emitter
   writes the arm's statements straight into the function, and the arm's
@@ -29089,6 +29089,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the dev build, the stored probe): the probe
   exits 0 under `check --no-tsc` and 1 under full `check`, with TS2451, and
   `run --no-tsc` refuses the emitted `let x` twice.*
+
+  Fixed in 0.1.304. A `match` with no discriminating arm is lowered in a
+  block of its own, as each `case` of a `switch` is, so the lone arm's
+  binding and a block arm's `let` stay the arm's. The probe exits 0 under
+  `check --no-tsc` and full `check` and prints `1`, and the binding arm
+  `i => i` beside an outer `i` builds and runs the same way. The same
+  lowering serves `let`, `mut`, `return` and a statement `match`. An
+  emitter unit test holds both shapes, suite 1's known-failure entry is
+  deleted and `KNOWN_CEILING` is 2, and the stored probe is deleted.
 
 - **G927. An inner scope that reads an outer name and then binds the same
   name throws at run time.** With `j: number`, `for k in [5] { let j = j + k

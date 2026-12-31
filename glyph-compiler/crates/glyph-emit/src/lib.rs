@@ -6384,6 +6384,13 @@ impl<'a> Emitter<'a> {
         }
         if !has_variant_arm && !is_value_match {
             let scrut = self.expr(scrutinee)?;
+            // The lone arm gets a block of its own, as each `case` of a
+            // `switch` does: its binding and every `let` of a block arm are
+            // the arm's, so `let x` in the arm beside an outer `x`, or a
+            // binding arm `i => i` beside an outer `i`, must not land in the
+            // enclosing scope (G926, TS2451).
+            self.line("{");
+            self.indent += 1;
             // A lone binding arm (`x => ...`) binds the scrutinee to its name;
             // a lone `_`/`else` evaluates it for effect (parenthesized so an
             // object-literal scrutinee isn't parsed as a block).
@@ -6392,7 +6399,10 @@ impl<'a> Emitter<'a> {
                 _ => self.line(&format!("({scrut});")),
             }
             // No switch here, so no `break`.
-            self.emit_arm_body(&arms[0].body, term, false)?;
+            let res = self.emit_arm_body(&arms[0].body, term, false);
+            self.indent -= 1;
+            self.line("}");
+            res?;
             return Ok(());
         }
 
@@ -17090,6 +17100,21 @@ pub fn n() -> number {\n  return 1\n}
         );
         assert!(ts.contains("const other = find();"), "{ts}");
         assert!(!ts.contains("switch"), "{ts}");
+    }
+
+    #[test]
+    fn a_lone_arm_is_lowered_in_its_own_block() {
+        // G926: the lone arm's binding and a block arm's `let` belong to the
+        // arm. Written straight into the function, `let x` landed beside the
+        // outer `x` (TS2451), and so did `const i` beside an outer `i`.
+        let ts = emit(
+            "module x\npub fn f(n: number) -> number {\n  let x = 0\n  let y = match n {\n    else => {\n      let x = 1\n      x\n    },\n  }\n  return y + x\n}\n",
+        );
+        assert!(ts.contains("let y;\n  {\n    (n);\n    let x = 1;\n    y = x;\n  }\n"), "{ts}");
+        let ts = emit(
+            "module x\npub fn f(n: number) -> number {\n  let i = 0\n  let d = match n {\n    i => i,\n  }\n  return d + i\n}\n",
+        );
+        assert!(ts.contains("let d;\n  {\n    const i = n;\n    d = i;\n  }\n"), "{ts}");
     }
 
     #[test]

@@ -418,6 +418,16 @@ jobs:
           GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
         run: python3 scripts/fuzz_inference.py --population int
 
+      # Generated programs in five categories (effects across `?`, short
+      # circuits, nested matches, loop counts, captured values) run under tsx
+      # and are compared with a reference evaluator. The workspace suite runs a
+      # sample of each; this runs the bar, 2000 per category, with zero
+      # mismatches outside the test's known-failure list. The README next to
+      # the test states the bar.
+      - name: Check run-time semantics on generated programs
+        timeout-minutes: 10
+        run: python3 scripts/check_runtime_semantics.py
+
       # Skipped on an exact cache hit, with the save below: the restored cache
       # already is this key's cold build, so there is nothing new to save.
       #

@@ -3069,6 +3069,120 @@ h4 code,
 .fq .code {
   margin: 0;
 }
+/* contributors: one card per person, rendered by scripts/site_contributors.py.
+   The avatar box has a fixed size, so the text lays out before the image
+   arrives and nothing moves when it does. */
+.person-grid {
+  list-style: none;
+  margin: 0 0 var(--s5);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--s4);
+}
+.person {
+  display: flex;
+  gap: var(--s4);
+  align-items: flex-start;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--s4);
+}
+.person-lead {
+  max-width: 560px;
+  margin: 0 0 var(--s5);
+}
+.person-avatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.person-body {
+  min-width: 0;
+  flex: 1;
+}
+.person-head {
+  margin: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.person-name {
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--ink);
+  transition: color 0.12s;
+}
+.person-name:hover {
+  color: var(--accent);
+}
+.person-login {
+  margin-left: var(--s2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.person-meta {
+  margin: var(--s1) 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.person-meta .num {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.person-prs {
+  list-style: none;
+  margin: var(--s2) 0 0;
+  padding: 0;
+}
+.person-prs a {
+  display: block;
+  padding: var(--s1) 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  transition: color 0.12s;
+}
+.person-prs a:hover {
+  color: var(--accent);
+}
+.pr-num {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.person-more summary {
+  cursor: pointer;
+  margin-top: var(--s1);
+  padding: var(--s1) 0;
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
+.person-more[open] summary {
+  color: var(--muted);
+}
+.person-empty {
+  margin: 0 0 var(--s5);
+  padding: var(--s4);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-card);
+  color: var(--ink-2);
+  max-width: 70ch;
+}
+@media (pointer: coarse) {
+  .person-prs a,
+  .person-more summary {
+    padding-block: 10px;
+  }
+}
 /* ============ end journey pages ============ */
 
 /* ============ next steps (rendered from a page's next_steps front matter) ============ */

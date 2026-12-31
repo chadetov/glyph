@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "contribute/index.html",
   "locale": "ja",
-  "source_hash": "885b9073547cb1d3",
+  "source_hash": "70dde4bddc0ec42d",
   "segments": [
     {
       "id": "title",
@@ -231,6 +231,12 @@
       "kind": "html",
       "en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>. A PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
       "tr": "ツールチェーンの修正、診断、ドキュメント、サンプルは、直接プルリクエストにして構いません。構文や意味論の変更は Issue から始め、大きなものは <code>docs/rfcs/</code> の RFC プロセスを通します。「便利だから」とルールを緩めるプルリクエストは、おそらく採用されません。その制約こそが要点だからです。プルリクエストは 1 つの穴に絞り、通常はコミット 1 から 3 個にして、各コミットに署名してください（<code>git commit -s</code>）。<code>main</code> は保護されていて、マージは rebase のみです。詳しいルールは <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> にあり、<a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> ラベルの付いた Issue は、最初の変更に向くように範囲を絞ってあります。"
+    },
+    {
+      "id": "h-fe59a9ad",
+      "kind": "html",
+      "en": "Everyone with a merged pull request is listed on the <a href=\"/contributors/\">contributors page</a>, with a link to each change.",
+      "tr": "pull request がマージされた人は全員、<a href=\"/contributors/\">コントリビューターのページ</a>に載っています。それぞれの変更へのリンクもあります。"
     },
     {
       "id": "h-f3ec8e88",

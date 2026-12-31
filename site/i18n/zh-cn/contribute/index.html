@@ -1,7 +1,7 @@
 ---
 title: 参与贡献 · 编译器的实现方式，以及如何参与 · Glyph
 description: Glyph 编译器是怎样实现的（一个 Rust 工作区：词法分析、语法分析、名称解析、类型检查、代码生成），如何构建和测试它，以及 issue 和 pull request 的流程。
-source_hash: 885b9073547cb1d3
+source_hash: 70dde4bddc0ec42d
 next_steps: |
   接下来去哪里
   从这里开始 | https://github.com/chadetov/glyph | github | 代码仓库 | 源代码、issue、讨论和发布版本。 | 在 GitHub 上打开
@@ -85,6 +85,9 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
         <h2 class="block-label">Issue 和 pull request</h2>
         <p>
           工具链修复、诊断、文档和示例可以直接提 pull request。对语法或语义的改动要从 issue 开始，较大的改动要走 <code>docs/rfcs/</code> 中的 RFC 流程。为了“方便”而放宽某条规则的 PR 很可能会被拒绝，因为限制本身就是目的。一个 pull request 只处理一个 gap，通常一到三个提交，并给每个提交签名（<code>git commit -s</code>）。<code>main</code> 是受保护分支，只允许 rebase 合并。完整规则见 <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>，标有 <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> 的 issue 适合作为第一次贡献。
+        </p>
+        <p>
+          所有合并过 pull request 的人都列在<a href="/contributors/">贡献者页面</a>上，并附有每个改动的链接。
         </p>
 
         <h2 class="block-label">许可证</h2>

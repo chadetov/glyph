@@ -538,7 +538,11 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/contribute/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/contribute/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/contribute/" />
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://glyphlang.io/contributors/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/design/</loc>

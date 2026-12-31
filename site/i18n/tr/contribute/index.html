@@ -1,7 +1,7 @@
 ---
 title: Katkıda bulunun · derleyici nasıl yapıldı, nasıl yardım edebilirsiniz · Glyph
 description: Glyph derleyicisinin nasıl yapıldığı (bir Rust workspace'i: lex, parse, resolve, typecheck, emit), nasıl build edilip test edildiği ve issue'ların ve pull request'lerin nasıl işlediği.
-source_hash: 885b9073547cb1d3
+source_hash: 70dde4bddc0ec42d
 next_steps: |
   Buradan sonra nereye
   Buradan başlayın | https://github.com/chadetov/glyph | github | Repo | Kaynak kod, issue'lar, tartışmalar ve release'ler. | GitHub'da açın
@@ -85,6 +85,9 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
         <h2 class="block-label">Issue'lar ve pull request'ler</h2>
         <p>
           Araç zinciri düzeltmeleri, diagnostic'ler, dokümanlar ve örnekler doğrudan bir pull request olarak gelebilir. Sözdizimi ya da semantikte bir değişiklik bir issue ile başlar. Büyük olanlar <code>docs/rfcs/</code> içindeki RFC sürecinden geçer. Bir kuralı "yardımcı olmak için" gevşeten bir PR büyük ihtimalle reddedilir, çünkü asıl nokta kısıtlamanın kendisidir. Bir pull request'i tek bir gap ile sınırlı tutun, genellikle bir ile üç commit, ve her commit'i imzalayın (<code>git commit -s</code>). <code>main</code> korumalıdır ve merge'ler yalnızca rebase ile yapılır. Kuralların tamamı <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a>'de. <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> etiketli issue'lar ilk değişiklik için uygun kapsamdadır.
+        </p>
+        <p>
+          Pull request'i birleştirilen herkes, her değişikliğin bağlantısıyla birlikte <a href="/contributors/">katkıda bulunanlar sayfasında</a> yer alır.
         </p>
 
         <h2 class="block-label">Lisans</h2>

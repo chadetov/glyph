@@ -1,0 +1,41 @@
+---
+title: Glyph contributors · the people whose work is in it · Glyph
+description: Everyone whose work is in Glyph, the open-source language that compiles to TypeScript: the maintainer and each contributor with a merged pull request.
+layout: article
+nav: contribute
+next_steps: |
+  Where to go next
+  Recommended | /contribute/ | contribute | Contribute | How the compiler is built, how to build and test it, and how pull requests work. | Read it
+  https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22 | github | Good first issues | Issues scoped for a first change.
+  /maintainers/ | teams | Who maintains Glyph | Governance, security reports and how maintainers are added.
+---
+      <p class="q-eyebrow">Contributors</p>
+      <h1 class="q-title">The people whose work is in Glyph</h1>
+
+      <p class="short-answer">
+        Glyph is built in the open, in one public repository. These are the people whose work is
+        in it. Each name links to their GitHub profile, and each pull request to the change itself.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Maintainer</h2>
+      </div>
+        {{contributors:maintainer}}
+
+      <div class="detail">
+        <h2 class="block-label">Contributors</h2>
+        <p>
+          Everyone with a merged pull request, most merged first. Commits that reached
+          <code>main</code> from a GitHub account without a pull request count too.
+        </p>
+      </div>
+        {{contributors:grid}}
+
+      <div class="detail">
+        <p>
+          The list is rebuilt from the repository at each release, and the release notes name the
+          contributor behind each outside change. To add your name,
+          <a href="/contribute/">start at the contribute page</a>: it covers the build, the tests
+          and how pull requests are reviewed.
+        </p>
+      </div>

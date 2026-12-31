@@ -1608,7 +1608,7 @@ fn main() {
         return;
     }
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("a shim reaching std failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -1687,7 +1687,7 @@ async fn main(argv: Array<string>) -> number {
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("server program failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -1741,7 +1741,7 @@ async fn main(argv: Array<string>) -> number {
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("raw-body program failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -2415,7 +2415,7 @@ async fn main(argv: Array<string>) -> number {
     );
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("value-position match program failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -2557,7 +2557,7 @@ async fn main(argv: Array<string>) -> number {
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("union-typed binding program failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -3026,7 +3026,7 @@ fn rng_bool_can_be_called_with_no_argument() {
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("r.bool() with no argument should type-check:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -3071,7 +3071,7 @@ fn main() -> void {
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("new-interop program failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -3126,7 +3126,7 @@ fn types_companion_package_resolves_over_the_typeless_js() {
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => {
             panic!("@types companion did not resolve over the typeless js:\n{msg}")
@@ -3180,7 +3180,7 @@ fn main() -> void {
         "sanitized taint program: {:?}",
         report.diagnostics
     );
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("sanitized path should pass tsc:\n{msg}"),
         TscOutcome::NotFound => {
@@ -3214,7 +3214,7 @@ fn main() -> void {
     // Glyph's own checker is permissive here (opaque imported types), so this
     // emits; tsc is where the discipline bites.
     let _ = build_project_inner(&src2, &out2, false).expect("build emits");
-    match check_with_tsc(&out2).expect("run tsc") {
+    match check_with_tsc(&out2, None).expect("run tsc") {
         TscOutcome::Failed(_) => {}
         TscOutcome::Passed => panic!("a tainted value reached a Trusted sink without sanitize"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -4054,7 +4054,7 @@ const bad: Schema<Point> = object_schema({ x: number_schema() })
     );
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {
             panic!("infer_output guarantee did NOT bite: a shape missing `y` was accepted as Schema<Point>")
         }
@@ -4152,7 +4152,7 @@ const point_schema: Schema<Point> = object_schema({ x: number_schema(), y: numbe
     );
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => {
             panic!("the D28 boundary cast did not reach the returns a `match` lowers to:\n{msg}")
@@ -4225,7 +4225,7 @@ const good: Codec<Point> = object_codec({ x: number_codec() })
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => {
             panic!("infer_output failed to unwrap a validator NOT named `Schema` (`Codec`):\n{msg}")
@@ -4284,7 +4284,7 @@ fn main(argv: Array<string>) -> number {
     assert!(ts.contains("kinds.type"), "the qualified name is emitted as written:\n{ts}");
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("tsc refused `kinds.type` in type position:\n{msg}"),
         TscOutcome::NotFound => panic!("tsc vanished mid-test"),
@@ -4313,7 +4313,7 @@ fn main(argv: Array<string>) -> number {
     let out = root.join("dist-bad");
     let report = build_project_inner(&src, &out, false).expect("build runs");
     assert!(!report.has_errors(), "the checker leaves the npm type to tsc: {:?}", report.diagnostics);
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Failed(msg) => assert!(
             msg.contains("is not assignable to type 'type'"),
             "tsc names the declared type:\n{msg}"
@@ -4376,7 +4376,7 @@ fn main(argv: Array<string>) -> number {
     );
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!(
             "installed package `widgets` did not resolve/type-check (no stub, node_modules wired into tsconfig):\n{msg}"
@@ -4410,7 +4410,7 @@ fn main(argv: Array<string>) -> number {
         "the Glyph is well-formed; the type error is a tsc-level check: {:?}",
         report.diagnostics
     );
-    match check_with_tsc(&out_bad).expect("run tsc") {
+    match check_with_tsc(&out_bad, None).expect("run tsc") {
         TscOutcome::Passed => {
             panic!("passing a number to make_widget(label: string) was accepted: package types were NOT enforced")
         }
@@ -4462,7 +4462,7 @@ fn main(argv: Array<string>) -> number {
     );
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => {
             panic!("bare node builtins did not type-check with the bundled shim:\n{msg}")
@@ -4523,7 +4523,7 @@ fn main(argv: Array<string>) -> number {
     );
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => {
             panic!("Buffer byte boundary did not type-check with the bundled shim:\n{msg}")
@@ -4575,7 +4575,7 @@ pub async fn main(argv: Array<string>) -> number {
     );
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => {
             panic!("streaming child_process.spawn did not type-check with the bundled shim:\n{msg}")
@@ -4638,7 +4638,7 @@ export function tally(): number {
         "diagnostics: {:?}",
         report.diagnostics
     );
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => {
             panic!("the named ChildProcess surface did not type-check:\n{msg}")
@@ -4697,7 +4697,7 @@ export function tally(): number {
             "diagnostics: {:?}",
             report.diagnostics
         );
-        match check_with_tsc(&out).expect("run tsc") {
+        match check_with_tsc(&out, None).expect("run tsc") {
             TscOutcome::Passed => panic!("{label} was accepted by tsc"),
             TscOutcome::Failed(_) => {}
             TscOutcome::NotFound => tool_missing("tsc"),
@@ -4743,7 +4743,7 @@ pub fn main(argv: Array<string>) -> number {
         "diagnostics: {:?}",
         report.diagnostics
     );
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {
             panic!("the shim exports `Signals` from `child_process`; `@types/node` does not")
         }
@@ -4782,7 +4782,7 @@ export function stop(): number {
         "diagnostics: {:?}",
         report.diagnostics
     );
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("`NodeJS.Signals` did not type-check:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -5560,7 +5560,7 @@ export function serve(port: number): Promise<void> {
         report.diagnostics
     );
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("extern http server failed tsc against the shim:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -5601,7 +5601,7 @@ fn extern_ts_module_is_imported_typed_and_preserved() {
     assert!(staged.exists(), "the extern .ts is staged into the output");
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("extern program failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -5619,7 +5619,7 @@ fn extern_ts_module_is_imported_typed_and_preserved() {
         "module main\nimport std/io\nimport extern/mathx { triple }\nfn main(argv: Array<string>) -> number {\n  io.println(triple(\"nope\"))\n  return 0\n}\n",
     );
     build_project_inner(&src, &out, false).expect("build ok");
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Failed(_) => {}
         TscOutcome::Passed => panic!("a string passed to triple(n: number) should fail tsc"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -6028,7 +6028,7 @@ fn main(argv: Array<string>) -> number {
     let report = build_project_inner(&src, &out, false).expect("build ok");
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("record .parse Err-as-Issue[] failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -6102,7 +6102,7 @@ fn main(argv: Array<string>) -> number {
         "{emitted}"
     );
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("descriptor .parse as Result failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -13002,7 +13002,7 @@ fn a_module_may_name_its_own_type_issue_and_its_descriptors_still_check() {
         return;
     }
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("a module-local Issue failed tsc --strict:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -14520,7 +14520,7 @@ fn a_second_name_for_an_imported_record_parses_through_tsc() {
     assert!(b.contains("export const Page = Doc;"), "the second name is bound: {b}");
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("a second name for an imported record failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -14784,7 +14784,7 @@ fn a_qualified_second_name_parses_through_tsc() {
     }
 
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("a qualified second name failed tsc:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -18691,7 +18691,7 @@ fn g247_the_prelude_component_type_checks_against_react_types() {
     assert!(views.contains("import * as React from \"react\";"), "{views}");
     assert!(views.contains("export function view(): React.ReactNode {"), "{views}");
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("the prelude `Component` did not type-check:\n{msg}"),
         TscOutcome::NotFound => tool_missing("tsc"),
@@ -18760,7 +18760,7 @@ fn a_jsx_case_pattern_builds_and_type_checks_against_react_types() {
     assert!(ts.contains("__m0.tag === \"Done\" && __m0.status === 404"), "{ts}");
     assert!(ts.contains("const b = __m0.body;"), "{ts}");
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("a case pattern's lowering did not type-check:\n{msg}"),
         TscOutcome::NotFound => eprintln!("skipping: tsc not found at check time"),
@@ -18869,7 +18869,7 @@ fn a_destructured_tuple_keeps_its_element_types_under_tsc() {
     );
     let report = build_project_inner(&src, &out, false).expect("build ok");
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("a correct destructuring failed tsc:\n{msg}"),
         TscOutcome::NotFound => return tool_missing("tsc"),
@@ -18881,7 +18881,7 @@ fn a_destructured_tuple_keeps_its_element_types_under_tsc() {
     );
     let report = build_project_inner(&src, &out, false).expect("build ok");
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Failed(msg) => {
             assert!(
                 msg.contains("TS2322") && msg.contains("Type 'number' is not assignable to type 'string'"),
@@ -18946,7 +18946,7 @@ fn a_destructuring_of_the_wrong_arity_is_refused_by_tsc() {
     );
     let report = build_project_inner(&src, &out, false).expect("build ok");
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Failed(msg) => assert!(msg.contains("TS1360"), "expected TS1360:\n{msg}"),
         other => panic!("a triple over a pair must fail tsc, got {other:?}"),
     }
@@ -19207,7 +19207,7 @@ fn g254_a_dom_element_is_accepted_by_create_root() {
     let report = build_project_inner(&src, &out, false).expect("build ok");
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(msg) => panic!("createRoot(dom.Element) did not type-check:\n{msg}"),
         TscOutcome::NotFound => {
@@ -19219,7 +19219,7 @@ fn g254_a_dom_element_is_accepted_by_create_root() {
     write_file(&src, "main.glyph", &program("\"root\""));
     let report = build_project_inner(&src, &out, false).expect("build ok");
     assert!(!report.has_errors(), "diags: {:?}", report.diagnostics);
-    match check_with_tsc(&out).expect("run tsc") {
+    match check_with_tsc(&out, None).expect("run tsc") {
         TscOutcome::Failed(msg) => assert!(
             msg.contains("Element | DocumentFragment"),
             "the refusal is about the container type:\n{msg}"
@@ -22700,7 +22700,7 @@ fn std_record_keeps_a_literal_union_key_under_tsc() {
     let report = build_project_inner(&src, &root.join("dist"), false).expect("build runs");
     assert!(!report.has_errors(), "{:?}", report.diagnostics);
     use glyph_cli::runtime::{check_with_tsc, TscOutcome};
-    match check_with_tsc(&root.join("dist")).expect("run tsc") {
+    match check_with_tsc(&root.join("dist"), None).expect("run tsc") {
         TscOutcome::Passed => {}
         TscOutcome::Failed(out) => panic!("tsc --strict refused the emitted std/record calls:\n{out}"),
         TscOutcome::NotFound => tool_missing("tsc"),

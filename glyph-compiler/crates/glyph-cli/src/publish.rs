@@ -75,7 +75,7 @@ pub fn prepare(dir: &Path, with_color: bool) -> Result<PublishReport, PublishErr
         });
     }
 
-    let tsc = match check_with_tsc(&dist) {
+    let tsc = match check_with_tsc(&dist, None) {
         Ok(TscOutcome::Passed) => TscStatus::Passed,
         Ok(TscOutcome::Failed(msg)) => TscStatus::Failed(msg),
         Ok(TscOutcome::NotFound) => TscStatus::Skipped,

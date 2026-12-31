@@ -408,7 +408,8 @@ pub fn run_file(
     // `tsx` can still run the program.
     if will_typecheck {
         use crate::runtime::TscOutcome;
-        let (outcome, inputs) = crate::runtime::check_with_tsc_inputs(&out)?;
+        let mut inputs = Vec::new();
+        let outcome = crate::runtime::check_with_tsc(&out, Some(&mut inputs))?;
         match outcome {
             TscOutcome::Passed => {
                 let stamps: Vec<_> = inputs.into_iter().map(|f| (stamp(&f), f)).collect();

@@ -36,8 +36,8 @@ list.
 ### Known failures
 
 `KNOWN` in the test lists program shapes that mismatch on `main` today. Each
-entry names the shape and either the open pull request that fixes it or the
-finding it is filed under. A mismatch outside the list fails the test.
+entry names the shape and either the pull request that fixes it or its gap
+in `docs/dogfooding-gaps.md`. A mismatch outside the list fails the test.
 `KNOWN_CEILING` caps the list, and `known_failure_list_only_shrinks` fails if
 the list grows past it. When a fix lands, delete its entry and lower the
 ceiling by one.

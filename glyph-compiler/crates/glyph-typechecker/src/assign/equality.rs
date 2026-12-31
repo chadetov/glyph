@@ -17,10 +17,11 @@
 //! through `__glyph_eq`, which `tsc` never sees.
 //!
 //! Operand types. A string literal written as the operand keeps its literal
-//! type, and so does a declared literal-union type. Every other literal type
-//! is widened first: a `match` or a record of literals, a call whose result
-//! took a written literal, and a name for an unannotated `const` (G433, the
-//! open half of G438).
+//! type, and so do a declared literal-union type and a name for an
+//! unannotated `const` holding one string literal (G438). Every other literal
+//! type is widened first: a `match` or a record of literals, a call whose
+//! result took a written literal, and a name for an unannotated numeric
+//! `const` (G433).
 //!
 //! An operand whose type is one of the enclosing body's own type parameters
 //! with a bound is compared as that bound (`T: Named` as `Named`), as `tsc`
@@ -70,6 +71,17 @@ impl Assigner<'_> {
             None => self.widen_fresh_literals(e, ty),
         };
         let ty = self.widen_written_literal_call(e, ty);
+        // An unannotated `const` holding one string literal keeps its literal
+        // type here (G438), as `tsc` types the `const` the emitter writes:
+        // `MODE == "zzz"` with `const MODE = "read"` is refused. A `const`
+        // holding a `match` of literals still widens, as `tsc` widens the
+        // function the emitter writes for it, and so does a numeric or
+        // boolean `const`, since Glyph has no literal types for them.
+        if matches!(self.canonicalize_aliases(&ty), Ty::StringLiteralUnion(v) if v.len() == 1)
+            && self.const_annotated(e) == Some(false)
+        {
+            return ty;
+        }
         self.widen_unannotated_const(e, ty)
     }
 

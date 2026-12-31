@@ -152,3 +152,29 @@ fn two_literal_operands_give_each_other_nothing() {
         assert!(d.is_empty(), "`{cmp}`: {d:?}");
     }
 }
+
+/// G438, the open half: a name for an unannotated module `const` holding one
+/// string literal keeps that literal type as an operand, as `tsc` types the
+/// `const` the emitter writes, so a comparison with a value it never holds
+/// is E0270 (TS2367 under `===`). A `const` holding a `match` of literals, a
+/// numeric `const` and an annotated one are compared as before.
+#[test]
+fn an_unannotated_string_const_keeps_its_literal_in_a_comparison() {
+    let src = "module m\n\ntype Mode = \"read\" | \"write\"\n\n\
+               const MODE = \"read\"\nconst OTHER = \"write\"\nconst N = 3\nconst M: Mode = \"read\"\n\
+               const J = match 1 == 1 { true => \"a\", false => \"b\", }\n\n";
+    let verdict = |cmp: &str| {
+        diags(&format!("{src}pub fn f(s: string, m: Mode) -> bool {{\n  return {cmp}\n}}\n"))
+            .into_iter()
+            .map(|(c, _)| c)
+            .collect::<Vec<_>>()
+    };
+    for refused in ["MODE == \"zzz\"", "MODE != \"write\"", "\"zzz\" == MODE", "MODE == OTHER"] {
+        assert_eq!(verdict(refused), ["E0270"], "{refused}");
+    }
+    for accepted in ["MODE == \"read\"", "MODE == s", "MODE == m", "N == 4", "M == \"write\"", "J == \"c\""] {
+        assert!(verdict(accepted).is_empty(), "{accepted}: {:?}", verdict(accepted));
+    }
+    let d = diags(&format!("{src}pub fn f() -> bool {{\n  return MODE == \"zzz\"\n}}\n"));
+    assert!(d[0].1.contains("`MODE` is a `\"read\"`, which never holds `\"zzz\"`"), "{d:?}");
+}

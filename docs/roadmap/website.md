@@ -60,6 +60,11 @@ is specified in the docstring of `scripts/site_versions.py`, and
   carried over from checked notes or run on that exact version with `npx -y
   @glyphlang/glyph@0.1.N`, its output pasted as printed. The newest release's
   code blocks are compiled by `check_docs_compile.py`.
+- **Contributors.** A release that carries an outside contribution names the
+  contributor in What changed, with their GitHub login linked to their
+  profile and a link to the merged pull request. Run
+  `python3 scripts/update_contributors.py` before `python3 scripts/build_site.py`
+  at each release, so `/contributors/` lists the same people.
 
 The page itself adds a "Try it" block with the `npx` and pinned `npm install`
 commands for that version, a Related block, the previous and next release, a

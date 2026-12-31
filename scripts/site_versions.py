@@ -87,6 +87,12 @@ example is either carried over verbatim from notes that were checked when
 written, or run on that exact version (npx -y @glyphlang/glyph@<version>)
 with the real output pasted.
 
+A release that carries an outside contribution names the contributor in
+"What changed", with their GitHub login linked to their profile and a link
+to the merged pull request. Run `python3 scripts/update_contributors.py`
+before `python3 scripts/build_site.py` at each release, so /contributors/
+lists the same people the release notes name.
+
 The page adds, after the five sections and not in the file, a "Try it"
 block (`npx -y @glyphlang/glyph@<version> --version` and `npm install -D
 --save-exact @glyphlang/glyph@<version>`) and a Related block (the

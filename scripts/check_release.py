@@ -55,6 +55,7 @@ GATES = [
     ("check_site", "links resolve, sub-nav and sitemap complete"),
     ("check_site_built", "web/ is what site/ generates"),
     ("check_releases", "every released version has notes"),
+    ("check_release_dates", "each release page and Shipped entry carries its tag's date"),
     ("check_i18n", "translations are well-formed and at most two releases behind"),
     ("check_apps_are_glyph", "no TypeScript under examples/apps"),
     ("check_temp_dirs", "no temp directory is named by the process id alone"),

@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 599 are fixed, 20 are partly fixed, 25 are decided, and
-138 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 600 are fixed, 20 are partly fixed, 25 are decided, and
+137 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -24692,7 +24692,7 @@ and is the owner's to confirm.
   Some("nope")` is "expected `Option<Mode>`, found `Option<"nope">`: the
   payload: expected `Mode`, found `"nope"`", as `tsc` prints them.
 
-- **G837. A lambda written as a `match` arm gets no parameter types from
+- **G837. [FIXED] A lambda written as a `match` arm gets no parameter types from
   the arm's declared type.** `return match t { "a" => fn(x) { x.length },
   else => fn(x) { x }, }` under `-> fn(int) -> int` passes `check --no-tsc`;
   the arm lambda hovers `fn(?) -> ?`, where `return fn(x) { x + 1 }` under
@@ -24723,6 +24723,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): a `match` arm `fn(x) { x.length }` under `-> fn(int) -> int` exits 0 under `check --no-tsc` and hovers `fn(?) -> ?`, where `return fn(x) { x + 1 }` under the same return hovers `fn(int) -> int`; full `check` exits 1 with TS2339.*
 
   *Reproduced against 0.1.298 (the stored probe): a `match` arm `fn(x) { x.length }` under `-> fn(int) -> int` exits 0 under `check --no-tsc` and hovers `fn(?) -> ?`, where `return fn(x) { x + 1 }` under the same return hovers `fn(int) -> int`; full `check` exits 1 with TS2339.*
+
+  Fixed in 0.1.301. A lambda written as a `match` arm, at any depth of
+  nested `match`, takes its parameter types from the type the whole value
+  stands under, as a `match` arm already passed it on to a call (G721).
+  The probe's `"a" => fn(x) { x.length }` under `-> fn(int) -> int` now
+  types `x` as `int` and is E0210 "type `int` has no field `length`" under
+  `check --no-tsc`, as full `check` refused it at its `tsc` stage
+  (TS2339); the `else` arm's `fn(x) { x }` passes. D55 lists the arm as a
+  position, and the stored probe is deleted.
 
 - **G838. [FIXED] A record value where a declared tagged union is expected
   is not refused.** With `type Shape = | Circle(number) | Empty`, `let r = { name:

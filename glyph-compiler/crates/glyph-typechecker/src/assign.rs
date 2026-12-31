@@ -3037,8 +3037,19 @@ impl Assigner<'_> {
             // value does, as `tsc` gives a conditional's branches and `??`'s
             // operands the context of the expression (G721). Only a call reads
             // that through them, as through an array element.
-            Expr::Call { .. } | Expr::Await { .. } | Expr::Match { .. } | Expr::Binary { .. } => {
-                self.register_result_context(e, expected)
+            Expr::Call { .. } | Expr::Await { .. } | Expr::Binary { .. } => self.register_result_context(e, expected),
+            // A lambda written as an arm, at any depth of nested `match`,
+            // takes its parameter types from that context too, as `tsc`
+            // types a function expression in a conditional's branch from the
+            // conditional's contextual type (G837). It was typed `fn(?) ->
+            // ?`, so nothing in its body was checked.
+            Expr::Match { arms, .. } => {
+                self.register_result_context(e, expected);
+                for arm in arms {
+                    if let Some(v @ (Expr::Lambda { .. } | Expr::Match { .. })) = arm_value(arm) {
+                        self.register_lambda_context(v, expected);
+                    }
+                }
             }
             // An array literal's elements stand where its element type is
             // declared. Only a call reads that here (G660); a lambda element
@@ -28792,6 +28803,34 @@ fn outer() -> string {
         assert_eq!(got, vec![(15, "E0204"), (19, "E0211"), (22, "E0204")], "{msgs:?}");
         assert!(msgs[0].contains("the function's `Array<T>` parameter does not take"), "{msgs:?}");
         assert!(msgs[2].contains("the function takes 2 parameters and the slot passes 0"), "{msgs:?}");
+    }
+
+    /// G837. A lambda written as a `match` arm takes its parameter types
+    /// from the type the whole value stands under, a `return` under `->
+    /// fn(int) -> int` here, as `return fn(x) { x + 1 }` does: `x.length` in
+    /// an arm is E0210 under `check --no-tsc`, as `tsc` refuses it (TS2339),
+    /// and so is the same arm one `match` deeper. Arms whose bodies fit pass.
+    /// On 0.1.300 each arm lambda was `fn(?) -> ?`.
+    #[test]
+    fn a_lambda_written_as_a_match_arm_takes_the_declared_parameter_types() {
+        let src = "module x\n\
+                   pub fn pick(t: string, c: bool) -> fn(int) -> int {\n\
+                   \x20 return match t {\n\
+                   \x20   \"a\" => fn(x) { x.length },\n\
+                   \x20   \"b\" => match c {\n\
+                   \x20     true => fn(y) { y.length },\n\
+                   \x20     false => fn(y) { y * 2 },\n\
+                   \x20   },\n\
+                   \x20   else => fn(x) { x + 1 },\n\
+                   \x20 }\n\
+                   }\n";
+        let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+        let got: Vec<(usize, &str)> = errs
+            .iter()
+            .map(|e| (src[..e.span().start as usize].matches('\n').count() + 1, e.code()))
+            .collect();
+        assert_eq!(got, vec![(4, "E0210"), (6, "E0210")], "{errs:?}");
+        assert!(errs[0].to_string().contains("type `int` has no field `length`"), "{errs:?}");
     }
 
     /// G291. A literal match over a type declared in a module this compile

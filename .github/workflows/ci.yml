@@ -495,14 +495,12 @@ jobs:
     name: Tooling smoke (${{ matrix.os }})
     # `glyph run`, `build`, `fmt`, `init` and the run cache on scratch
     # projects: exit statuses, what is written where, signals, and planted
-    # links. The bar is Linux and macOS (tests/tooling-smoke/README.md). The
-    # matrix holds Linux only until a hosted macOS runner is agreed for every
-    # pull request: release.yml moved its macOS jobs to a self-hosted runner
-    # after the hosted pool ran short.
+    # links. The bar is Linux and macOS (tests/tooling-smoke/README.md), so
+    # the matrix runs both.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
+        os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -66,6 +66,8 @@ GATES = [
     ("check_exact_or_absent", "no impact edge is manufactured under degeneracy"),
     ("check_scaffold_docs", "what `glyph init` writes still builds"),
     ("check_run_smoke", "a scaffolded project with modules and examples runs under `glyph run` and `npm start`"),
+    ("check_tooling_smoke", "run, build, fmt, init and the run cache behave on scratch projects"),
+    ("check_recorded_output", "every program prints what its record says, under tsc and --no-tsc"),
     ("check_docs_compile", "every documented program compiles"),
     ("check_fmt", "examples/ is what `glyph fmt` produces"),
     ("check_benchmark_fixtures", "every benchmark fixture compiles"),

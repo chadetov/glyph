@@ -11637,6 +11637,27 @@ impl Assigner<'_> {
         recursive
     }
 
+    /// Whether `ty` is a stdlib object type (`named_stdlib_object`) under any
+    /// chain of second names, local or a sibling's (G769): `type MyTimer =
+    /// timers.Timer` is the `timers.Timer` it names, which D46 says must not
+    /// depend on the name a type is reached by.
+    fn stdlib_object_by_any_name(&self, ty: &Ty) -> bool {
+        if named_stdlib_object(ty) {
+            return true;
+        }
+        let end = self.resolve_alias_chain(ty);
+        if named_stdlib_object(&end) {
+            return true;
+        }
+        match &end {
+            Ty::Imported { module, name } => {
+                imported_decl_chain_end(self.decl_ty_resolver, module.as_str(), name.as_ref())
+                    .is_some_and(|(_, _, decl)| decl.generics.is_empty() && named_stdlib_object(&decl.body))
+            }
+            _ => false,
+        }
+    }
+
     /// G455. One level of a recursive transparent declaration or
     /// function-type alias: `type F = Array<F>` at `F` is `Array<F>`, and
     /// `type H = fn(H) -> number` at `H` is `fn(H) -> number`, with an
@@ -18403,7 +18424,7 @@ impl Assigner<'_> {
         // one it names without modeling (`timers.Timer`, `bytes.Bytes`,
         // G563): `OPAQUE_STDLIB_TYPES`.
         if let Ty::Prim(p) = expected {
-            if is_concrete_scalar(*p) && (self.is_declared_union_or_record(found) || named_stdlib_object(found)) {
+            if is_concrete_scalar(*p) && (self.is_declared_union_or_record(found) || self.stdlib_object_by_any_name(found)) {
                 return true;
             }
         }
@@ -18421,7 +18442,7 @@ impl Assigner<'_> {
         // accepts. The exclusion is one-directional: `{}` is not a `string`
         // under tsc either, so the arm above keeps firing on the empty record.
         if let Ty::Prim(p) = found {
-            if is_concrete_scalar(*p) && named_stdlib_object(expected) {
+            if is_concrete_scalar(*p) && self.stdlib_object_by_any_name(expected) {
                 return true;
             }
             if is_concrete_scalar(*p) {
@@ -24837,6 +24858,24 @@ mod tests {
         );
         let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
         assert_eq!(codes, ["E0204", "E0204", "E0211", "E0204", "E0204", "E0204"], "{errs:?}");
+    }
+
+    /// G769: a second name for an opaque stdlib type is that type (D46), so
+    /// it is refused against a primitive both ways, as the type itself is.
+    #[test]
+    fn a_second_name_for_an_opaque_stdlib_type_is_refused_against_a_primitive() {
+        let errs = ty_errors_of(
+            "import std/timers\n\
+             type MyTimer = timers.Timer\n\
+             type Again = MyTimer\n\
+             fn takes(s: string) -> string {\n  return s\n}\n\
+             fn al1(x: MyTimer) -> string {\n  return x\n}\n\
+             fn al2(x: string) -> Again {\n  return x\n}\n\
+             fn al3(x: Again) -> string {\n  return takes(x)\n}\n\
+             fn same(x: MyTimer) -> timers.Timer {\n  return x\n}\n",
+        );
+        let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+        assert_eq!(codes, ["E0204", "E0204", "E0211"], "{errs:?}");
     }
 
     /// G531: the checker writes a function value's slot where `fn_mismatch`

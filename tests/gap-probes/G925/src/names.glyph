@@ -1,0 +1,5 @@
+module names
+
+import std/timers
+
+pub type MyTimer = timers.Timer

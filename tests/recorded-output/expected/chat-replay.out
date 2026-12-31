@@ -1,0 +1,66 @@
+$ glyph run examples/apps/chat
+#general on a Tuesday (27 turns)
+
+alice> /join general
+      * alice connected
+      * alice joined #general
+alice> /topic release day, be nice
+      * alice set the topic of #general to "release day, be nice"
+bob> /join #general
+      * bob connected
+      * bob joined #general
+bob> hey, is the build green?
+   1  #general <bob> hey, is the build green?
+alice> green since 9am
+   2  #general <alice> green since 9am
+bob> /topic actually let me set this
+      * ! #general belongs to alice
+carol> hello?
+      * ! carol is not in any room, so there is nowhere to send that
+carol> /join #general
+      * carol connected
+      * carol joined #general
+carol> morning all
+   3  #general <carol> morning all
+carol> /dm alice can you review my patch
+   4  [dm] carol -> alice: can you review my patch
+alice> /dm dave you around?
+      * ! nobody here is called dave
+bob> /join #random
+      * bob joined #random
+bob> anyone for lunch
+   5  #random <bob> anyone for lunch
+bob> /msg #general back in a sec
+   6  #general <bob> back in a sec
+bob> /who #general
+      * #general: alice, bob, carol (3)
+carol> /history #general 3
+      * replaying 3 from #general
+   2  #general <alice> green since 9am
+   3  #general <carol> morning all
+   6  #general <bob> back in a sec
+alice> /nick al
+      * alice is now known as al
+al> renamed, still here
+   7  #general <al> renamed, still here
+carol> /nick bob
+      * ! the nick bob is taken
+bob> /rooms
+      * #general   3 here    5 msgs  release day, be nice
+      * #random    1 here    1 msgs  (no topic)
+bob> /part #random calling it
+      * bob left #random (calling it)
+dave> /history #general
+      * ! dave is not in #general
+dave> /dance
+      * ? no such command: /dance
+dave> /msg #nowhere anyone there?
+      * ! no room called #nowhere
+dave> /quit
+      * dave connected
+      * dave quit
+carol> /part
+      * carol left #general (left)
+carol> still typing into nothing
+      * ! carol is not in any room, so there is nowhere to send that
+--- exit 0

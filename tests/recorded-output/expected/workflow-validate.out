@@ -1,0 +1,38 @@
+$ glyph run examples/apps/workflow -- --validate
+machine order
+  definition  examples/apps/workflow/machine.json
+
+state tree
+  root  (compound, starts in draft)
+    draft  (leaf)
+    active  (compound, starts in awaiting_payment)
+      awaiting_payment  (leaf)
+      packing  (leaf)
+      shipping  (leaf)
+    closed  (compound, starts in delivered)
+      delivered  (leaf, terminal)
+      cancelled  (leaf, terminal)
+
+transition table
+  state             event    target            guard
+  root              abort    cancelled         none
+  draft             review   draft             none
+  draft             submit   active            not(pending_review set)
+  active            cancel   cancelled         none
+  active            deliver  delivered         attempts >= 3
+  awaiting_payment  pay      packing           payment_pending set
+  awaiting_payment  retry    awaiting_payment  none
+  packing           ship     shipping          attempts >= 1
+  shipping          deliver  delivered         all(not(hold set), any(region == "eu", region == "uk"))
+  shipping          release  shipping          none
+
+initial configuration
+  root > draft
+initial context
+  attempts         counter 0
+  hold             flag    set
+  payment_pending  flag    set
+  pending_review   flag    set
+  region           text    "us"
+  status           text    "draft"
+--- exit 0

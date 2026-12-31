@@ -1,0 +1,13 @@
+$ glyph run examples/apps/intake -- examples/apps/intake/sample.json
+3 record(s) submitted, batch rejected.
+missing (1):
+  name: field `name` is required
+out of range (2):
+  age: expected Age (int where (value >= 0) && (value <= 130))
+  salary: expected Salary (int where value >= 0)
+bad format (4):
+  name: expected Name (string where value.length > 0)
+  email: expected Email (string where string.contains(value, "@") && (value.length > 3))
+  zip: expected Zip (string where value.length == 5)
+  email: expected Email (string where string.contains(value, "@") && (value.length > 3))
+--- exit 1

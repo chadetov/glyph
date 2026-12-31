@@ -1,0 +1,56 @@
+$ glyph run examples/apps/workflow -- --events deadlock-events.json
+machine order
+  definition  examples/apps/workflow/machine.json
+  log         examples/apps/workflow/deadlock-events.json (5 events)
+
+initial configuration
+  root > draft
+initial context
+  attempts         counter 0
+  hold             flag    set
+  payment_pending  flag    set
+  pending_review   flag    set
+  region           text    "us"
+  status           text    "draft"
+
+replay
+  [0] review
+      transition  draft -> draft  (declared on draft, no guard)
+      exited      draft
+      entered     draft
+      actions     clear pending_review, set status = "reviewed"
+      now         root > draft
+  [1] submit
+      transition  draft -> active  (declared on draft, guard passed)
+      exited      draft
+      entered     active, awaiting_payment
+      actions     set status = "submitted"
+      now         root > active > awaiting_payment
+  [2] pay
+      transition  awaiting_payment -> packing  (declared on awaiting_payment, guard passed)
+      exited      awaiting_payment
+      entered     packing
+      actions     clear payment_pending, set status = "paid", increment attempts by 1
+      now         root > active > packing
+  [3] ship
+      transition  packing -> shipping  (declared on packing, guard passed)
+      exited      packing
+      entered     shipping
+      actions     set status = "shipped"
+      now         root > active > shipping
+
+stopped at event 4
+  every transition for "deliver" from shipping was rejected by its guard
+    shipping -> delivered  (guard failed)
+    active -> delivered  (guard failed)
+
+final configuration
+  root > active > shipping
+final context
+  attempts         counter 1
+  hold             flag    set
+  payment_pending  flag    clear
+  pending_review   flag    clear
+  region           text    "us"
+  status           text    "shipped"
+--- exit 1

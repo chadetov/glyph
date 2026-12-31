@@ -1,0 +1,9 @@
+$ glyph run examples/apps/sheet -- inspect D7
+cell        D7
+kind        formula
+raw         =SUM(D2:D5)
+tree        SUM(D2:D5)
+depends on  D2, D3, D4, D5
+feeds       D12, B13
+value       1687.50
+--- exit 0

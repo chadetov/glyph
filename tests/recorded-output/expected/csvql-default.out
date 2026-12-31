@@ -1,0 +1,9 @@
+$ glyph run examples/apps/csvql
+departments.name | count(*) | avg(employees.salary)
+-----------------+----------+----------------------
+Engineering      |        3 |    152666.66666666666
+Research         |        1 |                141500
+Networking       |        1 |                129000
+
+(3 rows)
+--- exit 0

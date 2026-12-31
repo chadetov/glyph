@@ -1,0 +1,52 @@
+$ glyph run examples/apps/schedule -- examples/apps/schedule/calendar.json --from 2026-01-05 --days 5 --duration 60 --hours 09:00-17:00
+schedule for alice, bob, carol
+range 2026-01-05 + 5 day(s), meeting of 60 min
+
+2026-01-05 Mon  window 09:00-17:00
+  alice     busy    09:00-11:00
+  bob       busy    11:00-12:00, 14:00-15:30
+  carol     busy    09:00-09:30
+            free    12:00-14:00, 15:30-17:00
+                    0910111213141516
+                    ######....###...
+
+2026-01-06 Tue  window 09:00-17:00
+  alice     busy    13:00-17:00
+  bob       busy    09:00-12:30
+  carol     busy    15:00-16:00
+            free    12:30-13:00
+                    0910111213141516
+                    #######.########
+
+2026-01-07 Wed  window 09:00-17:00
+  alice     busy    09:00-17:00
+  bob       busy    (clear)
+  carol     busy    (clear)
+            free    (none)
+                    0910111213141516
+                    ################
+
+2026-01-08 Thu  window 09:00-17:00
+  alice     busy    (clear)
+  bob       busy    (clear)
+  carol     busy    (clear)
+            free    09:00-17:00
+                    0910111213141516
+                    ................
+
+2026-01-09 Fri  window 09:00-17:00
+  alice     busy    (clear)
+  bob       busy    (clear)
+  carol     busy    (clear)
+            free    09:00-17:00
+                    0910111213141516
+                    ................
+
+candidate slots (60 min or longer)
+  2026-01-05 Mon  12:00 - 14:00  (120 min)
+  2026-01-05 Mon  15:30 - 17:00  (90 min)
+  2026-01-08 Thu  09:00 - 17:00  (480 min)
+  2026-01-09 Fri  09:00 - 17:00  (480 min)
+--- stderr
+warning: alice is double-booked: 2026-01-05 Mon 09:00-10:30 overlaps 2026-01-05 Mon 10:00-11:00
+--- exit 0

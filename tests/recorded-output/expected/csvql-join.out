@@ -1,0 +1,11 @@
+$ glyph run examples/apps/csvql -- --query queries/join.sql
+employees.name    | departments.name | employees.salary
+------------------+------------------+-----------------
+Barbara Liskov    | Engineering      |           161000
+Grace Hopper      | Engineering      |           152000
+Ada Lovelace      | Engineering      |           145000
+Katherine Johnson | Research         |           141500
+Alan Turing       | Research         |           138000
+
+(5 rows)
+--- exit 0

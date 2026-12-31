@@ -1,0 +1,10 @@
+$ glyph run examples/apps/i18n -- --dir examples/apps/i18n/broken --check
+--- stderr
+catalogue validation failed:
+  examples/apps/i18n/broken/de.json: simple: field `simple` must be Record<string, string>; plural: field `plural` must be Record<string, Record<string, string>>
+  pl: key `greeting` uses placeholders [imie], reference uses [name]
+  pl: missing key `discount_applied`
+  pl: key `unread` has no `many` form
+  pl: key `files_deleted` declares `two`, which `pl` never selects
+  pl: key `rabat` is not in the reference catalogue
+--- exit 1

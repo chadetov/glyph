@@ -1,0 +1,36 @@
+$ glyph run examples/apps/leaderboard -- submit alice 120
+alice submitted 120 (rank 1 of 1)
+--- exit 0
+
+$ glyph run examples/apps/leaderboard -- submit bob 150
+bob submitted 150 (rank 1 of 2)
+--- exit 0
+
+$ glyph run examples/apps/leaderboard -- submit carol 120
+carol submitted 120 (rank 3 of 3)
+--- exit 0
+
+$ glyph run examples/apps/leaderboard -- top 10
+1. bob — 150
+2. alice — 120
+3. carol — 120
+--- exit 0
+
+$ glyph run examples/apps/leaderboard -- rank carol
+carol: rank 3 of 3, best score 120
+--- exit 0
+
+$ glyph run examples/apps/leaderboard -- range 100 130
+2 submission(s) with score in [100, 130]
+--- exit 0
+
+$ glyph run examples/apps/leaderboard -- submit dave -3
+--- stderr
+error: expected Score (int where value >= 0)
+--- exit 1
+
+$ glyph run examples/apps/leaderboard -- log
+1. bob — 150
+2. alice — 120
+3. carol — 120
+--- exit 0

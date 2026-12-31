@@ -1,0 +1,47 @@
+$ glyph run examples/apps/settle -- --file settle.json add dinner --payer alice --amount 84.30 --among alice,bob,carla --date 2026-01-03
+recorded dinner: alice paid 84.30 on 2026-01-03
+  alice        28.10
+  bob          28.10
+  carla        28.10
+--- exit 0
+
+$ glyph run examples/apps/settle -- --file settle.json add coffee --payer bob --amount 10.00 --among alice,bob,carla --date 2026-01-04
+recorded coffee: bob paid 10.00 on 2026-01-04
+  alice         3.34
+  bob           3.33
+  carla         3.33
+--- exit 0
+
+$ glyph run examples/apps/settle -- --file settle.json add cab --payer bob --amount 21.00 --weights alice=2,bob=1 --date 2026-01-05
+recorded cab: bob paid 21.00 on 2026-01-05
+  alice        14.00
+  bob           7.00
+--- exit 0
+
+$ glyph run examples/apps/settle -- --file settle.json add tickets --payer carla --amount 84.30 --shares alice=40.00,bob=44.30 --date 2026-01-06
+recorded tickets: carla paid 84.30 on 2026-01-06
+  alice        40.00
+  bob          44.30
+--- exit 0
+
+$ glyph run examples/apps/settle -- --file settle.json balances
+person         balance
+----------------------
+alice            -1.14
+bob             -51.73
+carla           +52.87
+----------------------
+total             0.00
+--- exit 0
+
+$ glyph run examples/apps/settle -- --file settle.json up
+2 payment(s) settle the group:
+  bob     pays  carla        51.73
+  alice   pays  carla         1.14
+--- exit 0
+
+$ glyph run examples/apps/settle -- --file settle.json log --since 2026-01-05
+date        payer      amount  description  participants
+2026-01-05  bob         21.00  cab          alice, bob
+2026-01-06  carla       84.30  tickets      alice, bob
+--- exit 0

@@ -1,0 +1,4 @@
+$ glyph run examples/apps/feeds
+First  https://example.test/post/1
+Second  https://elsewhere.test/p
+--- exit 0

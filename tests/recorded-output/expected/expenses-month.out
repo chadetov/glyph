@@ -1,0 +1,15 @@
+$ glyph run examples/apps/expenses -- examples/apps/expenses/ledger.csv --month 2026-01
+expense report (2026-01)
+
+category       count       total   share  chart
+----------------------------------------------------------------
+rent               1     1450.00   89.2%  ########################
+groceries          2      130.55    8.0%  ##
+transit            2       48.75    3.0%  #
+coffee             1        9.60    0.6%  #
+refunds            1      -12.50   -0.8%  
+----------------------------------------------------------------
+all                7     1626.40  100.0%  
+
+mean per transaction: 232.34
+--- exit 0

@@ -1,0 +1,51 @@
+$ glyph run examples/apps/adventure
+ADVENTURE. A small wood, a locked hill, and something that wants
+to go home.
+
+Verbs I understand:
+  go <direction>      (or just `north`, `n`, `in`, `out`)
+  take <noun>         (get, grab, pick up)
+  drop <noun>         (put)
+  examine <noun>      (x, inspect, look at)
+  unlock <noun> with <item>   (open)
+  look                (l) describe the room again
+  inventory           (i) list what you carry
+  save / load         write or read adventure-save.json
+  help                (h) this list
+  quit                (q) stop playing
+
+== Forest Clearing ==
+Wet grass, a ring of birches, and the smell of woodsmoke. A
+footpath runs east into the trees; a cottage sits north.
+Exits: east, north.
+
+
+The door swings shut behind you and settles into its frame.
+
+== Abandoned Cottage ==
+One room, one table, one cold hearth. A trapdoor in the
+floorboards stands open on a ladder going down.
+You can see a brass lantern here.
+Exits: down, south.
+
+Taken: brass lantern.
+
+
+Something small runs across your boot and is gone.
+
+== Cellar ==
+Packed earth and the sour smell of old cider. Your lantern throws
+your shadow up the far wall, and the shelves come out of the dark.
+You can see an iron key here.
+Exits: up.
+
+
+== Cellar ==
+Packed earth and the sour smell of old cider. Your lantern throws
+your shadow up the far wall, and the shelves come out of the dark.
+You can see an iron key here.
+Exits: up.
+
+You put the world down and walk away.
+Moves taken: 3.
+--- exit 0

@@ -1,0 +1,5 @@
+$ glyph run . -- content site
+sitegen: 2 page(s) written to site
+--- stderr
+sitegen: broken: bad front matter: title: field `title` must be string; tags: field `tags` must be Array<string>
+--- exit 1

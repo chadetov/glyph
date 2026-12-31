@@ -1,0 +1,3 @@
+$ glyph run examples/apps/i18n -- --check
+4 catalogue(s) in examples/apps/i18n/locales: ok
+--- exit 0

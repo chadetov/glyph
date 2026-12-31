@@ -1,0 +1,17 @@
+$ glyph run examples/apps/jobq -- selftest
+  ok   ids are handed out in order
+  ok   only the three due jobs ran
+  ok   the noop job succeeded
+  ok   the failing job was rescheduled
+  ok   the poison job died on its first attempt
+  ok   no job is left running
+  ok   one job is done
+  ok   one job is dead
+  ok   one job is waiting to retry
+  ok   the future job is still queued
+  ok   nothing is left waiting to retry
+  ok   the repeatedly failing job is dead
+  ok   the corrupt row is reported
+  ok   the four readable jobs are still returned
+selftest: all checks passed
+--- exit 0

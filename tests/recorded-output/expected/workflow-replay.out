@@ -1,0 +1,71 @@
+$ glyph run examples/apps/workflow
+machine order
+  definition  examples/apps/workflow/machine.json
+  log         examples/apps/workflow/events.json (7 events)
+
+initial configuration
+  root > draft
+initial context
+  attempts         counter 0
+  hold             flag    set
+  payment_pending  flag    set
+  pending_review   flag    set
+  region           text    "us"
+  status           text    "draft"
+
+replay
+  [0] review
+      transition  draft -> draft  (declared on draft, no guard)
+      exited      draft
+      entered     draft
+      actions     clear pending_review, set status = "reviewed"
+      now         root > draft
+  [1] submit
+      transition  draft -> active  (declared on draft, guard passed)
+      exited      draft
+      entered     active, awaiting_payment
+      actions     set status = "submitted"
+      now         root > active > awaiting_payment
+  [2] retry
+      transition  awaiting_payment -> awaiting_payment  (declared on awaiting_payment, no guard)
+      exited      awaiting_payment
+      entered     awaiting_payment
+      actions     increment attempts by 1, set status = "retrying"
+      now         root > active > awaiting_payment
+  [3] pay
+      transition  awaiting_payment -> packing  (declared on awaiting_payment, guard passed)
+      exited      awaiting_payment
+      entered     packing
+      actions     clear payment_pending, set status = "paid", increment attempts by 1
+      now         root > active > packing
+  [4] ship
+      payload     set region = "eu"
+      transition  packing -> shipping  (declared on packing, guard passed)
+      exited      packing
+      entered     shipping
+      actions     set status = "shipped"
+      now         root > active > shipping
+  [5] release
+      transition  shipping -> shipping  (declared on shipping, no guard)
+      exited      shipping
+      entered     shipping
+      actions     clear hold, set status = "released"
+      now         root > active > shipping
+  [6] deliver
+      transition  shipping -> delivered  (declared on shipping, guard passed)
+      passed over active -> delivered  (guard failed)
+      exited      shipping, active
+      entered     closed, delivered
+      actions     set status = "delivered"
+      now         root > closed > delivered
+
+final configuration
+  root > closed > delivered
+final context
+  attempts         counter 2
+  hold             flag    clear
+  payment_pending  flag    clear
+  pending_review   flag    clear
+  region           text    "eu"
+  status           text    "delivered"
+--- exit 0

@@ -62,7 +62,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-783 entries, 603 are fixed, 19 are partly fixed, 25 are decided, and
+784 entries, 604 are fixed, 19 are partly fixed, 25 are decided, and
 136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -28790,7 +28790,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.263 (the stored probe): `let h: async fn() -> string = async fn() { 5 }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => Promise<number>' is not assignable to type '() => Promise<string>'".*
 
-- **G662. A function returning `void` where one returning a value is
+- **G662. [FIXED] A function returning `void` where one returning a value is
   declared is not refused.** `let h: fn() -> number = fn() {
   io.println("x") }` passes `check --no-tsc`; full `check` refuses it
   (TS2322 "Type '() => void' is not assignable to type '() => number'"), and
@@ -28837,6 +28837,34 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `let h: fn() -> number = fn() { io.println("x") }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => void' is not assignable to type '() => number'".*
 
   *Reproduced against 0.1.298 (the stored probe): `let h: fn() -> number = fn() { io.println("x") }` exits 0 under `check --no-tsc` and 1 under full `check` with TS2322 "Type '() => void' is not assignable to type '() => number'".*
+
+  Fixed in 0.1.302. The function relation compares a `void` return where a
+  value is declared, and skips only a declared `void`, so a
+  value-returning function still stands where a `void` one is declared.
+  `let h: fn() -> number = fn() { io.println("x") }` is now E0204 "the
+  return: the function returns a `void`, where the slot declares `number`"
+  under `check --no-tsc`, as full `check` refused it at its `tsc` stage
+  (TS2322), and a named `fn tick() { .. }` passed where `fn() -> number`
+  is declared is E0211. `glyph query assignable` answers `WILL_FAIL` for
+  the pairing. A `void` return where an `Option` or a `Nullable` is
+  declared stays undecided, since the relation has no rule for a `void`
+  against either; that is G923. D98 states the rule, and the stored probe
+  is deleted.
+
+- **G923. A `void` return where an `Option` or a `Nullable` is declared is
+  not judged.** With `fn tick() { io.println("t") }`, `let h: fn() ->
+  Nullable<number> = tick` and `let k: fn() -> Option<number> = tick` pass
+  `check --no-tsc`, and full `check` refuses each at its `tsc` stage
+  (TS2322, "Type 'void' is not assignable to type 'number | null'"). G662
+  made the function relation compare a `void` return where a value is
+  declared, and the comparison of `void` itself with an `Option` or a
+  `Nullable` has no rule, so the pairing stays undecided; against a
+  primitive it is refused. `let n: Nullable<number> = tick()` passes the
+  same way. Found fixing G662.
+
+  *Reproduced against 0.1.302 (the dev build): both lets exit 0 under
+  `check --no-tsc` and 1 under full `check`, with TS2322 for each.*
+
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

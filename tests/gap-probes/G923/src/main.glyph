@@ -1,0 +1,13 @@
+module main
+
+import std/io
+
+fn tick() {
+  io.println("t")
+}
+
+pub fn make() -> number {
+  let _h: fn() -> Nullable<number> = tick
+  let _k: fn() -> Option<number> = tick
+  return 1
+}

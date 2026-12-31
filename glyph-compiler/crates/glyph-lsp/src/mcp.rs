@@ -20613,15 +20613,15 @@ pub fn f() -> number {
     }
 
     /// The same cell, undecided. The comparison recurses into the arguments,
-    /// and a function returning `void` where one returning a value is
-    /// declared is where it stops: the relation skips a `void` return (G662),
-    /// so neither side of the pairing is established and the cell names what
-    /// is missing.
+    /// and a function returning `void` where one returning an `Option` is
+    /// declared is where it stops: the relation has no rule for a `void`
+    /// against an `Option` (G923), so neither side of the pairing is
+    /// established and the cell names what is missing.
     #[test]
     fn signature_type_container_against_container_is_undetermined_with_a_reason() {
         let entry = signature_call_entry(
             "module api\npub fn pick(n: int) -> int {\n  return n\n}\n\
-             pub fn f(o: Option<fn(string) -> int>) -> int {\n  return 1\n}\n\
+             pub fn f(o: Option<fn(string) -> Option<int>>) -> int {\n  return 1\n}\n\
              pub fn g(o: Option<fn(string) -> void>) -> int {\n  return f(o)\n}\n",
             "api::f",
             "api::g",

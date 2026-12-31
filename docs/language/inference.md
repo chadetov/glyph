@@ -1563,22 +1563,6 @@ that closes the gap changes that verdict, and with it this page.
 
 ### Glyph is silent and `tsc` refuses
 
-G662. A function returning `void` stands where one returning a value is
-declared.
-
-```glyph expect-error TS2322 G662
-module main
-
-import std/io
-
-pub fn count() -> number {
-  let h: fn() -> number = fn() { io.println("x") }
-  return h()
-}
-```
-
-Glyph: exit 0. `tsc`: TS2322, `() => void` into `() => number`.
-
 G679. An index or a call on an unbounded type parameter, or one bounded by
 `unknown`, is not judged.
 

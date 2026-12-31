@@ -18548,11 +18548,12 @@ impl Assigner<'_> {
     ///    `fn(number) -> string` where `fn(string) -> string` is declared is
     ///    refused (TS2345), and so is `fn(string) -> void` where
     ///    `fn(unknown) -> void` is (D65: the slot may pass anything).
-    /// 4. **Return** (G274), covariantly, with `void` on either side skipped:
-    ///    a value-returning function stands where a `void` one is declared,
-    ///    and a `void` one where a value is declared is not judged yet
-    ///    (G662). An unannotated sync lambda returns what its body hands
-    ///    back (D98), so its return is compared like any other.
+    /// 4. **Return** (G274), covariantly, with a declared `void` skipped: a
+    ///    value-returning function stands where a `void` one is declared. A
+    ///    `void` one where a value is declared is refused (G662), as `tsc`
+    ///    refuses `() => void` where `() => number` is declared (TS2322). An
+    ///    unannotated sync lambda returns what its body hands back (D98), so
+    ///    its return is compared like any other.
     ///
     /// A generic function value (`id` with `fn id<T>(x: T) -> T`) is first
     /// instantiated against the slot, by binding its type parameters against
@@ -18641,7 +18642,7 @@ impl Assigner<'_> {
                 });
             }
         }
-        if (async_void_return(fr, *fa, er, *ea) || (!is_void(fr) && !is_void(er))) && self.assign_incompatible(fr, er) {
+        if (async_void_return(fr, *fa, er, *ea) || !is_void(er)) && self.assign_incompatible(fr, er) {
             return Some(FnMismatch::Return {
                 returned: fr.as_ref().clone(),
                 declared: er.as_ref().clone(),
@@ -19186,8 +19187,9 @@ impl Assigner<'_> {
             // accepted: the same kind, no more required parameters than the
             // slot passes, each slot parameter accepted where the function's
             // is declared, and the return accepted or a `void` declared. A
-            // `void` returned where a value is declared is not, since the
-            // refusing rule skips it (G662), so its silence there is no rule.
+            // `void` returned where a value is declared is refused (G662), or
+            // undecided where the relation has no rule for the pairing (a
+            // `void` against an `Option`, G923), and accepted by neither.
             (Ty::Fn { .. }, Ty::Fn { .. }) => {
                 let found = self.instantiate_fn_value(&found, &expected)?;
                 let (
@@ -20699,11 +20701,11 @@ fn definitely_incompatible(found: &Ty, expected: &Ty) -> bool {
 /// compared by `Assigner::fn_mismatch` (G491), which is what every checking
 /// site reaches; this reads the kind and the return only.
 ///
-/// Two functions of the same kind compare their returns covariantly, and
-/// `void` on either side is skipped: a value-returning function is assignable
-/// where a `void`-returning one is expected (callback contravariance), and a
-/// `void`-returning one where a value is expected is not judged yet (G662).
-/// The skip was first a guard against an unannotated lambda's return, which
+/// Two functions of the same kind compare their returns covariantly, and a
+/// declared `void` is skipped: a value-returning function is assignable where
+/// a `void`-returning one is expected (callback contravariance). A
+/// `void`-returning one where a value is expected is compared (G662); the skip
+/// on that side was a guard against an unannotated lambda's return, which
 /// lowered to `void` whatever it returned until D98 (G406).
 ///
 /// Two functions of different kinds are never the same value (D40): an
@@ -20728,7 +20730,7 @@ fn definitely_incompatible(found: &Ty, expected: &Ty) -> bool {
 ///   (`value_refusal`), so that one mistake is one diagnostic.
 fn fn_types_incompatible(fr: &Ty, fa: bool, er: &Ty, ea: bool) -> bool {
     fn_kinds_incompatible(fa, er, ea).unwrap_or_else(|| {
-        async_void_return(fr, fa, er, ea) || (!is_void(fr) && !is_void(er) && definitely_incompatible(fr, er))
+        async_void_return(fr, fa, er, ea) || (!is_void(er) && definitely_incompatible(fr, er))
     })
 }
 
@@ -24802,15 +24804,19 @@ mod tests {
 
     /// The rule that outranks the rest: a pairing no rule reads comes back as
     /// no rule, never as an acceptance. A function returning `void` where one
-    /// returning a value is declared is the shape of it, because the relation
-    /// skips a `void` return (G662); since G491 it reads every other position
-    /// of two function types.
+    /// returning an `Option` is declared is the shape of it, because the
+    /// relation has no rule for a `void` against an `Option` (G923). Since
+    /// G662 a `void` return where a `bool` is declared is refused.
     #[test]
     fn assignability_reports_no_rule_where_the_relation_only_stayed_silent() {
         assert!(matches!(
-            assignability_of("module m\n", "fn(string) -> void", "fn(string) -> bool"),
+            assignability_of("module m\n", "fn(string) -> void", "fn(string) -> Option<bool>"),
             Assignability::NoRule
         ));
+        assert_eq!(
+            assignability_of("module m\n", "fn(string) -> void", "fn(string) -> bool"),
+            Assignability::Incompatible
+        );
         // A declared union where a prelude container is declared was the
         // second shape here until G293 applied D49 to it.
         assert_eq!(
@@ -35027,6 +35033,25 @@ fn f(a: Answer) -> number {
             "the field's own declared type is what the refusal names: {errs:?}"
         );
     }
+    /// G662. A function returning `void` where one returning a value is
+    /// declared is refused, as `tsc` refuses `() => void` where `() =>
+    /// number` is declared (TS2322, TS2345): written in place, named, at a
+    /// `let` and at an argument. A value-returning function where `void` is
+    /// declared stays accepted, and so does a `void` one where `unknown` is.
+    #[test]
+    fn a_void_function_where_a_value_returning_one_is_declared_is_refused() {
+        let src = "module m\n\
+             fn tick() { let a = 1 }\n\
+             fn run(f: fn() -> number) -> number { return f() }\n\
+             fn runv(f: fn() -> void) -> number { return 1 }\n\
+             fn runu(f: fn() -> unknown) -> number { return 1 }\n\
+             fn lam() -> number { let h: fn() -> number = fn() { let b = 2 }\n return 1 }\n\
+             fn named() -> number { return run(tick) }\n\
+             fn to_void() -> number { return runv(fn() { 5 }) }\n\
+             fn to_unknown() -> number { return runu(tick) }\n";
+        assert_eq!(fns_with_mismatches(src), ["lam", "named"]);
+    }
+
     // ----- G274: the relation's other nested positions -----
 
     /// The four positions the record arm did not reach, each a program that
@@ -39561,7 +39586,8 @@ pub fn f() -> number {
 
     /// G491, the accepting face: `glyph query assignable` answers COMPATIBLE
     /// only where every position is accepted, and UNDETERMINED where the
-    /// refusing rule skips (a `void` return where a value is declared).
+    /// relation has no rule (a `void` return where an `Option` is declared,
+    /// G923). A `void` return where a `number` is declared is refused (G662).
     #[test]
     fn assignability_decides_two_function_types() {
         let src = "module m\n";
@@ -39587,6 +39613,10 @@ pub fn f() -> number {
         ));
         assert!(matches!(
             assignability_of(src, "fn(string) -> void", "fn(string) -> number"),
+            Assignability::Incompatible
+        ));
+        assert!(matches!(
+            assignability_of(src, "fn(string) -> void", "fn(string) -> Option<number>"),
             Assignability::NoRule
         ));
         assert!(matches!(

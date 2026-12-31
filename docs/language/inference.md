@@ -50,7 +50,9 @@ position's variance: a `Nullable<X>` gives `X`, any other decided type gives
 itself (an array, a map, `unknown` and a written literal included, never an
 element), and an undecided one leaves `T` undecided (rule 3). That is how
 `tsc` infers to `T | null`: it matches `null` first and infers the rest to
-the naked `T` (D92, G680, G738).
+the naked `T` (D92, G680, G738). `nullable.none()` written with no type
+argument is `null` itself, so it gives `T` nothing and `T` binds from the
+other arguments: `g(nullable.none(), m)` with `m: Mode` is a `Mode` (G747).
 
 A record slot such as `Box<T>`, given an object written by its fields, binds
 through them, as `tsc` infers from an object type's properties: each field the
@@ -1629,28 +1631,6 @@ pub fn call(m: Mode, s: string) -> Mode {
 ```
 
 Glyph: E0211 at `s`, "expected `Mode`, found `string`". `tsc`: TS2322.
-
-G747. `nullable.none()` in a `Nullable<T>` slot leaves `T` undecided, where
-`tsc` infers nothing from `null` and binds from the other arguments.
-
-```glyph expect-error TS2322 G747
-module main
-
-import std/nullable
-
-type Mode = "a" | "b"
-
-fn g<T>(p0: Nullable<T>, p1: T) -> T {
-  return p1
-}
-
-pub fn call(m: Mode) -> number {
-  let k: number = g(nullable.none(), m)
-  return k
-}
-```
-
-Glyph: exit 0. `tsc`: TS2322, `Mode` into `number`.
 
 - G746. A call whose object or array literal candidates have two shapes or
   more, and no candidate before them that takes every shape, is undecided,

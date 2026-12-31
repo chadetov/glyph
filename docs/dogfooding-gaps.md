@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 592 are fixed, 20 are partly fixed, 25 are decided, and
-145 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 593 are fixed, 20 are partly fixed, 25 are decided, and
+144 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22351,7 +22351,7 @@ and is the owner's to confirm.
   parameter is compared with nothing there, so the declared type's payload
   still judges it. `let d: Option<int> = Some(2.5)` stays E0204.
 
-- **G753. An unannotated `let`, or a lambda's inferred return, does not
+- **G753. [FIXED] An unannotated `let`, or a lambda's inferred return, does not
   widen a generic call's literal result inside an object or array
   literal.** With `fn id<T>(x: T) -> T`, `let ys = [id("a"), id("b")]`
   then `mut ys.push("c")` is E0211 "expected `"a" | "b"`, found `"c"`", and
@@ -22390,6 +22390,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `let ys = [id("a"), id("b")]` then `mut ys.push("c")` is E0211 "expected `"a" | "b"`, found `"c"`", and `let o = { s: id("a") }` then `mut o.s = "b"` is E0204 "expected `"a"`, found `"b"`", under `check --no-tsc`.*
 
   *Reproduced against 0.1.298 (the stored probe): `let ys = [id("a"), id("b")]` then `mut ys.push("c")` is E0211 "expected `"a" | "b"`, found `"c"`", and `let o = { s: id("a") }` then `mut o.s = "b"` is E0204 "expected `"a"`, found `"b"`", under `check --no-tsc`.*
+
+  Fixed in 0.1.300. At a binding that infers its type (an unannotated
+  `let`, a destructuring `let`'s element, and a lambda's inferred return),
+  the widening of an object or array literal applies G658's rule to each
+  field value and element it reaches: a call that took a written literal
+  widens there as it does alone. `let ys = [id("a"), id("b")]` is an
+  `Array<string>` and `let o = { s: id("a"), }` a `{ s: string }`, so the
+  probe's two writes pass `check --no-tsc` and full `check`; a nested record
+  and `fn() { [id("a")] }` widen the same way. A call whose literal arrived
+  through a name keeps it: `[id(m)]` with `m: Mode` stays an `Array<Mode>`,
+  and `tsc` refuses a write of `"x"` there too. The stored probe is deleted.
 
 - **G754. In a JSX `<match>`, E0218's help names an `else` arm, and a stray
   `<else>` child draws no message of its own.** The catch-all inside

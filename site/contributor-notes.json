@@ -1,0 +1,4 @@
+{
+  "_comment": "One short note per contributor, written by hand: what their work changed for people using Glyph. Keyed by GitHub login. Backticks mark code. scripts/site_contributors.py refuses to build /contributors/ while a contributor in site/contributors.json has no note here.",
+  "Kajme": "Boban found programs that passed the checker and then did the wrong thing when they ran, and fixed them: effects around `?` running out of order, a nested `match` returning a stale value, range loops running the wrong number of times, and a 30-day timer firing in milliseconds. The same work closed holes in the servers and the tools. Error text no longer leaks into HTTP 500 responses, a WebSocket server no longer buffers an unbounded message, `build --json` no longer reports success on a type error, and the run cache no longer writes through a planted symlink."
+}

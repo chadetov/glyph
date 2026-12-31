@@ -3424,38 +3424,21 @@ h4 code,
   color: var(--ink-2);
   font-weight: 500;
 }
-.person-prs {
-  list-style: none;
+.person-note {
   margin: var(--s2) 0 0;
-  padding: 0;
-}
-.person-prs a {
-  display: block;
-  padding: var(--s1) 0;
-  font-size: var(--fs-sm);
-  line-height: 1.45;
   color: var(--ink-2);
-  overflow-wrap: anywhere;
-  transition: color 0.12s;
+  line-height: 1.6;
+  max-width: 68ch;
 }
-.person-prs a:hover {
-  color: var(--accent);
-}
-.pr-num {
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-.person-more summary {
-  cursor: pointer;
-  margin-top: var(--s1);
-  padding: var(--s1) 0;
+.person-links {
+  margin: var(--s2) 0 0;
   font-size: var(--fs-sm);
-  color: var(--accent);
-}
-.person-more[open] summary {
   color: var(--muted);
+}
+.person-links a {
+  display: inline-block;
+  padding: var(--s1) 0;
+  color: var(--accent);
 }
 .person-empty {
   margin: 0 0 var(--s5);
@@ -3466,8 +3449,7 @@ h4 code,
   max-width: 70ch;
 }
 @media (pointer: coarse) {
-  .person-prs a,
-  .person-more summary {
+  .person-links a {
     padding-block: 10px;
   }
 }

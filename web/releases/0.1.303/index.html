@@ -447,6 +447,17 @@
   <span class="k">return</span> t
 }</code></pre>
             <p>A real mismatch further down is still found, so a <code>Tree</code> returned where a <code>number</code> is declared is E0204. Before, that one passed <code>--no-tsc</code>.</p>
+            <h3>An alias that names only itself is refused at the declaration</h3>
+            <p>Recursion has to go through something TypeScript can defer: an array's element, a record's field, a tagged union's variant or a function type. An alias that reaches itself through names alone never resolves to a type, and TypeScript refuses the declaration (TS2456). Glyph now does too, with the new E0278:</p>
+<pre data-check="expect-error E0278"><code><span class="k">module</span> main
+
+<span class="k">type</span> <span class="t">Node</span> = <span class="t">Option</span>&lt;<span class="t">Node</span>&gt;
+
+<span class="k">pub</span> <span class="k">fn</span> depth(n: <span class="t">Node</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">return</span> <span class="n">0</span>
+}</code></pre>
+<pre class="wraps"><code><span class="e">[E0278]</span> <span class="e">Error:</span> typecheck: <span class="q">`Node`</span> refers to itself through type names alone, so it never resolves to a type</code></pre>
+            <p>Two aliases that only name each other, <code>type A&lt;T&gt; = B&lt;T&gt;</code> beside <code>type B&lt;T&gt; = A&lt;T&gt;</code>, are refused the same way. <code>type Node = Option&lt;Array&lt;Node&gt;&gt;</code> is accepted.</p>
             <h3>A computed number at a call</h3>
             <p>An arithmetic result whose operands are all written, such as <code>1 + 2</code>, is a <code>number</code>, as <code>let r = 1 + 2</code> already was. At a generic call it was read as an <code>int</code>, so this program was refused. It is accepted now:</p>
 <pre><code><span class="k">module</span> main
@@ -477,14 +488,14 @@
             <p>The two comparison changes go the other way: Glyph refused programs TypeScript accepts. A false refusal costs as much trust as a miss, because it teaches people to work around the checker.</p>
 <h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
             <p>D92 (G762): an operator result is never a fresh literal candidate. It binds as its own type, a <code>number</code> for an arithmetic result (D31, G723). The key refusal it brings is D30's rule that <code>int</code> and <code>number</code> keys are distinct.</p>
-            <p>D46 (G455): the relation is coinductive for recursive aliases, with its depth limit kept. TypeScript refuses <code>type F = Option&lt;F&gt;</code> as a declaration, which Glyph does not check yet; that is filed as G924.</p>
+            <p>D46 (G455): the relation is coinductive for recursive aliases, with its depth limit kept. An alias that reaches itself through names alone is E0278 at the declaration (G924), as TypeScript refuses it.</p>
             <p>D31 (G756) adds E0277. D55 (G764) compares a named callback with the built-in slot. D49 (G769) reads a local second name for a standard-library type; one declared in another module is G925. D30 (G876) judges a member read off a type's name. D21 (G922) reads a loop's iterand through second names. D98 (G923) compares <code>void</code> with a container as it compares a primitive.</p>
 <h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
             <p>If <code>glyph check --no-tsc</code> now reports one of the new errors, the full <code>glyph check</code> already refused the same line at its TypeScript stage. Fix it as the message says: convert the string, narrow the <code>unknown</code>, pass a lambda that calls the function with what it needs, or return a value from the callback.</p>
             <p>If you build an <code>int</code>-keyed map from a generic call over <code>1 + 2</code>, write the key type at the call or declare the map with <code>number</code> keys.</p>
 <h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
             <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.302 and this build on the smallest program for each change and compared the exit codes.</p>
-            <p>The <code>int</code>-keyed map example exits 0 on 0.1.302 and 1 on this build, under <code>check --no-tsc</code> and full <code>check</code>. The arithmetic, array callback, <code>void</code> callback, descriptor member, loop, second name and recursive alias mismatch examples each exit 0 under <code>check --no-tsc</code> on 0.1.302 and 1 here; full <code>check</code> exits 1 on both. The <code>pair</code> and <code>Tree</code> examples exit 1 on 0.1.302 and 0 here. No accepted program changes what it does. The 32 sample apps and a larger frozen application give the same diagnostics and example results as before.</p>
+            <p>The <code>int</code>-keyed map example exits 0 on 0.1.302 and 1 on this build, under <code>check --no-tsc</code> and full <code>check</code>. The arithmetic, array callback, <code>void</code> callback, descriptor member, loop, second name, recursive alias mismatch and self-referring alias examples each exit 0 under <code>check --no-tsc</code> on 0.1.302 and 1 here; full <code>check</code> exits 1 on both. The <code>pair</code> and <code>Tree</code> examples exit 1 on 0.1.302 and 0 here. Two aliases that only name each other were refused at a use on 0.1.302 and are refused at the declaration here. No accepted program changes what it does. The 32 sample apps and a larger frozen application give the same diagnostics and example results as before.</p>
       </div>
       <section class="rel-try">
         <h2 class="block-label" id="try">Try it<a class="h-anchor" href="#try" aria-label="Link to this section">#</a></h2>

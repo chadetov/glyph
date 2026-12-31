@@ -1950,6 +1950,12 @@ pub fn explain(code: &str) -> Option<&'static str> {
             E0265, at the first such arm, and the message counts the rest. \
             A literal arm, an `is` arm, a binding and `else` read nothing off \
             the value and are accepted.\n\n\
+            An index or a call on a value of one of the function's own type \
+            parameters whose bound declares nothing (no bound, a bound of \
+            `unknown`, or another such parameter) is the same use (G679, \
+            D58): `tsc` reads that parameter as `unknown` (TS7053, TS2349). \
+            Give it a bound that declares the use, `<T: Array<string>>` for \
+            an index or `<T: fn() -> number>` for a call.\n\n\
             Before:  match u { Circle(k) => k, Empty => 0 }\n\
             After:   match json.parse<Shape>(text) { Ok(s) => match s { Circle(k) => k, Empty => 0 }, Err(_) => 0 }\n\n\
             Before:  match json.parse(text) { Ok(data) => data.usr.name, Err(_) => \"\" }\n\
@@ -2033,8 +2039,10 @@ pub fn explain(code: &str) -> Option<&'static str> {
             judged either, except that a primitive against an `Array`, an \
             `Option`, a `Result` or a tagged union is refused whatever its \
             element is, since no such container is ever a primitive; the \
-            message names the container by its kind. A name for an unannotated `const` is \
-            compared as `string` or `number`.",
+            message names the container by its kind. A name for an unannotated `const` \
+            holding one string literal keeps that literal (G438), so \
+            `MODE == \"zzz\"` with `const MODE = \"read\"` is refused; any other \
+            unannotated `const` is compared as `string` or `number`.",
 
         "E0271" => "E0271: a bare name or member read as a statement (warning)\n\n\
             A statement that is only a name or a member read, and is not the \
@@ -3546,7 +3554,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0265",
         phase: "typechecker",
-        meaning: "A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. A `match` arm that reads such a value by its shape is the same read (G732): a variant head, an array pattern or an object pattern, at the top or nested, one diagnostic per match. `tsc` refuses the same reads (TS18046, TS2571). A literal arm, an `is` arm, a binding and `else` are accepted. A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged",
+        meaning: "A member read, an index or a call on a value whose type is `unknown` (G381, D65): the written `unknown`, a second name of it, a slot or field declared `unknown`, or `json.parse(text)` with no type argument. An index or a call on a value of one of the enclosing body's own type parameters whose bound declares nothing (no bound, a bound of `unknown`, or another such parameter) is the same use (G679, D58), as `tsc` reads that parameter as `unknown` (TS7053, TS2349); a member read on one is E0210 (G504). A `match` arm that reads such a value by its shape is the same read (G732): a variant head, an array pattern or an object pattern, at the top or nested, one diagnostic per match. `tsc` refuses the same reads (TS18046, TS2571, TS7053, TS2349). A literal arm, an `is` arm, a binding and `else` are accepted. A value the checker has no type for (an npm value, an `extern_ts` or `typeof` type) is not judged",
         fix: "Check the value first: `json.parse<T>(text)` or `T.parse(value)` gives a `Result` whose `Ok` holds a `T`, and a `match` arm with an `is` pattern narrows the value inside the arm",
     },
     CodeEntry {
@@ -3576,7 +3584,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0270",
         phase: "typechecker",
-        meaning: "An `==` or `!=` whose operand types are both decided and neither is assignable to the other (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A type parameter with a bound is compared as its bound. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter with no bound and a `Nullable<T>` against `T` are not refused. A type with an undecided part is not judged, except a primitive against an `Array`, an `Option`, a `Result` or a tagged union, which is refused whatever its element is and named by its kind. A name for an unannotated `const` is compared as `string` or `number`. Where no value is both, the message says the result is always false (or true for `!=`); two declarations of one shape, kept apart by D49 alone, are named as two declared types whose fields `==` would compare at run time (G826)",
+        meaning: "An `==` or `!=` whose operand types are both decided and neither is assignable to the other (G820): two distinct declared records (D49), a record and a `string`, an `Option<int>` and a `string`, `Array<int>` and `Array<string>`, `int` and `string`, or a string literal outside a declared union. `tsc` refuses the primitive cases (TS2367) and never sees the others, which D42 compiles to a runtime helper call. A type parameter with a bound is compared as its bound. A literal union against `string`, `int` against `number`, `unknown`, an untyped value, a type parameter with no bound and a `Nullable<T>` against `T` are not refused. A type with an undecided part is not judged, except a primitive against an `Array`, an `Option`, a `Result` or a tagged union, which is refused whatever its element is and named by its kind. A name for an unannotated `const` holding one string literal keeps that literal type, so `MODE == \"zzz\"` with `const MODE = \"read\"` is refused (G438); any other unannotated `const` is compared as `string` or `number`. Where no value is both, the message says the result is always false (or true for `!=`); two declarations of one shape, kept apart by D49 alone, are named as two declared types whose fields `==` would compare at run time (G826)",
         fix: "Compare values of one type: read the field (`a.value == b`) or make the other side the same type",
     },
     CodeEntry {

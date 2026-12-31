@@ -680,13 +680,15 @@ fn string_key_index_message(type_name: &str, receiver: StringKeyReceiver) -> Str
 }
 
 /// E0265's message: the value, its type as written, and the use refused.
-fn unknown_top_use_message(subject: Option<&str>, type_name: &str, use_: &UnknownTopUseKind) -> String {
+fn unknown_top_use_message(subject: Option<&str>, type_name: &str, use_: &UnknownTopUseKind, param: bool) -> String {
     let subject = match (subject, use_) {
         (_, UnknownTopUseKind::Pattern { within: Some(w), .. }) => w.clone(),
         (Some(s), _) => format!("`{s}`"),
         (None, _) => "this value".to_string(),
     };
-    let ty = if type_name == "unknown" {
+    let ty = if param {
+        format!("a `{type_name}`, a type parameter whose bound declares nothing")
+    } else if type_name == "unknown" {
         "`unknown`".to_string()
     } else {
         format!("`{type_name}`, which is `unknown`")
@@ -1120,14 +1122,21 @@ pub enum TypeError {
     /// refuses all three (TS18046, TS2571), and nothing in the value says it
     /// has the member, so the way on is a check. A value the checker has no
     /// type for is a different type (`Ty::Unknown`) and is never judged here.
-    #[error("{}", unknown_top_use_message(.subject.as_deref(), .type_name, .use_))]
+    ///
+    /// An index or a call on a value of one of the enclosing body's own type
+    /// parameters whose bound declares nothing is the same use (G679, D58):
+    /// `tsc` reads such a parameter as `unknown` and refuses both (TS7053,
+    /// TS2349). `param` says which kind it is, and is `None` for a value
+    /// whose type is `unknown` itself.
+    #[error("{}", unknown_top_use_message(.subject.as_deref(), .type_name, .use_, .param.is_some()))]
     UnknownTopUse {
         /// The value as written, when it is short enough to quote.
         subject: Option<String>,
         /// The type as the program wrote it: `unknown`, a second name of it,
-        /// or a `Nullable<unknown>` read with `?.`.
+        /// a `Nullable<unknown>` read with `?.`, or the type parameter.
         type_name: String,
         use_: UnknownTopUseKind,
+        param: Option<MemberlessParam>,
         span: Span,
     },
 
@@ -3377,6 +3386,21 @@ impl TypeError {
         }
         if let TypeError::UnknownField { tagged: Some(t), field, .. } = self {
             return Some(Cow::Owned(tagged_member_help(field, t)));
+        }
+        if let TypeError::UnknownTopUse {
+            type_name,
+            param: Some(param),
+            ..
+        } = self
+        {
+            let why = match param {
+                MemberlessParam::Unbounded => format!("`{type_name}` writes no bound, so a caller may choose any type for it"),
+                MemberlessParam::UnknownBound => format!("`{type_name}` is bounded by `unknown`, which declares nothing"),
+                MemberlessParam::ParamBound => format!("`{type_name}` is bounded by a type parameter that writes no bound"),
+            };
+            return Some(Cow::Owned(format!(
+                "{why}. Nothing says a value of it can be indexed or called: give it a bound that declares the use (`<{type_name}: Array<string>>` for an index, `<{type_name}: fn() -> number>` for a call), or declare the parameter's type instead of `{type_name}`."
+            )));
         }
         if let TypeError::PatternOnMemberlessParam { type_name, param, .. } = self {
             let why = match param {

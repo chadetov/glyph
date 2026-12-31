@@ -15498,17 +15498,36 @@ impl Assigner<'_> {
         use_: impl FnOnce() -> crate::UnknownTopUseKind,
         span: Span,
     ) -> bool {
+        let source = crate::pending::expr_source(object);
+        let subject = (!source.contains("...")).then_some(source);
+        // G679 (D58): an index or a call on one of the body's own type
+        // parameters whose bound declares nothing, as `tsc` reads it as
+        // `unknown` (TS7053, TS2349). A member read on one is G504's E0210.
+        let use_ = use_();
+        if matches!(use_, crate::UnknownTopUseKind::Index | crate::UnknownTopUseKind::Call) {
+            let written = self.tm.get(object.span()).clone();
+            if let Some(param) = self.memberless_param(&written) {
+                self.errors.push(TypeError::UnknownTopUse {
+                    subject,
+                    type_name: ty_display(&self.named_params(&written)),
+                    use_,
+                    param: Some(param),
+                    span,
+                });
+                return true;
+            }
+        }
         if self.rigid_bound(self.tm.get(object.span())).is_some() {
             return false;
         }
         if !matches!(self.canonicalize_aliases(ty), Ty::UnknownTop) {
             return false;
         }
-        let source = crate::pending::expr_source(object);
         self.errors.push(TypeError::UnknownTopUse {
-            subject: (!source.contains("...")).then_some(source),
+            subject,
             type_name: ty_display(ty),
-            use_: use_(),
+            use_,
+            param: None,
             span,
         });
         true
@@ -38150,6 +38169,44 @@ fn f(a: Answer) -> number {
                 other => panic!("{body}: expected one E0210, got {other:?}"),
             }
         }
+    }
+
+    /// G679 (D58). An index read and a call on a value of one of the body's
+    /// own type parameters whose bound declares nothing are E0265, as `tsc`
+    /// reads the parameter as `unknown` (TS7053, TS2349). A bound that
+    /// declares the use is accepted, and so is a parameter a value only
+    /// passes through.
+    #[test]
+    fn an_index_or_a_call_on_a_memberless_parameter_is_refused() {
+        use crate::UnknownTopUseKind as K;
+        let cases = [
+            ("fn f<T>(x: T) -> unknown { return x[0] }", K::Index, crate::MemberlessParam::Unbounded),
+            ("fn f<T>(x: T) -> unknown { return x() }", K::Call, crate::MemberlessParam::Unbounded),
+            ("fn f<T: unknown>(x: T) -> unknown { return x[0] }", K::Index, crate::MemberlessParam::UnknownBound),
+            ("fn f<T: unknown>(x: T) -> unknown { return x() }", K::Call, crate::MemberlessParam::UnknownBound),
+            ("fn f<U, T: U>(x: T) -> unknown { return x[0] }", K::Index, crate::MemberlessParam::ParamBound),
+        ];
+        for (body, use_kind, kind) in cases {
+            let errs = errors_of(&format!("module m\n{body}\n"));
+            match &errs[..] {
+                [e @ TypeError::UnknownTopUse { type_name, use_, param, .. }] => {
+                    assert_eq!(type_name, "T", "{body}");
+                    assert_eq!(use_, &use_kind, "{body}");
+                    assert_eq!(param.as_ref(), Some(&kind), "{body}");
+                    assert_eq!(e.code(), "E0265");
+                    assert!(e.to_string().contains("a type parameter whose bound declares nothing"), "{body}: {e}");
+                    let help = e.help().expect("help").to_string();
+                    assert!(help.contains("give it a bound that declares the use"), "{body}: {help}");
+                }
+                other => panic!("{body}: expected one E0265, got {other:?}"),
+            }
+        }
+        let ok = "module m\n\
+             fn a<T: Array<string>>(x: T) -> string { return x[0] }\n\
+             fn b<T: fn() -> number>(x: T) -> number { return x() }\n\
+             fn e<T>(xs: Array<T>) -> T { return xs[0] }\n\
+             fn g<T>(f: fn(T) -> T, x: T) -> T { return f(x) }\n";
+        assert!(errors_of(ok).is_empty(), "{:?}", errors_of(ok));
     }
 
     /// G504's edges. A bound the checker reads is read as itself (G263), a

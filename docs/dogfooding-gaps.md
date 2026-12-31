@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-784 entries, 604 are fixed, 19 are partly fixed, 25 are decided, and
-136 are open. G144, the D28 boundary cast that never reached the returns a
+784 entries, 605 are fixed, 19 are partly fixed, 25 are decided, and
+135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -30017,7 +30017,7 @@ and is the owner's to confirm.
   E0211, and hover on `same` shows `bool`. Pinned by
   `glyph-cli/tests/comparison_results.rs`.
 
-- **G679. An index or a call on an unbounded type parameter is not
+- **G679. [FIXED] An index or a call on an unbounded type parameter is not
   judged.** In `fn f<T>(x: T)`, and with `T: unknown`, `x[0]` and `x()` pass
   `check --no-tsc`; full `check` reports TS7053 ("can't be used to index
   type 'unknown'") and TS2349 ("This expression is not callable"). G504
@@ -30057,6 +30057,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
 
   *Reproduced against 0.1.298 (the stored probe): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
+
+  Fixed in 0.1.302. An index read and a call on a value of one of the
+  enclosing body's own type parameters whose bound declares nothing (no
+  bound, a bound of `unknown`, or another such parameter) are E0265, the
+  code an index and a call on an `unknown` value already had, as `tsc`
+  reads such a parameter as `unknown`. In `fn t<T>(x: T)` and with `T:
+  unknown`, `x[0]` is now "`x` is a `T`, a type parameter whose bound
+  declares nothing, so it cannot be indexed" and `x()` the same with
+  "cannot be called", under `check --no-tsc`, where full `check` refused
+  them at its `tsc` stage (TS7053, TS2349). The help names the bound to
+  write. A bound that declares the use (`T: Array<string>`, `T: fn() ->
+  number`) is accepted, and a member read on such a parameter stays G504's
+  E0210. D58 and E0265's entry state the rule, and the stored probe is
+  deleted.
 
 - **G681. [FIXED] A `-> never` lambda bound by an unannotated `let` ends a path for
   Glyph's checker and not for `tsc`.** In `fn f() -> number { let die = fn()

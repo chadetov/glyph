@@ -1563,19 +1563,6 @@ that closes the gap changes that verdict, and with it this page.
 
 ### Glyph is silent and `tsc` refuses
 
-G679. An index or a call on an unbounded type parameter, or one bounded by
-`unknown`, is not judged.
-
-```glyph expect-error TS7053 G679
-module main
-
-pub fn first<T>(x: T) -> unknown {
-  return x[0]
-}
-```
-
-Glyph: exit 0. `tsc`: TS7053. A call, `x()`, is TS2349.
-
 G901, decided. An argument of opaque type is not compared with the
 binding: a `LooseArr` (`extern_ts("any[]")`, D29) or a `typeof` type (D32)
 given where `T` is bound to `Mode` passes `check --no-tsc`, and `tsc`, which

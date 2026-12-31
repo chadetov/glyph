@@ -1,5 +1,0 @@
-module b
-
-pub fn t<T>(x: T) -> unknown {
-  return x()
-}

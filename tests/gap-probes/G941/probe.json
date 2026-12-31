@@ -1,0 +1,20 @@
+{
+  "gap": "G941",
+  "kind": "wrong-result",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "threw RangeError: Incorrect locale information provided"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `intl.best_locale([\"en_US\"])` throws a RangeError in an example instead of answering `\"\"`."
+}

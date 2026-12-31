@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-797 entries, 620 are fixed, 20 are partly fixed, 25 are decided, and
-132 are open. G144, the D28 boundary cast that never reached the returns a
+825 entries, 620 are fixed, 20 are partly fixed, 25 are decided, and
+160 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29502,8 +29502,8 @@ and is the owner's to confirm.
   and the `?` is not judged. Reaching it means typing a lambda from an
   array element's declared type and from a generic call's result
   position, which types the parameters of every lambda written there;
-  that is a fork for the decision record. The open half is that shape. It
-  goes to the decision record, and the release after the ruling takes it. The probe stays, unit tests and the
+  that is a fork for the decision record. The open half is that shape. Record
+  431 ruled: extend D55 to type a lambda from both positions, in 0.1.305. The probe stays, unit tests and the
   case `tests/negative/question_in_a_lambda_returning_int.glyph` hold the
   refusals.
 
@@ -29519,8 +29519,9 @@ and is the owner's to confirm.
   reading the outer name (`let x = x + 5`) builds and runs since G927,
   which renames the inner binding. Two answers fit: refuse it in Glyph's
   checker as G929 refuses a second `let` in one scope, or rename the
-  inner binding as G927 does whether or not it is read. It is a fork for
-  the decision record. Found fixing G927.
+  inner binding as G927 does whether or not it is read. Record 431 ruled:
+  refuse it with E0100, naming the parameter or arm binding, as G929
+  refuses a second `let`; class (a), in 0.1.305. Found fixing G927.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
@@ -29535,12 +29536,323 @@ and is the owner's to confirm.
   prints `done` and nothing about the error. A lambda that returns nothing
   is judged the same way since G934. Refusing the `?` there (E0201), as a
   written non-`Result` return is refused, follows D18; it would refuse
-  programs `tsc` accepts, so it is a ruling for the decision record. Found
-  fixing G934.
+  programs `tsc` accepts. Record 431 ruled: refuse it, class (b), group
+  (i), listed as Glyph-only, first in 0.1.305. Found fixing G934.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe exits 0 under `check --no-tsc` and full `check`, and
   `glyph run` prints `done`.*
+
+- **G937. `timers.after(Infinity)` fires after 1 ms.** The handler of
+  `timers.after(Infinity, f)` runs at once, and so does every function that
+  goes through it (`every`, `sleep`, `time.sleep`, `time.debounce`). Node
+  clamps a delay it cannot hold to 1 ms (`TimeoutOverflowWarning`), and the
+  long-delay path added by #421 requires a finite delay. The reference says a
+  wait may be longer than the host's 24.8 days. NaN and negative delays also
+  run at once, which the reference does not mention. Record 430 §2 ruled it a
+  wrong result: it never fires, or a delay that cannot be represented is
+  refused, whichever the reference states. Found by suite 2; its known
+  failure `timers-infinite-delay-fires-at-once` names this entry. No stored
+  probe: a fixed build never fires, so the probe would wait forever.
+
+  *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+- **G938. A `net` peer's address and port stay `Some` after close.** After
+  `net.peer_port(s)` is read once while connected, `net.destroy(s)` and then
+  `on_close` read `Some("127.0.0.1")` and `Some(51314)`. The reference says
+  "or `None` once the socket has closed". Node caches the peer name the first
+  time it is read. Record 430 §2: a wrong result; they become `None`. Found by
+  suite 2 (`net-peer-address-after-close`). No stored probe: it needs a live
+  socket pair.
+
+  *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+- **G939. A WebSocket dial that fails before opening never fires close
+  1006.** `websocket.connect("ws://127.0.0.1:1")` with `on_error` and
+  `on_close` gets the error and no close, on Node 22, and so does a
+  `connect_with` the server answers with no subprotocol. The reference says
+  1006 means the connection "failed before opening", and the runtime says a
+  close always follows an error. Record 430 §2: a wrong result; it fires, as
+  documented. Found by suite 2 (`websocket-no-close-before-open`). No stored
+  probe: it needs a host WebSocket dial.
+
+  *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+- **G940. `tls.connect`'s network errors lack the documented `host: `
+  prefix.** `tls.connect("127.0.0.1", 1, 2000)` is `Err("connect
+  ECONNREFUSED 127.0.0.1:1")`, and a failed handshake passes OpenSSL's text
+  on unprefixed. The reference says network failures carry `host: `; only
+  the certificate check and the deadline do. Record 430 §2 puts it in normal
+  order: make it match the docs. Found by suite 2
+  (`tls-network-error-without-host-prefix`). G960 is the empty reason on a
+  dual-stack dial. No stored probe: it needs a socket.
+
+  *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+- **G941. `intl.best_locale(["en_US"])` throws.** A structurally invalid tag,
+  the shape a POSIX `LANG` value has, throws `RangeError: Incorrect locale
+  information provided`, and one bad entry throws for the whole list, so
+  `["en_US", "en"]` cannot fall back. The reference promises `""` when the
+  host supports none. Record 430 §2: a wrong result; it returns `""`. Found by
+  suite 2 (`intl-best-locale-malformed-tag`).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the stored probe's example throws the RangeError.*
+
+- **G942. `rng.int(0.5, 3)` answers numbers that are not whole.** The runtime
+  computes `lo + Math.floor(next() * (hi - lo))`, so a fractional `lo` gives
+  `0.5`, `1.5` or `2.5`. The reference says "whole number in [lo, hi)".
+  Record 430 §2: a wrong result; it returns whole numbers only, and the
+  reference states whether it refuses a non-integer bound or rounds it.
+  Found by suite 2 (`random-int-fractional-bound`).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the stored probe's example fails.*
+
+- **G943. `rng.int` on an empty or inverted range answers a value.**
+  `random.seeded(1).int(3, 3)` returns 3, and `int(5, 1)` values outside
+  `[5, 1)`. Record 430 §2: a missing guard; it is refused, or an `Err`, as the
+  reference decides, and never returns garbage. Found by suite 2
+  (`random-int-empty-range`).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the stored probe's example fails.*
+
+- **G944. `rng.pick([])` returns `undefined` typed as `T`.** From an empty
+  `Array<number>`, `pick(empty) + 1` is NaN. Record 430 §2: a missing guard;
+  it returns `Option<T>` or refuses an empty array, one of the two, stated in
+  the reference, so the value never contradicts its type. Found by suite 2
+  (`random-pick-empty`).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the stored probe's example fails.*
+
+- **G945. `stream.from([])` yields `undefined`.** Every sample of an empty
+  stream is `undefined` typed as `T`, so a property over `s.length` throws a
+  `TypeError`. Record 430 §2: a missing guard; it yields nothing. Found by
+  suite 2 (`stream-from-empty`).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the stored probe's example throws the TypeError.*
+
+- **G946. `decimal.from_int` throws on an `int` holding 1.5.** It throws
+  `RangeError: The number 1.5 cannot be converted to a BigInt`, from a
+  function the runtime calls total. The value reaches it through G947: a
+  `number` returned where `int` is declared is not checked. Record 430 §2:
+  `from_int` stays total over real `int` values, and the fix is at the
+  source, G947; this entry closes with it. Found by suite 2
+  (`decimal-from-int-fraction`).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the stored probe's example throws the RangeError.*
+
+- **G947. A `number` holding 1.5 reaches an `int` with no check.** `fn
+  units(n: number) -> int { return n }` passes both checkers, and `units(1.5)`
+  is an `int` that prints `1.5`. D31 says this on purpose: `int` emits as
+  `number`, is assignable from `number`, and is enforced only by a
+  descriptor at a boundary. So every `int` parameter of the standard library
+  can receive a value that is not whole, as G946 shows. Record 430 §2 asks for
+  this soundness gap to be filed on its own and fixed at its source; the fix
+  amends D31, so it needs a ruling on where the check goes (refuse a
+  `number` where `int` is declared, or check it there at run time). Found
+  tracing G946.
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the probe passes full `check` and prints `1.5`.*
+
+- **G948. A `fetch` response body has no size limit.** `fetch.get` and every
+  verb read the whole body into a string, so a server answering 9 MiB, or
+  streaming forever, makes the program buffer without end. The server side
+  stops request bodies at 8 MiB. Record 430 §1 (a): a default limit of 8 MiB,
+  raised with an option such as `max_body_bytes`; past it the call returns an
+  `Err` naming the limit, never throws and never buffers without end. It
+  changes behaviour, so it is listed under Upgrading. Found by suite 4
+  (`fetch-response-body-unbounded`). No stored probe: it needs a server.
+
+  *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_security.py` still counts it failing.*
+
+- **G949. No standard call keeps an untrusted file name inside a root.**
+  `fs.read_text(path.join([root, "../secret.txt"]))` reads the file beside
+  `root`, and so do `sub/../../secret.txt` and `./../secret.txt`. Each
+  program has to write the containment check itself. Record 430 §1 (b): add
+  `path.within(root, name) -> Result<Path, PathError>`, which refuses an
+  absolute `name`, a `..` that escapes `root`, and, when the path exists, a
+  symbolic link that resolves outside it. `path.join` stays as it is and its
+  reference says it does not contain. The `untrusted-text` topic says
+  untrusted file names go through `path.within`. An addition, so nothing
+  breaks. Found by suite 4 (`fs-no-contained-path`). No stored probe: the
+  check is a TypeScript test over a temporary tree.
+
+  *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_security.py` still counts it failing.*
+
+- **G950. An `fs` write follows a symbolic link planted at its path.** With
+  `shared/report.txt` a link to `secret.txt`, `fs.write_text("shared/report.txt",
+  "overwritten")` replaces `secret.txt`'s content, and nothing in `std/fs`
+  creates only a new file or refuses a link. Record 430 §1 (c): add the
+  options `create: "exclusive"` and `follow_links: false`; the default stays,
+  since a configuration file reached through a link is legitimate, and the
+  reference and the `untrusted-text` topic say to use both when the path or
+  its folder is not trusted. An addition, so nothing breaks. Found by suite 4
+  (`fs-write-follows-planted-symlink`). No stored probe: the probe format
+  cannot plant a link.
+
+  *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_security.py` still counts it failing.*
+
+- **G951. A WebSocket server never times out a stalled client.** A client
+  that sends `GET / HTTP/1.1\r\n` and nothing else holds its socket, with up
+  to 16 KiB buffered, for as long as it likes, and after the handshake there
+  is no idle timeout. Record 430 §1 (d): a default timeout of 10 seconds on
+  the handshake, listed under Upgrading since it changes behaviour, and an
+  idle timeout as an option, off by default. Found by suite 4
+  (`websocket-no-handshake-timeout`). No stored probe: it needs a raw socket.
+
+  *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
+  build, where `scripts/check_stdlib_security.py` still counts it failing.*
+
+- **G952. Decimal division by zero is not documented.** `d.div(decimal.zero,
+  2)` throws `RangeError: Division by zero`; the reference says only that
+  `div` rounds. Record 430 §1 rules it a defined run-time error, the same kind
+  as G428's: make the message precise ("division by zero: the divisor is
+  0") and document it. A docs finding, not group (i); a `Result`-returning
+  division would be a phase 4 proposal. Found by suite 2 (`decimal-div-zero`).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the stored probe's example throws the RangeError.*
+
+- **G953. Glyph's checker accepts a write that needs `Issue.path` mutable.**
+  `mut out.push(i.path)`, with `out: Array<Array<string | number>>` and `i:
+  Issue`, passes `check --no-tsc`, and full `check` refuses it (TS2345: the
+  emitted `path` is `readonly (string | number)[]`). The prelude documents
+  `path: Array<string | number>`. Record 430 §2: a missed refusal, condition
+  3's subject, for the next fix batch. Found by suite 2.
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
+  with TS2345.*
+
+- **G954. A client WebSocket close sends no code.** The server's
+  `websocket.close` sends 1000, and a client's calls the host's `close()`
+  with no code, so the server's `on_close` gets 1005. The reference allows
+  1005, but one `close` call behaves differently at the two ends. Record 430
+  §2, normal order: send 1000. Found by suite 2, which tests it as
+  documented. No stored probe: it needs a socket pair.
+
+  *Reproduced against 0.1.303 and the 0.1.304 build by suite 2's TypeScript
+  test, which reads 1005.*
+
+- **G955. The `std/string` reference contradicts itself on `chars`.** It
+  lists `string.chars(s) -> Array<string>` and later says "There is no
+  `chars`." `chars` exists (`chars("a😀b")` is `["a", "😀", "b"]`). Record 430
+  §2, normal order: fix the docs. Found by suite 2. No stored probe: it is a
+  docs finding.
+
+  *Reproduced against 0.1.304 (the dev tree) by reading
+  `docs/reference/stdlib.md`.*
+
+- **G956. Several standard functions throw on bad arguments with no word in
+  the reference.** `intl.format_number` and the other `intl` formatters throw
+  `RangeError` on a malformed tag such as `"en_US"`, `intl.format_fixed("en",
+  1, -1)` throws, `time.format_iso` throws for an epoch outside the `Date`
+  range, and `crypto.random_bytes(-1)` throws while `random_hex(1.5)`
+  answers. Record 430 §2, normal order: document each, or return a `Result`.
+  Found by suite 2. No stored probe: several functions, each a throw.
+
+  *Reproduced against 0.1.303 by suite 2's notes, and on the 0.1.304 build:
+  `time.format_iso(8640000000000001)` and `intl.format_number("en_US", 1)`
+  each throw a RangeError under `glyph run`.*
+
+- **G957. `url.parse` drops credentials silently.**
+  `url.format(url.parse("https://u:p@x.test/"))` is `https://x.test/`: `Url`
+  has no userinfo field. Not carrying credentials on is the safe direction,
+  but it is silent. Record 430 §2, normal order: keep them in fields, or
+  document that they are dropped. Found by suite 2.
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the probe prints `https://x.test/`.*
+
+- **G958. A regular expression has no limit on backtracking.**
+  `regex.from_trusted` compiles `(a+)+$`, and the `*_with` functions run it
+  with no limit, so a pattern from careless text can hang the process. A
+  constant pattern is the author's own code, and E0276 checks only its
+  syntax. Record 430 §2 places it in phase 4 (for example, a check that flags
+  nested quantifiers) and asks for a note in the reference now. Found by
+  suite 2. No stored probe: the failure is a hang.
+
+  *Reproduced against 0.1.303 by suite 2's notes, and on the 0.1.304 build
+  by reading `glyph-compiler/runtime/std/regex.ts`, which builds each
+  `RegExp` with no limit.*
+
+- **G959. A refinement with `==` prints the emitter's helper in its error.**
+  `type Zip = string where value.length == 5` and `Zip.parse("123")` give
+  the message `expected Zip (string where __glyph_eq(value.length, 5))`,
+  under `glyph run` and `run --no-tsc`. Other operators print as Glyph source.
+  Record 431 §3, normal order: the message release. Found by suite 5, whose
+  known difference `intake-sample` names this entry (F1 in its notes).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the probe prints the `__glyph_eq` text.*
+
+- **G960. A connection error to `localhost` reaches the program as an empty
+  string.** `tls.connect("localhost", 1, 2000)` is `Err("")` on macOS, where
+  `localhost` resolves to `::1` and `127.0.0.1`, and `net.on_error` after
+  `net.connect("localhost", 1)` gets `""`. Node reports the failed dual-stack
+  dial as an `AggregateError` with an empty `message`, and the runtime keeps
+  it. Record 431 §3, normal order: the message names the refusal and the
+  address. Found by suite 5 (F2). No stored probe: it depends on how the
+  machine resolves `localhost`.
+
+  *Reproduced against 0.1.303 (suite 5's notes) and the 0.1.304 build:
+  `glyph run` printed `reason=[]` on macOS.*
+
+- **G961. `glyph build` writes the runtime through a link planted at
+  `<out>/.glyph-runtime`.** With that path a symbolic link to `outside`,
+  `glyph build p/src --out p/dist` exits 0 and fills `outside` with the
+  runtime and `outputs.json`. A link planted at `<out>/main.ts` is refused.
+  Record 431 §3: an unsafe default, the class of #425, under one rule: no
+  write follows a symbolic link it did not create; refuse with a clear
+  message, for every file the tooling writes. Found by suite 3, whose known
+  failure `out-link-runtime` names this entry (F3). No stored probe: the
+  probe format cannot plant a link.
+
+  *Reproduced against 0.1.303 (suite 3's check) and the 0.1.304 build: the
+  build exited 0 and `outside` held `glyph-bootstrap.ts`.*
+
+- **G962. `glyph build` writes a source map through a link planted at
+  `<out>/<module>.ts.map`.** With `dist/main.ts.map` a link to a file
+  outside, the build exits 0 and writes the map JSON into that file, while a
+  link at `main.ts` is refused. Record 431 §3: the rule of G961. Found by
+  suite 3 (`out-link-map`, F4). No stored probe: the probe format cannot
+  plant a link.
+
+  *Reproduced against 0.1.303 (suite 3's check) and the 0.1.304 build: the
+  build exited 0 and the outside file held the source map.*
+
+- **G963. `glyph init` creates a file through a dangling link at a scaffold
+  path.** With `proj/package.json` a link to a missing `outside/planted.json`,
+  `glyph init proj` prints `created proj/package.json` and creates the file
+  outside. The existence test follows the link, so a dangling link reads as
+  a free path. Record 431 §3: the rule of G961. Found by suite 3
+  (`init-link`, F5). No stored probe: the probe format cannot plant a link.
+
+  *Reproduced against 0.1.303 (suite 3's check) and the 0.1.304 build:
+  `outside/planted.json` was created.*
+
+- **G964. `glyph check --help` says examples do not run, then that they
+  do.** The description says "nothing is executed, which also means the
+  `@example` and `@doc @run` checks do not run here", and `--no-test` on the
+  same page says "By default `check` runs them". `check` runs them. Record
+  431 §3, normal order: a docs fix to the first sentence. Found by suite 3
+  (F6).
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the probe finds both sentences.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

@@ -1,0 +1,12 @@
+module main
+
+import std/stream
+import std/test
+import std/result { Ok }
+
+// docs: stream.from<T>(values: Array<T>) -> Stream<T>, "cycle through a fixed list"
+@example from_empty() == Ok(void)
+pub fn from_empty() -> Result<void, string> {
+  let empty: Array<string> = []
+  return test.property(fn(s: string) -> bool { s.length >= 0 }, stream.from(empty), 3)
+}

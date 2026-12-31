@@ -1,0 +1,13 @@
+module main
+
+import std/decimal
+
+fn units(n: number) -> int {
+  return n
+}
+
+// docs: from_int(units: int, scale: int) -> Decimal (runtime comment: "Total, no parsing")
+@example from_fraction() == "1.50"
+pub fn from_fraction() -> string {
+  return decimal.from_int(units(1.5), 2).to_string()
+}

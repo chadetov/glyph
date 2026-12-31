@@ -1,0 +1,13 @@
+module main
+
+import std/io
+
+type Zip = string where value.length == 5
+
+fn main(argv: Array<string>) -> number {
+  match Zip.parse("123") {
+    Ok(_) => io.println("ok"),
+    Err(issues) => io.println(issues[0].message),
+  }
+  return 0
+}

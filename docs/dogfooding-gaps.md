@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 601 are fixed, 20 are partly fixed, 25 are decided, and
-136 are open. G144, the D28 boundary cast that never reached the returns a
+783 entries, 601 are fixed, 20 are partly fixed, 25 are decided, and
+137 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27968,6 +27968,19 @@ and is the owner's to confirm.
   `std_untrusted_text.rs`); the corpus, the 32 apps, `app-v1.1` and the docs
   had none. A constant `$` replacement left on `replace_all` now inserts
   literally, which is the breaking part.
+
+- **G922. A one-binding `for` over a second name for an array leaves its
+  element untyped.** With `type Rows = Array<string>` and `rows: Rows`, `for
+  x in rows { let n: number = x }` passes `check --no-tsc`, and full `check`
+  refuses it at its `tsc` stage (TS2322). The loop reads the element off the
+  iterand's type as written, and a second name is not an `Array`
+  application, so the element is untyped. G916 taught the two-binding form to
+  read through second names, local or imported; the one-binding form still
+  does not. A miss, not a refusal. Found fixing G916.
+
+  *Reproduced against 0.1.301 (the dev build): the loop above exits 0 under
+  `check --no-tsc` and 1 under full `check` (TS2322 "Type 'string' is not
+  assignable to type 'number'."), as on 0.1.300.*
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

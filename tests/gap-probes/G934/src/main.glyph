@@ -1,0 +1,32 @@
+module main
+
+import std/io
+import std/result { Result, Ok, Err }
+
+type Fns = { f: fn(int) -> int, n: int }
+
+fn same<T>(x: T) -> T {
+  return x
+}
+
+fn apply(f: fn(int) -> int, n: int) -> int {
+  return f(n)
+}
+
+fn g() -> Result<int, string> {
+  return Ok(3)
+}
+
+fn run_all(fs: Array<fn(int) -> int>, n: int) -> int {
+  return fs[0](n)
+}
+
+fn go() -> Result<int, string> {
+  let fs: Array<fn(int) -> int> = [same(fn(x) { x + 1 }), same(fn(x) { x + g()? })]
+  return Ok(fs[0](1))
+}
+
+fn main(argv: Array<string>) -> number {
+  io.println(match go() { Ok(v) => number.to_string(v), Err(e) => e, })
+  return 0
+}

@@ -1,0 +1,49 @@
+{
+  "gap": "G927",
+  "kind": "missed-refusal",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2448] Error: tsc: Block-scoped variable 'j' used before its declaration.",
+          "[TS2448] Error: tsc: Block-scoped variable 'x' used before its declaration."
+        ]
+      }
+    },
+    {
+      "args": [
+        "run",
+        "--no-tsc",
+        "--no-test",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "Cannot access 'j2' before initialization"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let j = j + k` in a loop body and `for x in x` over an array exit 0 under `check --no-tsc` and 1 under full `check` with TS2448 for each, and `run --no-tsc` throws a ReferenceError for `j2`."
+}

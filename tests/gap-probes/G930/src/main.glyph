@@ -1,0 +1,17 @@
+module main
+
+import std/array
+
+fn visits(n: number) -> number {
+  let seen = 0
+  for i in array.range(n) {
+    mut i = i + 1
+    mut seen = seen + 1
+  }
+  return seen
+}
+
+fn main(argv: Array<string>) -> number {
+  print("seen ${number.to_string(visits(4))}")
+  return 0
+}

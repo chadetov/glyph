@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-786 entries, 614 are fixed, 19 are partly fixed, 25 are decided, and
-128 are open. G144, the D28 boundary cast that never reached the returns a
+793 entries, 614 are fixed, 19 are partly fixed, 25 are decided, and
+135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -3066,6 +3066,8 @@ the bot still passes its offline replay and all three adversarial gateways.
   bare `_` now emits its initializer as a statement: the effect happens, nothing
   is bound, and nothing can collide. A named `_foo` still binds. Found while
   writing a two-timer test for G86.
+  A `let _ = match ..` still declares `_` through the match's lowering; that
+  is G928.
 
 The six from the list:
 
@@ -29072,6 +29074,112 @@ and is the owner's to confirm.
   *Reproduced against 0.1.302 (the published release) and the 0.1.303
   build: `al1` and `al2` exit 0 under `check --no-tsc` and 1 under full
   `check`, with TS2322 twice.*
+
+- **G926. A `match` whose only arm is a catch-all and binds a name is lowered
+  without a block.** `let x = 0` then `let y = match n { else => { let x = 1
+  x }, }` passes `check --no-tsc`. The match has one arm, so the emitter
+  writes the arm's statements straight into the function, and the arm's
+  `let x` lands beside the outer one. Full `check` refuses it at its `tsc`
+  stage (TS2451, twice), and `run --no-tsc` fails before running ("The symbol
+  "x" has already been declared"). A binding arm does the same:
+  `let i = 0` then `let d = match n { i => i, }`. The same shapes with a
+  second arm emit a `switch` with a block per arm and run correctly. Found by
+  the run-time property test (`runtime_semantics.rs`, nested_match).
+
+  *Reproduced against 0.1.303 (the dev build, the stored probe): the probe
+  exits 0 under `check --no-tsc` and 1 under full `check`, with TS2451, and
+  `run --no-tsc` refuses the emitted `let x` twice.*
+
+- **G927. An inner scope that reads an outer name and then binds the same
+  name throws at run time.** With `j: number`, `for k in [5] { let j = j + k
+  .. }` passes `check --no-tsc`: Glyph reads the right side's `j` as the
+  outer one. The emitter renames the inner binding to `j2` and renames the
+  read with it, so the loop throws "ReferenceError: Cannot access 'j2'
+  before initialization". Full `check` refuses it at its `tsc` stage
+  (TS2448, TS7022). The same happens in a block arm (`0 => { let j = j + 10
+  j }`), in a lambda body (`let i = i + 10` reading the loop's `i`), when a
+  read comes before the shadowing `let` in the same block (`mut acc = y`
+  then `let y = 9`), and for a `for` over an array named like its binder
+  (`let x = [1, 2]` then `for x in x { .. }`). The range form, `for b in
+  array.range_from(b, 4)`, was the same failure and is fixed by #418's
+  counting loop. Found by the run-time property test (all five categories).
+
+  *Reproduced against 0.1.303 (the dev build, the stored probe): the loop
+  body's `let j = j + k` and `for x in x` exit 0 under `check --no-tsc` and
+  1 under full `check`, with TS2448 for each, and `run --no-tsc` throws the
+  ReferenceError.*
+
+- **G928. Two `let _ = match ..` in one scope redeclare `_`.** G97 made a
+  bare `let _ = expr` emit its initializer as a statement, so two of them
+  never collide. A `match` value is lowered through a temporary each arm
+  assigns, and that path still declares `let _`, so a second `let _ = match
+  .. { .. }` in the same block passes `check --no-tsc`, is refused by full
+  `check` (TS2451 on `_`), and fails under `run --no-tsc` ("The symbol "_"
+  has already been declared"). Found by the run-time property test
+  (captures).
+
+  *Reproduced against 0.1.303 (the dev build, the stored probe): two `let _
+  = match n { .. }` in one function exit 0 under `check --no-tsc` and 1
+  under full `check`, with TS2451.*
+
+- **G929. `let x = 1` then `let x = 2` in the same scope passes `check
+  --no-tsc`.** Glyph's checker reads the second `let` as shadowing the first.
+  The emitter writes both as `let x` in one block, so full `check` refuses it
+  at its `tsc` stage (TS2451, twice) and `run --no-tsc` fails before
+  running. A shadowing `let` in an inner block is accepted by both. Found
+  writing the run-time property test's generator, which now never writes
+  this shape.
+
+  *Reproduced against 0.1.303 (the dev build, the stored probe): exit 0
+  under `check --no-tsc` and 1 under full `check`, with TS2451.*
+
+- **G930. `mut` on a loop binder is not refused by Glyph's checker.** In
+  `for i in array.range(4) { mut i = i + 1  mut seen = seen + 1 }`, the
+  write to `i` passes `check --no-tsc`. On 0.1.303 it also passes full
+  `check`, because the range loop is lowered to a counting `for` whose
+  counter is `i`: the write moves the counter, and the body runs 2 times,
+  not 4. A version of the run-time property test's generator wrote such a
+  write inside nested range loops on main, and the program did not
+  terminate. #418 lowers the loop with its own counter and binds `i` as a
+  `const`, so after it `tsc` refuses the write (TS2588) and Glyph's checker
+  still does not, as for `for x in [1, 2]` today. The open question on #418
+  is whether Glyph's checker refuses it first.
+
+  *Reproduced against 0.1.303 (the dev build, the stored probe): exit 0
+  under `check --no-tsc` and full `check`, and `run --no-tsc` prints `seen
+  2`.*
+
+- **G931. `http.raw` gives no exact bytes for a body that is not UTF-8.**
+  `raw(req)` returns the request body as a `string`: `std/http` calls
+  `setEncoding("utf8")` on the request and appends the chunks, so a byte
+  sequence that is not UTF-8 becomes U+FFFD before the program sees it. A
+  webhook signature (an HMAC over the exact bytes received) cannot be
+  checked for such a body, and no other accessor returns `Bytes`. #432
+  documents what `raw` holds; the capability is missing. Reproduction:
+  serve a handler that prints `bytes.to_hex(bytes.from_text(http.raw(req)))`
+  and POST the bytes `ff 00 61`: it prints `efbfbd0061`, where the body was
+  `ff0061`. No stored probe: the probe format has no client that sends raw
+  bytes to a served handler.
+
+  *Reproduced against 0.1.303 (the dev build): the handler above, under
+  `glyph run`, printed `efbfbd0061` for a POST of the bytes `ff 00 61` sent
+  with `curl --data-binary`.*
+
+- **G932. `glyph build` is slow on a large generated module.** One module of
+  2000 generated functions, each a few nested `match`es, did not finish
+  `glyph build --no-tsc --no-test` in 13 minutes. 500 of the same functions
+  took about 9 minutes, 2000 `?`-chain functions about 3.5 minutes and 2000
+  lambda-and-loop functions about 8 minutes. The in-process pipeline the
+  test uses (parse, resolve, type check, emit) handles the 2000 nested-match
+  functions, and runs them, in about 25 seconds, so the time goes to
+  something `build` does beyond those passes. Reproduction:
+  `GLYPH_RUNTIME_SEMANTICS_GLYPH=<glyph> GLYPH_RUNTIME_SEMANTICS_ONLY=nested_match
+  GLYPH_RUNTIME_SEMANTICS_PROGRAMS=500 cargo test -p glyph-emit --test
+  runtime_semantics generated -- --nocapture`. Not profiled. No stored probe:
+  the measurement takes minutes.
+
+  *Reproduced against 0.1.303 (a build of main with #412, #417 and #418),
+  timed by the run-time property test.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

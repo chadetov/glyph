@@ -1,0 +1,5 @@
+module other
+
+import main
+
+pub type B<T> = main.A<T>

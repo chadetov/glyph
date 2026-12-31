@@ -1,0 +1,34 @@
+{
+  "gap": "G934",
+  "kind": "missed-refusal",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2322] Error: tsc: Type '(x: number) => number | Result<never, string>' is not assignable to type '(a0: number) => number'."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a `?` inside a lambda typed `fn(int) -> int` exits 0 under `check --no-tsc` and 1 under full `check`, with TS2322 naming the emitted lambda."
+}

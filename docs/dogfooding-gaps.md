@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-793 entries, 614 are fixed, 19 are partly fixed, 25 are decided, and
-135 are open. G144, the D28 boundary cast that never reached the returns a
+795 entries, 614 are fixed, 19 are partly fixed, 25 are decided, and
+137 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29180,6 +29180,35 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (a build of main with #412, #417 and #418),
   timed by the run-time property test.*
+
+- **G933. An alias cycle across modules is not checked.** With `pub type
+  A<T> = other.B<T>` in `main` and `pub type B<T> = main.A<T>` in `other`,
+  each module importing the other, `check --no-tsc` reports no diagnostics,
+  and full `check` refuses both declarations at its `tsc` stage (TS2456,
+  "Type alias 'A' circularly references itself", and the same for `B`).
+  E0278 (G924) follows a module's own declarations only, so a cycle that
+  goes through an import is not seen. The rule is the same one through
+  imports: a declaration whose body reaches it again through second names
+  and generic aliases alone, in any module, is E0278 at the declaration.
+  Found reviewing G924.
+
+  *Reproduced against 0.1.303 (the dev build): the two modules exit 0 under
+  `check --no-tsc` and 1 under full `check`, with TS2456 for `A` and `B`.*
+
+- **G934. A `?` inside a lambda whose return is not a matching `Result` is
+  accepted by Glyph's checker.** In `fn go() -> Result<int, string>`, `let
+  fs: Array<fn(int) -> int> = [same(fn(x) { x + 1 }), same(fn(x) { x + g()?
+  })]` with `fn g() -> Result<int, string>` passes `check --no-tsc`, and
+  full `check` refuses it at its `tsc` stage (TS2322, "Type '(x: number) =>
+  number | Result<never, string>' is not assignable to type '(a0: number)
+  => number'"), naming emitted TypeScript rather than the lambda. The `?`
+  sits in a lambda typed `fn(int) -> int`, whose return is not a `Result`
+  with the matching error. The rule is to refuse it in Glyph's checker with
+  the lambda named, as D51's rule for `?` already refuses one in a
+  function. The same before and after #412. Found reviewing #412.
+
+  *Reproduced against 0.1.303 (the dev build): exits 0 under `check
+  --no-tsc` and 1 under full `check`, with the TS2322 above.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

@@ -45,7 +45,11 @@
 //! larger expression — mid-chain (`await x?.foo()`), an argument (`f(x?)`), a
 //! template — is hoisted out to a preceding statement first (`hoist_tries`),
 //! and the `?` node is replaced by a read of the temporary's `Ok` payload; a
-//! whole-value `?` goes through the same path. Glyph async is colorless, so
+//! whole-value `?` goes through the same path. What the expression would have
+//! done before the `?` moves in front with it, held in temporaries, so effects
+//! keep their source order. Held copies of `?` operands may annotate lambda
+//! parameters as `any`; the in-place dead-branch copy carries the checked
+//! types (`settle_in_place`). Glyph async is colorless, so
 //! `await` on a method chain is placed on the head async call of the receiver
 //! spine (`(await load(p)).map_err(f)`), not the whole chain.
 //!
@@ -1998,6 +2002,7 @@ impl<'a> Emitter<'a> {
             emit_export: "export ",
             loop_labels: Vec::new(),
             expression_assigned: Rc::new(OnceCell::new()),
+            held_lambda_any: false,
             module,
             resolved,
             prelude,
@@ -2282,6 +2287,12 @@ struct Emitter<'a> {
     /// The locals `assigned_in_expression` answers from, walked for on its
     /// first question. Shared with sub-emitters.
     expression_assigned: Rc<OnceCell<IndexSet<u32>>>,
+    /// Set while `settle_in_place` writes the held copy of an operand: a
+    /// lambda parameter written without a type is annotated `any` there,
+    /// because the held `const` has no place to type it. The copy left in
+    /// place, in the branch that never runs, carries the checked types.
+    /// Inherited by sub-emitters, so a nested lambda is annotated too.
+    held_lambda_any: bool,
     module: &'a Module,
     resolved: &'a ResolvedModule,
     /// The prelude symbol table, used to resolve a `ResolvedRef::Prelude(id)`
@@ -2447,6 +2458,7 @@ impl<'a> Emitter<'a> {
             // `continue` cannot reach a loop in the enclosing emitter.
             loop_labels: Vec::new(),
             expression_assigned: Rc::clone(&self.expression_assigned),
+            held_lambda_any: self.held_lambda_any,
             module: self.module,
             resolved: self.resolved,
             prelude: self.prelude,
@@ -3951,6 +3963,7 @@ impl<'a> Emitter<'a> {
         let mut out = Vec::with_capacity(params.len());
         for p in params {
             match &p.ty {
+                None if self.held_lambda_any => out.push(format!("{}: any", p.name)),
                 None => out.push(p.name.to_string()),
                 Some(te) => out.push(format!("{}: {}", p.name, self.ty(te)?)),
             }
@@ -4879,13 +4892,25 @@ impl<'a> Emitter<'a> {
     /// branch of a conditional that never runs, and the other branch is the held
     /// value. The test is `0` and not `false`, because `tsc` drops what it has
     /// narrowed inside a branch it sees is dead.
+    ///
+    /// Held copies of `?` operands may annotate lambda parameters as `any`;
+    /// the in-place dead-branch copy carries the checked types. A lambda
+    /// parameter written without a type takes it from the place, which the
+    /// held `const` does not have, so `id(fn(x) { x + 1 })` would fail there
+    /// as an implicit `any`. The held copy runs and the dead copy is checked,
+    /// so `tsc` still checks the lambda against the type its place gives it.
+    /// This is the only place the emitter writes `any`.
     fn settle_in_place(&mut self, e: Expr) -> Result<Expr, EmitError> {
         if self.is_settled(&e) || !self.takes_type_from_place(&e) {
             return self.settle(e);
         }
         let v = self.expr(&e)?;
+        let outer = std::mem::replace(&mut self.held_lambda_any, true);
+        let held = self.expr(&e);
+        self.held_lambda_any = outer;
+        let held = held?;
         let t = self.fresh_temp("__t");
-        self.line(&format!("const {t} = {v};"));
+        self.line(&format!("const {t} = {held};"));
         Ok(Expr::Extern {
             raw: format!("{TYPED_IN_PLACE}{} : {t} as never", unmarked(&v)),
             span: e.span(),

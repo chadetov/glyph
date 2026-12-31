@@ -27,6 +27,7 @@ use glyph_resolver::{
 
 mod arithmetic;
 mod arms;
+mod circular;
 mod coalesce;
 mod duplicate_names;
 mod element_ref;
@@ -2245,6 +2246,7 @@ impl Assigner<'_> {
             Decl::Type(t) => {
                 self.check_generic_names(&t.generics);
                 self.check_nullable_args(&t.body);
+                self.check_circular_decl(t);
             }
             Decl::Fn(f) => {
                 self.check_generic_names(&f.generics);
@@ -34089,30 +34091,28 @@ fn f(a: Answer) -> number {
         // pairing met again while it is still being compared is assumed to
         // hold (G455), so two recursive declarations of one shape are
         // accepted as `tsc` accepts them, and a mismatch anywhere in the
-        // walk is still found.
+        // walk is still found. Each recursion here goes through an array or
+        // a function type, which `tsc` defers; one through names alone is
+        // E0278 at the declaration (G924, below).
         let cases: &[(&str, &str, &str, bool)] = &[
             ("type F = Array<F>\n", "F", "Array<F>", false),
             ("type F = Array<F>\n", "Array<F>", "F", false),
-            ("type F = Option<F>\ntype G = Option<G>\n", "F", "G", false),
+            ("type F = Option<Array<F>>\ntype G = Option<Array<G>>\n", "F", "G", false),
             ("type F = Array<F>\n", "F", "F", false),
             ("type F = Array<F>\ntype H = Array<Array<H>>\n", "F", "H", false),
             (
-                "type F<X> = Result<F<X>, F<X>>\ntype G<X> = Result<G<X>, G<X>>\n",
+                "type F<X> = Result<Array<F<X>>, X>\ntype G<X> = Result<Array<G<X>>, X>\n",
                 "F<number>",
                 "G<number>",
                 false,
             ),
             ("type F = Array<F>\ntype G = Array<G>\n", "F", "G", false),
-            // Two declarations that only name each other: every pairing is
-            // met again, so nothing is refused (`tsc` refuses the
-            // declarations themselves, TS2456).
-            ("type A<T> = B<T>\ntype B<T> = A<T>\n", "A<number>", "B<number>", false),
             ("type L = Array<P>\ntype P = L\n", "L", "Array<P>", false),
             // A real mismatch, found at the depth it sits at.
             ("type G = Array<G>\n", "G", "number", true),
             ("type G = Array<G>\n", "Array<G>", "Array<number>", true),
             ("type F = Array<F>\n", "F", "Array<Array<number>>", true),
-            ("type F = Option<F>\ntype G = Array<G>\n", "F", "G", true),
+            ("type F = Option<Array<F>>\ntype G = Array<G>\n", "F", "G", true),
             // A recursive function-type alias is compared the same way.
             ("type H = fn(H) -> number\ntype K = fn(K) -> number\n", "H", "K", false),
             ("type H = fn(H) -> number\ntype K = fn(K) -> string\n", "H", "K", true),
@@ -34127,10 +34127,11 @@ fn f(a: Answer) -> number {
             assert_eq!(mismatch, *refused, "{decls}{param} as {ret}: {errs:?}");
             assert_eq!(errs.len(), usize::from(*refused), "{decls}{param} as {ret}: {errs:?}");
         }
-        // j1: a recursive map alias bound with `let` and passed on.
+        // j1: a recursive map alias through an array, bound with `let` and
+        // passed on.
         let errs = errors_of(
             "module x\n\
-             type Json = Record<string, Json>\n\
+             type Json = Record<string, Array<Json>>\n\
              type Node = { kids: Array<Node> }\n\
              fn depth(j: Json) -> number {\n  return 1\n}\n\
              fn go() -> number {\n  let j: Json = {}\n  let n: Node = { kids: [], }\n  return depth(j) + n.kids.length\n}\n",
@@ -34147,19 +34148,19 @@ fn f(a: Answer) -> number {
             "module x\n\
              type F = Array<F>\n\
              type H = Array<Array<H>>\n\
-             type T<X> = Option<Result<X, T<X>>>\n\
-             type U<X> = Option<Result<X, U<X>>>\n\
+             type T<X> = Option<Array<Result<X, T<X>>>>\n\
+             type U<X> = Option<Array<Result<X, U<X>>>>\n\
              fn a(x: F) -> H {\n  return x\n}\n\
              fn b(x: T<string>) -> U<string> {\n  return x\n}\n\
              fn c(xs: Array<F>) -> Array<H> {\n  return xs\n}\n",
         );
         assert!(accepted.is_empty(), "{accepted:?}");
-        // The mismatch is the `string` against `number` two levels into
-        // each unfolding; the cycle around it does not hide it.
+        // The mismatch is the `string` against `number` inside each
+        // unfolding; the cycle around it does not hide it.
         let refused = errors_of(
             "module x\n\
-             type T<X> = Option<Result<X, T<X>>>\n\
-             type U<X> = Option<Result<X, U<X>>>\n\
+             type T<X> = Option<Array<Result<X, T<X>>>>\n\
+             type U<X> = Option<Array<Result<X, U<X>>>>\n\
              fn b(x: T<string>) -> U<number> {\n  return x\n}\n",
         );
         assert!(
@@ -34170,6 +34171,48 @@ fn f(a: Answer) -> number {
             "{refused:?}"
         );
         assert_eq!(refused.len(), 1, "{refused:?}");
+    }
+
+    /// G924. A declaration that reaches itself through names alone is E0278
+    /// at the declaration, as `tsc` refuses it (TS2456): a pure cycle of
+    /// second names, and an alias applied to itself (`Option<F>`,
+    /// `Record<string, F>`, a declared generic type). Recursion through an
+    /// array, a record, a tagged union or a function type is accepted.
+    #[test]
+    fn a_declaration_that_reaches_itself_through_names_alone_is_refused() {
+        for (decls, names) in [
+            ("type A<T> = B<T>\ntype B<T> = A<T>\n", &["A", "B"][..]),
+            ("type S = S\n", &["S"][..]),
+            ("type F = Option<F>\n", &["F"][..]),
+            ("type F = Result<F, string>\n", &["F"][..]),
+            ("type F = Record<string, F>\n", &["F"][..]),
+            ("type Box<T> = { v: T, }\ntype F = Box<F>\n", &["F"][..]),
+            ("type W<X> = Option<X>\ntype F = W<F>\n", &["F"][..]),
+            // `tsc` resolves a generic alias's body to instantiate it, even
+            // one that is an array.
+            ("type W<X> = Array<X>\ntype F = W<F>\n", &["F"][..]),
+        ] {
+            let errs = errors_of(&format!("module x\n{decls}"));
+            let got: Vec<String> = errs
+                .iter()
+                .filter_map(|e| match e {
+                    TypeError::CircularTypeDecl { name, .. } => Some(name.clone()),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(got, names, "{decls}: {errs:?}");
+        }
+        for decls in [
+            "type F = Array<F>\n",
+            "type F = Option<Array<F>>\n",
+            "type F = Record<string, Array<F>>\n",
+            "type H = fn(H) -> number\n",
+            "type N = { kids: Array<N>, }\n",
+            "type Sh = Node(Sh) | Leaf\n",
+        ] {
+            let errs = errors_of(&format!("module x\n{decls}"));
+            assert!(!errs.iter().any(|e| matches!(e, TypeError::CircularTypeDecl { .. })), "{decls}: {errs:?}");
+        }
     }
 
     /// What G315 leaves alone: a record and a union keep their identity

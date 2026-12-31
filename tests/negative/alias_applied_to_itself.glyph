@@ -1,0 +1,13 @@
+// G924: `Option<F>` has to resolve `F` to be instantiated, and `F` is the
+// alias being resolved, so `tsc` refuses the declaration (TS2456). Glyph
+// refuses it at the declaration with E0278.
+module neg
+
+type F = Option<F>
+
+pub fn depth(x: F) -> number {
+  return match x {
+    Some(_) => 1,
+    None => 0,
+  }
+}

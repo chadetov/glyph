@@ -385,13 +385,15 @@ fn assignable_answers_an_alias_as_its_body() {
 
 /// Adversarial 1: a recursive alias passed to a generic call ends and binds
 /// nothing it cannot finish.
+/// Each recursion goes through an array or a function type; one through
+/// names alone (`type G = Option<G>`) is E0278 at the declaration (G924).
 #[test]
 fn a_recursive_alias_ends_and_binds_nothing() {
     let src = r#"module main
 
 type F = Array<F>
 
-type G = Option<G>
+type G = Option<Array<G>>
 
 type H = fn(H) -> number
 

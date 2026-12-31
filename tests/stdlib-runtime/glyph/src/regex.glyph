@@ -1,0 +1,91 @@
+module regex_cases
+
+import std/regex
+import std/taint
+import std/result { Ok, Err }
+
+fn compiled(p: string) -> regex.Regex {
+  return match regex.from_trusted(taint.trust_unchecked(p)) {
+    Ok(r) => r,
+    Err(_) => compiled("(?!)"),
+  }
+}
+
+fn compile_error(p: string) -> string {
+  return match regex.from_trusted(taint.trust_unchecked(p)) {
+    Ok(_) => "",
+    Err(e) => e.message,
+  }
+}
+
+@example regex.matches("b+", "abbbc") == true
+@example regex.matches("^b", "abc") == false
+@example regex.matches("x*", "") == true
+fn matches_marker() -> bool {
+  return true
+}
+
+@example regex.find_all("\\d+", "a1 b22 c333") == ["1", "22", "333"]
+@example regex.find_all("\\d+", "none") == []
+@example regex.find_first("\\d+", "a1 b22") == "1"
+@example regex.find_first("\\d+", "none") == ""
+fn find_marker() -> bool {
+  return true
+}
+
+@example regex.captures("(\\w+)@(\\w+)", "mail bob@host now") == ["bob", "host"]
+@example regex.captures("(\\w+)@(\\w+)", "none") == []
+@example regex.captures("(a)|(b)", "b") == ["", "b"]
+@example regex.captures_all("(\\w)=(\\d)", "a=1 b=2") == [["a", "1"], ["b", "2"]]
+@example regex.captures_all("(\\w)=(\\d)", "nothing") == []
+@example regex.captures_all("(x)?y", "y xy") == [[""], ["x"]]
+fn captures_marker() -> bool {
+  return true
+}
+
+@example regex.replace_all("o", "foo", "[$&]") == "f[$&][$&]"
+@example regex.replace_all("o", "foo", "$1$$") == "f$1$$$1$$"
+@example regex.replace_all("z", "foo", "x") == "foo"
+@example regex.replace_all_template("(o)", "foo", "<$1>") == "f<o><o>"
+@example regex.replace_all_template("o", "foo", "[$&]") == "f[o][o]"
+@example regex.replace_all_template("o", "fo", "$$") == "f$"
+fn replace_marker() -> bool {
+  return true
+}
+
+@example regex.split(",\\s*", "a, b,c") == ["a", "b", "c"]
+@example regex.split(",", "") == [""]
+@example regex.split(";", "a,b") == ["a,b"]
+fn split_marker() -> bool {
+  return true
+}
+
+@example regex.matches(regex.escape("a.b*c"), "xa.b*cx") == true
+@example regex.matches(regex.escape("a.b"), "axb") == false
+@example regex.matches(regex.escape("(x)[y]{2}|^$\\/+?-"), "(x)[y]{2}|^$\\/+?-") == true
+@example regex.find_all(regex.escape("$5"), "$5 and $5") == ["$5", "$5"]
+@example regex.matches(regex.escape(""), "anything") == true
+fn escape_marker() -> bool {
+  return true
+}
+
+@example compile_error("(") != ""
+@example compile_error("[a-") != ""
+@example compile_error("a+") == ""
+fn from_trusted_marker() -> bool {
+  return true
+}
+
+@example regex.matches_with(compiled("^ab"), "abc") == true
+@example regex.matches_with(compiled("^ab"), "cab") == false
+@example regex.find_all_with(compiled("[0-9]"), "a1b2") == ["1", "2"]
+@example regex.find_first_with(compiled("[0-9]"), "a1b2") == "1"
+@example regex.find_first_with(compiled("[0-9]"), "ab") == ""
+@example regex.captures_with(compiled("(\\w)(\\d)"), "a1 b2") == ["a", "1"]
+@example regex.captures_all_with(compiled("(\\w)(\\d)"), "a1 b2") == [["a", "1"], ["b", "2"]]
+@example regex.replace_all_with(compiled("o"), "foo", "$&") == "f$&$&"
+@example regex.replace_all_template_with(compiled("(o)"), "foo", "<$1>") == "f<o><o>"
+@example regex.split_with(compiled("-+"), "a--b-c") == ["a", "b", "c"]
+fn with_marker() -> bool {
+  return true
+}

@@ -1,0 +1,121 @@
+module decimal_cases
+
+import std/decimal
+
+// The canonical text of a parsed decimal, or "err" when it does not parse.
+fn text(s: string) -> string {
+  return match decimal.decimal(s) {
+    Ok(d) => d.to_string(),
+    Err(_) => "err",
+  }
+}
+
+fn d(s: string) -> decimal.Decimal {
+  return match decimal.decimal(s) {
+    Ok(v) => v,
+    Err(_) => decimal.zero,
+  }
+}
+
+fn err_names_input(s: string) -> bool {
+  return match decimal.decimal(s) {
+    Ok(_) => false,
+    Err(e) => e.includes(s),
+  }
+}
+
+@example text("10.50") == "10.50"
+@example text("0") == "0"
+@example text("-3.25") == "-3.25"
+@example text("007.10") == "7.10"
+@example text("-0") == "0"
+@example text("123456789012345678901234567890.123456789") == "123456789012345678901234567890.123456789"
+@example text("") == "err"
+@example text(" 1") == "err"
+@example text("1 ") == "err"
+@example text("1.") == "err"
+@example text(".5") == "err"
+@example text("+1") == "err"
+@example text("1e3") == "err"
+@example text("1,5") == "err"
+@example text("NaN") == "err"
+@example text("--1") == "err"
+@example err_names_input("abc") == true
+pub fn parsing() -> bool {
+  true
+}
+
+@example decimal.from_int(1050, 2).to_string() == "10.50"
+@example decimal.from_int(5, 3).to_string() == "0.005"
+@example decimal.from_int(0 - 5, 2).to_string() == "-0.05"
+@example decimal.from_int(7, 0).to_string() == "7"
+@example decimal.from_int(12, 0 - 2).to_string() == "1200"
+@example decimal.zero.to_string() == "0"
+@example decimal.zero.is_zero() == true
+@example decimal.zero.scale() == 0
+pub fn construction() -> bool {
+  true
+}
+
+@example d("0.1").add(d("0.2")).to_string() == "0.3"
+@example d("0.1").add(d("0.2")).eq(d("0.3")) == true
+@example d("10.50").add(d("0.005")).to_string() == "10.505"
+@example d("1").sub(d("2.50")).to_string() == "-1.50"
+@example d("1.5").mul(d("1.5")).to_string() == "2.25"
+@example d("-2").mul(d("0.5")).to_string() == "-1.0"
+@example d("9007199254740993").add(d("1")).to_string() == "9007199254740994"
+@example d("1").div(d("3"), 2).to_string() == "0.33"
+@example d("2").div(d("3"), 2).to_string() == "0.67"
+@example d("-2").div(d("3"), 2).to_string() == "-0.67"
+@example d("2").div(d("-3"), 2).to_string() == "-0.67"
+@example d("1").div(d("8"), 2).to_string() == "0.13"
+@example d("-1").div(d("8"), 2).to_string() == "-0.13"
+@example d("10").div(d("4"), 0).to_string() == "3"
+@example d("1250").div(d("1"), 0 - 2).to_string() == "1300"
+pub fn arithmetic() -> bool {
+  true
+}
+
+@example d("2.5").round(0).to_string() == "3"
+@example d("-2.5").round(0).to_string() == "-3"
+@example d("2.45").round(1).to_string() == "2.5"
+@example d("2.44").round(1).to_string() == "2.4"
+@example d("1.5").round(3).to_string() == "1.500"
+@example d("1250").round(0 - 2).to_string() == "1300"
+@example d("1249").round(0 - 2).to_string() == "1200"
+@example d("-1250").round(0 - 2).to_string() == "-1300"
+@example d("3.40").neg().to_string() == "-3.40"
+@example d("0").neg().is_negative() == false
+@example d("-3.40").abs().to_string() == "3.40"
+@example d("3.40").abs().to_string() == "3.40"
+pub fn rounding() -> bool {
+  true
+}
+
+@example d("1").cmp(d("2")) == 0 - 1
+@example d("2").cmp(d("1")) == 1
+@example d("1.0").cmp(d("1.00")) == 0
+@example d("-1").cmp(d("0")) == 0 - 1
+@example d("1.0").eq(d("1")) == true
+@example d("1.01").eq(d("1")) == false
+@example d("0.00").is_zero() == true
+@example d("0.01").is_zero() == false
+@example d("-0.01").is_negative() == true
+@example d("0.01").is_negative() == false
+@example d("10.50").scale() == 2
+@example d("7").scale() == 0
+@example d("10.50").to_number() == 10.5
+@example d("-0.25").to_number() == 0 - 0.25
+pub fn queries() -> bool {
+  true
+}
+
+// A Decimal never changes: each method returns a new value.
+@example immutable() == "1.50"
+pub fn immutable() -> string {
+  let price = d("1.50")
+  let _sum = price.add(d("1"))
+  let _neg = price.neg()
+  let _r = price.round(0)
+  return price.to_string()
+}

@@ -1,0 +1,56 @@
+module stream_cases
+
+import std/stream
+import std/test
+import std/result { Ok }
+
+// The first n values a stream produces, read through test.property.
+fn first_ints(n: number) -> Array<number> {
+  let seen: Array<number> = []
+  let _ = test.property(
+    fn(x: number) -> bool {
+      mut seen.push(x)
+      return true
+    },
+    stream.ints(),
+    n,
+  )
+  return seen
+}
+
+fn first_bools(n: number) -> Array<bool> {
+  let seen: Array<bool> = []
+  let _ = test.property(
+    fn(x: bool) -> bool {
+      mut seen.push(x)
+      return true
+    },
+    stream.bools(),
+    n,
+  )
+  return seen
+}
+
+fn first_from(values: Array<string>, n: number) -> Array<string> {
+  let seen: Array<string> = []
+  let _ = test.property(
+    fn(x: string) -> bool {
+      mut seen.push(x)
+      return true
+    },
+    stream.from(values),
+    n,
+  )
+  return seen
+}
+
+@example first_ints(7) == [0, 0 - 1, 1, 0 - 2, 2, 0 - 3, 3]
+@example first_ints(0) == []
+@example first_ints(3) == first_ints(3)
+@example first_bools(4) == [true, false, true, false]
+@example first_from(["a", "b", "c"], 7) == ["a", "b", "c", "a", "b", "c", "a"]
+@example first_from(["x"], 3) == ["x", "x", "x"]
+@example test.property(fn(n: number) -> bool { n * 0 == 0 }, stream.ints(), 50) == Ok(void)
+pub fn streams() -> bool {
+  true
+}

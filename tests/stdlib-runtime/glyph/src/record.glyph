@@ -1,0 +1,74 @@
+module record_cases
+
+import std/record
+import std/array
+import std/option { Some, None }
+
+type Tier = "free" | "pro"
+
+fn ages() -> Record<string, number> {
+  return { ann: 30, bob: 0 }
+}
+
+fn tiers() -> Record<Tier, number> {
+  return { free: 0, pro: 10 }
+}
+
+fn by_id() -> Record<number, string> {
+  let r: Record<number, string> = {}
+  return record.set(r, 7, "seven")
+}
+
+fn sorted(xs: Array<string>) -> Array<string> {
+  return array.sort(xs, fn(a: string, b: string) -> number { a.localeCompare(b) })
+}
+
+// set and remove return a new record and leave the input as it was.
+fn input_unchanged() -> Array<string> {
+  let r = ages()
+  let _a = record.set(r, "cy", 5)
+  let _b = record.remove(r, "ann")
+  return sorted(record.keys(r))
+}
+
+@example record.get(ages(), "ann") == Some(30)
+@example record.get(ages(), "bob") == Some(0)
+@example record.get(ages(), "zed") == None
+@example record.get(ages(), "toString") == None
+@example record.get(ages(), "__proto__") == None
+@example record.get(tiers(), "pro") == Some(10)
+@example record.get(by_id(), 7) == Some("seven")
+@example record.get(by_id(), 8) == None
+pub fn reads() -> bool {
+  true
+}
+
+@example record.has(ages(), "ann") == true
+@example record.has(ages(), "bob") == true
+@example record.has(ages(), "zed") == false
+@example record.has(ages(), "toString") == false
+@example record.has(ages(), "hasOwnProperty") == false
+@example record.has(tiers(), "free") == true
+@example record.has(tiers(), "enterprise") == false
+pub fn membership() -> bool {
+  true
+}
+
+@example sorted(record.keys(ages())) == ["ann", "bob"]
+@example record.keys(by_id()) == ["7"]
+@example record.keys(record.remove(ages(), "ann")) == ["bob"]
+@example array.sort(record.values(ages()), fn(a: number, b: number) -> number { a - b }) == [0, 30]
+@example record.values(record.remove(record.remove(ages(), "ann"), "bob")) == []
+pub fn listing() -> bool {
+  true
+}
+
+@example record.get(record.set(ages(), "cy", 5), "cy") == Some(5)
+@example record.get(record.set(ages(), "ann", 31), "ann") == Some(31)
+@example record.get(record.set(tiers(), "free", 1), "free") == Some(1)
+@example record.get(record.remove(ages(), "ann"), "ann") == None
+@example record.get(record.remove(ages(), "zed"), "bob") == Some(0)
+@example input_unchanged() == ["ann", "bob"]
+pub fn updates() -> bool {
+  true
+}

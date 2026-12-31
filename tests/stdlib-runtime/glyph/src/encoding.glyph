@@ -1,0 +1,37 @@
+module encoding_cases
+
+import std/encoding
+
+@example encoding.base64_encode("") == ""
+@example encoding.base64_encode("f") == "Zg=="
+@example encoding.base64_encode("foobar") == "Zm9vYmFy"
+@example encoding.base64_encode("é") == "w6k="
+@example encoding.base64_decode("Zm9vYmFy") == "foobar"
+@example encoding.base64_decode("w6k=") == "é"
+@example encoding.base64_decode("!!!") == ""
+@example encoding.base64_decode("") == ""
+@example encoding.base64_decode("/w==") == "\u{FFFD}"
+fn base64_marker() -> bool {
+  return true
+}
+
+@example encoding.base64url_encode("") == ""
+@example encoding.base64url_encode("f") == "Zg"
+@example encoding.base64url_encode("\u{FB}\u{FF}") == "w7vDvw"
+@example encoding.base64url_encode("??>") == "Pz8-"
+@example encoding.base64url_encode("???") == "Pz8_"
+@example encoding.base64url_decode("Pz8_") == "???"
+@example encoding.base64url_decode("Zg") == "f"
+fn base64url_marker() -> bool {
+  return true
+}
+
+@example encoding.hex_encode("") == ""
+@example encoding.hex_encode("AZ") == "415a"
+@example encoding.hex_encode("é") == "c3a9"
+@example encoding.hex_decode("415a") == "AZ"
+@example encoding.hex_decode("c3a9") == "é"
+@example encoding.hex_decode("") == ""
+fn hex_marker() -> bool {
+  return true
+}

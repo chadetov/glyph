@@ -1,0 +1,32 @@
+module store_cases
+
+import std/store
+import std/array
+
+const counter = store.create(0)
+
+const names = store.create<Array<string>>([])
+
+@example counter_case() == [0, 5, 6]
+fn counter_case() -> Array<number> {
+  let first = counter.get()
+  mut counter.set(5)
+  let second = counter.get()
+  mut counter.update(fn(n: number) -> number { return n + 1 })
+  return [first, second, counter.get()]
+}
+
+@example names_case() == ["a", "b"]
+fn names_case() -> Array<string> {
+  mut names.set([])
+  mut names.update(fn(xs: Array<string>) -> Array<string> { return array.concat(xs, ["a"]) })
+  mut names.update(fn(xs: Array<string>) -> Array<string> { return array.concat(xs, ["b"]) })
+  return names.get()
+}
+
+@example local_store() == "set"
+fn local_store() -> string {
+  let s = store.create("initial")
+  mut s.set("set")
+  return s.get()
+}

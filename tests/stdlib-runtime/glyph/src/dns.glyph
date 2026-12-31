@@ -1,0 +1,45 @@
+module dns_cases
+
+import std/dns
+import std/result { Result, Ok, Err }
+
+fn is_ok<T>(r: Result<T, string>) -> bool {
+  return match r {
+    Ok(_) => true,
+    Err(_) => false,
+  }
+}
+
+fn err_with_message<T>(r: Result<T, string>) -> bool {
+  return match r {
+    Ok(_) => false,
+    Err(e) => e != "",
+  }
+}
+
+// `lookup` asks the operating system, so it sees /etc/hosts.
+@example (await lookup_localhost()) == true
+async fn lookup_localhost() -> bool {
+  return match await dns.lookup("localhost") {
+    Ok(addr) => addr == "127.0.0.1" || addr == "::1",
+    Err(_) => false,
+  }
+}
+
+// `.invalid` never resolves (RFC 6761), with or without a network, so every
+// query is an `Err` rather than a throw.
+@example (await lookup_invalid()) == true
+async fn lookup_invalid() -> bool {
+  return err_with_message(await dns.lookup("no-such-host.invalid"))
+}
+
+@example (await queries_invalid()) == [false, false, false, false]
+async fn queries_invalid() -> Array<bool> {
+  let host = "no-such-host.invalid"
+  return [
+    is_ok(await dns.ipv4(host)),
+    is_ok(await dns.ipv6(host)),
+    is_ok(await dns.text(host)),
+    is_ok(await dns.mail(host)),
+  ]
+}

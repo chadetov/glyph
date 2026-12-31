@@ -1,0 +1,41 @@
+module io_cases
+
+import std/io
+import std/option { Some, None }
+
+type Point = { x: number, y: number }
+
+@example io.render("x") == "\"x\""
+@example io.render(1) == "1"
+@example io.render(true) == "true"
+@example io.render([]) == "[]"
+@example io.render([1, 2]) == "[\n  1,\n  2\n]"
+@example io.render(point()) == "{\n  \"x\": 1,\n  \"y\": 2\n}"
+@example io.render(fn(n: number) -> number { return n }) == "\"[function]\""
+@example io.render(Some(1)) != io.render(None)
+fn point() -> Point {
+  return { x: 1, y: 2 }
+}
+
+@example inspect_case() == true
+fn inspect_case() -> bool {
+  io.inspect(point())
+  io.inspect("text")
+  return true
+}
+
+@example write_all() == true
+fn write_all() -> bool {
+  io.print("stdlib-runtime io.print ")
+  io.println("stdlib-runtime io.println")
+  io.eprint("stdlib-runtime io.eprint ")
+  io.eprintln("stdlib-runtime io.eprintln")
+  return true
+}
+
+// Host-dependent: assert only that each answers without throwing and is stable.
+@example io.is_terminal() == io.is_terminal()
+@example io.stdin_is_terminal() == io.stdin_is_terminal()
+fn terminal_marker() -> bool {
+  return true
+}

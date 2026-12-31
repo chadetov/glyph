@@ -1,0 +1,63 @@
+module result_cases
+
+import std/result
+import std/result { Ok, Err }
+
+fn halve(n: number) -> Result<number, string> {
+  return match n % 2 == 0 {
+    true => Ok(n / 2),
+    false => Err("odd ${number.to_string(n)}"),
+  }
+}
+
+fn quarter(n: number) -> Result<number, string> {
+  let h = halve(n)?
+  return halve(h)
+}
+
+fn mapped(n: number) -> Result<number, string> {
+  return halve(n).map(fn(x: number) -> number { x + 1 })
+}
+
+fn mapped_err(n: number) -> Result<number, number> {
+  return halve(n).map_err(fn(e: string) -> number { string_len(e) })
+}
+
+fn string_len(s: string) -> number {
+  return s.length
+}
+
+@example Ok(1) == Ok(1)
+@example Ok(1) != Ok(2)
+@example Err("a") == Err("a")
+@example halve(4) == Ok(2)
+@example halve(3) == Err("odd 3")
+@example halve(3) != Ok(2)
+pub fn constructors() -> bool {
+  true
+}
+
+@example quarter(8) == Ok(2)
+@example quarter(6) == Err("odd 3")
+@example quarter(5) == Err("odd 5")
+@example mapped(4) == Ok(3)
+@example mapped(3) == Err("odd 3")
+@example mapped_err(4) == Ok(2)
+@example mapped_err(3) == Err(5)
+pub fn combinators() -> bool {
+  true
+}
+
+@example result.all([halve(2), halve(4), halve(6)]) == Ok([1, 2, 3])
+@example result.all([halve(2), halve(3), halve(5)]) == Err("odd 3")
+@example result.all([halve(1), halve(3)]) == Err("odd 1")
+@example result.all([halve(2)]) == Ok([1])
+pub fn collapse() -> bool {
+  true
+}
+
+@example empty_all() == Ok([])
+pub fn empty_all() -> Result<Array<number>, string> {
+  let none: Array<Result<number, string>> = []
+  return result.all(none)
+}

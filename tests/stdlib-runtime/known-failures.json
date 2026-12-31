@@ -1,0 +1,13 @@
+{
+  "decimal-div-zero": { "finding": "Decimal.div by zero throws a RangeError; the docs give no limit and no Result form (missing limit)" },
+  "decimal-from-int-fraction": { "finding": "decimal.from_int throws a RangeError on an int holding 1.5, though documented as total (unsafe default)" },
+  "intl-best-locale-malformed-tag": { "finding": "intl.best_locale throws on a malformed tag instead of answering \"\" (wrong result)" },
+  "net-peer-address-after-close": { "finding": "net.peer_address and net.peer_port stay Some after the socket closed; documented None (wrong result)" },
+  "random-int-empty-range": { "finding": "Rng.int(3, 3) and an inverted range answer a value outside [lo, hi) (missing limit)" },
+  "random-int-fractional-bound": { "finding": "Rng.int(0.5, 3) answers 0.5, 1.5 or 2.5; documented a whole number (wrong result)" },
+  "random-pick-empty": { "finding": "Rng.pick([]) answers undefined typed as T (unsafe default)" },
+  "stream-from-empty": { "finding": "stream.from([]) yields undefined samples typed as T (unsafe default)" },
+  "timers-infinite-delay-fires-at-once": { "finding": "timers.after(Infinity) fires after 1 ms: node clamps it (wrong result)" },
+  "tls-network-error-without-host-prefix": { "finding": "tls.connect's socket errors carry node's message without the documented `host: ` prefix (wrong result)" },
+  "websocket-no-close-before-open": { "finding": "a client WebSocket that fails before opening gets on_error and never on_close; documented 1006 (wrong result)" }
+}

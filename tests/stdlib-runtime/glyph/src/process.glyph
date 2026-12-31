@@ -1,0 +1,42 @@
+module process_cases
+
+import std/process
+import std/path
+import std/string
+import std/option { None }
+
+@example args_case() == true
+fn args_case() -> bool {
+  let a = process.args()
+  return a.length >= 0
+}
+
+@example path.is_absolute(process.cwd()) == true
+@example string.len(process.cwd()) > 0
+fn cwd_marker() -> bool {
+  return true
+}
+
+@example process.env("GLYPH_STDLIB_RUNTIME_SURELY_UNSET_VAR") == None
+@example process.env("") == None
+@example process.env("PATH") != None
+fn env_marker() -> bool {
+  return true
+}
+
+// The recorded code is put back, so the run's own exit code is untouched.
+@example exit_code_case() == [3, 7]
+fn exit_code_case() -> Array<number> {
+  let before = process.exit_code()
+  process.set_exit_code(3)
+  let first = process.exit_code()
+  process.set_exit_code(7)
+  let second = process.exit_code()
+  process.set_exit_code(before)
+  return [first, second]
+}
+
+@example process.exit_code() == 0
+fn exit_code_default() -> bool {
+  return true
+}

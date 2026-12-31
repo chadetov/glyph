@@ -1,0 +1,55 @@
+module test_cases
+
+import std/test
+import std/stream
+import std/string
+import std/result { Ok }
+
+fn err_text(r: Result<void, string>) -> string {
+  return match r {
+    Ok(_) => "ok",
+    Err(e) => e,
+  }
+}
+
+fn calls(count: number) -> number {
+  let n = 0
+  let _ = test.property(
+    fn(x: number) -> bool {
+      mut n = n + 1
+      return true
+    },
+    stream.ints(),
+    count,
+  )
+  return n
+}
+
+// sampling stops at the first counterexample.
+fn calls_until_fail() -> number {
+  let n = 0
+  let _ = test.property(
+    fn(x: number) -> bool {
+      mut n = n + 1
+      return x > 0 - 2
+    },
+    stream.ints(),
+    50,
+  )
+  return n
+}
+
+@example test.property(fn(n: number) -> bool { n + 0 == n }, stream.ints()) == Ok(void)
+@example test.property(fn(b: bool) -> bool { b || !b }, stream.bools()) == Ok(void)
+@example test.property(fn(s: string) -> bool { string.len(s) == 1 }, stream.from(["a", "b"]), 10) == Ok(void)
+@example err_text(test.property(fn(n: number) -> bool { n > 0 - 2 }, stream.ints(), 10)) != "ok"
+@example string.contains(err_text(test.property(fn(n: number) -> bool { n > 0 - 2 }, stream.ints(), 10)), "-2") == true
+@example string.contains(err_text(test.property(fn(s: string) -> bool { s != "b" }, stream.from(["a", "b"]), 10)), "b") == true
+@example test.property(fn(n: number) -> bool { n > 0 - 2 }, stream.ints(), 3) == Ok(void)
+@example test.property(fn(n: number) -> bool { false }, stream.ints(), 0) == Ok(void)
+@example calls(25) == 25
+@example calls(0) == 0
+@example calls_until_fail() == 4
+pub fn properties() -> bool {
+  true
+}

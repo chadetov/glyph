@@ -1,0 +1,125 @@
+module task_cases
+
+import std/task
+import std/time
+import std/store
+import std/array
+import std/string
+
+const log = store.create<Array<string>>([])
+
+async fn slow(label: string, ms: number) -> string {
+  await time.sleep(time.Duration.ms(ms))
+  mut log.update(fn(xs: Array<string>) -> Array<string> { return array.concat(xs, [label]) })
+  return label
+}
+
+// A host call that throws: `string.repeat` with an infinite count is a
+// RangeError, the only way a Glyph function body raises.
+fn boom() -> string {
+  return string.repeat("x", 1 / 0)
+}
+
+async fn later_boom() -> string {
+  await time.sleep(time.Duration.ms(5))
+  return boom()
+}
+
+@example (await all_in_order()) == ["a", "b", "c"]
+async fn all_in_order() -> Array<string> {
+  return await task.all(
+    [
+      async fn() -> string { return await slow("a", 30) },
+      async fn() -> string { return await slow("b", 1) },
+      fn() -> string { return "c" },
+    ],
+  )
+}
+
+@example (await all_empty()) == []
+async fn all_empty() -> Array<number> {
+  return await task.all<number>([])
+}
+
+@example (await race_first()) == "fast"
+async fn race_first() -> string {
+  return await task.race(
+    [
+      async fn() -> string { return await slow("slow", 40) },
+      async fn() -> string { return await slow("fast", 1) },
+    ],
+  )
+}
+
+@example (await settled_keeps_successes()) == ["ok:a", "err", "ok:c", "err"]
+async fn settled_keeps_successes() -> Array<string> {
+  let outcomes = await task.all_settled(
+    [fn() -> string { return "a" }, boom, fn() -> string { return "c" }, later_boom],
+  )
+  return array.map(
+    outcomes,
+    fn(o: task.Settled<string>) -> string {
+      return match o.ok {
+        true => "ok:${o.value}",
+        false => match string.starts_with(string.from(o.error), "RangeError") {
+          true => "err",
+          false => string.from(o.error),
+        },
+      }
+    },
+  )
+}
+
+type PoolRun = { peak: number, results: Array<string> }
+
+@example (await pool_bounded(2)) == { peak: 2, results: ["1", "2", "3", "4", "5"] }
+@example (await pool_bounded(0)) == { peak: 1, results: ["1", "2", "3", "4", "5"] }
+async fn pool_bounded(limit: number) -> PoolRun {
+  let running = store.create(0)
+  let peak = store.create(0)
+  let work = array.map(
+    ["1", "2", "3", "4", "5"],
+    fn(label: string) -> async fn() -> string {
+      return async fn() -> string {
+        mut running.update(fn(n: number) -> number { return n + 1 })
+        mut peak.update(
+          fn(p: number) -> number {
+            return match running.get() > p {
+              true => running.get(),
+              false => p,
+            }
+          },
+        )
+        await time.sleep(time.Duration.ms(5))
+        mut running.update(fn(n: number) -> number { return n - 1 })
+        return label
+      }
+    },
+  )
+  let results = await task.pool(limit, work)
+  return { peak: peak.get(), results: results }
+}
+
+@example (await pool_settled_counts()) == [2, 1]
+async fn pool_settled_counts() -> Array<number> {
+  let outcomes = await task.pool_settled(
+    1,
+    [fn() -> string { return "a" }, boom, fn() -> string { return "c" }],
+  )
+  let good = array.filter(outcomes, fn(o: task.Settled<string>) -> bool { return o.ok })
+  return [array.len(good), array.len(outcomes) - array.len(good)]
+}
+
+@example (await detach_runs()) == true
+async fn detach_runs() -> bool {
+  let flag = store.create(false)
+  task.detach(
+    async fn() -> void {
+      await time.sleep(time.Duration.ms(1))
+      mut flag.set(true)
+    },
+  )
+  let before = flag.get()
+  await time.sleep(time.Duration.ms(30))
+  return before == false && flag.get()
+}

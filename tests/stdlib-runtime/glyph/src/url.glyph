@@ -1,0 +1,97 @@
+module url_cases
+
+import std/url
+import std/result { Result, Ok, Err }
+import std/option { Some, None }
+
+fn host_of(r: Result<url.Url, string>) -> string {
+  return match r {
+    Ok(u) => u.host,
+    Err(_) => "<err>",
+  }
+}
+
+fn formatted(r: Result<url.Url, string>) -> string {
+  return match r {
+    Ok(u) => url.format(u),
+    Err(e) => "<err> ${e}",
+  }
+}
+
+fn is_err(r: Result<url.Url, string>) -> bool {
+  return match r {
+    Ok(_) => false,
+    Err(_) => true,
+  }
+}
+
+@example url.parse("https://user:pw@example.com:8080/a/b?x=1&y=2#frag") == Ok({ scheme: "https", host: "example.com", port: Some(8080), path: "/a/b", query: "x=1&y=2", fragment: Some("frag"), })
+@example url.parse("https://x.test/") == Ok({ scheme: "https", host: "x.test", port: None, path: "/", query: "", fragment: None, })
+@example url.parse("https://x.test:443/") == Ok({ scheme: "https", host: "x.test", port: None, path: "/", query: "", fragment: None, })
+@example host_of(url.parse("https://evil.com@example.com/")) == "example.com"
+@example host_of(url.parse("https://example.com.evil.com/")) == "example.com.evil.com"
+@example is_err(url.parse("/relative/path")) == true
+@example is_err(url.parse("")) == true
+@example url.parse("not a url") == Err("not a URL: \"not a url\"")
+@example host_of(url.parse("HTTPS://EXAMPLE.COM/")) == "example.com"
+fn parse_marker() -> bool {
+  return true
+}
+
+@example formatted(url.parse("https://x.test/")) == "https://x.test/"
+@example formatted(url.parse("https://x.test:8443/p?q=1#f")) == "https://x.test:8443/p?q=1#f"
+@example formatted(url.parse("mailto:a@b.c")) == "mailto:a@b.c"
+@example formatted(url.parse("file:///etc/hosts")) == "file:///etc/hosts"
+@example url.format({ scheme: "http", host: "h", port: Some(81), path: "/x", query: "", fragment: None, }) == "http://h:81/x"
+fn format_marker() -> bool {
+  return true
+}
+
+@example formatted(url.join("https://x/a/b", "../c")) == "https://x/c"
+@example formatted(url.join("https://x/a/b/", "../../../../c")) == "https://x/c"
+@example formatted(url.join("https://x/a/b", "c")) == "https://x/a/c"
+@example formatted(url.join("https://x/a/b", "//other.test/p")) == "https://other.test/p"
+@example formatted(url.join("https://x/a/b", "http://y/z")) == "http://y/z"
+@example formatted(url.join("https://x/a/b", "?q=1")) == "https://x/a/b?q=1"
+@example formatted(url.join("https://x.test/feed.xml", ":::")) == "https://x.test/:::"
+@example url.join("not a base", "/x") == Err("cannot resolve \"/x\" against \"not a base\"")
+fn join_marker() -> bool {
+  return true
+}
+
+@example url.query_params("tag=a&tag=b") == [{ key: "tag", value: "a", }, { key: "tag", value: "b", }]
+@example url.query_params("q=hello+world&e=%C3%A9") == [{ key: "q", value: "hello world", }, { key: "e", value: "é", }]
+@example url.query_params("") == []
+@example url.query_params("flag&&k=") == [{ key: "flag", value: "", }, { key: "k", value: "", }]
+@example url.query_params("bad=%zz&ok=1") == [{ key: "bad", value: "%zz", }, { key: "ok", value: "1", }]
+@example url.query_params("a=1=2") == [{ key: "a", value: "1=2", }]
+fn query_params_marker() -> bool {
+  return true
+}
+
+@example url.query_param("tag=a&tag=b", "tag") == Some("a")
+@example url.query_param("tag=a", "missing") == None
+@example url.query_param("q=a+b", "q") == Some("a b")
+@example url.query_param("", "q") == None
+fn query_param_marker() -> bool {
+  return true
+}
+
+@example url.to_query([{ key: "a b", value: "x&y=z", }, { key: "k", value: "é/#?", }]) == "a%20b=x%26y%3Dz&k=%C3%A9%2F%23%3F"
+@example url.to_query([]) == ""
+@example url.query_params(url.to_query([{ key: "t", value: "a+b c", }])) == [{ key: "t", value: "a+b c", }]
+fn to_query_marker() -> bool {
+  return true
+}
+
+@example url.encode_component("a/b?c&d=e#f") == "a%2Fb%3Fc%26d%3De%23f"
+@example url.encode_component("") == ""
+@example url.encode_component("é ") == "%C3%A9%20"
+@example url.decode_component("%C3%A9%20") == Ok("é ")
+@example url.decode_component("a+b") == Ok("a+b")
+@example url.decode_component("%zz") == Err("malformed percent-encoding in \"%zz\"")
+@example url.decode_component("%4") == Err("malformed percent-encoding in \"%4\"")
+@example url.decode_component("") == Ok("")
+fn component_marker() -> bool {
+  return true
+}

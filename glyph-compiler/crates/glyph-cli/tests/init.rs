@@ -266,10 +266,78 @@ fn the_scaffold_tells_an_agent_where_the_reference_is() {
     )
     .expect("package.json must be valid JSON");
     let package = "@glyphlang/glyph";
-    assert!(manifest["devDependencies"][package].is_string(), "{manifest}");
+    let pin = manifest["devDependencies"][package]
+        .as_str()
+        .unwrap_or_else(|| panic!("the compiler is pinned: {manifest}"));
+    assert!(glyph_cli::init::is_exact_version(pin), "{pin}");
+    // npx with an unversioned spec and `-y` fetches the latest release when it
+    // finds no install, which can disagree with the pin `glyph check` uses.
     let server = &parsed["mcpServers"]["glyph"];
     assert_eq!(server["command"], "npx");
-    assert_eq!(server["args"], serde_json::json!(["-y", package, "mcp"]));
+    assert_eq!(
+        server["args"],
+        serde_json::json!(["-y", format!("{package}@{pin}"), "mcp"])
+    );
+}
+
+/// `glyph agents` names the project's own exact pin, and this compiler's
+/// version when the project pins a range or nothing.
+#[test]
+fn agent_files_start_the_server_at_the_projects_pinned_compiler() {
+    use glyph_cli::init::scaffold_agent_files;
+
+    let server_spec = |dir: &std::path::Path| -> String {
+        let mcp = std::fs::read_to_string(dir.join(".mcp.json")).expect(".mcp.json");
+        let parsed: serde_json::Value = serde_json::from_str(&mcp).expect("valid JSON");
+        parsed["mcpServers"]["glyph"]["args"][1]
+            .as_str()
+            .expect("spec")
+            .to_string()
+    };
+    let own = format!("@glyphlang/glyph@{}", env!("CARGO_PKG_VERSION"));
+
+    let exact = unique_tmp();
+    std::fs::create_dir_all(&exact).expect("mkdir");
+    std::fs::write(
+        exact.join("package.json"),
+        "{ \"devDependencies\": { \"@glyphlang/glyph\": \"0.1.70\" } }\n",
+    )
+    .expect("write");
+    let report = scaffold_agent_files(&exact, false).expect("agents");
+    assert_eq!(server_spec(&exact), "@glyphlang/glyph@0.1.70");
+    assert!(report.mcp_note.is_none());
+
+    let range = unique_tmp();
+    std::fs::create_dir_all(&range).expect("mkdir");
+    std::fs::write(
+        range.join("package.json"),
+        "{ \"devDependencies\": { \"@glyphlang/glyph\": \"^0.1.70\" } }\n",
+    )
+    .expect("write");
+    let report = scaffold_agent_files(&range, false).expect("agents");
+    assert_eq!(server_spec(&range), own);
+    assert!(report.mcp_note.expect("says why").contains("^0.1.70"));
+
+    let unpinned = unique_tmp();
+    std::fs::create_dir_all(&unpinned).expect("mkdir");
+    let report = scaffold_agent_files(&unpinned, false).expect("agents");
+    assert_eq!(server_spec(&unpinned), own);
+    assert!(report.mcp_note.is_some());
+}
+
+/// `glyph upgrade` moves the MCP server's version with the pin, so the two
+/// never name different compilers.
+#[test]
+fn upgrading_the_pin_moves_the_mcp_server_with_it() {
+    let dir = unique_tmp();
+    scaffold(&dir).expect("scaffold");
+    let report = glyph_cli::upgrade::run(&dir, Some("0.1.1".to_string()), false, false)
+        .unwrap_or_else(|e| panic!("upgrade: {e}"));
+    assert!(report.mcp_updated.is_some());
+    assert_eq!(
+        std::fs::read_to_string(dir.join(".mcp.json")).expect(".mcp.json"),
+        glyph_cli::init::mcp_json("0.1.1")
+    );
 }
 
 /// Opening a scaffolded project in VS Code offers the Glyph extension.

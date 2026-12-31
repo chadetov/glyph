@@ -1174,6 +1174,13 @@ fn main() {
                         report.to,
                         report.from
                     );
+                    if let Some(mcp) = &report.mcp_updated {
+                        eprintln!(
+                            "glyph upgrade: {} now starts the MCP server at {}.",
+                            mcp.display(),
+                            report.to
+                        );
+                    }
                     if !report.installed {
                         eprintln!("glyph upgrade: run `npm install` to install it.");
                     }
@@ -1205,6 +1212,11 @@ fn main() {
                     }
                     for path in &report.skipped {
                         eprintln!("skipped {} (already exists; --force to replace)", path.display());
+                    }
+                    if let Some(note) = &report.mcp_note {
+                        if report.created.iter().any(|p| p.ends_with(".mcp.json")) {
+                            eprintln!("note: {note}");
+                        }
                     }
                     if !report.created.is_empty() {
                         eprintln!();

@@ -18,6 +18,9 @@ pub struct InitReport {
     /// library), plus whether it is runnable (has a `main`).
     pub entry: PathBuf,
     pub runnable: bool,
+    /// For `glyph agents`: the compiler version `.mcp.json` names, and where it
+    /// came from, when it is not the project's own exact pin.
+    pub mcp_note: Option<String>,
 }
 
 /// The starter shape `glyph init --template <T>` scaffolds.
@@ -206,22 +209,54 @@ glyph upgrade            # move this project's pinned version\n\
 means. If a diagnostic sends you to generated TypeScript, that is worth\n\
 reporting as a bug in the diagnostic.\n";
 
-/// Registers the compiler's MCP server for any agent that reads `.mcp.json`.
+/// Registers the compiler's MCP server for any agent that reads `.mcp.json`,
+/// at exactly `version`.
 ///
 /// Through `npx`, because the scaffold pins the compiler in `devDependencies`
 /// and `npm install` puts it in `node_modules`, not on `PATH`: a bare `glyph`
-/// failed to start with `ENOENT`. npx runs the project's install first, then a
-/// global one, so the server is the compiler that builds the project. The full
-/// package name, because `glyph` on npm is another package. `-y` answers the
-/// install prompt npx raises when neither is there; the client owns stdin.
-const MCP_JSON: &str = "{\n\
-\x20 \"mcpServers\": {\n\
-\x20\x20\x20 \"glyph\": {\n\
+/// failed to start with `ENOENT`. The full package name, because `glyph` on npm
+/// is another package.
+///
+/// The spec carries the project's exact pin. npx uses the project's install
+/// when it is that version, and otherwise fetches that version, so the server
+/// always answers as the compiler `glyph check` runs. An unversioned spec with
+/// `-y` would fetch the latest release whenever no install is found, which is
+/// any time the client starts the server outside the project or before
+/// `npm install`, and the latest release may disagree with the pinned one.
+/// `-y` answers the install prompt npx raises in that case; the client owns
+/// stdin. `glyph upgrade` moves this pin with the one in `package.json`.
+///
+/// npx rather than `node_modules/.bin/glyph`: that path is relative to a
+/// working directory the client chooses, and does not exist before
+/// `npm install`.
+pub fn mcp_json(version: &str) -> String {
+    format!(
+        "{{\n\
+\x20 \"mcpServers\": {{\n\
+\x20\x20\x20 \"glyph\": {{\n\
 \x20\x20\x20\x20\x20 \"command\": \"npx\",\n\
-\x20\x20\x20\x20\x20 \"args\": [\"-y\", \"@glyphlang/glyph\", \"mcp\"]\n\
-\x20\x20\x20 }\n\
-\x20 }\n\
-}\n";
+\x20\x20\x20\x20\x20 \"args\": [\"-y\", \"{package}@{version}\", \"mcp\"]\n\
+\x20\x20\x20 }}\n\
+\x20 }}\n\
+}}\n",
+        package = crate::registry::PACKAGE
+    )
+}
+
+/// True for one exact npm version (`0.1.302`, `0.2.0-rc.1`), false for a range
+/// (`^0.1.302`, `~0.1`, `>=0.1.0`, `*`, `latest`) or anything else.
+pub fn is_exact_version(v: &str) -> bool {
+    let core_end = v.find(['-', '+']).unwrap_or(v.len());
+    let (core, rest) = v.split_at(core_end);
+    let parts: Vec<&str> = core.split('.').collect();
+    parts.len() == 3
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+        && rest
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '+' | '.'))
+}
 
 /// Recommends the Glyph editor extension. VS Code reads this file when the
 /// folder opens and offers to install what it lists; Cursor, Windsurf and
@@ -288,6 +323,7 @@ pub fn scaffold_template(dir: &Path, template: Template) -> Result<InitReport, I
     );
 
     let entry = dir.join("src").join(entry_name);
+    let mcp = mcp_json(SCAFFOLD_GLYPH);
     let files: [(PathBuf, &str); 7] = [
         (entry.clone(), entry_content),
         (
@@ -301,7 +337,7 @@ pub fn scaffold_template(dir: &Path, template: Template) -> Result<InitReport, I
         // and reach for grep. These two files are what agents already read
         // without being asked.
         (dir.join("AGENTS.md"), AGENTS_MD),
-        (dir.join(".mcp.json"), MCP_JSON),
+        (dir.join(".mcp.json"), mcp.as_str()),
         (
             dir.join(".vscode").join("extensions.json"),
             VSCODE_EXTENSIONS_JSON,
@@ -326,6 +362,7 @@ pub fn scaffold_template(dir: &Path, template: Template) -> Result<InitReport, I
         skipped,
         entry,
         runnable,
+        mcp_note: None,
     })
 }
 
@@ -399,10 +436,40 @@ fn project_name(dir: &Path) -> String {
 /// The scaffold covers a new project, but the common case is someone who ran
 /// `npm install @glyphlang/glyph` in a directory that already has code. Without
 /// this they would have to know these files exist and hand-write them.
+///
+/// `.mcp.json` names the version `package.json` beside it pins, when that is one
+/// exact version, so the server agrees with the project's `glyph check`. When
+/// the pin is a range or absent, it names this compiler's own version: a range
+/// names no single compiler, and `@glyphlang/glyph` with no version would fetch
+/// whatever is latest.
 pub fn scaffold_agent_files(dir: &Path, force: bool) -> Result<InitReport, InitError> {
+    let pin = std::fs::read_to_string(dir.join("package.json"))
+        .ok()
+        .and_then(|m| crate::upgrade::find_pin(&m).map(|(v, _)| v));
+    let (version, mcp_note) = match pin {
+        Some(v) if is_exact_version(&v) => (v, None),
+        Some(range) => (
+            SCAFFOLD_GLYPH.to_string(),
+            Some(format!(
+                "package.json asks for `{}` `{range}`, which is a range, so .mcp.json \
+                 names this compiler's version, {SCAFFOLD_GLYPH}. Pin an exact version \
+                 (`glyph upgrade --to <version>`) and rerun with --force to match it",
+                crate::registry::PACKAGE
+            )),
+        ),
+        None => (
+            SCAFFOLD_GLYPH.to_string(),
+            Some(format!(
+                "package.json does not pin `{}`, so .mcp.json names this compiler's \
+                 version, {SCAFFOLD_GLYPH}",
+                crate::registry::PACKAGE
+            )),
+        ),
+    };
+    let mcp = mcp_json(&version);
     let files: [(PathBuf, &str); 2] = [
         (dir.join("AGENTS.md"), AGENTS_MD),
-        (dir.join(".mcp.json"), MCP_JSON),
+        (dir.join(".mcp.json"), mcp.as_str()),
     ];
 
     let mut created = Vec::new();
@@ -423,5 +490,6 @@ pub fn scaffold_agent_files(dir: &Path, force: bool) -> Result<InitReport, InitE
         skipped,
         entry: dir.join("AGENTS.md"),
         runnable: false,
+        mcp_note,
     })
 }

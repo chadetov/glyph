@@ -1597,6 +1597,17 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G756: an operand of an arithmetic, bitwise or shift operator whose
+    /// type is decided and is not a number (`number`, `int` or `bigint`),
+    /// outside a `+` beside a string. `operands` holds each refused operand
+    /// as written with its type as displayed.
+    #[error("{}", arithmetic_message(.operands, .symbol))]
+    ArithmeticOperand {
+        operands: Vec<(String, String)>,
+        symbol: &'static str,
+        span: Span,
+    },
+
     /// D105: a use of the prelude `todo`. `glyph refactor` writes
     /// `todo("...")` where only the author knows the value (a new variant's
     /// arm), and every use is this error, never a warning, so a program that
@@ -2802,6 +2813,30 @@ fn unordered_message(left_text: &str, left_ty: &str, right_text: &str, right_ty:
     format!("{subject}; `{symbol}` orders two numbers or two strings")
 }
 
+/// E0277's message (G756): each refused operand with its type, then what
+/// the operator takes.
+fn arithmetic_message(operands: &[(String, String)], symbol: &str) -> String {
+    let named = |(text, ty): &(String, String)| {
+        let what = match ty.as_str() {
+            "unknown" => "`unknown`".to_string(),
+            _ => format!("{} `{ty}`", indefinite_article(ty)),
+        };
+        match text.contains("...") {
+            true => format!("an operand is {what}"),
+            false => format!("`{text}` is {what}"),
+        }
+    };
+    let subject = operands.iter().map(named).collect::<Vec<_>>().join(" and ");
+    let takes = match symbol {
+        "+" => "`+` takes two numbers, or a string on one side",
+        _ => "takes two numbers",
+    };
+    match symbol {
+        "+" => format!("{subject}; {takes}"),
+        _ => format!("{subject}; `{symbol}` {takes}"),
+    }
+}
+
 fn dead_coalesce_message(left: &str, default: Option<&str>) -> String {
     let default = default.map(|d| format!("`?? {d}`")).unwrap_or_else(|| "the default".to_string());
     format!("the left side is a `{left}` and is never null or undefined, so {default} never applies")
@@ -3005,6 +3040,7 @@ impl TypeError {
             TypeError::DeadCoalesce { span, .. } => *span,
             TypeError::NoOverlapComparison { span, .. } => *span,
             TypeError::UnorderedOperands { span, .. } => *span,
+            TypeError::ArithmeticOperand { span, .. } => *span,
             TypeError::AbsentRead { span, .. } => *span,
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
@@ -3095,6 +3131,7 @@ impl TypeError {
             TypeError::DeadCoalesce { .. } => "E0268",
             TypeError::NoOverlapComparison { .. } => "E0270",
             TypeError::UnorderedOperands { .. } => "E0272",
+            TypeError::ArithmeticOperand { .. } => "E0277",
             TypeError::AbsentRead { .. } => "E0235",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
@@ -3585,6 +3622,9 @@ impl TypeError {
             TypeError::DeadCoalesce { .. } => unreachable!("DeadCoalesce's help is computed above"),
             TypeError::NoOverlapComparison { .. } => unreachable!("NoOverlapComparison's help is computed above"),
             TypeError::UnorderedOperands { .. } => unreachable!("UnorderedOperands' help is computed above"),
+            TypeError::ArithmeticOperand { .. } => {
+                "Give the operator numbers: read the field that holds one, convert with `number.parse` or `string.from`, or narrow an `unknown` or a `Nullable` first (`match v { is number => v + 1, else => 0, }`, `n ?? 0`)."
+            }
             TypeError::AbsentRead { .. } => unreachable!("AbsentRead's help is computed above"),
             TypeError::MemberOnUnion { .. } => unreachable!("MemberOnUnion's help is computed above"),
             TypeError::StringKeyIndex { receiver: StringKeyReceiver::Record, .. } => {

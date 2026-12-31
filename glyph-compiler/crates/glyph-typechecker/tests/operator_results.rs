@@ -346,3 +346,34 @@ fn a_written_operator_is_a_number_candidate_at_a_call() {
         assert_eq!(codes(&src), vec!["E0204"], "{call}");
     }
 }
+
+/// G756: an operand of an arithmetic, bitwise or shift operator whose type is
+/// decided and is not a number is E0277, as `tsc` refuses it (TS2362,
+/// TS2363, TS2365, TS18046, TS18047). `+` beside a string concatenates, and
+/// an operand the checker does not type is not judged.
+#[test]
+fn an_operand_that_is_not_a_number_is_refused() {
+    let head = "module main\n\ntype Rc = { n: number, }\ntype Id = int\n\n\
+                pub fn g(s: string, t: bool, u: unknown, a: int, rc: Rc, o: Option<number>, xs: Array<number>, nl: Nullable<number>, n: number, b: bigint, i: Id) -> number {\n";
+    for (line, operand) in [
+        ("s - 1", "`s` is a `string`; `-` takes two numbers"),
+        ("s * s", "`s` is a `string` and `s` is a `string`; `*` takes two numbers"),
+        ("t + t", "`t` is a `bool` and `t` is a `bool`; `+` takes two numbers, or a string on one side"),
+        ("a + t", "`t` is a `bool`"),
+        ("rc + 1", "`rc` is a `Rc`"),
+        ("o + 1", "`o` is an `Option<number>`"),
+        ("xs | 1", "`xs` is an `Array<number>`"),
+        ("u + 1", "`u` is `unknown`"),
+        ("nl + 1", "`nl` is a `Nullable<number>`"),
+    ] {
+        let src = format!("{head}  let _x = {line}\n  return 0\n}}\n");
+        let found = diags(&src);
+        assert_eq!(found.len(), 1, "{line}: {found:?}");
+        assert_eq!(found[0].0, "E0277", "{line}: {found:?}");
+        assert!(found[0].2.contains(operand), "{line}: {found:?}");
+    }
+    for line in ["s + t", "n + a", "a * 2", "b * b", "i << 2", "-s", "s + rc.n"] {
+        let src = format!("{head}  let _x = {line}\n  return 0\n}}\n");
+        assert_eq!(diags(&src), vec![], "{line}");
+    }
+}

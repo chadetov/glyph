@@ -46,8 +46,10 @@ const WRITTEN: &str = "module main\n\nimport std/array\n\npub fn f(xs: Array<num
 
 const OMITTED: &str = "module main\n\nimport std/array\n\npub fn f(xs: Array<number>) -> Array<number> {\n  return array.map(xs, fn(p) -> number { return p + 1 })\n}\n";
 
-/// The written `unknown` reaches `tsc`, which refuses `p + 1` on it. 0.1.153
-/// passed this program: the annotation never reached the emitted file.
+/// The written `unknown` is the parameter's type, so `p + 1` on it is
+/// refused. 0.1.153 passed this program: the annotation never reached the
+/// emitted file. `tsc` refused it from then on (TS18046), and since 0.1.303
+/// Glyph's checker refuses it first (E0277, G756), with and without `tsc`.
 #[test]
 fn a_written_unknown_lambda_param_is_checked_by_tsc() {
     if !tsc_available() {
@@ -55,9 +57,11 @@ fn a_written_unknown_lambda_param_is_checked_by_tsc() {
         return;
     }
     let root = stage("written", WRITTEN);
-    let (ok, text) = run_check(&root, &["--no-test"]);
-    assert!(!ok, "full check must fail on a written `unknown`:\n{text}");
-    assert!(text.contains("TS18046"), "expected tsc's TS18046:\n{text}");
+    for extra in [&["--no-test"][..], &["--no-test", "--no-tsc"][..]] {
+        let (ok, text) = run_check(&root, extra);
+        assert!(!ok, "check {extra:?} must fail on a written `unknown`:\n{text}");
+        assert!(text.contains("[E0277]") && text.contains("`p` is `unknown`"), "expected E0277 on `p`:\n{text}");
+    }
 }
 
 /// The omitted form still emits bare and `tsc` infers `number` from

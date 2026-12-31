@@ -1,7 +1,7 @@
 ---
 title: Contribuir · cómo está hecho el compilador y cómo ayudar · Glyph
 description: Cómo está hecho el compilador de Glyph (un workspace de Rust: lexer, parser, resolución, comprobación de tipos, generación), cómo compilarlo y probarlo, y cómo funcionan los issues y los pull requests.
-source_hash: 885b9073547cb1d3
+source_hash: 70dde4bddc0ec42d
 next_steps: |
   Adónde ir ahora
   Empieza aquí | https://github.com/chadetov/glyph | github | El repositorio | Código fuente, issues, discusiones y versiones. | Abrirlo en GitHub
@@ -85,6 +85,9 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
         <h2 class="block-label">Issues y pull requests</h2>
         <p>
           Las correcciones del toolchain, diagnósticos, documentación y ejemplos pueden ir directamente a un pull request. Un cambio de sintaxis o semántica empieza con un issue, y los más grandes pasan por el proceso de RFC en <code>docs/rfcs/</code>. Un PR que relaja una regla "para ayudar" probablemente se rechazará, porque la restricción es lo que se busca. Limita cada pull request a un gap, normalmente de uno a tres commits, y firma cada commit (<code>git commit -s</code>). <code>main</code> está protegida y los merges solo se hacen con rebase. <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> tiene las reglas completas, y los issues con la etiqueta <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> están acotados para un primer cambio.
+        </p>
+        <p>
+          Todas las personas con un pull request fusionado aparecen en la <a href="/contributors/">página de colaboradores</a>, con un enlace a cada cambio.
         </p>
 
         <h2 class="block-label">Licencia</h2>

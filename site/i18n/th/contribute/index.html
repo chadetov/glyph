@@ -1,7 +1,7 @@
 ---
 title: ร่วมพัฒนา · คอมไพเลอร์สร้างขึ้นอย่างไร และช่วยได้อย่างไร · Glyph
 description: คอมไพเลอร์ของ Glyph สร้างขึ้นอย่างไร (Rust workspace: lex, parse, resolve, typecheck, emit) วิธี build และทดสอบ และการทำงานของ issue และ pull request
-source_hash: 885b9073547cb1d3
+source_hash: 70dde4bddc0ec42d
 next_steps: |
   ไปต่อที่ไหน
   เริ่มที่นี่ | https://github.com/chadetov/glyph | github | repository | ซอร์สโค้ด, issue, discussion และ release | เปิดบน GitHub
@@ -85,6 +85,9 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
         <h2 class="block-label">issue และ pull request</h2>
         <p>
           การแก้ toolchain, diagnostic, เอกสาร และตัวอย่าง ส่ง pull request ได้เลย การเปลี่ยน syntax หรือ semantics เริ่มจาก issue และเรื่องที่ใหญ่กว่านั้นผ่านกระบวนการ RFC ใน <code>docs/rfcs/</code> PR ที่ผ่อนกฎลง "เพื่อให้ใช้ง่ายขึ้น" น่าจะถูกปฏิเสธ เพราะข้อจำกัดคือหัวใจของเรื่อง ให้ pull request หนึ่งตัวแก้ gap เดียว ปกติหนึ่งถึงสาม commit และ sign ทุก commit (<code>git commit -s</code>) <code>main</code> ถูกป้องกันไว้และ merge ได้แบบ rebase เท่านั้น <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> มีกฎทั้งหมด และ issue ที่ติดป้าย <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> ถูกกำหนดขอบเขตไว้สำหรับการเปลี่ยนแปลงครั้งแรก
+        </p>
+        <p>
+          ทุกคนที่มี pull request ถูก merge แล้วจะอยู่ใน<a href="/contributors/">หน้าผู้ร่วมพัฒนา</a> พร้อมลิงก์ไปยังแต่ละการเปลี่ยนแปลง
         </p>
 
         <h2 class="block-label">License</h2>

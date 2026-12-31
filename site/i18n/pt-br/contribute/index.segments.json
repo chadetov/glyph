@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "contribute/index.html",
   "locale": "pt-br",
-  "source_hash": "885b9073547cb1d3",
+  "source_hash": "70dde4bddc0ec42d",
   "segments": [
     {
       "id": "title",
@@ -231,6 +231,12 @@
       "kind": "html",
       "en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>. A PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
       "tr": "Correções de toolchain, diagnósticos, documentação e exemplos podem ir direto para um pull request. Uma mudança de sintaxe ou semântica começa com uma issue, e as maiores passam pelo processo de RFC em <code>docs/rfcs/</code>. Um PR que relaxa uma regra \"para ajudar\" provavelmente será recusado, porque a restrição é o objetivo. Mantenha um pull request em um gap só, normalmente de um a três commits, e assine cada commit (<code>git commit -s</code>). A <code>main</code> é protegida e os merges são só por rebase. O <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> tem as regras completas, e as issues com o rótulo <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> são pensadas para uma primeira mudança."
+    },
+    {
+      "id": "h-fe59a9ad",
+      "kind": "html",
+      "en": "Everyone with a merged pull request is listed on the <a href=\"/contributors/\">contributors page</a>, with a link to each change.",
+      "tr": "Todas as pessoas com um pull request mesclado estão na <a href=\"/contributors/\">página de contribuidores</a>, com um link para cada mudança."
     },
     {
       "id": "h-f3ec8e88",

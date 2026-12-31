@@ -1,7 +1,7 @@
 ---
 title: Mitmachen · wie der Compiler aufgebaut ist und wie du helfen kannst · Glyph
 description: Wie der Glyph-Compiler aufgebaut ist (ein Rust-Workspace: Lexen, Parsen, Auflösen, Typprüfung, Emit), wie du ihn baust und testest und wie Issues und Pull Requests funktionieren.
-source_hash: 885b9073547cb1d3
+source_hash: 70dde4bddc0ec42d
 next_steps: |
   Wie es weitergeht
   Hier anfangen | https://github.com/chadetov/glyph | github | Das Repository | Quellcode, Issues, Diskussionen und Releases. | Auf GitHub öffnen
@@ -85,6 +85,9 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
         <h2 class="block-label">Issues und Pull Requests</h2>
         <p>
           Fixes an der Toolchain, Diagnosen, Dokumentation und Beispiele können direkt als Pull Request kommen. Eine Änderung an Syntax oder Semantik beginnt mit einem Issue, und größere gehen durch den RFC-Prozess in <code>docs/rfcs/</code>. Ein PR, der eine Regel lockert, "um hilfreich zu sein", wird wahrscheinlich abgelehnt, weil die Einschränkung der Sinn der Sache ist. Beschränke einen Pull Request auf eine Lücke, meist ein bis drei Commits, und signiere jeden Commit (<code>git commit -s</code>). <code>main</code> ist geschützt, und gemergt wird nur per Rebase. <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> enthält alle Regeln, und Issues mit dem Label <a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> sind für eine erste Änderung zugeschnitten.
+        </p>
+        <p>
+          Alle mit einem gemergten Pull Request stehen auf der <a href="/contributors/">Seite der Mitwirkenden</a>, mit einem Link zu jeder Änderung.
         </p>
 
         <h2 class="block-label">Lizenz</h2>

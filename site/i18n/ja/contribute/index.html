@@ -1,7 +1,7 @@
 ---
 title: コントリビュート · コンパイラの作りと貢献の方法 · Glyph
 description: Glyph のコンパイラの作り（Rust のワークスペース：字句解析、構文解析、名前解決、型検査、出力）、ビルドとテストの方法、Issue とプルリクエストの扱い。
-source_hash: 885b9073547cb1d3
+source_hash: 70dde4bddc0ec42d
 next_steps: |
   次に読むもの
   ここから始める | https://github.com/chadetov/glyph | github | リポジトリ | ソースコード、Issue、ディスカッション、リリース。 | GitHub で開く
@@ -85,6 +85,9 @@ INSTA_UPDATE=always cargo test -p glyph-parser --test snapshots</pre>
         <h2 class="block-label">Issue とプルリクエスト</h2>
         <p>
           ツールチェーンの修正、診断、ドキュメント、サンプルは、直接プルリクエストにして構いません。構文や意味論の変更は Issue から始め、大きなものは <code>docs/rfcs/</code> の RFC プロセスを通します。「便利だから」とルールを緩めるプルリクエストは、おそらく採用されません。その制約こそが要点だからです。プルリクエストは 1 つの穴に絞り、通常はコミット 1 から 3 個にして、各コミットに署名してください（<code>git commit -s</code>）。<code>main</code> は保護されていて、マージは rebase のみです。詳しいルールは <a href="https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md">CONTRIBUTING.md</a> にあり、<a href="https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">good first issue</a> ラベルの付いた Issue は、最初の変更に向くように範囲を絞ってあります。
+        </p>
+        <p>
+          pull request がマージされた人は全員、<a href="/contributors/">コントリビューターのページ</a>に載っています。それぞれの変更へのリンクもあります。
         </p>
 
         <h2 class="block-label">ライセンス</h2>

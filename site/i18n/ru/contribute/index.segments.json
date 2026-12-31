@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "contribute/index.html",
   "locale": "ru",
-  "source_hash": "885b9073547cb1d3",
+  "source_hash": "70dde4bddc0ec42d",
   "segments": [
     {
       "id": "title",
@@ -231,6 +231,12 @@
       "kind": "html",
       "en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>. A PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
       "tr": "Исправления инструментов, диагностик, документации и примеров можно сразу присылать pull request. Изменение синтаксиса или семантики начинается с issue, а крупные проходят процесс RFC в <code>docs/rfcs/</code>. PR, который ослабляет правило «для удобства», скорее всего, отклонят, потому что смысл именно в ограничении. Держите pull request в рамках одного gap, обычно от одного до трёх коммитов, и подписывайте каждый коммит (<code>git commit -s</code>). <code>main</code> защищена, а слияние только через rebase. Полные правила в <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a>, а issues с меткой <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> подобраны для первого изменения."
+    },
+    {
+      "id": "h-fe59a9ad",
+      "kind": "html",
+      "en": "Everyone with a merged pull request is listed on the <a href=\"/contributors/\">contributors page</a>, with a link to each change.",
+      "tr": "Все, чей pull request был влит, перечислены на <a href=\"/contributors/\">странице участников</a>, со ссылкой на каждое изменение."
     },
     {
       "id": "h-f3ec8e88",

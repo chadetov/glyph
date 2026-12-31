@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "contribute/index.html",
   "locale": "th",
-  "source_hash": "885b9073547cb1d3",
+  "source_hash": "70dde4bddc0ec42d",
   "segments": [
     {
       "id": "title",
@@ -231,6 +231,12 @@
       "kind": "html",
       "en": "Toolchain fixes, diagnostics, docs and examples can go straight to a pull request. A change to syntax or semantics starts with an issue, and larger ones go through the RFC process in <code>docs/rfcs/</code>. A PR that relaxes a rule \"to be helpful\" will probably be declined, because the restriction is the point. Keep a pull request to one gap, usually one to three commits, and sign each commit (<code>git commit -s</code>). <code>main</code> is protected and merges are rebase-only. <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> has the full rules, and issues labelled <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> are scoped for a first change.",
       "tr": "การแก้ toolchain, diagnostic, เอกสาร และตัวอย่าง ส่ง pull request ได้เลย การเปลี่ยน syntax หรือ semantics เริ่มจาก issue และเรื่องที่ใหญ่กว่านั้นผ่านกระบวนการ RFC ใน <code>docs/rfcs/</code> PR ที่ผ่อนกฎลง \"เพื่อให้ใช้ง่ายขึ้น\" น่าจะถูกปฏิเสธ เพราะข้อจำกัดคือหัวใจของเรื่อง ให้ pull request หนึ่งตัวแก้ gap เดียว ปกติหนึ่งถึงสาม commit และ sign ทุก commit (<code>git commit -s</code>) <code>main</code> ถูกป้องกันไว้และ merge ได้แบบ rebase เท่านั้น <a href=\"https://github.com/chadetov/glyph/blob/main/.github/CONTRIBUTING.md\">CONTRIBUTING.md</a> มีกฎทั้งหมด และ issue ที่ติดป้าย <a href=\"https://github.com/chadetov/glyph/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22\">good first issue</a> ถูกกำหนดขอบเขตไว้สำหรับการเปลี่ยนแปลงครั้งแรก"
+    },
+    {
+      "id": "h-fe59a9ad",
+      "kind": "html",
+      "en": "Everyone with a merged pull request is listed on the <a href=\"/contributors/\">contributors page</a>, with a link to each change.",
+      "tr": "ทุกคนที่มี pull request ถูก merge แล้วจะอยู่ใน<a href=\"/contributors/\">หน้าผู้ร่วมพัฒนา</a> พร้อมลิงก์ไปยังแต่ละการเปลี่ยนแปลง"
     },
     {
       "id": "h-f3ec8e88",

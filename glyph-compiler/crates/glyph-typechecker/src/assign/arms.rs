@@ -199,6 +199,7 @@ impl Assigner<'_> {
                     within: first.within.clone(),
                     others: reads.len() - 1,
                 },
+                param: None,
                 span: first.span,
             });
             refused = true;

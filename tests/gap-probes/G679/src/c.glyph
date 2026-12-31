@@ -1,5 +1,0 @@
-module c
-
-pub fn t<T: unknown>(x: T) -> unknown {
-  return x[0]
-}

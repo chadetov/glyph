@@ -179,3 +179,19 @@ fn an_imported_second_name_for_void_owes_nothing() {
         assert!(found.is_empty(), "no_tsc={no_tsc}: {found:?}");
     }
 }
+
+/// G681. `tsc` ends a path at a `never` call only when the callee's name was
+/// declared with a written type. A `-> never` lambda bound by an
+/// unannotated `let` emits as `const die = (): never => ...`, with none, so
+/// `die()` does not end the path there (TS2355) and E0266 refuses it too;
+/// through 0.1.300 Glyph read the call as ending the path. An annotated
+/// `let`, a parameter and a `fn` declaration each carry a written type, and
+/// a call through one still ends the path under both checkers.
+#[test]
+fn a_never_call_through_an_unannotated_let_does_not_end_the_path() {
+    let found = refused("pub fn f() -> number {\n  let die = fn() -> never { process.exit(1) }\n  die()\n  let a = 1\n}\n");
+    assert_eq!(found, ["`f` is declared to return `number`, but its body can end without a value"]);
+    assert_accepted("pub fn f() -> number {\n  let die: fn() -> never = fn() -> never { process.exit(1) }\n  die()\n}\n");
+    assert_accepted("pub fn f(die: fn() -> never) -> number {\n  die()\n}\n");
+    assert_accepted("fn stop() -> never {\n  process.exit(2)\n}\n\npub fn f() -> number {\n  stop()\n}\n");
+}

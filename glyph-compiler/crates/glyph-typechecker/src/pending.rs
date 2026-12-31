@@ -159,6 +159,8 @@ pub fn check_pending(module: &Module, resolved: &ResolvedModule, tm: &TypeMap) -
     }
     let mut pass = Pass {
         tm,
+        resolved,
+        unannotated_lets: IndexSet::new(),
         uses,
         task: task_namespace(module),
         frames: Vec::new(),
@@ -230,6 +232,11 @@ enum Slot {
 
 struct Pass<'a> {
     tm: &'a TypeMap,
+    resolved: &'a ResolvedModule,
+    /// The definition sites of the `let`s walked so far that bind one name
+    /// with no written type. `tsc` does not read a call through such a name
+    /// as ending a path, however its value is typed (G681).
+    unannotated_lets: IndexSet<u32>,
     /// How many times each local binding is read, by definition site.
     uses: IndexMap<u32, usize>,
     /// How the help writes `task.detach`: the module's own name for
@@ -370,9 +377,24 @@ impl Pass<'_> {
                 MatchArmBody::Block(b) => !self.completes(b),
                 MatchArmBody::Expr(x) => self.diverges(x, statement),
             }),
-            Expr::Call { .. } if statement => matches!(self.tm.get(e.span()), Ty::Never),
+            Expr::Call { callee, .. } if statement => {
+                matches!(self.tm.get(e.span()), Ty::Never) && !self.names_unannotated_let(callee)
+            }
             _ => false,
         }
+    }
+
+    /// Whether `callee` is a name bound by a `let` with no written type
+    /// (G681). `tsc` ends a path at a `never` call only when every name in
+    /// the callee was declared with a written type, and the emitted `const
+    /// die = (): never => ...` has none, so `die()` does not end the path
+    /// there. A `fn` declaration, a parameter, an annotated `let` and a
+    /// stdlib function each carry one.
+    fn names_unannotated_let(&self, callee: &Expr) -> bool {
+        let Expr::Ident { span, .. } = callee else {
+            return false;
+        };
+        matches!(self.resolved.resolutions.get(*span), Some(ResolvedRef::Local(def)) if self.unannotated_lets.contains(&def))
     }
 
     fn context(&self) -> WaitContext {
@@ -403,6 +425,9 @@ impl Pass<'_> {
         match s {
             Stmt::Expr(e) => self.expr(e, tail),
             Stmt::Let(l) => {
+                if matches!((&l.binding, &l.ty), (LetBinding::Name(_), None)) {
+                    self.unannotated_lets.insert(l.span.start);
+                }
                 let slot = match (&l.binding, &l.ty) {
                     (LetBinding::Pattern(_), _) => Slot::Discarded,
                     (LetBinding::Name(n), _) if n.as_ref() == "_" => {

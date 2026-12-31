@@ -2279,10 +2279,12 @@ def case_assignable_has_no_rule_and_says_so() -> tuple[bool, str]:
     `glyph_assignable` is the tool most tempted to answer by the absence of a
     refusal: the relation underneath returns a bool, and its `false` covers
     both "a rule accepted this" and "no rule looked". A function returning
-    `void` where one returning a value is declared is where the two come apart
-    for function types: the relation skips a `void` return (G406), so
-    `fn(string) -> void` where `fn(string) -> bool` is declared draws nothing
-    and is not thereby correct. That pairing has to come back UNDETERMINED
+    `void` where one returning an `Option` is declared is where the two come
+    apart for function types: the relation has no rule for `void` against an
+    `Option` (G923), so `fn(string) -> void` where `fn(string) ->
+    Option<bool>` is declared draws nothing and is not thereby correct. Since
+    0.1.302 (G662) a `void` return where a `bool` is declared is a decided
+    refusal. The undecided pairing has to come back UNDETERMINED
     with the missing rule named, while a pairing a rule does read comes back
     decided either way. Since 0.1.185 (G491) the parameters are read, so
     `fn(string) -> bool` where `fn(number) -> bool` is declared is a decided
@@ -2292,7 +2294,7 @@ def case_assignable_has_no_rule_and_says_so() -> tuple[bool, str]:
     decided refusal, and a spelling that reaches a module or a function rather
     than a type is refused rather than answered about.
     """
-    silent = assignable(CORPUS / ASSIGNABLE, "fn(string) -> void", "fn(string) -> bool")
+    silent = assignable(CORPUS / ASSIGNABLE, "fn(string) -> void", "fn(string) -> Option<bool>")
     if "error" in silent:
         return False, f"refused: {silent['error'][:160]}"
     if silent.get("verdict") != "UNDETERMINED":
@@ -2302,6 +2304,10 @@ def case_assignable_has_no_rule_and_says_so() -> tuple[bool, str]:
         return False, f"UNDETERMINED does not name the missing rule: {because[:200]}"
     if silent.get("diagnostics") is not None or not silent.get("diagnostics_absent"):
         return False, f"an undecided pairing carries a diagnostic list: {silent}"
+
+    void_ret = assignable(CORPUS / ASSIGNABLE, "fn(string) -> void", "fn(string) -> bool")
+    if void_ret.get("verdict") != "WILL_FAIL":
+        return False, f"a void return where a bool is declared is {void_ret.get('verdict')}: {void_ret}"
 
     params = assignable(CORPUS / ASSIGNABLE, "fn(string) -> bool", "fn(number) -> bool")
     if params.get("verdict") != "WILL_FAIL":

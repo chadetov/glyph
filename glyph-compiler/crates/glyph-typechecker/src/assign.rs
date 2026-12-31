@@ -8801,6 +8801,15 @@ impl Assigner<'_> {
         stdlib_callee(self.resolved, callee)
     }
 
+    /// Whether `e` is `nullable.none()` written with no type argument, the
+    /// call the emitter writes as `null` (G599, G747).
+    fn is_null_constant(&self, e: &Expr) -> bool {
+        matches!(e, Expr::Call { callee, args, type_args, .. }
+            if args.is_empty()
+                && type_args.is_empty()
+                && matches!(self.stdlib_callee(callee), Some((k, f)) if k == "std/nullable" && f == "none"))
+    }
+
     /// The type of `e`, a name or a member read, once its position is
     /// known: unchanged in a callee's position, and for a stdlib function
     /// read as a value, the value's own type (record 88, 4a).
@@ -12016,6 +12025,7 @@ impl Assigner<'_> {
                 self.param_variances(base, arity, &mut Vec::new())
                     .map(|v| v.iter().map(|v| v.contra && !v.co).collect())
             }),
+            null_constant: Box::new(move |e| self.is_null_constant(e)),
         }
     }
 
@@ -22502,6 +22512,11 @@ fn bind_candidates(
         // decided type gives itself, an array or a map included, and never
         // its element. An undecided argument is left to the arms below,
         // which mark the slot undecided (G675, G676).
+        // `nullable.none()` written with no type argument is `null` to
+        // `tsc`, which infers nothing from it into `T | null`, so it gives
+        // `T` no candidate and leaves it to the other arguments (G747). Its
+        // own `T` is undecided, which marked the caller's `T` undecided.
+        (slot, _) if written.is_some_and(|w| (reads.null_constant)(w)) && (reads.nullable)(slot).is_some() => {}
         (slot, arg) if !(reads.undecided)(arg) && (reads.nullable)(slot).is_some() => {
             let Some(inner) = (reads.nullable)(slot) else { return };
             let whole = (reads.nullable)(arg).unwrap_or_else(|| arg.clone());
@@ -23454,6 +23469,9 @@ struct BinderReads<'a> {
     /// occurs only in contravariant positions of the declaration's body
     /// (G903). `None` where the base is not one of those.
     contravariant_args: Box<ContravariantArgs<'a>>,
+    /// Whether an argument is written as `nullable.none()` with no type
+    /// argument, which emits as TypeScript's `null` (G747).
+    null_constant: Box<dyn Fn(&Expr) -> bool + 'a>,
 }
 
 /// Which arguments of an application its declaration reads only in
@@ -40921,8 +40939,9 @@ pub fn f() -> number {
     /// the return, P5 TS2345 at `o`, P6 and P7 TS2322, P8 TS2345 at `n`
     /// (with TS2322 at the return), P13 TS2322. These are the release's
     /// breaking change under `--no-tsc`. C5, a `T` that is itself a
-    /// `Nullable`, keeps 0.1.230's E0204 at the return, and C7
-    /// (`nullable.none()`, G747) still binds nothing.
+    /// `Nullable`, keeps 0.1.230's E0204 at the return. C7
+    /// (`nullable.none()`) binds `T` from `m` since 0.1.301 (G747), so the
+    /// `let` is E0204 as `tsc` refuses it (TS2322).
     #[test]
     fn a_nullable_slot_that_binds_exposes_the_refusals_tsc_makes() {
         let src = format!(
@@ -40948,6 +40967,7 @@ pub fn f() -> number {
                 (line_of(&src, "return ea(xs, n)"), "E0211"),
                 (line_of(&src, "n1(xs)\n  return s"), "E0204"),
                 (line_of(&src, "return t(ns, s)"), "E0204"),
+                (line_of(&src, "g(nullable.none(), m)"), "E0204"),
             ],
             "{diags:?}"
         );
@@ -40955,6 +40975,28 @@ pub fn f() -> number {
         assert!(diags[1].2.contains("expected `Mode`, found `Other`"), "{diags:?}");
         assert!(diags[5].2.contains("expected `string`, found `number`"), "{diags:?}");
         assert!(diags[6].2.contains("expected `string`, found `Array<string>`"), "{diags:?}");
+    }
+
+    /// G747. `nullable.none()` written with no type argument is `null` to
+    /// `tsc`, which infers nothing from it, so in a `Nullable<T>` slot it
+    /// gives `T` no candidate and `T` binds from the other arguments: `g(
+    /// nullable.none(), m)` is a `Mode`, and `let k: number` of it is E0204
+    /// (TS2322). Alone it still leaves `T` undecided, and a written type
+    /// argument is a candidate as before. On 0.1.300 the call hovered `null`
+    /// and refused nothing.
+    #[test]
+    fn a_none_constant_in_a_nullable_slot_gives_no_candidate() {
+        let src = format!(
+            "{G680_DECLS}\
+             pub fn q1(m: Mode) -> Mode {{\n  return g(nullable.none(), m)\n}}\n\
+             pub fn q2(m: Mode) -> number {{\n  let k: number = g(nullable.none(), m)\n  return k\n}}\n\
+             pub fn q3() -> number {{\n  let k: number = n1(nullable.none())\n  return k\n}}\n\
+             pub fn q4(m: Mode) -> string {{\n  return g(nullable.none<string>(), m)\n}}\n"
+        );
+        let diags = r251_diags(&src);
+        assert_eq!(r251_codes(&src), vec![(line_of(&src, "let k: number = g("), "E0204")], "{diags:?}");
+        assert!(diags[0].2.contains("expected `number`, found `Mode`"), "{diags:?}");
+        assert_eq!(crate::display_ty(&object_ty(&src, "g(nullable.none(), m)")), "Mode");
     }
 
     const G745_DECLS: &str = "module x\n\

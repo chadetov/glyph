@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 598 are fixed, 20 are partly fixed, 25 are decided, and
-139 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 599 are fixed, 20 are partly fixed, 25 are decided, and
+138 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22170,7 +22170,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): `let q = [{ n: I, s: "a", }, { n: I, s: "b", t: 2, }]` then `mut q.push({ n: 0.5, s: "c", })` with `I: int`, and the `match` form writing `0.5` into `o.n`, each exit 0 under `check --no-tsc` and under full `check`; seed 236 program 3094 (`return g(["a", "c"], { name: "x", n: 2, })` under `-> Array<"a">`) is accepted by `check --no-tsc` with hover `Array<?>` and refused by `tsc` with TS2322, via `python3 scripts/fuzz_inference.py --seed 236 --only 3094`.*
 
-- **G747. `nullable.none()` given to a `Nullable<T>` slot leaves `T`
+- **G747. [FIXED] `nullable.none()` given to a `Nullable<T>` slot leaves `T`
   undecided.** `tsc` infers nothing from `null` and binds from the other
   arguments. With `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode`,
   `let k: number = g(nullable.none(), m)` passes `check --no-tsc` with
@@ -22208,6 +22208,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `let k: number = g(nullable.none(), m)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode` exits 0 under `check --no-tsc` with hover `null` on the call, and full `check` exits 1 with TS2322 "Type 'string' is not assignable to type 'number'." at main:14:3.*
 
   *Reproduced against 0.1.298 (the stored probe): `let k: number = g(nullable.none(), m)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode` exits 0 under `check --no-tsc` with hover `null` on the call, and full `check` exits 1 with TS2322 "Type 'string' is not assignable to type 'number'." at main:14:3.*
+
+  Fixed in 0.1.301. `nullable.none()` written with no type argument emits
+  as `null`, and in a `Nullable<T>` slot it now gives `T` no candidate, as
+  `tsc` infers nothing from `null`. `T` binds from the other arguments, so
+  the call hovers `Mode` and `let k: number = g(nullable.none(), m)` is
+  E0204 "expected `number`, found `Mode`" under `check --no-tsc`, as full
+  `check` refused it at its `tsc` stage. Alone, `n1(nullable.none())`
+  still leaves `T` undecided, and `nullable.none<string>()` is a `string`
+  candidate as before. D92 states it, and the stored probe is deleted.
 
 - **G748. [FIXED] A generic application other than `Array` and `Record` is refused
   where a `Nullable` of it is declared.** G738's fix pairs an array or a

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "de",
-  "source_hash": "c5f9f1d59fe23092",
+  "source_hash": "b0f74975b601df66",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Ein Diagnoseeintrag enthält den Satz aus dem Katalog, den einzeiligen Fix, die ausführliche Erklärung und die Hilfe und den Hinweis aus einer Diagnose, die der Compiler ausgelöst hat."
     },
     {
-      "id": "h-3bc2930b",
+      "id": "h-d71b9fe8",
       "kind": "html",
-      "en": "63 of the 109 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
-      "tr": "63 der 109 Codes enthalten außerdem ein fehlerhaftes Programm, das den Code auslöst, kompiliert in dem Moment, in dem du fragst; die anderen 46 sagen, dass der Korpus keinen Fall dafür hat."
+      "en": "64 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
+      "tr": "64 der 110 Codes enthalten außerdem ein fehlerhaftes Programm, das den Code auslöst, kompiliert in dem Moment, in dem du fragst; die anderen 46 sagen, dass der Korpus keinen Fall dafür hat."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "Details <span class=\"hint\">drei Kopien, zu einer zusammengeführt</span>"
     },
     {
-      "id": "h-15f60564",
+      "id": "h-018bcf05",
       "kind": "html",
-      "en": "109 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "109 Codes kommen aus einer Tabelle im Compiler, und <code>docs/error-codes.md</code> und die Katalogtabelle im Einstiegsdokument werden daraus von einem Skript geschrieben, das bei Abweichungen fehlschlägt. Beim Zusammenführen der drei Kopien, die es früher gab, tauchten ein Code mit Erklärung, aber ohne Platz in der Liste, und eine Zeile auf, deren escapte Pipe stillschweigend die Tabelle kaputtgemacht hatte, in der sie stand."
+      "en": "110 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "110 Codes kommen aus einer Tabelle im Compiler, und <code>docs/error-codes.md</code> und die Katalogtabelle im Einstiegsdokument werden daraus von einem Skript geschrieben, das bei Abweichungen fehlschlägt. Beim Zusammenführen der drei Kopien, die es früher gab, tauchten ein Code mit Erklärung, aber ohne Platz in der Liste, und eine Zeile auf, deren escapte Pipe stillschweigend die Tabelle kaputtgemacht hatte, in der sie stand."
     },
     {
       "id": "h-7e62b4b3",
@@ -401,10 +401,10 @@
       "tr": "Details"
     },
     {
-      "id": "h-5b956edb",
+      "id": "h-9d326fd7",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 109 diagnostic codes, 63 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus: 109 Diagnosecodes, 63 davon mit einem kompilierten Gegenbeispiel, die 32 reservierten Wörter, die 25 Prelude-Namen, 43 Stdlib-Module mit 395 Exports, 85 aus der Spezifikation geparste Sprachentscheidungen und die achtzehn Tools mit ihren Verben von <code>glyph query</code> und vollständigen Handbüchern."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 110 diagnostic codes, 64 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> gibt sieben Abschnitte aus dem Compiler aus: 110 Diagnosecodes, 64 davon mit einem kompilierten Gegenbeispiel, die 32 reservierten Wörter, die 25 Prelude-Namen, 43 Stdlib-Module mit 395 Exports, 85 aus der Spezifikation geparste Sprachentscheidungen und die achtzehn Tools mit ihren Verben von <code>glyph query</code> und vollständigen Handbüchern."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "In diesem Dokument erscheinen zwei Zählungen der fehlerhaften Programme, und sie zählen verschiedene Dinge"
     },
     {
-      "id": "h-2e03d7e5",
+      "id": "h-7514743a",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 63 of the 109 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "In diesem Dokument erscheinen zwei Zählungen der fehlerhaften Programme, und sie zählen verschiedene Dinge: 63 der 109 Codes haben ein Gegenbeispiel aus <code>tests/negative/</code>, und <code>glyph llms --negative</code> listet in 0.1.229 172 Fälle über 65 Codes, weil es auch die Ablehnungen in <code>catches/</code> liest."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 64 of the 110 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "In diesem Dokument erscheinen zwei Zählungen der fehlerhaften Programme, und sie zählen verschiedene Dinge: 64 der 110 Codes haben ein Gegenbeispiel aus <code>tests/negative/</code>, und <code>glyph llms --negative</code> listet in 0.1.229 172 Fälle über 65 Codes, weil es auch die Ablehnungen in <code>catches/</code> liest."
     },
     {
       "id": "h-21220580",

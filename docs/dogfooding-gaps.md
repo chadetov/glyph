@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 593 are fixed, 20 are partly fixed, 25 are decided, and
-144 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 594 are fixed, 20 are partly fixed, 25 are decided, and
+143 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22189,7 +22189,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): `let k: number = g(nullable.none(), m)` with `fn g<T>(p0: Nullable<T>, p1: T) -> T` and `m: Mode` exits 0 under `check --no-tsc` with hover `null` on the call, and full `check` exits 1 with TS2322 "Type 'string' is not assignable to type 'number'." at main:14:3.*
 
-- **G748. A generic application other than `Array` and `Record` is refused
+- **G748. [FIXED] A generic application other than `Array` and `Record` is refused
   where a `Nullable` of it is declared.** G738's fix pairs an array or a
   map with the `Nullable`'s argument; any other application still meets the
   base-against-base walk. With `type Box<T> = { v: T, }`, `let x:
@@ -22230,6 +22230,15 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `let x: Nullable<Box<number>> = b` with `b: Box<number>` and `let y: Nullable<Result<number, string>> = r` with `r: Result<number, string>` each draw E0204 under `check --no-tsc` ("expected `Nullable<Box<number>>`, found `Box<number>`" and the `Result` twin).*
 
   *Reproduced against 0.1.298 (the stored probe): `let x: Nullable<Box<number>> = b` with `b: Box<number>` and `let y: Nullable<Result<number, string>> = r` with `r: Result<number, string>` each draw E0204 under `check --no-tsc` ("expected `Nullable<Box<number>>`, found `Box<number>`" and the `Result` twin).*
+
+  Fixed in 0.1.301. A generic application that is never null, a `Result`
+  or an application of a union or record with a declaration of its own, is
+  paired with the `Nullable`'s argument where a `Nullable` of it is
+  declared, as G738 pairs an array or a map. Both lets in the probe pass
+  `check --no-tsc` and full `check`, and so do the same pairings at an
+  argument, a `return` and a record field. A `Box<string>` where a
+  `Nullable<Box<number>>` is declared stays E0204. The stored probe is
+  deleted.
 
 - **G749. An `Option` given to a `Nullable<T>` slot binds `T` to the
   `Option`, and the argument is then refused.** With `fn g<T>(p0:

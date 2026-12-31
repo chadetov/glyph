@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "tr",
-  "source_hash": "b0f74975b601df66",
+  "source_hash": "7b4cd42918ec41e2",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Bir diagnostic kaydı katalog cümlesini, tek satırlık düzeltmeyi, uzun açıklamayı ve derleyicinin ürettiği bir diagnostic'ten alınan help ve note'u taşır."
     },
     {
-      "id": "h-d71b9fe8",
+      "id": "h-d8187145",
       "kind": "html",
-      "en": "64 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
-      "tr": "110 kodun 64'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 46'sı derlemde onun için bir durum olmadığını söyler."
+      "en": "65 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "110 kodun 65'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 45'sı derlemde onun için bir durum olmadığını söyler."
     },
     {
       "id": "h-00da3faf",
@@ -401,10 +401,10 @@
       "tr": "Ayrıntılar"
     },
     {
-      "id": "h-9d326fd7",
+      "id": "h-453162db",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 110 diagnostic codes, 64 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 64'ı derlenmiş bir karşı örnekle gelen 110 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 395 export'lu 43 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 110 diagnostic codes, 65 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 65'ı derlenmiş bir karşı örnekle gelen 110 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 395 export'lu 43 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar"
     },
     {
-      "id": "h-7514743a",
+      "id": "h-4a90979e",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 64 of the 110 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 110 kodun 64'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 65 kod üzerinde 172 durum listeler."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 65 of the 110 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 110 kodun 65'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 65 kod üzerinde 172 durum listeler."
     },
     {
       "id": "h-21220580",

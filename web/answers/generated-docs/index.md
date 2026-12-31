@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2027-01-01. -->
+<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-31. -->
 
 25 · Docs that can't drift
 
@@ -211,4 +211,4 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 - Of the 336 that do have one, 12 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
-Code examples on this page are checked against Glyph 0.1.303 on every build. Last changed 1 Jan 2027.
+Code examples on this page are checked against Glyph 0.1.304 on every build. Last changed 31 Dec 2026.

@@ -1802,6 +1802,10 @@ struct Assigner<'a> {
     /// with where its initializer starts: the type a `mut` writing the name
     /// is held to came from there (G501, D66), and the note says so.
     let_initializers: IndexMap<u32, Span>,
+    /// The bindings of every `for` loop, keyed the way `local_tys` is. A
+    /// `mut` writing one is E0212 (G930): the emitted loop binds it as a
+    /// `const`, and a write to a range loop's counter changed the count.
+    loop_bindings: IndexSet<u32>,
     /// The calls an enclosing `await` applies to, by span (D51). A call to an
     /// async callee is a pending value everywhere except here.
     awaited_calls: IndexSet<Span>,
@@ -2059,6 +2063,7 @@ impl<'a> Assigner<'a> {
             rewritten: IndexSet::new(),
             local_type_exprs: IndexMap::new(),
             let_initializers: IndexMap::new(),
+            loop_bindings: IndexSet::new(),
             awaited_calls: IndexSet::new(),
             written_literal_calls: IndexMap::new(),
             refused_lambdas: IndexSet::new(),
@@ -4165,6 +4170,14 @@ impl Assigner<'_> {
                     // question). The resolver records the target name at its own
                     // span when it walks the lvalue.
                     if let Expr::Ident { name, span } = target {
+                        if let Some(ResolvedRef::Local(def)) = self.resolved.resolutions.get(*span) {
+                            if self.loop_bindings.contains(&def) {
+                                self.errors.push(TypeError::MutateLoopBinding {
+                                    name: name.to_string(),
+                                    span: *span,
+                                });
+                            }
+                        }
                         if let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) {
                             if let Some(sym) = self.resolved.symbols.table.get(id) {
                                 if matches!(sym.kind, SymbolKind::Const { .. }) {
@@ -4261,6 +4274,7 @@ impl Assigner<'_> {
             }
             Stmt::For(f) => {
                 self.walk_expr(&f.iter);
+                self.loop_bindings.extend(f.bindings.iter().map(|b| b.span.start));
                 // Give the loop's element binding the iterand's element type.
                 //
                 // Without it the binding is `Unknown`, so every judgement that
@@ -31074,6 +31088,64 @@ fn f() -> void {
         ), "errs: {errs:?}");
     }
 
+    // ----- G930: mut on a loop binding -----
+
+    #[test]
+    fn reassigning_a_loop_binding_is_flagged() {
+        // The emitted loop binds each name as a `const` (TS2588), and a write
+        // to a range loop's counter used to change how often the body ran.
+        let src = r#"module x
+import std/array
+fn f() -> number {
+  let seen = 0
+  for i in array.range(4) {
+    mut i = i + 1
+    mut seen = seen + 1
+  }
+  for k, v in { a: 1 } {
+    mut v = 2
+  }
+  for x in [1, 2] {
+    let g = fn() {
+      mut x = 3
+      x
+    }
+    mut seen = seen + g()
+  }
+  return seen
+}
+"#;
+        let names: Vec<String> = ty_errors_of(src)
+            .into_iter()
+            .filter_map(|e| match e {
+                TypeError::MutateLoopBinding { name, .. } => Some(name),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(names, ["i", "v", "x"]);
+    }
+
+    #[test]
+    fn reassigning_a_let_that_shadows_a_loop_binding_is_not_flagged() {
+        let src = r#"module x
+fn f() -> number {
+  let acc = 0
+  for i in [1, 2] {
+    let i = 5
+    mut i = 6
+    let g = fn(i: number) {
+      mut i = i + 1
+      i
+    }
+    mut acc = acc + g(i)
+  }
+  return acc
+}
+"#;
+        let errs = ty_errors_of(src);
+        assert!(errs.is_empty(), "errs: {errs:?}");
+    }
+
     #[test]
     fn reassigning_a_let_is_not_flagged() {
         let src = r#"module x
@@ -32653,6 +32725,7 @@ component View(props: { s: Status }) -> Component {
             rewritten: IndexSet::new(),
             local_type_exprs: IndexMap::new(),
             let_initializers: IndexMap::new(),
+            loop_bindings: IndexSet::new(),
             awaited_calls: IndexSet::new(),
             written_literal_calls: IndexMap::new(),
             refused_lambdas: IndexSet::new(),

@@ -1454,6 +1454,13 @@ pub enum TypeError {
     #[error("cannot reassign `{name}`: it is a `const`")]
     MutateConst { name: String, span: Span },
 
+    /// `mut i = ...` reassigning a `for` loop's binding (G930). The binding
+    /// holds the current pass's element or index; the emitted loop binds it
+    /// as a `const`, and `tsc` refuses the write (TS2588). Only a
+    /// function-level `let` may be reassigned with `mut` (D20).
+    #[error("cannot reassign `{name}`: it is a `for` loop's binding")]
+    MutateLoopBinding { name: String, span: Span },
+
     /// G741: `mut r.current = v` where `r` is the `RefObject<T>` React 18's
     /// `useRef<T>(initialValue: T | null)` overload returns, whose `current`
     /// is `readonly`. `tsc` refuses the write (TS2540). Reported as E0212,
@@ -3089,6 +3096,7 @@ impl TypeError {
             TypeError::TypeArgumentBound { span, .. } => *span,
             TypeError::UncalledBuiltinMethod { span, .. } => *span,
             TypeError::MutateConst { span, .. } => *span,
+            TypeError::MutateLoopBinding { span, .. } => *span,
             TypeError::ReadOnlyFieldWrite { span, .. } => *span,
             TypeError::ComponentMultipleParams { span, .. } => *span,
             TypeError::ComponentParamNotRecord { span, .. } => *span,
@@ -3175,6 +3183,7 @@ impl TypeError {
             | TypeError::ChildrenGivenTwice { .. }
             | TypeError::KeyOverwrittenBySpread { .. } => "E0263",
             TypeError::MutateConst { .. } => "E0212",
+            TypeError::MutateLoopBinding { .. } => "E0212",
             TypeError::ReadOnlyFieldWrite { .. } => "E0212",
             TypeError::ArgumentCountMismatch { .. } => "E0213",
             TypeError::TypeArgumentCountMismatch { .. } => "E0233",
@@ -3744,6 +3753,9 @@ impl TypeError {
             }
             TypeError::MutateConst { .. } => {
                 "`const` is immutable (D20). Use a function-level `let` if the binding must change."
+            }
+            TypeError::MutateLoopBinding { .. } => {
+                "A `for` binding holds the current pass's value and cannot be reassigned (D20). Bind a new name instead, `let next = i + 1`, or keep a counter in a `let` declared before the loop."
             }
             TypeError::ComponentMultipleParams { .. } => {
                 "Take a single props record: `component C(props: P)` with `type P = { ... }`, then read `props.field`."

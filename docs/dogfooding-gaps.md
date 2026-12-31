@@ -22580,6 +22580,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): with `a: int`, `h(match c { true => 1 + 2, false => a, })` under `T: number`, `pair(a, 1 + 2)` under `T: number` and `pairu(a, 1 + 2)` with no bound each exit 1 under `check --no-tsc` with E0204 on the later `mut r = 0.5`; `g([1 + 2, a])` and `g([match c { true => 1 + 2, false => a, }])` with `fn g<T: number>(xs: Array<T>) -> T` exit 0.*
 
+  Ruled on 2026-12-31: an operator result is never a fresh literal
+  candidate. It binds as its own type, `int` or `number` by D31, and a
+  bound that admits a primitive keeps only the literals that are written.
+  The fix adds a sentence to D92 and comes with a probe; placed in 0.1.301.
+
 - **G763. [HALF FIXED] A function value inside `Some(...)` where `Option<fn(...)>` is
   declared is not compared.** `let h: Option<fn(number) -> number> =
   Some(width)` with `width(n: string)` passes `check --no-tsc`, and full

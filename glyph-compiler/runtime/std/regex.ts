@@ -11,6 +11,10 @@
 // an `Err`, never a throw. The `*_with` functions take the `Regex` it hands
 // back in the pattern's place.
 //
+// `replace_all` inserts its replacement as written. A replacement that uses
+// `$&`, `$1` or `$$` is a `Template`, constant like a pattern, and goes through
+// `replace_all_template`.
+//
 // Every function is stateless (a fresh `RegExp` per call), so there is no
 // shared `lastIndex` surprise. `find_all` and `replace_all` are global;
 // `captures` returns the capture groups of the first match and `captures_all`
@@ -22,6 +26,10 @@ import { expose, type Trusted } from "./taint";
 // A pattern written in the program. The type is a `string`; the constant rule
 // is the checker's.
 export type Pattern = string;
+
+// A replacement read as a template: `$&` is the match, `$1` a group and `$$`
+// one dollar sign. The type is a `string`; the constant rule is the checker's.
+export type Template = string;
 
 // A pattern compiled by `from_trusted`. Opaque: it is passed to the `*_with`
 // functions and nowhere else.
@@ -68,20 +76,28 @@ export function captures_all(pattern: Pattern, text: string): Array<Array<string
   );
 }
 
-// Every match replaced by `replacement`, which JavaScript reads as a template:
-// `$&` is the match, `$1` a group and `$$` one dollar sign. That holds for a
-// replacement written in the program; one built at run time is inserted as
-// written, because the emitted call doubles each `$` in it first.
+// Every match replaced by `replacement` exactly as written: a `$` in it is a
+// dollar sign. A replacer function's return value is not read as a template.
 export function replace_all(
   pattern: Pattern,
   text: string,
   replacement: string,
 ): string {
-  return text.replace(new RegExp(pattern, "g"), replacement);
+  return text.replace(new RegExp(pattern, "g"), () => replacement);
 }
 
-// Every match replaced by `replacement` exactly as written: a `$` in it is a
-// dollar sign. A replacer function's return value is not read as a template.
+// Every match replaced by `template`, which JavaScript reads as a template:
+// `$&` is the match, `$1` a group and `$$` one dollar sign. The template is
+// written in the program.
+export function replace_all_template(
+  pattern: Pattern,
+  text: string,
+  template: Template,
+): string {
+  return text.replace(new RegExp(pattern, "g"), template);
+}
+
+// The same as `replace_all`: the replacement is inserted as written.
 export function replace_all_literal(
   pattern: Pattern,
   text: string,
@@ -134,10 +150,12 @@ export function captures_all_with(r: Regex, text: string): Array<Array<string>> 
   return captures_all(source(r), text);
 }
 
-// As `replace_all`: a constant replacement is a template, one built at run
-// time is inserted as written.
 export function replace_all_with(r: Regex, text: string, replacement: string): string {
   return replace_all(source(r), text, replacement);
+}
+
+export function replace_all_template_with(r: Regex, text: string, template: Template): string {
+  return replace_all_template(source(r), text, template);
 }
 
 export function replace_all_literal_with(r: Regex, text: string, replacement: string): string {

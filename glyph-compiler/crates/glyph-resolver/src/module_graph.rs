@@ -198,10 +198,11 @@ impl StdlibStubs {
             "std/regex",
             &[
                 "matches", "find_all", "find_first", "captures", "captures_all", "replace_all",
-                "replace_all_literal", "split", "escape", "Pattern", "Regex", "RegexError",
+                "replace_all_literal", "replace_all_template", "split", "escape", "Pattern", "Regex",
+                "RegexError", "Template",
                 "from_trusted", "matches_with", "find_all_with", "find_first_with",
                 "captures_with", "captures_all_with", "replace_all_with",
-                "replace_all_literal_with", "split_with",
+                "replace_all_literal_with", "replace_all_template_with", "split_with",
             ],
         );
         // Text that goes into HTML: `escape` for a string, and the `Html`

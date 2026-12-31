@@ -29,7 +29,6 @@ use super::{receiver_source, Assigner};
 use crate::regex_syntax::{validate, Fault, Seg};
 use crate::ty::Ty;
 use crate::TypeError;
-use glyph_ast::Span;
 
 /// How far a name is followed to its initializer before the checker stops
 /// and calls the value not constant. A `const` cannot name itself through a
@@ -248,8 +247,7 @@ impl Assigner<'_> {
         match kind {
             ConstText::Sql => self.judge_sql_value(value),
             ConstText::Pattern => self.judge_pattern_value(value),
-            ConstText::Markup => self.judge_markup_value(value),
-            ConstText::Replacement => {}
+            ConstText::Markup | ConstText::Template => self.judge_text_value(value, kind),
         }
     }
 
@@ -551,11 +549,10 @@ pub(super) enum ConstText {
     Pattern,
     /// `html.Markup`, inserted into a page as markup by `html.markup` (G920).
     Markup,
-    /// The replacement text of `regex.replace_all`, read as a template only
-    /// when constant. No type is this kind, so only a value whose text is
-    /// written in the program counts as constant: `regex.escape(s)` does not,
-    /// since its `\$` is still a template's `$`.
-    Replacement,
+    /// `regex.Template`, the replacement `regex.replace_all_template` reads
+    /// as a template (G921). `regex.escape(s)` is a `regex.Pattern` and is
+    /// not constant here, since its `\$` is still a template's `$`.
+    Template,
 }
 
 /// Which synthetic constant-text type `ty` is, as written.
@@ -564,6 +561,7 @@ fn const_text(ty: &Ty) -> Option<ConstText> {
         ("sqlite", "Sql") => Some(ConstText::Sql),
         ("regex", "Pattern") => Some(ConstText::Pattern),
         ("html", "Markup") => Some(ConstText::Markup),
+        ("regex", "Template") => Some(ConstText::Template),
         _ => None,
     }
 }
@@ -606,32 +604,43 @@ fn pattern_message(sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> Stri
     format!("{sink_text}, and {origin}, so a `.`, `*` or `(` in it is read as pattern syntax")
 }
 
-/// E0239's message for markup: where it is inserted, then where its text
-/// came from (G920).
-fn markup_message(sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> String {
+/// E0239's message for markup (G920) and for a replacement template (G921):
+/// where the text is read, then where it came from.
+fn text_message(kind: ConstText, sink: Option<&SqlSink>, value: &Expr, why: &NonConst) -> String {
+    let (an, ty, read, does, tail) = match kind {
+        ConstText::Template => (
+            "a",
+            "regex.Template",
+            "which is read as a replacement template",
+            "reads this argument as a replacement template",
+            "so a `$&` in it is read as the match",
+        ),
+        _ => (
+            "an",
+            "html.Markup",
+            "which is inserted into a page as markup",
+            "inserts this argument into a page as markup",
+            "so a `<` in it is read as markup",
+        ),
+    };
     let sink_text = match sink {
         Some(SqlSink::Param {
             callee,
             param: Some(p),
-        }) => format!("`{callee}` takes `{p}` as an `html.Markup`, which is inserted into a page as markup"),
+        }) => format!("`{callee}` takes `{p}` as {an} `{ty}`, {read}"),
         Some(SqlSink::Param {
             callee,
             param: None,
         })
         | Some(SqlSink::DbMethod {
             receiver: callee, ..
-        }) => format!("`{callee}` inserts this argument into a page as markup"),
-        Some(SqlSink::Binding { name }) => {
-            format!("`{name}` is declared `html.Markup`, which is inserted into a page as markup")
-        }
-        Some(SqlSink::Return) => {
-            "this function returns an `html.Markup`, which is inserted into a page as markup".to_string()
-        }
-        None => "this value is held as an `html.Markup`, which is inserted into a page as markup"
-            .to_string(),
+        }) => format!("`{callee}` {does}"),
+        Some(SqlSink::Binding { name }) => format!("`{name}` is declared `{ty}`, {read}"),
+        Some(SqlSink::Return) => format!("this function returns {an} `{ty}`, {read}"),
+        None => format!("this value is held as {an} `{ty}`, {read}"),
     };
     let origin = origin_text(value, why);
-    format!("{sink_text}, and {origin}, so a `<` in it is read as markup")
+    format!("{sink_text}, and {origin}, {tail}")
 }
 
 /// Where a `sqlite.Sql` slot's text is run, for the first half of E0239.
@@ -1065,10 +1074,11 @@ impl Assigner<'_> {
         }
     }
 
-    /// Judge `value`, headed for an `html.Markup` slot: E0239 when its text
-    /// is not fixed when the program is written (G920).
-    fn judge_markup_value(&self, value: &Expr) {
-        let Err(why) = self.constness(value, ConstText::Markup, 0) else {
+    /// Judge `value`, headed for an `html.Markup` slot (G920) or a
+    /// `regex.Template` slot (G921): E0239 when its text is not fixed when
+    /// the program is written.
+    fn judge_text_value(&self, value: &Expr, kind: ConstText) {
+        let Err(why) = self.constness(value, kind, 0) else {
             return;
         };
         let sink = self
@@ -1077,16 +1087,22 @@ impl Assigner<'_> {
             .as_ref()
             .filter(|(span, _)| *span == value.span())
             .map(|(_, s)| s.clone());
-        let help = match why.leaf() {
-            NonConst::Imported(n) => format!(
-                "Declare `{n}` as an `html.Markup` in the module it comes from (`pub const {n}: html.Markup = \"...\"`); an `html.Markup` is checked to be constant where it is written, so it can cross a module boundary."
+        let (an, ty) = match kind {
+            ConstText::Template => ("a", "regex.Template"),
+            _ => ("an", "html.Markup"),
+        };
+        let help = match (why.leaf(), kind) {
+            (NonConst::Imported(n), _) => format!(
+                "Declare `{n}` as {an} `{ty}` in the module it comes from (`pub const {n}: {ty} = \"...\"`); {an} `{ty}` is checked to be constant where it is written, so it can cross a module boundary."
             ),
+            (_, ConstText::Template) => "A replacement decided at run time goes through `regex.replace_all`, which inserts it as written. A template passed in is declared `regex.Template`, so each caller's is checked.".to_string(),
             _ => "Text decided at run time goes through `html.text`, which escapes it. Markup passed in is declared `html.Markup`, so each caller's is checked; markup decided at run time goes through `taint.sanitize` and `html.raw`.".to_string(),
         };
-        let refusal = TypeError::MarkupFromRuntimeValue {
-            message: markup_message(sink.as_ref(), value, &why),
-            help,
-            span: value.span(),
+        let message = text_message(kind, sink.as_ref(), value, &why);
+        let span = value.span();
+        let refusal = match kind {
+            ConstText::Template => TypeError::TemplateFromRuntimeValue { message, help, span },
+            _ => TypeError::MarkupFromRuntimeValue { message, help, span },
         };
         let mut out = self.sql_refusals.borrow_mut();
         if !out.iter().any(|e| e.span() == value.span()) {
@@ -1267,20 +1283,6 @@ impl Assigner<'_> {
             }
             _ => opaque(),
         }
-    }
-
-    /// G409: the replacement of a `regex.replace_all` or
-    /// `regex.replace_all_with` call, recorded when its text is not fixed
-    /// when the program is written, so the emitter inserts it as written.
-    pub(super) fn literal_replacement(&self, callee: &Expr, args: &[Expr]) -> Option<Span> {
-        let (module, field) = super::stdlib_callee(self.resolved, callee)?;
-        if module != "std/regex" || !matches!(field.as_str(), "replace_all" | "replace_all_with") {
-            return None;
-        }
-        let replacement = args.get(2)?;
-        self.constness(replacement, ConstText::Replacement, 0)
-            .is_err()
-            .then(|| replacement.span())
     }
 }
 
@@ -1839,12 +1841,12 @@ mod tests {
     }
 
     /// One definition of constant for every kind (D52, record 420 (vi)): each
-    /// value is accepted as a query exactly when it is accepted as a pattern
-    /// and as markup (G920).
+    /// value is accepted as a query exactly when it is accepted as a pattern,
+    /// as markup (G920) and as a replacement template (G921).
     /// `regex.escape(s)` is the one deliberate difference, a pattern and never
     /// a query, and is not in the set.
     #[test]
-    fn a_query_a_pattern_and_markup_accept_and_refuse_the_same_values() {
+    fn every_constant_text_kind_accepts_and_refuses_the_same_values() {
         let decls = "const C = \"abc\"\nconst D = C + \"d\"\nconst E = \"${C}e\"\n\ntype Q = { t: string }\n\nfn get() -> string {\n  return \"x\"\n}\n\n";
         let lets = "  let k = \"abc\"\n  let kc = C + \"x\"\n  let kp = \"a\" + t\n  let km = \"abc\"\n  mut km = t\n  let kl = \"abc\"\n  let w = fn() -> void {\n    mut kl = t\n  }\n  let kk = k\n";
         let cases: &[(&str, bool)] = &[
@@ -1875,6 +1877,9 @@ mod tests {
             let html = format!("module main\n\nimport std/html\n\n{decls}fn f(t: string, q: Q, b: bool) -> html.Html {{\n{lets}  return html.markup({value})\n}}\n");
             let pat_refused = errors_of(&pat).iter().any(|e| e.code() == "E0239");
             let html_refused = errors_of(&html).iter().any(|e| e.code() == "E0239");
+            let tpl = format!("module main\n\nimport std/regex\n\n{decls}fn f(t: string, q: Q, b: bool) -> string {{\n{lets}  return regex.replace_all_template(\"o\", t, {value})\n}}\n");
+            let tpl_refused = errors_of(&tpl).iter().any(|e| e.code() == "E0239");
+            assert_eq!(tpl_refused, !constant, "template `{value}`: {:?}", errors_of(&tpl));
             assert_eq!(sql_refused, !constant, "query `{value}`: {:?}", errors_of(&sql));
             assert_eq!(pat_refused, !constant, "pattern `{value}`: {:?}", errors_of(&pat));
             assert_eq!(html_refused, !constant, "markup `{value}`: {:?}", errors_of(&html));

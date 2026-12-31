@@ -852,6 +852,10 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
 /// `taint.Trusted<string>` and answers `Result<regex.Regex, regex.RegexError>`,
 /// and the `*_with` functions take that `regex.Regex` in the pattern's place:
 /// Glyph has no overloads, so each is its own name.
+///
+/// `replace_all` inserts its replacement as written. A replacement that uses
+/// `$&`, `$1` or `$$` goes through `replace_all_template`, whose template is a
+/// `regex.Template`, held to the same constant rule (G921).
 pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
     let string = || Ty::Prim(Primitive::String);
     if module_key == "std/html" {
@@ -877,6 +881,7 @@ pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
     }
     let pattern = || stdlib_named("regex", "Pattern");
     let regex = || stdlib_named("regex", "Regex");
+    let template = || stdlib_named("regex", "Template");
     let (params, ret): (Vec<FnParam>, Ty) = match field {
         "matches" => (
             vec![required(pattern()), required(string())],
@@ -910,6 +915,15 @@ pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
         ),
         "replace_all_with" | "replace_all_literal_with" => (
             vec![required(regex()), required(string()), required(string())],
+            string(),
+        ),
+        // A replacement read as a template is a constant (G921).
+        "replace_all_template" => (
+            vec![required(pattern()), required(string()), required(template())],
+            string(),
+        ),
+        "replace_all_template_with" => (
+            vec![required(regex()), required(string()), required(template())],
             string(),
         ),
         // `escape(text)` takes the text alone: it makes a pattern of it.

@@ -1,0 +1,11 @@
+module neg
+
+import std/regex
+
+// E0239. A replacement template is fixed when the program is written (D52,
+// widened to `std/regex`). With `user` set to `$&` this repeats each match
+// instead of inserting `$&`. A replacement from outside the program goes
+// through `regex.replace_all`, which inserts it as written.
+pub fn fill(text: string, user: string) -> string {
+  return regex.replace_all_template("PRICE", text, user)
+}

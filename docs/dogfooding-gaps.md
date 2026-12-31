@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 591 are fixed, 20 are partly fixed, 25 are decided, and
-146 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 592 are fixed, 20 are partly fixed, 25 are decided, and
+145 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27837,7 +27837,7 @@ and is the owner's to confirm.
   Glyph's alone (`tsc` sees a `string` parameter), entry b29 in
   `scripts/glyph_only_refusals.json`.
 
-- **G921. `regex.replace_all` called through a function value expands `$&`
+- **G921. [FIXED] `regex.replace_all` called through a function value expands `$&`
   in a run-time replacement.** 0.1.299 inserts a replacement that is not
   constant as written by having the checker mark the argument and the emitter
   double each `$` in it. That decision is made at the call site, so a call
@@ -27857,6 +27857,22 @@ and is the owner's to confirm.
   regex.replace_all; return f("o", text, user) }` prints `f[o][o]`; the same
   replacement passed straight to `regex.replace_all` prints its `$&`
   literally. Both pass full `check`.*
+
+  Fixed in 0.1.300. The runtime's `regex.replace_all` and `replace_all_with`
+  insert the replacement as written (a replacer function, whose result the
+  engine does not read as a template), so the answer is the same however the
+  function is called: `f("o", "foo", "[$&]")` through `let f =
+  regex.replace_all` prints `f[$&][$&]`. The checker no longer marks the
+  argument and the emitter no longer rewrites it, so no emit depends on the
+  replacement's constness. `regex.replace_all_template(pattern, s, template)`
+  and `replace_all_template_with` expand `$&`, `$1` and `$$`, and the
+  template is a `regex.Template`, held to D52's rule by the same code as a
+  pattern: a template built from a run-time value is E0239, entry b30 in
+  `scripts/glyph_only_refusals.json`. The constant `$` replacements moved are
+  the two `@example` rows in the CLI suite (`std_safe_regex_html.rs`,
+  `std_untrusted_text.rs`); the corpus, the 32 apps, `app-v1.1` and the docs
+  had none. A constant `$` replacement left on `replace_all` now inserts
+  literally, which is the breaking part.
 
 - **G759. E0304 names an inline record field by its parent only.** With
   `type Box<T> = { h: T, }`, `type Hole = extern_ts("{ x: number }")` and

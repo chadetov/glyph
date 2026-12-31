@@ -1698,6 +1698,18 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G921, D52 as widened: a `regex.Template` slot (the template of
+    /// `regex.replace_all_template`, or any parameter, binding or return
+    /// declared `regex.Template`) holding text that is not fixed when the
+    /// program is written. E0239; the help names `regex.replace_all`, which
+    /// inserts a replacement as written.
+    #[error("{message}")]
+    TemplateFromRuntimeValue {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// G409: a constant pattern that does not compile, so the call would
     /// throw a `SyntaxError` when it runs. The message names the fault and
     /// its position in the pattern (`crate::regex_syntax`).
@@ -2990,6 +3002,7 @@ impl TypeError {
             TypeError::SqlFromRuntimeValue { span, .. } => *span,
             TypeError::PatternFromRuntimeValue { span, .. } => *span,
             TypeError::MarkupFromRuntimeValue { span, .. } => *span,
+            TypeError::TemplateFromRuntimeValue { span, .. } => *span,
             TypeError::InvalidPattern { span, .. } => *span,
             TypeError::MutationOutsideMut { span, .. } => *span,
             TypeError::MutOnNonMutatingCall { span, .. } => *span,
@@ -3078,6 +3091,7 @@ impl TypeError {
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
             TypeError::PatternFromRuntimeValue { .. } => "E0239",
             TypeError::MarkupFromRuntimeValue { .. } => "E0239",
+            TypeError::TemplateFromRuntimeValue { .. } => "E0239",
             TypeError::InvalidPattern { .. } => "E0276",
             TypeError::MutationOutsideMut { .. } => "E0240",
             TypeError::MutOnNonMutatingCall { .. } => "E0241",
@@ -3254,6 +3268,7 @@ impl TypeError {
         if let TypeError::SqlFromRuntimeValue { help, .. }
         | TypeError::PatternFromRuntimeValue { help, .. }
         | TypeError::MarkupFromRuntimeValue { help, .. }
+        | TypeError::TemplateFromRuntimeValue { help, .. }
         | TypeError::InvalidPattern { help, .. }
         | TypeError::MutationOutsideMut { help, .. }
         | TypeError::MutOnNonMutatingCall { help, .. }
@@ -3730,6 +3745,7 @@ impl TypeError {
             TypeError::SqlFromRuntimeValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::PatternFromRuntimeValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::MarkupFromRuntimeValue { .. } => unreachable!("answered above with its computed help"),
+            TypeError::TemplateFromRuntimeValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::InvalidPattern { .. } => unreachable!("answered above with its computed help"),
             TypeError::MutationOutsideMut { .. } => unreachable!("answered above with its computed help"),
             TypeError::MutOnNonMutatingCall { .. } => unreachable!("answered above with its computed help"),
@@ -3883,6 +3899,9 @@ impl TypeError {
             ),
             TypeError::MarkupFromRuntimeValue { .. } => Some(
                 "Markup the program writes is fixed when the program is written (D52, widened to `std/html`), so `html.markup` needs no trust and text from a user never becomes markup through it. Text decided at run time goes through `html.text`, which escapes it, or through `html.raw`, which takes a `taint.Trusted<string>`.",
+            ),
+            TypeError::TemplateFromRuntimeValue { .. } => Some(
+                "A replacement template is fixed when the program is written (D52, widened to `std/regex`), so `$&`, `$1` and `$$` in it are ones the program wrote and a user's text is never read as a template. `regex.replace_all` inserts a replacement decided at run time exactly as written.",
             ),
             TypeError::InvalidPattern { .. } => Some(
                 "A constant pattern is compiled when checking, under the same grammar `new RegExp` reads (no `u` flag), so a checked program never meets a constant pattern that throws. A pattern decided at run time goes through `regex.from_trusted`, which answers `Err` for one that does not compile.",

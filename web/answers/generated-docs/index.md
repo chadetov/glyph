@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2026-12-31. -->
+<!-- Markdown copy of https://glyphlang.io/answers/generated-docs/, generated from the same source as the page. Last changed 2027-01-01. -->
 
 25 · Docs that can't drift
 
@@ -50,7 +50,7 @@ Every one of those is the same defect. A document about a compiler, maintained b
 
 A diagnostic entry carries the catalogue sentence, the one-line fix, the long explanation, and the help and note taken from a diagnostic the compiler drew.
 
-64 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.
+65 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.
 
 **Details three copies merged into one **
 
@@ -176,7 +176,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  `glyph llms --json` emits seven sections out of the compiler: 110 diagnostic codes, 64 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
+  `glyph llms --json` emits seven sections out of the compiler: 110 diagnostic codes, 65 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their `glyph query` verbs and full manuals.
 
 - `docs/error-codes.md` and the bootstrap's diagnostic table are written from the compiler's own code table
 
@@ -199,7 +199,7 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 
   **Details**
 
-  Two counts of the wrong programs appear in this document and they count different things: 64 of the 110 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
+  Two counts of the wrong programs appear in this document and they count different things: 65 of the 110 codes carry a counter-example from `tests/negative/`, and `glyph llms --negative` lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in `catches/` as well.
 
 - In 0.1.229, 32 codes have no wrong program in either corpus, and the answer names them.
 - 59 of the 395 stdlib exports come back with no signature
@@ -211,4 +211,4 @@ The same prose is served at [llms.txt](https://glyphlang.io/llms.txt) for an age
 - Of the 336 that do have one, 12 still carry a `?` where a parameter type belongs.
 - The document is a snapshot you fetch. No retrieval layer, embeddings or chat surface sits over it.
 
-Code examples on this page are checked against Glyph 0.1.304 on every build. Last changed 31 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.304 on every build. Last changed 1 Jan 2027.

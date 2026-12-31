@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ja",
-  "source_hash": "b0f74975b601df66",
+  "source_hash": "7b4cd42918ec41e2",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "診断のエントリには、カタログの説明文、1 行の修正方法、詳しい説明、そしてコンパイラが実際に出した診断から取った help と note が入っています。"
     },
     {
-      "id": "h-d71b9fe8",
+      "id": "h-d8187145",
       "kind": "html",
-      "en": "64 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 46 say the corpus has no case for it.",
-      "tr": "110 個のコードのうち 64 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 46 個には、コーパスにケースがないと書かれています。"
+      "en": "65 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "110 個のコードのうち 65 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 45 個には、コーパスにケースがないと書かれています。"
     },
     {
       "id": "h-00da3faf",
@@ -401,10 +401,10 @@
       "tr": "詳細"
     },
     {
-      "id": "h-9d326fd7",
+      "id": "h-453162db",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 110 diagnostic codes, 64 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。110 個の診断コード（うち 64 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、395 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 110 diagnostic codes, 65 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。110 個の診断コード（うち 65 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、395 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。"
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "この文書には誤ったプログラムの件数が 2 つ出てくるが、数えているものが違う"
     },
     {
-      "id": "h-7514743a",
+      "id": "h-4a90979e",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 64 of the 110 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。110 個のコードのうち 64 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。"
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 65 of the 110 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。110 個のコードのうち 65 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。"
     },
     {
       "id": "h-21220580",

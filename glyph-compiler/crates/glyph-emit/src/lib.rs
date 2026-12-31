@@ -126,6 +126,8 @@ use glyph_ast::{
     TemplatePart, TypeExpr, UnaryOp, UnionVariant,
 };
 use glyph_resolver::{Prelude, PreludeKind, ResolvedModule, ResolvedRef, SymbolKind};
+
+mod shadow;
 use glyph_typechecker::pending::{await_wraps_whole_chain, spine_has_call};
 use glyph_typechecker::ty::SymbolRef;
 use glyph_typechecker::{
@@ -1951,6 +1953,10 @@ fn emit_module_with(
     ctx: EmitContext,
     mapped: bool,
 ) -> Result<EmitOutput, EmitError> {
+    // A binding read in its own temporal dead zone is emitted under a name of
+    // its own (G927); a module with none is emitted from the tree as parsed.
+    let renamed = shadow::rename_dead_zone_bindings(module, resolved);
+    let module = renamed.as_ref().unwrap_or(module);
     let mut e = Emitter::new(module, resolved, types, prelude, ctx, mapped);
     e.emit_module()?;
     Ok(match &e.marks {
@@ -5205,26 +5211,14 @@ impl<'a> Emitter<'a> {
     /// that it can only be whole. Its type does not say so: an `int` place
     /// accepts a `number` (D31).
     fn counting_range(&self, iter: &Expr) -> Result<Option<CountingRange>, EmitError> {
-        let Expr::Call { callee, args, .. } = iter else {
-            return Ok(None);
-        };
-        let Expr::Member { object, field, .. } = callee.as_ref() else {
-            return Ok(None);
-        };
-        let Expr::Ident { name, .. } = object.as_ref() else {
-            return Ok(None);
-        };
-        if !self.is_std_array_namespace(name.as_ref()) {
-            return Ok(None);
-        }
-        match (field.as_ref(), args.len()) {
-            ("range", 1) => Ok(Some(CountingRange {
+        match direct_range_call(self.module, iter) {
+            Some(("range", [end])) => Ok(Some(CountingRange {
                 start: "0".to_string(),
-                end: self.range_bound(&args[0])?,
+                end: self.range_bound(end)?,
             })),
-            ("range_from", 2) => Ok(Some(CountingRange {
-                start: self.range_bound(&args[0])?,
-                end: self.range_bound(&args[1])?,
+            Some((_, [start, end])) => Ok(Some(CountingRange {
+                start: self.range_bound(start)?,
+                end: self.range_bound(end)?,
             })),
             _ => Ok(None),
         }
@@ -5268,25 +5262,6 @@ impl<'a> Emitter<'a> {
             }
             _ => false,
         }
-    }
-
-    /// Whether `name` is this module's local binding for `std/array`.
-    /// Mirrors `is_json_namespace`.
-    fn is_std_array_namespace(&self, name: &str) -> bool {
-        self.module.items.iter().any(|d| {
-            let Decl::Import(im) = d else { return false };
-            let path: Vec<&str> = im.path.segments.iter().map(|s| s.as_ref()).collect();
-            if path != ["std", "array"] {
-                return false;
-            }
-            match &im.kind {
-                ImportKind::Namespace => {
-                    im.path.segments.last().map(|s| s.as_ref()) == Some(name)
-                }
-                ImportKind::Aliased(alias) => alias.as_ref() == name,
-                ImportKind::Named(_) | ImportKind::Default(_) => false,
-            }
-        })
     }
 
     /// Whether an imported name has no runtime binding in its source module, so
@@ -12650,6 +12625,48 @@ fn try_past_optional_link(e: &Expr) -> bool {
     }
 }
 
+/// Whether `name` is this module's namespace for `std/array` (`import
+/// std/array`, or `import std/array as a`).
+fn is_std_array_namespace_in(module: &Module, name: &str) -> bool {
+    module.items.iter().any(|d| {
+        let Decl::Import(im) = d else { return false };
+        let path: Vec<&str> = im.path.segments.iter().map(|s| s.as_ref()).collect();
+        if path != ["std", "array"] {
+            return false;
+        }
+        match &im.kind {
+            ImportKind::Namespace => {
+                im.path.segments.last().map(|s| s.as_ref()) == Some(name)
+            }
+            ImportKind::Aliased(alias) => alias.as_ref() == name,
+            ImportKind::Named(_) | ImportKind::Default(_) => false,
+        }
+    })
+}
+
+/// `array.range(n)` or `array.range_from(a, b)` called directly on this
+/// module's `std/array` namespace: its name and its arguments. A
+/// single-binding `for` over one lowers to a counting loop, whose head
+/// evaluates the bounds before the body binds the loop variable.
+pub(crate) fn direct_range_call<'e>(module: &Module, iter: &'e Expr) -> Option<(&'e str, &'e [Expr])> {
+    let Expr::Call { callee, args, .. } = iter else {
+        return None;
+    };
+    let Expr::Member { object, field, .. } = callee.as_ref() else {
+        return None;
+    };
+    let Expr::Ident { name, .. } = object.as_ref() else {
+        return None;
+    };
+    if !is_std_array_namespace_in(module, name.as_ref()) {
+        return None;
+    }
+    match (field.as_ref(), args.len()) {
+        ("range", 1) | ("range_from", 2) => Some((field.as_ref(), args.as_slice())),
+        _ => None,
+    }
+}
+
 /// The object of the first `?.` link of `e`'s receiver chain, the one
 /// evaluated before every other part of the chain.
 fn optional_link_object(e: &Expr) -> Option<&Expr> {
@@ -17100,6 +17117,43 @@ pub fn n() -> number {\n  return 1\n}
         );
         assert!(ts.contains("const other = find();"), "{ts}");
         assert!(!ts.contains("switch"), "{ts}");
+    }
+
+    #[test]
+    fn a_binding_read_in_its_dead_zone_gets_a_name_of_its_own() {
+        // G927: Glyph reads the right side's `j` as the outer one, and
+        // JavaScript hoists the inner `let` over it. The inner binding and
+        // its reads are renamed; the outer reads keep their name.
+        let ts = emit(
+            "module x\npub fn f(j: number) -> number {\n  let acc = 0\n  for k in [5] {\n    let j = j + k\n    mut acc = acc + j\n  }\n  return acc + j\n}\n",
+        );
+        assert!(ts.contains("let j$1 = (j + k);"), "{ts}");
+        assert!(ts.contains("acc = (acc + j$1);"), "{ts}");
+        assert!(ts.contains("return (acc + j);"), "{ts}");
+        // A loop head binds before it evaluates the iterand.
+        let ts = emit(
+            "module x\npub fn f() -> number {\n  let x: Array<number> = [1, 2]\n  let acc = 0\n  for x in x {\n    mut acc = acc + x\n  }\n  return acc\n}\n",
+        );
+        assert!(ts.contains("for (const x$1 of x) {"), "{ts}");
+        assert!(ts.contains("acc = (acc + x$1);"), "{ts}");
+        // A read earlier in the block, and a lambda written before the `let`
+        // that reads the outer name, both keep reading the outer binding.
+        let ts = emit(
+            "module x\npub fn f(y: number) -> number {\n  let acc = 0\n  for k in [1] {\n    let g = fn() {\n      y\n    }\n    mut acc = y\n    let y = 9\n    mut acc = acc + y + g() + k\n  }\n  return acc\n}\n",
+        );
+        assert!(ts.contains("acc = y;"), "{ts}");
+        assert!(ts.contains("let y$1 = 9;"), "{ts}");
+        assert!(ts.contains("acc = (((acc + y$1) + g()) + k);"), "{ts}");
+        assert!(ts.contains("return y;"), "{ts}");
+    }
+
+    #[test]
+    fn a_shadowing_binding_with_no_outer_read_keeps_its_name() {
+        let ts = emit(
+            "module x\npub fn f(j: number) -> number {\n  let acc = 0\n  for k in [5] {\n    let j = k\n    mut acc = acc + j\n  }\n  return acc + j\n}\n",
+        );
+        assert!(ts.contains("let j = k;"), "{ts}");
+        assert!(!ts.contains('$'), "{ts}");
     }
 
     #[test]

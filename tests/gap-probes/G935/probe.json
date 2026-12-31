@@ -1,5 +1,5 @@
 {
-  "gap": "G927",
+  "gap": "G935",
   "kind": "missed-refusal",
   "commands": [
     {
@@ -25,8 +25,8 @@
       "expect": {
         "exit": 1,
         "contains": [
-          "[TS2448] Error: tsc: Block-scoped variable 'j' used before its declaration.",
-          "[TS2448] Error: tsc: Block-scoped variable 'x' used before its declaration."
+          "[TS2300] Error: tsc: Duplicate identifier 'x'.",
+          "[TS2451] Error: tsc: Cannot redeclare block-scoped variable 'v'."
         ]
       }
     },
@@ -40,10 +40,10 @@
       "expect": {
         "exit": 1,
         "contains": [
-          "Cannot access 'j2' before initialization"
+          "The symbol \"x\" has already been declared"
         ]
       }
     }
   ],
-  "stamp": "Reproduced against {version} (the stored probe): `let j = j + k` in a loop body and `for x in x` over an array exit 0 under `check --no-tsc` and 1 under full `check` with TS2448 for each, and `run --no-tsc` throws a ReferenceError for `j2`."
+  "stamp": "Reproduced against {version} (the stored probe): `let x = 5` in a body whose function takes `x`, and `let v = 2` in a block arm whose pattern binds `v`, exit 0 under `check --no-tsc` and 1 under full `check` with TS2300 and TS2451, and `run --no-tsc` refuses the emitted `let x`."
 }

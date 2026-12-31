@@ -36,6 +36,7 @@ import argparse
 import json
 import os
 import pathlib
+import re
 import shutil
 import signal
 import socket
@@ -53,9 +54,9 @@ EXAMPLES = ROOT / "examples"
 
 # Checks that fail on main today, each with its finding. Never add to this.
 KNOWN = {
-    "out-link-runtime": "glyph build writes the runtime through a symbolic link planted at <out>/.glyph-runtime",
-    "out-link-map": "glyph build writes a source map through a symbolic link planted at <out>/<module>.ts.map",
-    "init-link": "glyph init creates a file through a dangling symbolic link planted at a scaffold path",
+    "out-link-runtime": "glyph build writes the runtime through a symbolic link planted at <out>/.glyph-runtime (G961)",
+    "out-link-map": "glyph build writes a source map through a symbolic link planted at <out>/<module>.ts.map (G962)",
+    "init-link": "glyph init creates a file through a dangling symbolic link planted at a scaffold path (G963)",
 }
 LANDED_KNOWN = frozenset(KNOWN)
 
@@ -725,6 +726,9 @@ def main() -> int:
         problems.append(f"KNOWN names {name}, which is not a check: delete it")
     for name in sorted(set(KNOWN) - LANDED_KNOWN):
         problems.append(f"KNOWN gained {name}: the list only shrinks")
+    for name, finding in sorted(KNOWN.items()):
+        if not re.search(r"\(G\d+\)$", finding):
+            problems.append(f"KNOWN {name} names no gap: end its finding with (GNNN)")
     selected = [n for n in CHECKS if not args.only or n in args.only]
     start = time.monotonic()
     passed = known_failing = 0

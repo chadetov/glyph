@@ -9,10 +9,14 @@ suite checks what the functions do.
 
 **Every documented `std` function has a test, and every test passes.** The
 untested allowlist, `untested.txt`, is empty at the bar, and so is the
-known-failure list, `known-failures.json`.
+known-failure list, `known-failures.json`. A function whose every call is
+refused on purpose is listed with a reason that starts "refused on purpose:"
+and does not count: `schema.schema` is the one (record 430 section 3), and the
+script holds the list of such functions fixed.
 
-Today 338 of the 342 documented functions are tested. Four are on the
-allowlist, each with its reason, and eleven tests are known failures.
+Today 338 of the 342 documented functions are tested. Three are on the
+allowlist, each with its reason, `schema.schema` is refused on purpose, and
+eleven tests are known failures, each naming its gap in the ledger.
 
 ```sh
 python3 scripts/check_stdlib_runtime.py              # run everything, check coverage

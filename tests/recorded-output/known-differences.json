@@ -1,5 +1,6 @@
 {
   "intake-sample": {
-    "finding": "F1 in the suite findings: a refinement predicate in a boundary error prints the emitted helper `__glyph_eq(value.length, 5)` where the source says `value.length == 5`"
+    "finding": "F1 in the suite findings: a refinement predicate in a boundary error prints the emitted helper `__glyph_eq(value.length, 5)` where the source says `value.length == 5`",
+    "gap": "G959"
   }
 }

@@ -281,6 +281,8 @@ def check_lists(cases: list[dict], programs: list[str]) -> list[str]:
             problems.append(f"known-differences.json gained {n}: the list only shrinks")
         if not isinstance(entry, dict) or not entry.get("finding"):
             problems.append(f"known-differences.json entry {n} names no finding")
+        elif not re.fullmatch(r"G\d+", str(entry.get("gap", ""))):
+            problems.append(f"known-differences.json entry {n} names no gap (`\"gap\": \"GNNN\"`)")
     for c in cases:
         if program_of(c) not in programs:
             problems.append(f"case {c['name']} runs {program_of(c)}, which is not a program under examples/")

@@ -1741,17 +1741,16 @@ const KNOWN: &[Known] = &[
 /// it.
 const KNOWN_CEILING: usize = 3;
 
-/// Calls `f` on every statement and expression of `p`. `f` gets each
-/// expression with whether it is the whole value of its statement or arm.
+/// Calls `f` on every statement and expression of `p`.
 fn walk(p: &Prog, f: &mut dyn FnMut(Node<'_>)) {
     walk_sts(&p.body, f);
-    walk_ex(&p.tail, true, f);
+    walk_ex(&p.tail, f);
 }
 
 #[derive(Clone, Copy)]
 enum Node<'a> {
     St(&'a St),
-    Ex(&'a Ex, bool),
+    Ex(&'a Ex),
 }
 
 fn walk_sts(sts: &[St], f: &mut dyn FnMut(Node<'_>)) {
@@ -1759,42 +1758,41 @@ fn walk_sts(sts: &[St], f: &mut dyn FnMut(Node<'_>)) {
         f(Node::St(st));
         match st {
             St::Let(_, _, e) | St::Assign(_, e) | St::Discard(e) | St::Push(_, e) | St::BreakIf(e) | St::ContinueIf(e) => {
-                walk_ex(e, true, f)
+                walk_ex(e, f)
             }
             St::For(_, it, body) => {
-                walk_ex(it, true, f);
+                walk_ex(it, f);
                 walk_sts(body, f);
             }
         }
     }
 }
 
-fn walk_ex(e: &Ex, whole: bool, f: &mut dyn FnMut(Node<'_>)) {
-    f(Node::Ex(e, whole));
+fn walk_ex(e: &Ex, f: &mut dyn FnMut(Node<'_>)) {
+    f(Node::Ex(e));
     match e {
         Ex::Fx(a) | Ex::Not(a) | Ex::Try(a) | Ex::CtorA(a) | Ex::CtorB(a, _) | Ex::Range(a) | Ex::Call(_, a) => {
-            walk_ex(a, false, f)
+            walk_ex(a, f)
         }
         Ex::Bin(_, a, b) | Ex::And(a, b) | Ex::Or(a, b) | Ex::Coal(a, b) | Ex::RangeFrom(a, b) | Ex::RecLit(a, b) => {
-            walk_ex(a, false, f);
-            walk_ex(b, false, f);
+            walk_ex(a, f);
+            walk_ex(b, f);
         }
         Ex::Sum3(a, b, c) => {
-            walk_ex(a, false, f);
-            walk_ex(b, false, f);
-            walk_ex(c, false, f);
+            walk_ex(a, f);
+            walk_ex(b, f);
+            walk_ex(c, f);
         }
-        Ex::ArrLit(xs) => xs.iter().for_each(|x| walk_ex(x, false, f)),
+        Ex::ArrLit(xs) => xs.iter().for_each(|x| walk_ex(x, f)),
         Ex::Lambda(_, body, tail) => {
             walk_sts(body, f);
-            walk_ex(tail, true, f);
+            walk_ex(tail, f);
         }
         Ex::Match(scr, arms) => {
-            walk_ex(scr, false, f);
+            walk_ex(scr, f);
             for a in arms {
                 walk_sts(&a.body, f);
-                // An arm's value is whole when the `match` is.
-                walk_ex(&a.tail, whole, f);
+                walk_ex(&a.tail, f);
             }
         }
         _ => {}
@@ -1810,8 +1808,8 @@ fn any(p: &Prog, pred: &mut dyn FnMut(Node<'_>) -> bool) -> bool {
 /// Whether `e` reads the binding `name`, outside a lambda that rebinds it.
 fn reads(e: &Ex, name: &str) -> bool {
     let mut hit = false;
-    walk_ex(e, true, &mut |n| {
-        if let Node::Ex(x, _) = n {
+    walk_ex(e, &mut |n| {
+        if let Node::Ex(x) = n {
             hit = hit
                 || match x {
                     Ex::Var(v) | Ex::Len(v) | Ex::Field(v, _) | Ex::Call(v, _) => v == name,
@@ -1824,7 +1822,7 @@ fn reads(e: &Ex, name: &str) -> bool {
 
 fn has_lone_catch_all_binding(p: &Prog) -> bool {
     any(p, &mut |n| match n {
-        Node::Ex(Ex::Match(_, arms), _) => {
+        Node::Ex(Ex::Match(_, arms)) => {
             arms.len() == 1
                 && match &arms[0].pat {
                     Pat::Bind(_) => true,
@@ -1844,8 +1842,8 @@ fn has_two_discarded_matches(p: &Prog) -> bool {
         hit = hit
             || match n {
                 Node::St(St::For(_, _, body)) => twice(body),
-                Node::Ex(Ex::Lambda(_, body, _), _) => twice(body),
-                Node::Ex(Ex::Match(_, arms), _) => arms.iter().any(|a| twice(&a.body)),
+                Node::Ex(Ex::Lambda(_, body, _)) => twice(body),
+                Node::Ex(Ex::Match(_, arms)) => arms.iter().any(|a| twice(&a.body)),
                 _ => false,
             }
     });
@@ -1882,8 +1880,8 @@ fn has_read_then_shadow(p: &Prog) -> bool {
     let mut lists: Vec<(Vec<St>, bool)> = vec![(p.body.clone(), false)];
     walk(p, &mut |n| match n {
         Node::St(St::For(_, _, body)) => lists.push((body.clone(), true)),
-        Node::Ex(Ex::Lambda(_, body, _), _) => lists.push((body.clone(), true)),
-        Node::Ex(Ex::Match(_, arms), _) => {
+        Node::Ex(Ex::Lambda(_, body, _)) => lists.push((body.clone(), true)),
+        Node::Ex(Ex::Match(_, arms)) => {
             for a in arms {
                 lists.push((a.body.clone(), true));
             }

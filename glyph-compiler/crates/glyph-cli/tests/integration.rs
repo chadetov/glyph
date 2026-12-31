@@ -401,7 +401,7 @@ fn rebuild_prunes_a_renamed_modules_stale_ts_and_map() {
             if old_map {
                 let mut json: serde_json::Value =
                     serde_json::from_str(&std::fs::read_to_string(&map).unwrap()).unwrap();
-                json.as_object_mut().unwrap().remove("x_glyph_text_hash").expect("the map has a hash");
+                json.as_object_mut().unwrap().remove("x_glyph_hash").expect("the map has a hash");
                 std::fs::write(&map, json.to_string()).unwrap();
             }
         }

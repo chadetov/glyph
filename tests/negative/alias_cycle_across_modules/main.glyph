@@ -1,0 +1,12 @@
+// G933: `A` reaches itself through `other.B`, which names `main.A` back.
+// `tsc` refuses both declarations (TS2456); Glyph refuses each with E0278
+// in its own module.
+module main
+
+import other
+
+pub type A<T> = other.B<T>
+
+pub fn f(x: A<number>) -> A<number> {
+  return x
+}

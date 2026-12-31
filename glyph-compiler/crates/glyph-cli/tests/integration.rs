@@ -18234,6 +18234,33 @@ fn check_project_of(tag: &str, files: &[(&str, &str)], no_tsc: bool) -> (i32, St
 }
 
 #[test]
+fn an_alias_cycle_across_modules_is_refused_in_each_module() {
+    // G933: E0278 follows imports. Each module reports its own declaration,
+    // as `tsc` reports TS2456 for both, under a namespace, an aliased and a
+    // named import, through `Option` and through three modules. A path back
+    // through a record's field or an array is accepted, as `tsc` defers it.
+    let main = "module main\n\nimport other as o\nimport third { D }\n\n\
+                pub type A<T> = o.B<T>\n\npub type C = D\n\npub type Ok1 = o.Rec\n\npub type E = Option<o.F>\n\n\
+                pub fn f(x: A<number>, c: C, k: Ok1, e: E) -> number {\n  return 0\n}\n";
+    let other = "module other\n\nimport main\nimport third\n\npub type B<T> = main.A<T>\n\n\
+                 pub type Rec = { kid: Array<main.Ok1>, }\n\npub type F = main.E\n\npub type G = third.H\n";
+    let third = "module third\n\nimport main\nimport other\n\npub type D = Option<main.C>\n\npub type H = Array<other.G>\n";
+    let (code, all) = check_project_of(
+        "g933-cycles",
+        &[("main.glyph", main), ("other.glyph", other), ("third.glyph", third)],
+        true,
+    );
+    assert_eq!(code, 1, "{all}");
+    assert_eq!(all.matches("[E0278]").count(), 6, "{all}");
+    for name in ["A", "B", "C", "D", "E", "F"] {
+        assert!(all.contains(&format!("`{name}` refers to itself through type names alone")), "{name}: {all}");
+    }
+    for name in ["Ok1", "Rec", "G", "H"] {
+        assert!(!all.contains(&format!("`{name}` refers to itself")), "{name}: {all}");
+    }
+}
+
+#[test]
 fn a_comparison_with_no_overlap_is_refused_in_both_modes() {
     // G820, record 297 §3.1 and §3.4. A record against a `string` and two
     // distinct declared records are written through `__glyph_eq`, so `tsc`

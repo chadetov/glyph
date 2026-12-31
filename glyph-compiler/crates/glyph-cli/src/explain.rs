@@ -2214,7 +2214,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             constructor on the path back: a record, a tagged union's variant, \
             a function type or an `Array`, as in `type F = Option<Array<F>>`. \
             Those recursive types are compared by their bodies, one level at \
-            a time (G455).",
+            a time (G455).\n\n\
+            The path back may cross modules (G933): `pub type A<T> = \
+            other.B<T>` beside `pub type B<T> = main.A<T>` in `other` is \
+            E0278 at `A` in `main` and at `B` in `other`, under any import \
+            spelling.",
         "E0277" => "E0277: an arithmetic operand that is not a number\n\n\
             `-`, `*`, `/`, `%`, the bitwise operators and the shifts take two \
             numbers: a `number`, an `int` or a `bigint`, read through second \
@@ -3683,7 +3687,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0278",
         phase: "typechecker",
-        meaning: "A type declaration whose body reaches it again through second names and generic aliases alone (G924): two aliases that only name each other (`type A<T> = B<T>` beside `type B<T> = A<T>`), an alias of itself, or an alias applied to itself (`type F = Option<F>`, `Result<F, E>`, `Record<string, F>`, or a declared generic type such as `Box<F>`). It is reported at the declaration, as `tsc` refuses it there (TS2456): resolving the body needs the alias first. Recursion through a constructor is accepted, since `tsc` defers it: an array's element (`type T = Array<T>`, `Option<Array<T>>`), a record's field, a tagged union's payload and a function type. A declaration in another module is checked there, and a recursive `Nullable` argument is E0227",
+        meaning: "A type declaration whose body reaches it again through second names and generic aliases alone (G924): two aliases that only name each other (`type A<T> = B<T>` beside `type B<T> = A<T>`), an alias of itself, or an alias applied to itself (`type F = Option<F>`, `Result<F, E>`, `Record<string, F>`, or a declared generic type such as `Box<F>`). It is reported at the declaration, as `tsc` refuses it there (TS2456): resolving the body needs the alias first. Recursion through a constructor is accepted, since `tsc` defers it: an array's element (`type T = Array<T>`, `Option<Array<T>>`), a record's field, a tagged union's payload and a function type. The path back may go through another module (G933), and each module's declaration is reported in that module; a recursive `Nullable` argument is E0227",
         fix: "Put a constructor on the path back: a record (`{ kids: Array<T> }`), a tagged union's variant, a function type or an `Array`",
     },
     CodeEntry {

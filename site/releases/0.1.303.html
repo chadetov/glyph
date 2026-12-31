@@ -1,0 +1,99 @@
+---
+version: 0.1.303
+month: 2026-12
+date: 2026-12-31
+tags: breaking
+headline: Arithmetic on a string or a bool, a mismatched array callback, a void function where an Option is declared and four more mistakes are caught without tsc, and recursive types compare by shape
+title: Catching arithmetic and callback mistakes without tsc
+description: Glyph 0.1.303 refuses arithmetic on strings and bools, array callbacks that take the wrong arguments and void functions where a value is declared.
+related: /releases/0.1.302/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release moves six checks that only the TypeScript stage made into Glyph's own checker, so <code>glyph check --no-tsc</code>, the editor and the agent tools report them too. It also changes two rules that refused programs TypeScript accepts.</p>
+            <h3>An arithmetic operand has to be a number</h3>
+            <p>The operators typed their results but did not look at their operands. A string, a bool, a record, an array or an <code>unknown</code> beside <code>-</code>, <code>*</code> or a <code>+</code> with no string on either side is now the new E0277:</p>
+<pre data-check="expect-error E0277"><code>module main
+
+pub fn total(price: string, qty: int) -&gt; number {
+  return price * qty
+}</code></pre>
+<pre><code>[E0277] Error: typecheck: `price` is a `string`; `*` takes two numbers</code></pre>
+            <p>A <code>+</code> beside a string is still a concatenation.</p>
+            <h3>A function passed to an array method is checked against what the method passes</h3>
+            <p><code>array.map(xs, width)</code> already compared <code>width</code> with its slot. The method spelling compared only whether the function was async. Both spellings now give the same answer:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+fn width(n: number, unit: string) -&gt; number {
+  return n
+}
+
+pub fn widths(xs: Array&lt;number&gt;) -&gt; Array&lt;number&gt; {
+  return xs.map(width)
+}</code></pre>
+<pre><code>[E0211] Error: typecheck: argument type mismatch: expected `fn(number, number, Array&lt;number&gt;) -&gt; unknown`, found `fn(number, string) -&gt; number`: parameter 2: the slot passes a `number`, which the function's `string` parameter does not take</code></pre>
+            <h3>A void function where an Option is declared</h3>
+            <p>Last release refused a <code>void</code> function where one returning a number is declared. A declared <code>Option</code>, <code>Result</code>, <code>Array</code>, <code>Record</code> or <code>Nullable</code> of a value now gets the same answer:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+import std/io
+
+fn tick() {
+  io.println("tick")
+}
+
+pub fn wire() -&gt; number {
+  let next: fn() -&gt; Option&lt;number&gt; = tick
+  return 1
+}</code></pre>
+<pre><code>[E0204] Error: typecheck: type mismatch: expected `fn() -&gt; Option&lt;number&gt;`, found `fn() -&gt; void`: the return: the function returns a `void`, where the slot declares `Option&lt;number&gt;`</code></pre>
+            <h3>Smaller holes</h3>
+            <p>A member read off a string-literal union's name, such as <code>Kind.values</code>, is E0228, since the union has no value at run time. So is a member a record's descriptor does not have; it holds <code>is</code>, <code>parse</code> and <code>schema</code>. A one-binding <code>for</code> over <code>rows: Rows</code>, with <code>type Rows = Array&lt;string&gt;</code>, binds a <code>string</code>, as the two-binding form did. A second name for a standard-library object type, such as <code>type Handle = timers.Timer</code>, is refused where a <code>string</code> is declared, as <code>timers.Timer</code> already was.</p>
+            <h3>Recursive types compare by shape</h3>
+            <p>A recursive alias such as <code>type Tree = Array&lt;Tree&gt;</code> was compared by its name, so two aliases of one shape refused each other. The checker now unfolds the alias one level at a time, and a pair it meets again while still comparing it is assumed to match, as TypeScript does. This program is accepted:</p>
+<pre><code>module main
+
+type Tree = Array&lt;Tree&gt;
+type Forest = Array&lt;Array&lt;Forest&gt;&gt;
+
+pub fn plant(t: Tree) -&gt; Forest {
+  return t
+}</code></pre>
+            <p>A real mismatch further down is still found, so a <code>Tree</code> returned where a <code>number</code> is declared is E0204. Before, that one passed <code>--no-tsc</code>.</p>
+            <h3>A computed number at a call</h3>
+            <p>An arithmetic result whose operands are all written, such as <code>1 + 2</code>, is a <code>number</code>, as <code>let r = 1 + 2</code> already was. At a generic call it was read as an <code>int</code>, so this program was refused. It is accepted now:</p>
+<pre><code>module main
+
+fn pair&lt;T: number&gt;(a: T, b: T) -&gt; T {
+  return a
+}
+
+pub fn half(a: int) -&gt; number {
+  let r = pair(a, 1 + 2)
+  mut r = 0.5
+  return r
+}</code></pre>
+            <p>The same reading refuses one program TypeScript accepts. A call that binds a map's key from <code>1 + 2</code> now gives a <code>Record&lt;number, V&gt;</code>, and an <code>int</code>-keyed map is a different type in Glyph:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+fn keyed&lt;K: number&gt;(k: K) -&gt; Record&lt;K, number&gt; {
+  return extern_ts("({}) as Record&lt;K, number&gt;")
+}
+
+pub fn table() -&gt; Record&lt;int, number&gt; {
+  return keyed(1 + 2)
+}</code></pre>
+<pre><code>[E0204] Error: typecheck: type mismatch: expected `Record&lt;int, number&gt;`, found `Record&lt;number, number&gt;`</code></pre>
+            <p>This refusal is Glyph-only. The map's validator checks every key against its key type, so a map keyed by <code>number</code> can hold a key an <code>int</code>-keyed map refuses.</p>
+<h2 id="why">Why</h2>
+            <p>Each refusal above passed <code>glyph check --no-tsc</code> and failed only at the TypeScript stage. An agent that edits and re-checks with the fast mode should get the answer the full build gives, with a message about the Glyph code it wrote.</p>
+            <p>The two comparison changes go the other way: Glyph refused programs TypeScript accepts. A false refusal costs as much trust as a miss, because it teaches people to work around the checker.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D92 (G762): an operator result is never a fresh literal candidate. It binds as its own type, a <code>number</code> for an arithmetic result (D31, G723). The key refusal it brings is D30's rule that <code>int</code> and <code>number</code> keys are distinct.</p>
+            <p>D46 (G455): the relation is coinductive for recursive aliases, with its depth limit kept. TypeScript refuses <code>type F = Option&lt;F&gt;</code> as a declaration, which Glyph does not check yet; that is filed as G924.</p>
+            <p>D31 (G756) adds E0277. D55 (G764) compares a named callback with the built-in slot. D49 (G769) reads a local second name for a standard-library type; one declared in another module is G925. D30 (G876) judges a member read off a type's name. D21 (G922) reads a loop's iterand through second names. D98 (G923) compares <code>void</code> with a container as it compares a primitive.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>glyph check --no-tsc</code> now reports one of the new errors, the full <code>glyph check</code> already refused the same line at its TypeScript stage. Fix it as the message says: convert the string, narrow the <code>unknown</code>, pass a lambda that calls the function with what it needs, or return a value from the callback.</p>
+            <p>If you build an <code>int</code>-keyed map from a generic call over <code>1 + 2</code>, write the key type at the call or declare the map with <code>number</code> keys.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.302 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p>The <code>int</code>-keyed map example exits 0 on 0.1.302 and 1 on this build, under <code>check --no-tsc</code> and full <code>check</code>. The arithmetic, array callback, <code>void</code> callback, descriptor member, loop, second name and recursive alias mismatch examples each exit 0 under <code>check --no-tsc</code> on 0.1.302 and 1 here; full <code>check</code> exits 1 on both. The <code>pair</code> and <code>Tree</code> examples exit 1 on 0.1.302 and 0 here. No accepted program changes what it does. The 32 sample apps and a larger frozen application give the same diagnostics and example results as before.</p>

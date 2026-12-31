@@ -3723,7 +3723,7 @@ impl Assigner<'_> {
                 continue;
             }
             if !keeps && matches!(v, Expr::Object { .. } | Expr::Array { .. }) {
-                t = widen_fresh(v, t, self.tm);
+                t = self.widen_fresh_binding(v, t);
             }
             if !keeps && matches!(v, Expr::Object { .. } | Expr::Array { .. } | Expr::Match { .. }) {
                 t = self.widen_int_literals(v, t);
@@ -4077,7 +4077,7 @@ impl Assigner<'_> {
                 let ty = match &l.ty {
                     Some(te) => self.lowerer.lower(te),
                     None => {
-                        let ty = self.widen_fresh_literals(&l.value, self.tm.get(l.value.span()).clone());
+                        let ty = self.widen_fresh_binding(&l.value, self.tm.get(l.value.span()).clone());
                         let ty = self.widen_unannotated_const(&l.value, ty);
                         let ty = self.widen_written_literal_call(&l.value, ty);
                         self.widen_int_literals(&l.value, ty)
@@ -4620,7 +4620,7 @@ impl Assigner<'_> {
         let ty = self.tm.get(e.span()).clone();
         match sub {
             Pattern::Ident { span, .. } => {
-                let widened = self.widen_fresh_literals(e, ty);
+                let widened = self.widen_fresh_binding(e, ty);
                 let widened = self.widen_written_literal_call(e, widened);
                 if !widened.is_unknown() {
                     self.tm.insert(*span, widened.clone());
@@ -16648,6 +16648,15 @@ impl Assigner<'_> {
         widen_fresh(value, ty, self.tm)
     }
 
+    /// `widen_fresh_literals` at a binding that infers its type (an
+    /// unannotated `let`, or a lambda's inferred return): a call inside an
+    /// object or array literal that took a written literal widens there as
+    /// it does alone (G753, G658), so `let o = { s: id("a") }` is
+    /// `{ s: string }`, as `tsc` widens the property.
+    fn widen_fresh_binding(&self, value: &Expr, ty: Ty) -> Ty {
+        widen_fresh_with(value, ty, self.tm, &|e, t| self.widen_written_literal_call(e, t))
+    }
+
     /// An unannotated `let` reading an unannotated `const` holds a `string`
     /// where the `const` holds string literals, as `tsc` reads the `let` the
     /// emitter writes: `const DIR = "out"` then `let d = DIR` is a `string`,
@@ -21214,6 +21223,15 @@ pub fn imported_interface_chain_end(
 /// widening the whole element type would also widen the `from` a name gave it,
 /// and widening nothing would refuse a `push` of a record with another `mode`.
 fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
+    widen_fresh_with(value, ty, tm, &|_, t| t)
+}
+
+/// `widen_fresh`, with `nested` applied to each field value and element the
+/// walk reaches inside an object or array literal: the binding rules pass the
+/// G658 widening of a call that took a written literal, so `[id("a"),
+/// id("b")]` at an unannotated `let` is an `Array<string>` as `tsc` widens it
+/// (G753).
+fn widen_fresh_with(value: &Expr, ty: Ty, tm: &TypeMap, nested: &dyn Fn(&Expr, Ty) -> Ty) -> Ty {
     if let (Expr::Object { .. }, Ty::Record { fields: recorded }) = (value, &ty) {
         if let Some(written) = written_field_values(value, recorded, tm) {
             return Ty::Record {
@@ -21226,7 +21244,7 @@ fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
                         };
                         RecordField {
                             name: field.name.clone(),
-                            ty: widen_fresh(value, field.ty.clone(), tm),
+                            ty: nested(value, widen_fresh_with(value, field.ty.clone(), tm, nested)),
                             optional: field.optional,
                         }
                     })
@@ -21239,7 +21257,9 @@ fn widen_fresh(value: &Expr, ty: Ty, tm: &TypeMap) -> Ty {
             let widened: Option<Vec<Ty>> = elements
                 .iter()
                 .map(|el| match el {
-                    ArrayElem::Expr(e) => Some(widen_fresh(e, tm.get(e.span()).clone(), tm)),
+                    ArrayElem::Expr(e) => {
+                        Some(nested(e, widen_fresh_with(e, tm.get(e.span()).clone(), tm, nested)))
+                    }
                     ArrayElem::Spread(_) => None,
                 })
                 .collect();
@@ -40931,6 +40951,34 @@ pub fn f() -> number {
             vec![
                 (line_of(&src, "gb({ v: jn(m, m), })") + 1, "E0204"),
                 (line_of(&src, "return gb({ v: jn(m, \"c\"), })"), "E0204"),
+            ],
+            "{:?}",
+            r251_diags(&src)
+        );
+    }
+
+    /// G753. A generic call that took a written literal widens inside an
+    /// object or array literal at a binding that infers its type, as it does
+    /// alone (G658): `[id("a"), id("b")]` is an `Array<string>` and `{ s:
+    /// id("a") }` a `{ s: string }` at an unannotated `let` and as a lambda's
+    /// return, as `tsc` widens each. A call whose literal arrived through a
+    /// name keeps it, so `[id(m)]` stays an `Array<Mode>`.
+    #[test]
+    fn a_call_that_took_a_written_literal_widens_inside_a_literal_at_a_binding() {
+        let src = format!(
+            "{G844_DECLS}\
+             fn id<T>(x: T) -> T {{\n  return x\n}}\n\
+             pub fn w1(m: Mode) -> void {{\n  let ys = [id(\"a\"), id(\"b\")]\n  mut ys.push(\"c\")\n}}\n\
+             pub fn w2(m: Mode) -> void {{\n  let o = {{ s: id(\"a\"), n: {{ t: id(\"x\"), }}, }}\n  mut o.s = \"b\"\n  mut o.n.t = \"y\"\n}}\n\
+             pub fn w3(m: Mode) -> void {{\n  let f = fn() {{ [id(\"a\")] }}\n  let zs = f()\n  mut zs.push(\"q\")\n}}\n\
+             pub fn k1(m: Mode) -> void {{\n  let ms = [id(m)]\n  mut ms.push(\"z\")\n}}\n\
+             pub fn k2(m: Mode) -> void {{\n  let o = {{ k: id(m), }}\n  mut o.k = \"z\"\n}}\n"
+        );
+        assert_eq!(
+            r251_codes(&src),
+            vec![
+                (line_of(&src, "mut ms.push(\"z\")"), "E0211"),
+                (line_of(&src, "mut o.k = \"z\""), "E0204"),
             ],
             "{:?}",
             r251_diags(&src)

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ja",
-  "source_hash": "ca20a083221b795b",
+  "source_hash": "47e6a98a73d9ae47",
   "segments": [
     {
       "id": "title",
@@ -203,10 +203,10 @@
       "tr": "prelude、stdlib、設計判断"
     },
     {
-      "id": "h-7e164d44",
+      "id": "h-430bde3e",
       "kind": "html",
-      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 397 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "prelude は、名前解決で参照される 25 個の名前と、それぞれが何であるかです。stdlib は 43 モジュール、397 個のエクスポートで、各シグネチャはチェッカー自身のテーブルから読み出され、診断と同じ型プリンタで出力されます。つまり文書にあるシグネチャは、チェッカーが実際に適用するシグネチャそのものです。"
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 395 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "prelude は、名前解決で参照される 25 個の名前と、それぞれが何であるかです。stdlib は 43 モジュール、395 個のエクスポートで、各シグネチャはチェッカー自身のテーブルから読み出され、診断と同じ型プリンタで出力されます。つまり文書にあるシグネチャは、チェッカーが実際に適用するシグネチャそのものです。"
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "詳細 <span class=\"hint\">エクスポートの分かれ方</span>"
     },
     {
-      "id": "h-cfb3e285",
+      "id": "h-d6b7b838",
       "kind": "html",
-      "en": "The exports split three ways: 326 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "エクスポートは 3 つに分かれます。326 個はすべての位置がモデル化されたシグネチャです。12 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。59 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
+      "en": "The exports split three ways: 324 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "エクスポートは 3 つに分かれます。324 個はすべての位置がモデル化されたシグネチャです。12 個はパラメータの型があるべき場所に <code>?</code> があり、<code>partially_modeled</code> として数えられ、残りの位置の数を示す行が付きます。59 個にはシグネチャがまったくありません。<code>?</code> は <code>unknown</code> を表示したものなので、完全なシグネチャとして公開されることはありません。"
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "詳細"
     },
     {
-      "id": "h-2276a031",
+      "id": "h-efbf744b",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 108 diagnostic codes, 63 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 397 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。108 個の診断コード（うち 63 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、397 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 108 diagnostic codes, 63 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。108 個の診断コード（うち 63 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、395 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。"
     },
     {
       "id": "h-4b53aa9d",
@@ -467,22 +467,22 @@
       "tr": "0.1.229 では 32 個のコードがどちらのコーパスにも誤ったプログラムを持たず、回答はそのコードの名前を示します。"
     },
     {
-      "id": "h-57b827dd",
+      "id": "h-653d62fd",
       "kind": "html",
-      "en": "59 of the 397 stdlib exports come back with no signature",
-      "tr": "stdlib の 397 個のエクスポートのうち 59 個はシグネチャなしで返る"
+      "en": "59 of the 395 stdlib exports come back with no signature",
+      "tr": "stdlib の 395 個のエクスポートのうち 59 個はシグネチャなしで返る"
     },
     {
-      "id": "h-205a6de1",
+      "id": "h-aa50ca75",
       "kind": "html",
-      "en": "59 of the 397 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
-      "tr": "397 個の stdlib エクスポートのうち 59 個はシグネチャなしで返ります。ほとんどは <code>std/schema::MAX_DEPTH</code> のような型と定数で、それに対する <code>glyph_symbol</code> は理由付きで <code>kind: null</code> を返します。<code>std/schema::schema</code> もその一つです。チェッカーはすべての呼び出しを拒否し、<code>glyph_symbol</code> はその理由を述べて <code>T.schema</code> を案内します。"
+      "en": "59 of the 395 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "395 個の stdlib エクスポートのうち 59 個はシグネチャなしで返ります。ほとんどは <code>std/schema::MAX_DEPTH</code> のような型と定数で、それに対する <code>glyph_symbol</code> は理由付きで <code>kind: null</code> を返します。<code>std/schema::schema</code> もその一つです。チェッカーはすべての呼び出しを拒否し、<code>glyph_symbol</code> はその理由を述べて <code>T.schema</code> を案内します。"
     },
     {
-      "id": "h-ecf400d1",
+      "id": "h-3a399c07",
       "kind": "html",
-      "en": "Of the 338 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "シグネチャを持つ 338 個のうち 12 個には、まだパラメータの型の位置に <code>?</code> が残っています。"
+      "en": "Of the 336 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "シグネチャを持つ 336 個のうち 12 個には、まだパラメータの型の位置に <code>?</code> が残っています。"
     },
     {
       "id": "h-8ba5c2ac",

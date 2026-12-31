@@ -1,7 +1,7 @@
 ---
 title: 智能体读的文档是生成的吗？ · Glyph
 description: glyph llms --json 从编译器自己的表中输出诊断、prelude、标准库签名和语言决策，所以它们不会与编译器产生偏差。
-source_hash: ca20a083221b795b
+source_hash: 47e6a98a73d9ae47
 prev: /answers/repair-protocol/ | &larr; 上一篇 | 构建失败时，编译器会告诉智能体怎么修吗？
 next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，能阻止智能体直接导入原始库吗？
 ---
@@ -79,7 +79,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">prelude、标准库和语言决策<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        prelude 是解析器用来解析名字的 25 个名字，并说明每个是什么。标准库有 43 个模块、397 个导出，每个签名都从检查器自己的表中读取，并由诊断所用的同一个类型打印器打印，所以文档中的签名就是检查器会用来约束你的签名。
+        prelude 是解析器用来解析名字的 25 个名字，并说明每个是什么。标准库有 43 个模块、395 个导出，每个签名都从检查器自己的表中读取，并由诊断所用的同一个类型打印器打印，所以文档中的签名就是检查器会用来约束你的签名。
       </p>
       <div class="two-up">
         <div class="code">
@@ -95,7 +95,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 326, "partially_modeled": 12,
+"modeled": 324, "partially_modeled": 12,
 "unmodeled": 59</pre>
         </div>
         <div class="code">
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情 <span class="hint">导出是如何分类的</span></summary><div class="body">
         <p>
-          这些导出分为三类：326 个签名在每个位置都有建模；12 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；59 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
+          这些导出分为三类：324 个签名在每个位置都有建模；12 个在参数类型的位置带有 <code>?</code>，计为 <code>partially_modeled</code>，并附一行说明还剩多少个位置；59 个完全没有签名。<code>?</code> 是 <code>unknown</code> 的显示形式，所以它永远不会作为完整签名发布。
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>历史 <span class="hint"><code>duplicate_numbers</code> 为什么存在</span></summary><div class="body">
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> 从编译器中输出七个部分</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p><code>glyph llms --json</code> 从编译器中输出七个部分：108 个诊断错误码，其中 63 个带有现场编译的反例；32 个保留字；25 个 prelude 名字；43 个标准库模块及其 397 个导出；从规范中解析出的 85 项语言决策；以及十八个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
+                <p><code>glyph llms --json</code> 从编译器中输出七个部分：108 个诊断错误码，其中 63 个带有现场编译的反例；32 个保留字；25 个 prelude 名字；43 个标准库模块及其 395 个导出；从规范中解析出的 85 项语言决策；以及十八个工具及其 <code>glyph query</code> 子命令和完整手册。</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> 和引导文档中的诊断表由编译器自己的错误码表写出</span></span>
@@ -228,12 +228,12 @@ next: /answers/banned-imports/ | 下一篇 &rarr; | 我们已经有封装了，�
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在 0.1.229 中，有 32 个错误码在两个语料库中都没有错误程序，答案会列出它们。</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">397 个标准库导出中有 59 个没有签名</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">395 个标准库导出中有 59 个没有签名</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>详情</summary><div class="body">
-                <p>397 个 stdlib 导出中有 59 个没有签名。大多数是类型和常量，例如 <code>std/schema::MAX_DEPTH</code>，对其中一个调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并给出原因。<code>std/schema::schema</code> 也在其中：检查器拒绝对它的每一次调用，<code>glyph_symbol</code> 会说明原因并指向 <code>T.schema</code>。</p>
+                <p>395 个 stdlib 导出中有 59 个没有签名。大多数是类型和常量，例如 <code>std/schema::MAX_DEPTH</code>，对其中一个调用 <code>glyph_symbol</code> 会报告 <code>kind: null</code> 并给出原因。<code>std/schema::schema</code> 也在其中：检查器拒绝对它的每一次调用，<code>glyph_symbol</code> 会说明原因并指向 <code>T.schema</code>。</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在有签名的 338 个中，仍有 12 个在参数类型的位置带有 <code>?</code>。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">在有签名的 336 个中，仍有 12 个在参数类型的位置带有 <code>?</code>。</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">这份文档是你获取的一个快照。它上面没有检索层、向量嵌入或对话界面。</span></span></li>
           </ul>
         </section>

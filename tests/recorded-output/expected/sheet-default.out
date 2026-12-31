@@ -1,0 +1,146 @@
+$ glyph run examples/apps/sheet
+Q3 hardware sales (as loaded)
+    | A          | B              | C     | D       | E       
+--- | ---------- | -------------- | ----- | ------- | --------
+  1 | Region     | Units          | Price | Revenue | Per unit
+  2 | North      |         120.00 |  4.50 |  540.00 |     4.50
+  3 | South      |          80.00 |  4.50 |  360.00 |     4.50
+  4 | East       |         210.00 |  3.75 |  787.50 |     3.75
+  5 | West       |           0.00 |  6.00 |    0.00 | n/a     
+  6 |            |                |       |         |         
+  7 | Total      |         410.00 |       | 1687.50 |         
+  8 | Average    |                |       |  421.88 |         
+  9 | Best       |                |       |  787.50 |         
+ 10 | Worst      |                |       |    0.00 |         
+ 11 | Regions    |           4.00 |       |         |         
+ 12 | Blended    |                |       |    4.12 |         
+ 13 | Headline   | Q3 = 1687.50 … |       |         |         
+ 14 |            |                |       |         |         
+ 15 | West rate  |                |       | #DIV/0! |         
+ 16 | Downstream |                |       | #DIV/0! |         
+
+  cells reporting an error:
+  D15   #DIV/0!   =D5/B5
+  D16   #DIV/0!   =D15+1
+
+after batch 1: the West number was a typo: 0 units should have been 45
+    | A          | B              | C     | D       | E       
+--- | ---------- | -------------- | ----- | ------- | --------
+  1 | Region     | Units          | Price | Revenue | Per unit
+  2 | North      |         120.00 |  4.50 |  540.00 |     4.50
+  3 | South      |          80.00 |  4.50 |  360.00 |     4.50
+  4 | East       |         210.00 |  3.75 |  787.50 |     3.75
+  5 | West       |          45.00 |  6.00 |  270.00 |     6.00
+  6 |            |                |       |         |         
+  7 | Total      |         455.00 |       | 1957.50 |         
+  8 | Average    |                |       |  489.38 |         
+  9 | Best       |                |       |  787.50 |         
+ 10 | Worst      |                |       |  270.00 |         
+ 11 | Regions    |           4.00 |       |         |         
+ 12 | Blended    |                |       |    4.30 |         
+ 13 | Headline   | Q3 = 1957.50 … |       |         |         
+ 14 |            |                |       |         |         
+ 15 | West rate  |                |       |    6.00 |         
+ 16 | Downstream |                |       |    7.00 |         
+
+after batch 2: someone pastes a formula pointing off the end of the sheet
+    | A          | B              | C     | D       | E       
+--- | ---------- | -------------- | ----- | ------- | --------
+  1 | Region     | Units          | Price | Revenue | Per unit
+  2 | North      |         120.00 |  4.50 |  540.00 |     4.50
+  3 | South      |          80.00 |  4.50 |  360.00 |     4.50
+  4 | East       |         210.00 |  3.75 |  787.50 |     3.75
+  5 | West       |          45.00 |  6.00 |  270.00 |     6.00
+  6 |            |                |       |         |         
+  7 | Total      |         455.00 |       | 1957.50 |    #REF!
+  8 | Average    |                |       |  489.38 |    #REF!
+  9 | Best       |                |       |  787.50 |         
+ 10 | Worst      |                |       |  270.00 |         
+ 11 | Regions    |           4.00 |       |         |         
+ 12 | Blended    |                |       |    4.30 |         
+ 13 | Headline   | Q3 = 1957.50 … |       |         |         
+ 14 |            |                |       |         |         
+ 15 | West rate  |                |       |    6.00 |         
+ 16 | Downstream |                |       |    7.00 |         
+
+  cells reporting an error:
+  E7    #REF!     =A99*2
+  E8    #REF!     =E7+1
+
+after batch 3: a formula that does not parse stays in the cell as #SYNTAX!
+    | A          | B              | C     | D       | E       
+--- | ---------- | -------------- | ----- | ------- | --------
+  1 | Region     | Units          | Price | Revenue | Per unit
+  2 | North      |         120.00 |  4.50 |  540.00 |     4.50
+  3 | South      |          80.00 |  4.50 |  360.00 |     4.50
+  4 | East       |         210.00 |  3.75 |  787.50 |     3.75
+  5 | West       |          45.00 |  6.00 |  270.00 |     6.00
+  6 |            |                |       |         |         
+  7 | Total      |         455.00 |       | 1957.50 |    #REF!
+  8 | Average    |                |       |  489.38 |    #REF!
+  9 | Best       |                |       |  787.50 |         
+ 10 | Worst      |                |       |  270.00 | #SYNTAX!
+ 11 | Regions    |           4.00 |       |         |         
+ 12 | Blended    |                |       |    4.30 |         
+ 13 | Headline   | Q3 = 1957.50 … |       |         |         
+ 14 |            |                |       |         |         
+ 15 | West rate  |                |       |    6.00 |         
+ 16 | Downstream |                |       |    7.00 |         
+
+  cells reporting an error:
+  E7    #REF!     =A99*2
+  E8    #REF!     =E7+1
+  E10   #SYNTAX!  =SUM(B2:B5  (column 9: expected "," or ")" inside SUM(...))
+
+after batch 4: and then wires two cells to each other
+    | A          | B              | C       | D       | E       
+--- | ---------- | -------------- | ------- | ------- | --------
+  1 | Region     | Units          | Price   | Revenue | Per unit
+  2 | North      |         120.00 |    4.50 |  540.00 |     4.50
+  3 | South      |          80.00 |    4.50 |  360.00 |     4.50
+  4 | East       |         210.00 |    3.75 |  787.50 |     3.75
+  5 | West       |          45.00 |    6.00 |  270.00 |     6.00
+  6 |            |                |         |         |         
+  7 | Total      |         455.00 |         | 1957.50 |    #REF!
+  8 | Average    |                |         |  489.38 |    #REF!
+  9 | Best       |                |         |  787.50 |         
+ 10 | Worst      |                |         |  270.00 | #SYNTAX!
+ 11 | Regions    |           4.00 |         |         |         
+ 12 | Blended    |                |         |    4.30 |         
+ 13 | Headline   | Q3 = 1957.50 … |         |         |         
+ 14 |            |                |         |         |         
+ 15 | West rate  |                | #CYCLE! |    6.00 |         
+ 16 | Downstream |                | #CYCLE! |    7.00 |         
+
+  cells reporting an error:
+  E7    #REF!     =A99*2
+  E8    #REF!     =E7+1
+  E10   #SYNTAX!  =SUM(B2:B5  (column 9: expected "," or ")" inside SUM(...))
+  C15   #CYCLE!   =C16+1
+  C16   #CYCLE!   =C15*2
+
+after batch 5: clearing one of them breaks the cycle
+    | A          | B              | C     | D       | E       
+--- | ---------- | -------------- | ----- | ------- | --------
+  1 | Region     | Units          | Price | Revenue | Per unit
+  2 | North      |         120.00 |  4.50 |  540.00 |     4.50
+  3 | South      |          80.00 |  4.50 |  360.00 |     4.50
+  4 | East       |         210.00 |  3.75 |  787.50 |     3.75
+  5 | West       |          45.00 |  6.00 |  270.00 |     6.00
+  6 |            |                |       |         |         
+  7 | Total      |         455.00 |       | 1957.50 |    #REF!
+  8 | Average    |                |       |  489.38 |    #REF!
+  9 | Best       |                |       |  787.50 |         
+ 10 | Worst      |                |       |  270.00 | #SYNTAX!
+ 11 | Regions    |           4.00 |       |         |         
+ 12 | Blended    |                |       |    4.30 |         
+ 13 | Headline   | Q3 = 1957.50 … |       |         |         
+ 14 |            |                |       |         |         
+ 15 | West rate  |                |  1.00 |    6.00 |         
+ 16 | Downstream |                |       |    7.00 |         
+
+  cells reporting an error:
+  E7    #REF!     =A99*2
+  E8    #REF!     =E7+1
+  E10   #SYNTAX!  =SUM(B2:B5  (column 9: expected "," or ")" inside SUM(...))
+--- exit 0

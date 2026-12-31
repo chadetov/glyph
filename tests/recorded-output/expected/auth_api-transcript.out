@@ -1,0 +1,67 @@
+$ glyph run examples/apps/auth_api
+auth-api transcript (frozen clock, in-process router)
+
+-- health
+GET  /health                           200  {"status":"ok","service":"auth-api"}
+
+-- signup: one good account, six bad ones
+POST /signup alice                     201  {"id":"usr_<redacted>","email":"alice@example.com","role":"user","created_at":1767225600000}
+POST /signup alice again               409  {"error":"email_taken","message":"that address already has an account"}
+POST /signup bad address               422  {"error":"invalid_email","message":"that is not an email address"}
+POST /signup short password            422  {"error":"weak_password","message":"expected Password (string where (value.length >= 8) && (value.length <= 128))"}
+POST /signup no password field         400  {"error":"bad_request","message":"field `password` is required"}
+POST /signup a JSON array              400  {"error":"bad_request","message":"expected SignupBody (an object), got an array"}
+POST /signup password 42               400  {"error":"bad_request","message":"expected Password (string)"}
+
+-- login: five wrong guesses lock the address
+POST /login wrong                      401  {"error":"bad_credentials","message":"email or password is wrong"}
+POST /login wrong                      401  {"error":"bad_credentials","message":"email or password is wrong"}
+POST /login wrong                      401  {"error":"bad_credentials","message":"email or password is wrong"}
+POST /login wrong                      401  {"error":"bad_credentials","message":"email or password is wrong"}
+POST /login wrong                      401  {"error":"bad_credentials","message":"email or password is wrong"}
+POST /login right, still locked        429  {"error":"rate_limited","message":"too many failed attempts, retry in 300s"}
+
+-- the lockout ends on its own
+POST /login right                      200  {"token_type":"Bearer","access_token":"<token>.<token>","expires_at":1767226801000,"refresh_token":"ses_<redacted>.<token>","refresh_expires_at":1769817901000}
+
+-- the access token, and three ways it can fail
+GET  /me with token                    200  {"id":"usr_<redacted>","email":"alice@example.com","role":"user","created_at":1767225600000}
+GET  /me no header                     401  {"error":"missing_authorization","message":"expected an Authorization: Bearer header"}
+GET  /me tampered                      401  {"error":"invalid_token","message":"signature does not match"}
+GET  /me not a token                   401  {"error":"invalid_token","message":"expected <payload>.<signature>"}
+
+-- a user is not an admin
+GET  /admin/users as user              403  {"error":"forbidden","message":"this endpoint needs the admin role"}
+
+-- refresh rotates, and a replayed refresh token is dead
+POST /refresh                          200  {"token_type":"Bearer","access_token":"<token>.<token>","expires_at":1767226801000,"refresh_token":"ses_<redacted>.<token>","refresh_expires_at":1769817901000}
+POST /refresh replayed                 401  {"error":"refresh_token_revoked","message":"that refresh token was already used or revoked"}
+
+-- changing the password retires every token already issued
+POST /me/password                      200  {"id":"usr_<redacted>","email":"alice@example.com","role":"user","created_at":1767225600000}
+GET  /me with the old token            401  {"error":"token_stale","message":"the access token predates a password change"}
+POST /refresh after the change         401  {"error":"refresh_token_revoked","message":"that refresh token was already used or revoked"}
+
+-- the new password works, and the rule is enforced at the boundary
+POST /login new password               200  {"token_type":"Bearer","access_token":"<token>.<token>","expires_at":1767226801000,"refresh_token":"ses_<redacted>.<token>","refresh_expires_at":1769817901000}
+POST /me/password too short            422  {"error":"weak_password","message":"expected Password (string where (value.length >= 8) && (value.length <= 128))"}
+POST /me/password wrong shape          400  {"error":"bad_request","message":"field `new_password` is required; unexpected field `nueva`"}
+
+-- an admin, seeded through the service rather than the wire
+seeded root@example.com as admin
+POST /login as root                    200  {"token_type":"Bearer","access_token":"<token>.<token>","expires_at":1767226801000,"refresh_token":"ses_<redacted>.<token>","refresh_expires_at":1769817901000}
+GET  /admin/users as admin             200  {"users":[{"id":"usr_<redacted>","email":"alice@example.com","role":"user","created_at":1767225600000},{"id":"usr_<redacted>","email":"root@example.com","role":"admin","created_at":1767225901000}]}
+
+-- logout kills the session, not the access token
+POST /logout                           200  {"logged_out":"usr_<redacted>"}
+POST /refresh after logout             401  {"error":"refresh_token_revoked","message":"that refresh token was already used or revoked"}
+
+-- an access token expires on its own
+GET  /me after the TTL                 401  {"error":"token_expired","message":"the access token has expired"}
+
+-- routing
+POST /me wrong method                  405  {"error":"method_not_allowed","message":"expected GET here"}
+GET  /nope                             404  {"error":"not_found","message":"no such route"}
+
+done
+--- exit 0

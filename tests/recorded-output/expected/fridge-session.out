@@ -1,0 +1,35 @@
+$ glyph run examples/apps/fridge -- add milk 2
+added milk x2
+--- exit 0
+
+$ glyph run examples/apps/fridge -- add eggs dozen
+added eggs
+--- exit 0
+
+$ glyph run examples/apps/fridge -- add milk 3
+added milk x3
+--- exit 0
+
+$ glyph run examples/apps/fridge -- check milk
+checked milk
+--- exit 0
+
+$ glyph run examples/apps/fridge -- list
+[x] milk x3
+[ ] eggs
+1/2 checked
+--- exit 0
+
+$ glyph run examples/apps/fridge -- remove eggs
+removed eggs
+--- exit 0
+
+$ glyph run examples/apps/fridge -- list
+[x] milk x3
+1/1 checked
+--- exit 0
+
+$ glyph run examples/apps/fridge -- frobnicate
+--- stderr
+error: unknown command: frobnicate
+--- exit 2

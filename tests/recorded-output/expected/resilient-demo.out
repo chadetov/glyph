@@ -1,0 +1,27 @@
+$ glyph run examples/apps/resilient
+resilient: policy over a flaky upstream on port 8787
+
+1. an upstream that fails twice, then recovers
+   ok 200
+   breaker: closed(0), elapsed <n>ms
+
+2. a 401, which no amount of retrying will fix
+   gave up: not retryable after 1 attempt(s), last was status: who are you
+   elapsed <n>ms, one request and no waiting
+
+3. an upstream that is simply down
+   call 1: gave up: retries exhausted after 3 attempt(s), last was status: upstream unavailable [breaker open]
+   call 2: gave up: circuit open after 0 attempt(s), last was breaker open, request not sent [breaker open]
+   call 3: gave up: circuit open after 0 attempt(s), last was breaker open, request not sent [breaker open]
+   call 4: gave up: circuit open after 0 attempt(s), last was breaker open, request not sent [breaker open]
+   the last calls cost nothing: the breaker answered them
+
+4. twelve requests, at most four in flight
+   12/12 ok in <n>ms
+   peak concurrent requests the server saw: 4
+
+5. deadlines: per attempt, and over the whole call
+   gave up: deadline exceeded after <n> attempt(s), last was timeout: request to http://127.0.0.1:8787/slow exceeded <n>ms and was aborted
+   elapsed <n>ms against a 600ms deadline
+   racing a bare request against a 120ms deadline: deadline of 120ms fired first
+--- exit 0

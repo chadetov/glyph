@@ -1,0 +1,24 @@
+$ glyph run examples/apps/i18n -- --locale pl-PL
+locale pl-PL   chain: pl-PL -> pl -> en
+
+ messages
+  greeting      Dzien dobry, Ada
+  signed_in_as  Zalogowano jako Ada (ada@example.com)   [via pl]
+  cart_total    Twoj koszyk to 1234,50 zł   [via pl]
+  discount      Naliczono rabat 7,5%   [via pl]
+
+ plurals
+  unread   0  Masz 0 nieprzeczytanych wiadomosci   [via pl]
+  unread   1  Masz 1 nieprzeczytana wiadomosc   [via pl]
+  unread   2  Masz 2 nieprzeczytane wiadomosci   [via pl]
+  unread   5  Masz 5 nieprzeczytanych wiadomosci   [via pl]
+  unread  12  Masz 12 nieprzeczytanych wiadomosci   [via pl]
+  unread  22  Masz 22 nieprzeczytane wiadomosci   [via pl]
+  unread 112  Masz 112 nieprzeczytanych wiadomosci   [via pl]
+
+ numbers
+  decimal   1 234 567,89
+  fixed(3)  1 234 567,800
+  percent   7,5%
+  currency  1234,50 zł
+--- exit 0

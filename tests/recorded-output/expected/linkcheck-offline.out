@@ -1,0 +1,18 @@
+$ glyph run examples/apps/linkcheck -- examples/apps/linkcheck/lc --offline
+examples/apps/linkcheck/lc/README.md
+   3  OK         guide/intro.md
+   3  OK         guide/intro.md#getting-started
+   4  MISSING    CHANGELOG.md                    no file at examples/apps/linkcheck/lc/CHANGELOG.md
+   5  SKIP       https://example.com             offline
+   5  SKIP       mailto:hi@example.com           mailto: not checked
+  11  OK         #project
+  13  MISSING    !guide/logo.png                 no file at examples/apps/linkcheck/lc/guide/logo.png
+  15  NO-ANCHOR  guide/intro.md#deep-dive        no heading #deep-dive in examples/apps/linkcheck/lc/guide/intro.md
+  8 checked, 3 ok, 3 broken, 2 skipped, 0 cached
+
+examples/apps/linkcheck/lc/guide/intro.md
+  5  OK  ../README.md
+  1 checked, 1 ok, 0 broken, 0 skipped, 0 cached
+
+total: 9 checked, 4 ok, 3 broken, 2 skipped, 0 cached
+--- exit 1

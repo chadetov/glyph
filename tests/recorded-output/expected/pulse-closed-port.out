@@ -1,0 +1,3 @@
+$ glyph run examples/apps/pulse -- examples/apps/pulse/config.json history.jsonl
+closed-port          TLS FAILED   <the socket error>
+--- exit 1

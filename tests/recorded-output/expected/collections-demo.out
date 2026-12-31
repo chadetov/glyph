@@ -1,0 +1,16 @@
+$ glyph run examples/apps/collections -- glyph build-fast b
+heap
+  argument lengths, shortest first: 1, 5, 10
+cache
+  touched ana -> 1
+  survivors, oldest first: ana, cy
+  bo is evicted
+nested
+  alpha latencies, fastest first: 7, 42
+trie
+  commands starting with 'bu': glyph build, glyph build-fast
+  commands starting with 'zz': 0
+pipeline
+  all good: 1, 2, 3
+  every bad position: 1, 3
+--- exit 0

@@ -1,0 +1,9 @@
+$ glyph run . -- conflict_base.txt conflict_ours.txt conflict_theirs.txt
+alpha
+<<<<<<< ours (after base line 2)
+BETA-OURS
+=======
+BETA-THEIRS
+>>>>>>> theirs
+gamma
+--- exit 1

@@ -1,0 +1,16 @@
+$ glyph run examples/apps/csvql -- --explain
+Sort by avg(employees.salary) DESC
+  schema: departments.name:text, count(*):int, avg(employees.salary):real
+  Project departments.name, count(*), avg(employees.salary)
+    schema: departments.name:text, count(*):int, avg(employees.salary):real
+    Group by departments.name -> count(*), avg(employees.salary)
+      schema: departments.name:text, count(*):int, avg(employees.salary):real
+      Filter employees.active = true
+        schema: employees.id:int, employees.name:text, employees.dept_id:int, employees.salary:real, employees.active:bool, employees.note:text, departments.id:int, departments.name:text, departments.floor:int
+        HashJoin on employees.dept_id = departments.id
+          schema: employees.id:int, employees.name:text, employees.dept_id:int, employees.salary:real, employees.active:bool, employees.note:text, departments.id:int, departments.name:text, departments.floor:int
+          Scan employees
+            schema: employees.id:int, employees.name:text, employees.dept_id:int, employees.salary:real, employees.active:bool, employees.note:text
+          Scan departments
+            schema: departments.id:int, departments.name:text, departments.floor:int
+--- exit 0

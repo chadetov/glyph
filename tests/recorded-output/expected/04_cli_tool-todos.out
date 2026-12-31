@@ -1,0 +1,46 @@
+$ glyph run examples/04_cli_tool.glyph
+
+todo - a tiny todo CLI
+
+usage:
+  todo add <text>      add a new todo
+  todo list            list pending todos
+  todo list --all      list all todos including done
+  todo done <id>       mark a todo as done
+  todo remove <id>     remove a todo
+  todo help            show this help
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- add buy milk
+added #1: buy milk
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- add write the report
+added #2: write the report
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- list
+[ ] 1  buy milk
+[ ] 2  write the report
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- done 1
+marked #1 done
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- list
+[ ] 2  write the report
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- list --all
+[x] 1  buy milk
+[ ] 2  write the report
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- remove 2
+removed #2
+--- exit 0
+
+$ glyph run examples/04_cli_tool.glyph -- list --all
+[x] 1  buy milk
+--- exit 0

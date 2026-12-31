@@ -1,0 +1,250 @@
+$ glyph run examples/apps/bracket -- new examples/apps/bracket/entrants.txt --title Spring Cup --file cup.json
+Spring Cup - 6 entrants, 8 slots
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- ?         --+
+ 4  Dmitri --+                  |               |
+             +-- ?            --+               |
+ 5  Elena  --+                                  |
+                                                +-- ?
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- ?         --+
+ 3  Carla  --+                  |
+             +-- ?            --+
+ 6  Farid  --+
+
+Matches
+  M3   Quarterfinal  Alice vs (bye)                walkover to Alice
+  M4   Quarterfinal  Dmitri vs Elena               ready to play
+  M6   Quarterfinal  Bruno vs (bye)                walkover to Bruno
+  M7   Quarterfinal  Carla vs Farid                ready to play
+  M2   Semifinal     Alice vs ?                    waiting on feeders
+  M5   Semifinal     Bruno vs ?                    waiting on feeders
+  M1   Final         ? vs ?                        waiting on feeders
+
+Saved to cup.json
+--- exit 0
+
+$ glyph run examples/apps/bracket -- show --file cup.json
+Spring Cup - 6 entrants, 8 slots
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- ?         --+
+ 4  Dmitri --+                  |               |
+             +-- ?            --+               |
+ 5  Elena  --+                                  |
+                                                +-- ?
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- ?         --+
+ 3  Carla  --+                  |
+             +-- ?            --+
+ 6  Farid  --+
+
+Matches
+  M3   Quarterfinal  Alice vs (bye)                walkover to Alice
+  M4   Quarterfinal  Dmitri vs Elena               ready to play
+  M6   Quarterfinal  Bruno vs (bye)                walkover to Bruno
+  M7   Quarterfinal  Carla vs Farid                ready to play
+  M2   Semifinal     Alice vs ?                    waiting on feeders
+  M5   Semifinal     Bruno vs ?                    waiting on feeders
+  M1   Final         ? vs ?                        waiting on feeders
+--- exit 0
+
+$ glyph run examples/apps/bracket -- report Alice --score 3-1 --file cup.json
+--- stderr
+rejected: M2 is not ready: both feeder matches must be decided first
+--- exit 1
+
+$ glyph run examples/apps/bracket -- report Dmitri --score 3-1 --file cup.json
+M4 Quarterfinal: Dmitri advances
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- ?         --+
+ 4  Dmitri --+                  |               |
+             +-- Dmitri 3-1   --+               |
+ 5  Elena  --+                                  |
+                                                +-- ?
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- ?         --+
+ 3  Carla  --+                  |
+             +-- ?            --+
+ 6  Farid  --+
+
+Champion: not decided yet
+--- exit 0
+
+$ glyph run examples/apps/bracket -- report Carla --file cup.json
+M7 Quarterfinal: Carla advances
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- ?         --+
+ 4  Dmitri --+                  |               |
+             +-- Dmitri 3-1   --+               |
+ 5  Elena  --+                                  |
+                                                +-- ?
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- ?         --+
+ 3  Carla  --+                  |
+             +-- Carla        --+
+ 6  Farid  --+
+
+Champion: not decided yet
+--- exit 0
+
+$ glyph run examples/apps/bracket -- report Alice --score 3-2 --file cup.json
+M2 Semifinal: Alice advances
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- Alice 3-2 --+
+ 4  Dmitri --+                  |               |
+             +-- Dmitri 3-1   --+               |
+ 5  Elena  --+                                  |
+                                                +-- ?
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- ?         --+
+ 3  Carla  --+                  |
+             +-- Carla        --+
+ 6  Farid  --+
+
+Champion: not decided yet
+--- exit 0
+
+$ glyph run examples/apps/bracket -- report Carla --score 2-1 --file cup.json
+M5 Semifinal: Carla advances
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- Alice 3-2 --+
+ 4  Dmitri --+                  |               |
+             +-- Dmitri 3-1   --+               |
+ 5  Elena  --+                                  |
+                                                +-- ?
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- Carla 2-1 --+
+ 3  Carla  --+                  |
+             +-- Carla        --+
+ 6  Farid  --+
+
+Champion: not decided yet
+--- exit 0
+
+$ glyph run examples/apps/bracket -- standings --file cup.json
+Spring Cup - 6 entrants, 8 slots
+
+Ready to play
+  M1   Final         Alice vs Carla
+
+Entrants
+   1  Alice               1 won   alive
+   2  Bruno               0 won   out, beaten by Carla
+   3  Carla               2 won   alive
+   4  Dmitri              1 won   out, beaten by Alice
+   5  Elena               0 won   out, beaten by Dmitri
+   6  Farid               0 won   out, beaten by Carla
+
+Champion: not decided yet
+--- exit 0
+
+$ glyph run examples/apps/bracket -- report Alice --file cup.json
+M1 Final: Alice advances
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- Alice 3-2 --+
+ 4  Dmitri --+                  |               |
+             +-- Dmitri 3-1   --+               |
+ 5  Elena  --+                                  |
+                                                +-- Alice
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- Carla 2-1 --+
+ 3  Carla  --+                  |
+             +-- Carla        --+
+ 6  Farid  --+
+
+Champion: Alice
+--- exit 0
+
+$ glyph run examples/apps/bracket -- report Bruno --file cup.json
+--- stderr
+rejected: Bruno was eliminated by Carla in M5
+--- exit 1
+
+$ glyph run examples/apps/bracket -- standings --champion --file cup.json
+Alice
+--- exit 0
+
+$ glyph run examples/apps/bracket -- show --file cup.json
+Spring Cup - 6 entrants, 8 slots
+
+Seeds            Quarterfinal       Semifinal       Final
+---------------------------------------------------------
+ 1  Alice  --+
+             +-- Alice (bye)  --+
+ -  (bye)  --+                  |
+                                +-- Alice 3-2 --+
+ 4  Dmitri --+                  |               |
+             +-- Dmitri 3-1   --+               |
+ 5  Elena  --+                                  |
+                                                +-- Alice
+ 2  Bruno  --+                                  |
+             +-- Bruno (bye)  --+               |
+ -  (bye)  --+                  |               |
+                                +-- Carla 2-1 --+
+ 3  Carla  --+                  |
+             +-- Carla        --+
+ 6  Farid  --+
+
+Matches
+  M3   Quarterfinal  Alice vs (bye)                walkover to Alice
+  M4   Quarterfinal  Dmitri vs Elena               won by Dmitri 3-1
+  M6   Quarterfinal  Bruno vs (bye)                walkover to Bruno
+  M7   Quarterfinal  Carla vs Farid                won by Carla
+  M2   Semifinal     Alice vs Dmitri               won by Alice 3-2
+  M5   Semifinal     Bruno vs Carla                won by Carla 2-1
+  M1   Final         Alice vs Carla                won by Alice
+--- exit 0
+
+$ glyph run examples/apps/bracket
+--- stderr
+error: usage: bracket <new|show|report|standings> [args]
+--- exit 2

@@ -1,0 +1,119 @@
+$ glyph run .
+loaded tree:
+d root/
+  d docs/
+    - readme.txt (128b)
+    - notes.txt (64b)
+  d src/
+    - main.glyph (512b)
+  - todo.txt (32b)
+
+> ls
+d root/
+  d docs/
+  d src/
+  - todo.txt (32b)
+
+> cd docs
+cd docs -> docs
+
+> ls
+d docs/
+  - readme.txt (128b)
+  - notes.txt (64b)
+
+> mkdir drafts
+d root/
+  d docs/
+    - readme.txt (128b)
+    - notes.txt (64b)
+    d drafts/
+
+  d src/
+    - main.glyph (512b)
+  - todo.txt (32b)
+
+> cd drafts
+cd drafts -> drafts
+
+> touch outline.txt 40
+d root/
+  d docs/
+    - readme.txt (128b)
+    - notes.txt (64b)
+    d drafts/
+      - outline.txt (40b)
+  d src/
+    - main.glyph (512b)
+  - todo.txt (32b)
+
+> ls
+d drafts/
+  - outline.txt (40b)
+
+> up
+up -> docs
+
+> rm notes.txt
+d root/
+  d docs/
+    - readme.txt (128b)
+    d drafts/
+      - outline.txt (40b)
+  d src/
+    - main.glyph (512b)
+  - todo.txt (32b)
+
+> touch readme.txt 999
+error: `readme.txt` already exists here
+
+> cd readme.txt
+error: `readme.txt` is not a directory
+
+> ls
+d docs/
+  - readme.txt (128b)
+  d drafts/
+
+> up
+up -> root
+
+> rm docs
+d root/
+  d src/
+    - main.glyph (512b)
+  - todo.txt (32b)
+
+> ls
+d root/
+  d src/
+  - todo.txt (32b)
+
+> rm .
+error: already at the root; there is nothing above it
+
+> touch newfile.txt 8
+d root/
+  d src/
+    - main.glyph (512b)
+  - todo.txt (32b)
+  - newfile.txt (8b)
+
+> touch bad.txt -5
+error: bad size `-5`: expected FileSize (int where value >= 0)
+
+> touch bad2.txt abc
+error: bad size `abc`: `abc` is not a number
+
+> frobnicate
+error: unknown command `frobnicate` (try cd/up/mkdir/touch/rm/ls)
+
+> cd
+error: `cd` needs a name
+
+> ls
+d root/
+  d src/
+  - todo.txt (32b)
+  - newfile.txt (8b)
+--- exit 0

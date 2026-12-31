@@ -1,0 +1,11 @@
+$ glyph run examples/apps/depsolve -- --manifest conflict.json
+--- stderr
+cannot resolve: no published version of "log" satisfies every constraint on it
+  1.0.0            imposed by app@1.0.0
+  ^1.0.0           imposed by cli@0.4.1
+  ^1.2.0           imposed by web@1.2.0
+  published: 2.0.0, 2.0.0-rc.1, 1.4.0, 1.3.0, 1.2.0, 1.0.0
+  reached by:
+  app@1.0.0
+    web@1.2.0
+--- exit 1

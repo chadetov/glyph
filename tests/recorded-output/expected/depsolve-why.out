@@ -1,0 +1,6 @@
+$ glyph run examples/apps/depsolve -- why http
+http@2.1.0 is here because:
+  app@1.0.0
+    web@1.2.0
+      http@2.1.0  (asked for ^2.1.0)
+--- exit 0

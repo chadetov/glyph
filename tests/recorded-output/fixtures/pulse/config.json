@@ -1,0 +1,11 @@
+{
+  "targets": [
+    {
+      "name": "closed-port",
+      "host": "127.0.0.1",
+      "port": 1,
+      "path": "/",
+      "tls_name": "127.0.0.1"
+    }
+  ]
+}

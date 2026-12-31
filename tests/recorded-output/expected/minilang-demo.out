@@ -1,0 +1,71 @@
+$ glyph run examples/apps/minilang
+-- program examples/apps/minilang/demo.ml ----------------------
+hello, world!
+a=14 b=20
+17 % 5 = 2, 7 / 2 = 3.5
+unary -14 true
+true true true true
+true true
+fact(10) = 3628800
+fib(15) = 610
+counter 11 12 13
+xs = [1, 2, 3, 4] len 4 last 4
+ada is 36 engines
+keys ["name", "age", "tags"]
+sum_to(100) = 5050
+first_over 3 nil
+apply 81
+inner shadow 2
+outer shadow 1
+tab:[	] escaped-newline:[\n] quote:["] backslash:[\]
+single 'quoted' string
+number string bool nil
+array record function function
+num("42") + 1 = 43
+
+-- repl examples/apps/minilang/session.txt ---------------------
+>>> let x = 1
+=> 1
+>>> x + 1
+=> 2
+>>> let inc = fn(n) { return n + 1 }
+=> <fn anonymous>
+>>> inc(x)
+=> 2
+>>> let msg = "state survives the line"
+=> "state survives the line"
+>>> msg
+=> "state survives the line"
+>>> [1, 2, 3]
+=> [1, 2, 3]
+>>> { a: 1, b: "two" }
+=> {a: 1, b: "two"}
+>>> len("hello") + len([1, 2])
+=> 7
+>>> x = x + 40
+=> 41
+>>> x
+=> 41
+>>> 1 +
+parse error: end of input cannot start an expression
+  --> <repl:12>:1:4
+     |
+   1 | 1 +
+     |    ^
+>>> nope
+runtime error: undefined name `nope`
+  --> <repl:13>:1:1
+     |
+   1 | nope
+     | ^
+>>> fn deep(n) { return deep(n + 1) }
+=> <fn deep>
+>>> deep(0)
+runtime error: call depth exceeded the configured limit of 64
+  --> <repl:14>:1:25
+     |
+   1 | fn deep(n) { return deep(n + 1) }
+     |                         ^
+>>> x
+=> 41
+--- exit 0

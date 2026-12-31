@@ -1,0 +1,8 @@
+{
+  "05_rest_api": "a server: listens on a port until it is stopped, and prints only its address",
+  "apps/shortlink": "a server: listens on a port until it is stopped",
+  "apps/tasks": "a server: listens on a port until it is stopped",
+  "apps/todo": "a browser app: its main renders into a page; check_todo_renders.py drives it in Chromium",
+  "apps/watchrun": "runs until it is stopped, polling a directory and starting a command on each change",
+  "apps/webhook_ingress": "a server: listens on a port until it is stopped"
+}

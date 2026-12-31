@@ -1,0 +1,3 @@
+$ glyph run . -- --words base.txt ours.txt theirs.txt
+one TWO three FOUR five six
+--- exit 0

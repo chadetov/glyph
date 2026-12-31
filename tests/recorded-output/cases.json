@@ -1,0 +1,819 @@
+[
+  {
+    "name": "04_cli_tool-todos",
+    "program": "04_cli_tool",
+    "steps": [
+      {
+        "args": []
+      },
+      {
+        "args": [
+          "add",
+          "buy milk"
+        ]
+      },
+      {
+        "args": [
+          "add",
+          "write the report"
+        ]
+      },
+      {
+        "args": [
+          "list"
+        ]
+      },
+      {
+        "args": [
+          "done",
+          "1"
+        ]
+      },
+      {
+        "args": [
+          "list"
+        ]
+      },
+      {
+        "args": [
+          "list",
+          "--all"
+        ]
+      },
+      {
+        "args": [
+          "remove",
+          "2"
+        ]
+      },
+      {
+        "args": [
+          "list",
+          "--all"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "adventure-walk",
+    "program": "apps/adventure",
+    "steps": [
+      {
+        "args": [],
+        "stdin": "north\ntake lantern\ndown\nlook\nquit\n"
+      }
+    ]
+  },
+  {
+    "name": "auth_api-transcript",
+    "program": "apps/auth_api",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "bracket-cup",
+    "program": "apps/bracket",
+    "fixtures": "bracket",
+    "steps": [
+      {
+        "args": [
+          "new",
+          "examples/apps/bracket/entrants.txt",
+          "--title",
+          "Spring Cup",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "show",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "report",
+          "Alice",
+          "--score",
+          "3-1",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "report",
+          "Dmitri",
+          "--score",
+          "3-1",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "report",
+          "Carla",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "report",
+          "Alice",
+          "--score",
+          "3-2",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "report",
+          "Carla",
+          "--score",
+          "2-1",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "standings",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "report",
+          "Alice",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "report",
+          "Bruno",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "standings",
+          "--champion",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": [
+          "show",
+          "--file",
+          "cup.json"
+        ]
+      },
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "chat-replay",
+    "program": "apps/chat",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "collections-demo",
+    "program": "apps/collections",
+    "steps": [
+      {
+        "args": [
+          "glyph",
+          "build-fast",
+          "b"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "csvql-default",
+    "program": "apps/csvql",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "csvql-explain",
+    "program": "apps/csvql",
+    "steps": [
+      {
+        "args": [
+          "--explain"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "csvql-join",
+    "program": "apps/csvql",
+    "steps": [
+      {
+        "args": [
+          "--query",
+          "queries/join.sql"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "depsolve-lock",
+    "program": "apps/depsolve",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "depsolve-why",
+    "program": "apps/depsolve",
+    "steps": [
+      {
+        "args": [
+          "why",
+          "http"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "depsolve-conflict",
+    "program": "apps/depsolve",
+    "steps": [
+      {
+        "args": [
+          "--manifest",
+          "conflict.json"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "diff3-lines",
+    "program": "apps/diff3",
+    "cwd": "project",
+    "steps": [
+      {
+        "args": [
+          "base.txt",
+          "ours.txt",
+          "theirs.txt"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "diff3-words",
+    "program": "apps/diff3",
+    "cwd": "project",
+    "steps": [
+      {
+        "args": [
+          "--words",
+          "base.txt",
+          "ours.txt",
+          "theirs.txt"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "diff3-conflict",
+    "program": "apps/diff3",
+    "cwd": "project",
+    "steps": [
+      {
+        "args": [
+          "conflict_base.txt",
+          "conflict_ours.txt",
+          "conflict_theirs.txt"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "discord-check",
+    "program": "apps/discord",
+    "steps": [
+      {
+        "args": [
+          "--check"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "expenses-month",
+    "program": "apps/expenses",
+    "fixtures": "expenses",
+    "steps": [
+      {
+        "args": [
+          "examples/apps/expenses/ledger.csv",
+          "--month",
+          "2026-01"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "expenses-min",
+    "program": "apps/expenses",
+    "fixtures": "expenses",
+    "steps": [
+      {
+        "args": [
+          "examples/apps/expenses/ledger.csv",
+          "--min",
+          "-12.49"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "feeds-sample",
+    "program": "apps/feeds",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "fridge-session",
+    "program": "apps/fridge",
+    "steps": [
+      {
+        "args": [
+          "add",
+          "milk",
+          "2"
+        ]
+      },
+      {
+        "args": [
+          "add",
+          "eggs",
+          "dozen"
+        ]
+      },
+      {
+        "args": [
+          "add",
+          "milk",
+          "3"
+        ]
+      },
+      {
+        "args": [
+          "check",
+          "milk"
+        ]
+      },
+      {
+        "args": [
+          "list"
+        ]
+      },
+      {
+        "args": [
+          "remove",
+          "eggs"
+        ]
+      },
+      {
+        "args": [
+          "list"
+        ]
+      },
+      {
+        "args": [
+          "frobnicate"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "i18n-pl",
+    "program": "apps/i18n",
+    "steps": [
+      {
+        "args": [
+          "--locale",
+          "pl-PL"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "i18n-check",
+    "program": "apps/i18n",
+    "steps": [
+      {
+        "args": [
+          "--check"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "i18n-broken",
+    "program": "apps/i18n",
+    "steps": [
+      {
+        "args": [
+          "--dir",
+          "examples/apps/i18n/broken",
+          "--check"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "intake-sample",
+    "program": "apps/intake",
+    "steps": [
+      {
+        "args": [
+          "examples/apps/intake/sample.json"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "jobq-selftest",
+    "program": "apps/jobq",
+    "steps": [
+      {
+        "args": [
+          "selftest"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "leaderboard-session",
+    "program": "apps/leaderboard",
+    "steps": [
+      {
+        "args": [
+          "submit",
+          "alice",
+          "120"
+        ]
+      },
+      {
+        "args": [
+          "submit",
+          "bob",
+          "150"
+        ]
+      },
+      {
+        "args": [
+          "submit",
+          "carol",
+          "120"
+        ]
+      },
+      {
+        "args": [
+          "top",
+          "10"
+        ]
+      },
+      {
+        "args": [
+          "rank",
+          "carol"
+        ]
+      },
+      {
+        "args": [
+          "range",
+          "100",
+          "130"
+        ]
+      },
+      {
+        "args": [
+          "submit",
+          "dave",
+          "-3"
+        ]
+      },
+      {
+        "args": [
+          "log"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "linkcheck-offline",
+    "program": "apps/linkcheck",
+    "fixtures": "linkcheck",
+    "steps": [
+      {
+        "args": [
+          "examples/apps/linkcheck/lc",
+          "--offline"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "minesweeper-seed7",
+    "program": "apps/minesweeper",
+    "steps": [
+      {
+        "args": [
+          "beginner",
+          "--seed",
+          "7"
+        ],
+        "stdin": "reveal 4 4\nflag 0 0\nquit\n"
+      }
+    ]
+  },
+  {
+    "name": "minilang-demo",
+    "program": "apps/minilang",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "minilang-tokens",
+    "program": "apps/minilang",
+    "steps": [
+      {
+        "args": [
+          "--tokens"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "pulse-closed-port",
+    "program": "apps/pulse",
+    "fixtures": "pulse",
+    "steps": [
+      {
+        "args": [
+          "examples/apps/pulse/config.json",
+          "history.jsonl"
+        ]
+      }
+    ],
+    "normalize": [
+      [
+        "(TLS FAILED   ).+$",
+        "\\1<the socket error>"
+      ]
+    ]
+  },
+  {
+    "name": "resilient-demo",
+    "program": "apps/resilient",
+    "steps": [
+      {
+        "args": []
+      }
+    ],
+    "normalize": [
+      [
+        "elapsed \\d+ms",
+        "elapsed <n>ms"
+      ],
+      [
+        "ok in \\d+ms",
+        "ok in <n>ms"
+      ],
+      [
+        "deadline exceeded after \\d+ attempt\\(s\\)",
+        "deadline exceeded after <n> attempt(s)"
+      ],
+      [
+        "exceeded \\d+ms and was aborted",
+        "exceeded <n>ms and was aborted"
+      ]
+    ]
+  },
+  {
+    "name": "schedule-week",
+    "program": "apps/schedule",
+    "fixtures": "schedule",
+    "steps": [
+      {
+        "args": [
+          "examples/apps/schedule/calendar.json",
+          "--from",
+          "2026-01-05",
+          "--days",
+          "5",
+          "--duration",
+          "60",
+          "--hours",
+          "09:00-17:00"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "settle-ledger",
+    "program": "apps/settle",
+    "steps": [
+      {
+        "args": [
+          "--file",
+          "settle.json",
+          "add",
+          "dinner",
+          "--payer",
+          "alice",
+          "--amount",
+          "84.30",
+          "--among",
+          "alice,bob,carla",
+          "--date",
+          "2026-01-03"
+        ]
+      },
+      {
+        "args": [
+          "--file",
+          "settle.json",
+          "add",
+          "coffee",
+          "--payer",
+          "bob",
+          "--amount",
+          "10.00",
+          "--among",
+          "alice,bob,carla",
+          "--date",
+          "2026-01-04"
+        ]
+      },
+      {
+        "args": [
+          "--file",
+          "settle.json",
+          "add",
+          "cab",
+          "--payer",
+          "bob",
+          "--amount",
+          "21.00",
+          "--weights",
+          "alice=2,bob=1",
+          "--date",
+          "2026-01-05"
+        ]
+      },
+      {
+        "args": [
+          "--file",
+          "settle.json",
+          "add",
+          "tickets",
+          "--payer",
+          "carla",
+          "--amount",
+          "84.30",
+          "--shares",
+          "alice=40.00,bob=44.30",
+          "--date",
+          "2026-01-06"
+        ]
+      },
+      {
+        "args": [
+          "--file",
+          "settle.json",
+          "balances"
+        ]
+      },
+      {
+        "args": [
+          "--file",
+          "settle.json",
+          "up"
+        ]
+      },
+      {
+        "args": [
+          "--file",
+          "settle.json",
+          "log",
+          "--since",
+          "2026-01-05"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sheet-default",
+    "program": "apps/sheet",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "sheet-inspect",
+    "program": "apps/sheet",
+    "steps": [
+      {
+        "args": [
+          "inspect",
+          "D7"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "sitegen-content",
+    "program": "apps/sitegen",
+    "cwd": "project",
+    "steps": [
+      {
+        "args": [
+          "content",
+          "site"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "workflow-replay",
+    "program": "apps/workflow",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  },
+  {
+    "name": "workflow-validate",
+    "program": "apps/workflow",
+    "steps": [
+      {
+        "args": [
+          "--validate"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "workflow-deadlock",
+    "program": "apps/workflow",
+    "steps": [
+      {
+        "args": [
+          "--events",
+          "deadlock-events.json"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "zipper-script",
+    "program": "apps/zipper",
+    "cwd": "project",
+    "steps": [
+      {
+        "args": []
+      }
+    ]
+  }
+]

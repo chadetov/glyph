@@ -1,0 +1,39 @@
+$ glyph run examples/apps/discord -- --check
+replaying 7 frames offline
+
+<- HELLO (interval 41250ms)
+  start heartbeat every 41250ms
+  send {...} (contains a token, not shown)
+  note identifying
+<- READY (glyphbot, session abc123)
+  note ready as glyphbot
+<- MESSAGE from ada: !ping
+  reply to c1: pong
+<- MESSAGE from ada: !echo hello there
+  reply to c1: ada said: hello there
+<- MESSAGE from glyphbot (a bot): !ping
+<- HEARTBEAT_ACK
+  note heartbeat acknowledged
+<- RECONNECT
+  stop heartbeat
+  close socket
+  reconnect (resume=yes)
+
+a heartbeat with no acknowledgement:
+  send {"op":1,"d":4}
+and the next one, still unacknowledged:
+  note no acknowledgement for the last heartbeat, reconnecting
+  stop heartbeat
+  close socket
+  reconnect (resume=yes)
+
+final session: {"phase":{"tag":"Live"},"token":"[REDACTED]","seq":{"tag":"Some","value":4},"session_id":{"tag":"Some","value":"abc123"},"awaiting_ack":true,"reconnecting":true}
+  ok   the token is masked when the session is printed
+  ok   the handshake sent an IDENTIFY
+  ok   !ping was answered with pong
+  ok   RECONNECT decided to resume
+  ok   the session id survived the reconnect
+  ok   a second unacknowledged heartbeat gave up on the connection
+  ok   the heartbeat carries the last sequence number
+all checks passed
+--- exit 0

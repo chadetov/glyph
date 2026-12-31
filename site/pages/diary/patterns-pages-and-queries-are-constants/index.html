@@ -1,0 +1,263 @@
+---
+title: Why a regex pattern, HTML markup and a SQL query are constants in Glyph · Glyph
+description: TypeScript compiles new RegExp(userText) and a template string served as HTML. Why Glyph makes patterns, markup and queries constants by default, and what it cost.
+layout: article
+nav: diary
+date: 2026-12-31
+covers: 0.1.299, 0.1.300
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.299/ | file | The 0.1.299 release notes | Constant patterns, patterns compiled when checking, and the HTML builder.
+  /releases/0.1.300/ | file | The 0.1.300 release notes | Constant markup, and a replacement inserted as written.
+  /diary/the-same-diagnostics-on-every-run/ | file | Why Glyph gives the same diagnostics on every run | The previous post.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why a regex pattern, HTML markup and a SQL query are constants in Glyph</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. A
+        regex pattern, the markup of a page and a SQL query are all text that something reads as
+        code. In 0.1.299 and 0.1.300 Glyph made each of them a constant by default. Text the
+        program receives becomes code only through a trust step you can search for. This post
+        covers what TypeScript does, the options, the one we turned down, what it cost and what is
+        still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">Where TypeScript starts</h2>
+        <p>
+          In TypeScript a pattern, a page and a query are strings, and any string will do.
+          <code>new RegExp(userText)</code> compiles. So does a template string served as HTML,
+          and a query built with <code>${}</code>. Each one hands the reader of the text a way to
+          change what it means. A user's <code>.</code> or <code>*</code> becomes pattern syntax.
+          A nested pattern like <code>(a+)+$</code> can make the engine backtrack for a very long
+          time. A lone <code>(</code> does not compile, and the program throws. A name holding a
+          <code>&lt;script&gt;</code> tag runs in the reader's browser.
+        </p>
+        <p>
+          Glyph already held SQL to a rule: a query's text is fixed when the program is written,
+          and values go in the parameter array. Until 0.1.299 patterns and pages had no rule. Here
+          is a search that takes its term from the caller:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre data-check="expect-error E0239">module main
+
+import std/io
+import std/regex
+import std/string
+
+fn mentions(term: string, line: string) -&gt; bool {
+  return regex.matches(term, line)
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(string.from(mentions("a.c", "abc")))
+  io.println(string.from(mentions("(", "abc")))
+  return 0
+}</pre>
+      </div>
+      <div class="detail">
+        <p>
+          Under the published 0.1.298, <code>glyph check</code> passes it, <code>tsc --strict</code>
+          included, and <code>glyph run</code> prints this before it exits 1:
+        </p>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.298, glyph run</span>
+<pre>true
+SyntaxError: Invalid regular expression: /(/: Unterminated group
+    at new RegExp (&lt;anonymous&gt;)</pre>
+      </div>
+      <div class="detail">
+        <p>
+          The first line is wrong too. The caller asked whether the line contains
+          <code>a.c</code>, and it does not. A page has the same shape. This greeting passes
+          <code>check</code> on 0.1.298:
+        </p>
+      </div>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre data-check="expect-error E0211">module main
+
+import std/http
+import std/io
+
+fn greet(name: string) -&gt; http.Response {
+  return http.html(200, "&lt;p&gt;Hello, ${name}&lt;/p&gt;")
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(greet("&lt;script&gt;alert(1)&lt;/script&gt;").raw)
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.298, glyph run</span>
+<pre>&lt;p&gt;Hello, &lt;script&gt;alert(1)&lt;/script&gt;&lt;/p&gt;</pre>
+      </div>
+      <div class="detail">
+        <p>
+          A replacement is read as code too. <code>replace_all</code> passed its replacement to
+          JavaScript's <code>replace</code>, which reads <code>$&amp;</code> as the match. With
+          <code>regex.replace_all("PRICE", "Total: PRICE", amount)</code> and
+          <code>amount</code> holding <code>$&amp;5</code>, 0.1.298 printed
+          <code>Total: PRICE5</code>.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Docs and helpers</td><td>Add <code>regex.escape</code> and <code>html.escape</code>, and say in the reference that a pattern and a page are read as written</td><td>The default stays unsafe. The program above still passes, and the helper is one more thing to remember</td></tr>
+              <tr><td>Constants by default</td><td>A pattern, markup and a template are constants. Text from outside gets a function that escapes it, or a trust step that is written in the program</td><td>New types and functions, a migration for code that built patterns or pages from strings, and a refusal <code>tsc</code> does not make</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          0.1.296 shipped the first option, and we turned it down as the answer. A helper protects
+          the programs whose author remembers it. An agent writing a search reaches for
+          <code>regex.matches(term, line)</code> because it is the shortest thing that works, and
+          nothing in the build says it is wrong.
+        </p>
+
+        <h2 class="block-label">What Glyph does now</h2>
+        <p>
+          Every pattern parameter is a <code>regex.Pattern</code>, a string whose text is fixed when
+          the program is written. It follows the rule a SQL query follows, checked by the same code.
+          A literal, a <code>const</code>, a <code>let</code> nothing reassigns, a <code>+</code>
+          of constants and <code>regex.escape(s)</code> all count. On 0.1.300 the search above is
+          refused:
+        </p>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.300, glyph check --no-tsc</span>
+<pre>[E0239] Error: typecheck: `regex.matches` compiles this argument as a regular expression, and this one is `term`, a value known only at run time, so a `.`, `*` or `(` in it is read as pattern syntax
+  Help: To match the text as written, use `regex.escape(term)`. A pattern passed in is declared `regex.Pattern`, so each caller's is checked; one decided at run time goes through `taint.sanitize`, `regex.from_trusted` and `regex.matches_with`.</pre>
+      </div>
+      <div class="detail">
+        <p>
+          A constant pattern is compiled when you check, so one that would throw is an error with
+          its position. A pattern the program decides at run time goes through
+          <code>regex.from_trusted</code>, which takes a <code>taint.Trusted&lt;string&gt;</code>
+          and returns a <code>Result</code> instead of throwing.
+        </p>
+        <p>
+          <code>http.html</code> takes an <code>html.Html</code>. <code>html.text</code> escapes
+          text, <code>html.markup</code> takes markup the program writes as a constant, and
+          <code>html.raw</code> takes markup decided at run time only through a trust. A
+          <code>string</code> there is refused. <code>regex.replace_all</code> inserts its
+          replacement as written, and <code>regex.replace_all_template</code> takes a constant
+          template that may use <code>$&amp;</code> and <code>$1</code>. Here are the safe
+          spellings together:
+        </p>
+      </div>
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+import std/html
+import std/http
+import std/io
+import std/regex
+import std/string
+import std/taint
+
+fn mentions(term: string, line: string) -&gt; bool {
+  return regex.matches(regex.escape(term), line)
+}
+
+fn rule(pattern: string, line: string) -&gt; string {
+  return match regex.from_trusted(taint.trust_unchecked(pattern)) {
+    Ok(r) =&gt; string.from(regex.matches_with(r, line)),
+    Err(e) =&gt; e.message,
+  }
+}
+
+fn greet(name: string) -&gt; http.Response {
+  return http.html(200, html.join([
+    html.markup("&lt;p&gt;Hello, "),
+    html.text(name),
+    html.markup("&lt;/p&gt;"),
+  ]))
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(string.from(mentions("a.c", "abc")))
+  io.println(string.from(mentions("(", "f(x)")))
+  io.println(rule("(", "abc"))
+  io.println(greet("&lt;script&gt;alert(1)&lt;/script&gt;").raw)
+  io.println(regex.replace_all("PRICE", "Total: PRICE", "$&amp;5"))
+  io.println(regex.replace_all_template("PRICE", "Total: PRICE", "[$&amp;]"))
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.300, glyph run</span>
+<pre>false
+true
+Invalid regular expression: /(/: Unterminated group
+&lt;p&gt;Hello, &amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;&lt;/p&gt;
+Total: $&amp;5
+Total: [PRICE]</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">A refusal tsc does not make</h2>
+        <p>
+          The page rule matches TypeScript: the runtime declares the body an <code>Html</code>, so
+          <code>tsc</code> refuses the string as well. The pattern rule does not. The emitted code
+          calls <code>new RegExp(term)</code>, which <code>tsc</code> accepts, and 0.1.298's full
+          <code>check</code> passed the search above with <code>tsc --strict passed</code>. Glyph
+          refuses a program here that <code>tsc</code> accepts, on purpose. The same holds for a template or markup built from a run-time value.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran the published 0.1.298 and the 0.1.300 build on the same three programs.
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.298</th><th>0.1.300</th></tr></thead>
+            <tbody>
+              <tr><td>The search, <code>mentions("(", ...)</code></td><td>passes <code>check</code>, then throws <code>SyntaxError</code> at run time</td><td>E0239 when checking</td></tr>
+              <tr><td>The greeting with <code>${name}</code></td><td>passes <code>check</code>, serves the <code>&lt;script&gt;</code> tag</td><td>E0211 when checking</td></tr>
+              <tr><td><code>replace_all</code> with <code>$&amp;5</code></td><td>prints <code>Total: PRICE5</code></td><td>prints <code>Total: $&amp;5</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first two are refusals, and the third changes what an accepted program prints, which
+          is why both releases are marked Breaking. Two of our 32 sample apps used these APIs.
+          <code>shortlink</code> passed a pattern through a function and built its pages from
+          strings, and <code>webhook_ingress</code> built its admin page from strings. Both
+          migrated, and both dropped the escapers they had written by hand. No checked program
+          among the sample apps, the corpus or the documented examples used a constant
+          replacement with <code>$</code>, so the third change moved nothing there.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          JSX rendered through React escapes text and attribute values itself, so a component is
+          safe by default. The <code>dangerouslySetInnerHTML</code> prop inserts its string as
+          markup, and Glyph does not check it yet. Holding it to the same rule as
+          <code>html.raw</code> is a later design item. npm database drivers take a plain
+          <code>string</code>, and the rule covers <code>std/sqlite</code> only.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          The release notes for <a href="/releases/0.1.299/">0.1.299</a> and
+          <a href="/releases/0.1.300/">0.1.300</a> have the measurements, under G409, G410, G920
+          and G921 and decision D52. <code>glyph --explain E0239</code> prints the rule with
+          examples. The 0.1.298 output came from the published package,
+          <code>@glyphlang/glyph</code>, installed from npm, and the 0.1.300 output from a release
+          build of 0.1.300.
+        </p>
+      </div>

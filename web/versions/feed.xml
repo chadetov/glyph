@@ -8,6 +8,13 @@
   <updated>2026-12-31T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.300 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.300/" />
+    <id>https://glyphlang.io/versions/2026-12/#0.1.300</id>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <summary>Glyph 0.1.300 adds html.markup for markup you write, makes regex.replace_all insert text as written with a template form, and widens literals like tsc.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.299 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.299/" />
     <id>https://glyphlang.io/versions/2026-12/#0.1.299</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.271</id>
     <updated>2026-12-27T00:00:00Z</updated>
     <summary>Glyph 0.1.271 accepts a literal record field inside Err(...) in a generic Result slot again, and checks async lambda returns the way tsc does.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.270 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.270/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.270</id>
-    <updated>2026-12-27T00:00:00Z</updated>
-    <summary>Glyph 0.1.270 lists six MCP tools by default and reaches twelve more through one dispatcher, cutting what a session reads at connect from 40 KB to 17 KB.</summary>
   </entry>
 </feed>

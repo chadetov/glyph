@@ -270,8 +270,8 @@ const OPCODE_PING = 0x9;
 const OPCODE_PONG = 0xa;
 
 /**
- * The largest message this server will hold in memory, in one frame or put
- * together from fragments.
+ * The largest message this server holds in memory, in one frame or put
+ * together from fragments, unless `listen` is given another.
  *
  * The same eight megabytes `std/http` allows a request body, and for the same
  * reason: a frame says how long it is before it arrives, and without a limit
@@ -291,15 +291,26 @@ type Listener = (event: unknown) => void;
  * port is bound, `Err` says why it is not. Each accepted connection is an
  * ordinary `Socket`, so the handler uses `on_message`, `on_binary`, `send` and
  * `close` exactly as a client does.
+ *
+ * `options.max_message_bytes` sets the largest message a connection may hold,
+ * 8 MiB when left out. It must be a whole number of at least 1; anything else
+ * throws a `RangeError` before the port is bound.
  */
 export function listen(
   host: string,
   port: number,
   on_connection: (socket: Socket) => void,
+  options?: { max_message_bytes?: number },
 ): Promise<Result<Server, net.ServerError>> {
+  const max_message = options?.max_message_bytes ?? MAX_MESSAGE_BYTES;
+  if (!Number.isSafeInteger(max_message) || max_message < 1) {
+    throw new RangeError(
+      `websocket.listen: max_message_bytes must be a whole number of at least 1, got ${max_message}`,
+    );
+  }
   return net
     .listen(host, port, (conn: net.Socket) => {
-      accept(conn, on_connection);
+      accept(conn, on_connection, max_message);
     })
     .then((r) => (r.tag === "Ok" ? Ok(r.value as unknown as Server) : Err(r.value)));
 }
@@ -323,7 +334,11 @@ export function on_stop(server: Server, handler: () => void): void {
 }
 
 // One accepted TCP connection, from raw bytes to a `Socket`.
-function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void {
+function accept(
+  conn: net.Socket,
+  on_connection: (socket: Socket) => void,
+  max_message: number,
+): void {
   let handshaken = false;
   // Set once this end has refused the peer. What it still sends is dropped.
   let refused = false;
@@ -408,7 +423,7 @@ function accept(conn: net.Socket, on_connection: (socket: Socket) => void): void
 
   function drain(): void {
     for (;;) {
-      const frame = parse_frame(pending.bytes(), fragments.bytes().length);
+      const frame = parse_frame(pending.bytes(), fragments.bytes().length, max_message);
       if (frame === null) return;
       if (frame === "too_large") {
         too_large();
@@ -493,8 +508,13 @@ type Frame = { fin: boolean; opcode: number; payload: Uint8Array; size: number }
 // `null` when the buffer does not hold a whole frame yet, which is the normal
 // case on a stream: TCP splits wherever it likes. `"too_large"` as soon as the
 // length says the message will not fit, before its payload is waited for;
-// `fragmented` is how much of that message earlier frames already brought.
-function parse_frame(b: Uint8Array, fragmented: number): Frame | "too_large" | null {
+// `fragmented` is how much of that message earlier frames already brought,
+// and `max_message` the most the whole message may hold.
+function parse_frame(
+  b: Uint8Array,
+  fragmented: number,
+  max_message: number,
+): Frame | "too_large" | null {
   if (b.length < 2) return null;
   const first = b[0] as number;
   const second = b[1] as number;
@@ -509,9 +529,9 @@ function parse_frame(b: Uint8Array, fragmented: number): Frame | "too_large" | n
     at += 2;
   } else if (len === 127) {
     if (b.length < at + 8) return null;
-    // The high four octets would mean a payload past 4 GiB, far over the
-    // limit; reading them as a float keeps the arithmetic honest rather than
-    // silently wrapping.
+    // The high four octets would mean a payload past 4 GiB; reading them as
+    // a float keeps the arithmetic honest rather than silently wrapping, and
+    // the limit below compares the result whatever it is.
     let big = 0;
     for (let i = 0; i < 8; i++) big = big * 256 + (b[at + i] as number);
     len = big;
@@ -519,7 +539,7 @@ function parse_frame(b: Uint8Array, fragmented: number): Frame | "too_large" | n
   }
   // A control frame can arrive between two fragments and is no part of them.
   const before = opcode === OPCODE_CONTINUATION ? fragmented : 0;
-  if (before + len > MAX_MESSAGE_BYTES) return "too_large";
+  if (before + len > max_message) return "too_large";
   let mask: Uint8Array | null = null;
   if (masked) {
     if (b.length < at + 4) return null;

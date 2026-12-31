@@ -550,6 +550,7 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         // a caller that forgets to match the failure is E0200 rather than a
         // silently ignored bind error.
         // Resolves when the socket is bound, so `Ok` means the port is yours.
+        // A fourth argument may follow, the options record below.
         ("std/websocket", "listen") => (
             vec![string(), number(), sync_void(vec![stdlib_named("websocket", "Socket")])],
             stdlib_named("websocket", "Server"),
@@ -641,8 +642,21 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         _ => return None,
     };
     let return_ty = result_ty(prelude, ok, err)?;
+    let mut params: Vec<FnParam> = params.into_iter().map(required).collect();
+    // `websocket.listen(host, port, on_connection, options?)`: the largest
+    // message a connection may hold, as the runtime declares the record. Left
+    // out, the server keeps its default of 8 MiB.
+    if (module_key, field) == ("std/websocket", "listen") {
+        params.push(optional(Ty::Record {
+            fields: vec![RecordField {
+                name: Ident::from("max_message_bytes"),
+                ty: number(),
+                optional: true,
+            }],
+        }));
+    }
     Some(Ty::Fn {
-        params: params.into_iter().map(required).collect(),
+        params,
         return_ty: Arc::new(return_ty),
         is_async,
         type_params: None,

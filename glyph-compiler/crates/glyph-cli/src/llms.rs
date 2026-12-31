@@ -1043,6 +1043,7 @@ mod tests {
             ("std/string", "pad_start"),
             ("std/string", "slice"),
             ("std/test", "property"),
+            ("std/websocket", "listen"),
         ]
         .iter()
         .map(|(m, n)| (m.to_string(), n.to_string()))

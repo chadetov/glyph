@@ -1,0 +1,11 @@
+{
+  "_comment": "Written by scripts/update_contributors.py; do not edit by hand. Rendered on /contributors/ by scripts/site_contributors.py.",
+  "repo": "chadetov/glyph",
+  "maintainer": {
+    "login": "chadetov",
+    "name": "chadetov",
+    "url": "https://github.com/chadetov",
+    "avatar": "/avatars/chadetov.jpg"
+  },
+  "contributors": []
+}

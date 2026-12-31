@@ -1,0 +1,17 @@
+module main
+
+fn pick(n: number) -> number {
+  let x = 0
+  let y = match n {
+    else => {
+      let x = 1
+      x
+    },
+  }
+  return y + x
+}
+
+fn main(argv: Array<string>) -> number {
+  print(number.to_string(pick(argv.length)))
+  return 0
+}

@@ -4312,6 +4312,14 @@ impl Assigner<'_> {
                     let iter_ty = self.widen_fresh_literals(&f.iter, iter_ty);
                     if let Some(elem) = array_elem_ty(&iter_ty) {
                         self.local_tys.insert(v.span.start, elem);
+                        // The index of `for i, x in xs` over an array is a
+                        // `number`, the type the emitted `xs.entries()` gives
+                        // it, so `let c: string = i` is refused here as `tsc`
+                        // refuses it (G451). It was left untyped, and every
+                        // judgement of it passed.
+                        if let [i, _] = f.bindings.as_slice() {
+                            self.local_tys.insert(i.span.start, Ty::Prim(Primitive::Number));
+                        }
                     }
                 }
                 self.walk_block(&f.body);
@@ -28580,6 +28588,29 @@ fn outer() -> string {
             "the string-exhaustiveness fallback should not fire once `t` \
              carries the element type, got {errs:?}"
         );
+    }
+
+    /// G451. The index of a two-binding `for` over an array is a `number`,
+    /// the type `xs.entries()` gives it, so `let c: string = i` is E0204 as
+    /// `tsc` refuses it (TS2322), and a `number` slot takes it. On 0.1.300 it
+    /// was untyped and both passed `check --no-tsc`.
+    #[test]
+    fn the_index_of_a_two_binding_for_over_an_array_is_a_number() {
+        let src = "module x\n\
+                   pub fn f(seen: string, xs: Array<int>) -> number {\n\
+                   \x20 for i, x in [seen] {\n\
+                   \x20   let c: string = i\n\
+                   \x20 }\n\
+                   \x20 mut total = 0\n\
+                   \x20 for j, y in xs {\n\
+                   \x20   let n: number = j\n\
+                   \x20   mut total = total + n + y\n\
+                   \x20 }\n\
+                   \x20 return total\n\
+                   }\n";
+        let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+        assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), vec!["E0204"], "{errs:?}");
+        assert!(errs[0].to_string().contains("expected `string`, found `number`"), "{errs:?}");
     }
 
     /// G291. A literal match over a type declared in a module this compile

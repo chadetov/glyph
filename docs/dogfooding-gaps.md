@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 595 are fixed, 20 are partly fixed, 25 are decided, and
-142 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 596 are fixed, 20 are partly fixed, 25 are decided, and
+141 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -19860,7 +19860,7 @@ and is the owner's to confirm.
   *Fixed, measured against 0.1.239 (the release build): `let a: Array<Array<number>> = xs` over `[["read"], ["write"]]` is E0204 "expected `Array<Array<number>>`, found `Array<Array<string>>`" under `check --no-tsc`, and so is `[["read"], ["read"]]`. The published 0.1.235 through 0.1.238 give the same, so it closed in 0.1.234 or 0.1.235 with no commit naming it.*
 
 
-- **G451. The index binding of `for i, x in [...]` has no type.** With
+- **G451. [FIXED] The index binding of `for i, x in [...]` has no type.** With
   `for i, x in [seen]`, `let c: string = i` passes `check --no-tsc` on both
   0.1.167 and 0.1.168, while the emitted TypeScript gives `i` the type
   `number` and `tsc` refuses the line. Glyph's checker should type the index
@@ -19915,6 +19915,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): with `for i, x in [seen]`, `let c: string = i` is accepted under `--no-tsc` and is TS2322 under full `check`.*
 
   *Reproduced against 0.1.298 (the stored probe): with `for i, x in [seen]`, `let c: string = i` is accepted under `--no-tsc` and is TS2322 under full `check`.*
+
+  Fixed in 0.1.301. The index of a two-binding `for` over an array is a
+  `number` to Glyph's checker, the type the emitted `xs.entries()` gives
+  it, so `let c: string = i` in the probe is E0204 "expected `string`,
+  found `number`" under `check --no-tsc`, where full `check` already
+  refused it at its `tsc` stage (TS2322). A `number` slot takes the index.
+  The index over a record and over an iterand typed in another module is
+  G916's. D21 states it, and the stored probe is deleted.
 
 - **G452. A nested string inside a `"..."` interpolation inside a `"""`
   string gets the generic E0002.** `"""${g("q${g("x")}")}"""` is refused

@@ -25333,8 +25333,9 @@ mod tests {
     /// type, because the TypeScript `const` the emitter writes keeps it. So
     /// `const MODE = "read"` stands where a `Mode` is declared, and it is still
     /// a `string` everywhere one is read: passed to a `string` parameter and
-    /// to a stdlib string function, compared with another literal,
-    /// interpolated, and asked for a `string` member. A value-position
+    /// to a stdlib string function, compared with its own literal (a
+    /// literal it never holds is E0270 since G438), interpolated, and asked
+    /// for a `string` member. A value-position
     /// `match` of written strings keeps the union of its arms the same way.
     /// None of these is refused, and `tsc` refuses none of them.
     #[test]
@@ -25349,7 +25350,7 @@ mod tests {
              fn f() -> string {{\n\
              \x20 let a = takes(MODE_NOW) + takes(PICKED) + wants(MODE_NOW) + wants(PICKED)\n\
              \x20 let b = string.len(MODE_NOW) + MODE_NOW.length\n\
-             \x20 let same = MODE_NOW == \"write\"\n\
+             \x20 let same = MODE_NOW == \"read\"\n\
              \x20 let up = string.upper(MODE_NOW)\n\
              \x20 let s: string = MODE_NOW\n\
              \x20 return \"${{MODE_NOW}}${{a}}${{b}}${{same}}${{up}}${{s}}\"\n\

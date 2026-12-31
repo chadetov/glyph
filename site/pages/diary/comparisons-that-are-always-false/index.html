@@ -503,7 +503,7 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">constmode.glyph</span>
-<pre>module constmode
+<pre data-check="expect-error E0270">module constmode
 
 import std/io
 
@@ -535,6 +535,13 @@ glyph check: tsc --strict passed.</pre>
           <code>MODE</code> is always <code>"read"</code>, so this is always false. Judging the
           constant by its literal is the other half of G438. It would also let the comparison
           compile to <code>===</code> again, which it does not do today for such a constant.
+        </p>
+        <p>
+          <em>Update, 0.1.302.</em> A constant holding one string literal is now judged by that
+          literal (G438), so <code>constmode.glyph</code> is E0270, "<code>MODE</code> is a
+          <code>"read"</code>, which never holds <code>"delete"</code>, so
+          <code>MODE == "delete"</code> is always false". The comparison still compiles to the
+          helper.
         </p>
         <p>
           The second open item is a value built in place with a constructor. A bare

@@ -124,7 +124,7 @@ fn is_untouched(ts: &Path, map: &serde_json::Value) -> bool {
     let Some(body) = without_map_comment(ts, &text) else {
         return false;
     };
-    map[crate::sourcemap::TEXT_HASH_KEY].as_str() == Some(&*text_hash(body))
+    map[crate::sourcemap::HASH_KEY].as_str() == Some(&*text_hash(body))
 }
 
 /// The first of `targets`, the `.ts` files a build is about to write, whose
@@ -234,7 +234,7 @@ pub fn settle(
                 "left {0} in place: no module of this build writes it, but {1}. Delete it if it is \
                  not needed, or delete {0}.map to keep it.",
                 ts.display(),
-                if map[crate::sourcemap::TEXT_HASH_KEY].is_string() {
+                if map[crate::sourcemap::HASH_KEY].is_string() {
                     "it changed after Glyph wrote it"
                 } else {
                     "an older Glyph wrote it and it may have been edited since"

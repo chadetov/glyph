@@ -169,7 +169,7 @@ pub fn inline_sidecar_map(ts: &str, map_json: &str) -> Option<String> {
 /// The map field that holds a hash of the emitted text, by which a later build
 /// knows the `.ts` beside the map as its own and unedited (see `outputs`). The
 /// `x_` prefix is the format's own for a field a reader may ignore.
-pub const TEXT_HASH_KEY: &str = "x_glyph_text_hash";
+pub const HASH_KEY: &str = "x_glyph_hash";
 
 /// Build the v3 source map JSON mapping `ts` back to `glyph_source`.
 /// `ts_basename` is the generated file name (`main.ts`); `glyph_rel` is the
@@ -256,7 +256,7 @@ pub fn build_v3_map(
         "sourcesContent": [glyph_source],
         "names": [],
         "mappings": mappings,
-        TEXT_HASH_KEY: crate::outputs::text_hash(ts),
+        HASH_KEY: crate::outputs::text_hash(ts),
     });
     serde_json::to_string(&value).unwrap_or_else(|_| "{}".to_string())
 }

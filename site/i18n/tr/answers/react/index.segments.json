@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "tr",
-  "source_hash": "7a36db3fcd01037b",
+  "source_hash": "376f61dbb51e76b3",
   "segments": [
     {
       "id": "title",
@@ -461,10 +461,10 @@
       "tr": "Bir array üzerindeki üye okuması kontrol edilir, yani bir <code>Array&lt;string&gt;</code> üzerinde <code>{items.foo}</code> E0210'dur."
     },
     {
-      "id": "h-38058a13",
+      "id": "h-40ce2dab",
       "kind": "html",
-      "en": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a> is a whole app on React 18 that bundles with Vite and renders in a browser.",
-      "tr": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a>, React 18 üzerinde Vite ile paketlenen ve bir tarayıcıda render edilen eksiksiz bir uygulamadır."
+      "en": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a> is a whole app on React 19 that bundles with Vite and renders in a browser. CI builds it against React 18 as well.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a>, React 19 üzerinde Vite ile paketlenen ve bir tarayıcıda render edilen eksiksiz bir uygulamadır. CI onu React 18'e karşı da derler."
     },
     {
       "id": "h-b63a305d",

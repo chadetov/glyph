@@ -1,4 +1,4 @@
-// A counter and a todo list against real React 18. Every hook is React's own,
+// A counter and a todo list against real React 19. Every hook is React's own,
 // imported by name, and the page is reached through std/dom and std/storage.
 
 module app

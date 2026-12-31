@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react/index.html",
   "locale": "pt-br",
-  "source_hash": "7a36db3fcd01037b",
+  "source_hash": "376f61dbb51e76b3",
   "segments": [
     {
       "id": "title",
@@ -461,10 +461,10 @@
       "tr": "A leitura de um membro num array é verificada, então <code>{items.foo}</code> num <code>Array&lt;string&gt;</code> dá E0210."
     },
     {
-      "id": "h-38058a13",
+      "id": "h-40ce2dab",
       "kind": "html",
-      "en": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a> is a whole app on React 18 that bundles with Vite and renders in a browser.",
-      "tr": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a> é uma app inteira em React 18 que faz bundle com Vite e renderiza no navegador."
+      "en": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a> is a whole app on React 19 that bundles with Vite and renders in a browser. CI builds it against React 18 as well.",
+      "tr": "<a href=\"https://github.com/chadetov/glyph/tree/main/examples/apps/todo\">examples/apps/todo</a> é uma app inteira em React 19 que faz bundle com Vite e renderiza no navegador. O CI também a compila contra o React 18."
     },
     {
       "id": "h-b63a305d",

@@ -1,7 +1,7 @@
 ---
 title: React、フック、Context で使えるか？ · Glyph
 description: React は組み込みでサポートされています。コンポーネントは関数コンポーネントにコンパイルされ、JSX は TSX と同じく React の jsx ランタイムに変換され、reducer のアクションは網羅的に match されます。
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; 前へ | API の仕様から型付きのクライアントとサーバーを生成できるか
 next: /answers/react-not-yet/ | 次へ &rarr; | React で Glyph がまだできないことは？
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code>（タイトル、マウント先、アドレス）、<code>std/storage</code>、<code>std/console</code> を通したページの操作</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX のテキストは TSX と同じように読まれるので、<code>&lt;p&gt;Don't stop&lt;/p&gt;</code> は普通のテキストです。<code>}</code>、<code>&gt;</code>、<code>//</code>、<code>&amp;amp;</code> のような HTML エンティティはテキスト中では拒否され（E0012）、代わりの書き方が示されます。</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">配列に対するメンバーの読み取りは検査されるので、<code>Array&lt;string&gt;</code> に対する <code>{items.foo}</code> は E0210 です。</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> は、Vite でバンドルされブラウザでレンダリングされる React 18 のアプリ一式です。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> は、Vite でバンドルされブラウザでレンダリングされる React 19 のアプリ一式です。CI は React 18 に対してもビルドします。</span></span></li>
           </ul>
         </section>
 

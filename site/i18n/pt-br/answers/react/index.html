@@ -1,7 +1,7 @@
 ---
 title: Funciona com React, hooks e Context? · Glyph
 description: React vem de fábrica: um component compila para um function component, o JSX vira o runtime jsx do React como no TSX, e as actions de um reducer passam por match exaustivo.
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; Anterior | Consigo gerar um cliente e um servidor tipados a partir da spec da minha API?
 next: /answers/react-not-yet/ | Próxima &rarr; | O que o Glyph ainda não faz com React?
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A página via <code>std/dom</code> (título, ponto de montagem, endereço), <code>std/storage</code> e <code>std/console</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Texto em JSX é lido como o TSX lê, então <code>&lt;p&gt;Don't stop&lt;/p&gt;</code> é texto simples; <code>}</code>, <code>&gt;</code>, <code>//</code> e uma entidade HTML como <code>&amp;amp;</code> são recusados no texto (E0012), com a forma a usar no lugar.</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">A leitura de um membro num array é verificada, então <code>{items.foo}</code> num <code>Array&lt;string&gt;</code> dá E0210.</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> é uma app inteira em React 18 que faz bundle com Vite e renderiza no navegador.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> é uma app inteira em React 19 que faz bundle com Vite e renderiza no navegador. O CI também a compila contra o React 18.</span></span></li>
           </ul>
         </section>
 

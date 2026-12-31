@@ -2,9 +2,10 @@
 """Render the todo app in a headless browser and check what a user sees.
 
 `examples/apps/todo` is the app 0.1.128 is measured by: a counter and a todo
-list on real React 18, reaching the page through `std/dom` and `std/storage`.
-`glyph check` proves it type-checks against React's declarations, which says
-nothing about what renders. The first browser run of it was by hand, and the
+list on real React 19, reaching the page through `std/dom` and `std/storage`.
+`glyph check` proves it type-checks against React's declarations
+(`scripts/check_react_example.py` runs it on React 19 and on React 18), which
+says nothing about what renders. The first browser run of it was by hand, and the
 release review found the committed source showing "2left", because the space
 before `left` had been lost between that run and the commit (G276 was the
 formatter bug that lost it). Nothing had looked at the text on the page.

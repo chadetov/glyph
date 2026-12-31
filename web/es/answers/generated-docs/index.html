@@ -558,7 +558,7 @@
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">El preludio, la librería estándar y las decisiones<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Enlace a esta sección"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        El preludio son los 25 nombres contra los que resuelve el resolver, con lo que es cada uno. La librería estándar son 43 módulos y 392 exports, y cada firma se lee de las propias tablas del checker y la imprime el mismo printer de tipos que usa un diagnóstico, así que la firma del documento es la firma que el checker te va a exigir.
+        El preludio son los 25 nombres contra los que resuelve el resolver, con lo que es cada uno. La librería estándar son 43 módulos y 397 exports, y cada firma se lee de las propias tablas del checker y la imprime el mismo printer de tipos que usa un diagnóstico, así que la firma del documento es la firma que el checker te va a exigir.
       </p>
       <div class="two-up stack">
         <div class="code">
@@ -574,8 +574,8 @@
     <span class="pk">"signature"</span>:
       <span class="s">"fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A"</span> } ] }
 
-<span class="pk">"modeled"</span>: <span class="n">323</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
-<span class="pk">"unmodeled"</span>: <span class="n">57</span></pre>
+<span class="pk">"modeled"</span>: <span class="n">326</span>, <span class="pk">"partially_modeled"</span>: <span class="n">12</span>,
+<span class="pk">"unmodeled"</span>: <span class="n">59</span></pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" y "decisions"</span>
@@ -596,7 +596,7 @@
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles <span class="hint">cómo se dividen los exports</span></summary><div class="body">
         <p>
-          Los exports se dividen en tres grupos: 323 firmas están modeladas en todas las posiciones, 12 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 57 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa.
+          Los exports se dividen en tres grupos: 326 firmas están modeladas en todas las posiciones, 12 llevan un <code>?</code> donde va el tipo de un parámetro y se cuentan como <code>partially_modeled</code> con una línea que dice cuántas posiciones faltan, y 59 no tienen firma. Un <code>?</code> es un <code>unknown</code> impreso, así que nunca se publica como una firma completa.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Historia <span class="hint">por qué existe <code>duplicate_numbers</code></span></summary><div class="body">
@@ -680,7 +680,7 @@
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> emite siete secciones a partir del compilador</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p><code>glyph llms --json</code> emite siete secciones a partir del compilador: 108 códigos de diagnóstico, 63 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 25 nombres del preludio, 43 módulos de la librería estándar con 392 exports, 85 decisiones del lenguaje extraídas de la especificación y las dieciocho herramientas con sus verbos de <code>glyph query</code> y sus manuales completos.</p>
+                <p><code>glyph llms --json</code> emite siete secciones a partir del compilador: 108 códigos de diagnóstico, 63 de ellos con un contraejemplo compilado, las 32 palabras reservadas, los 25 nombres del preludio, 43 módulos de la librería estándar con 397 exports, 85 decisiones del lenguaje extraídas de la especificación y las dieciocho herramientas con sus verbos de <code>glyph query</code> y sus manuales completos.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> y la tabla de diagnósticos del documento de arranque se escriben a partir de la propia tabla de códigos del compilador</span></span>
@@ -707,12 +707,12 @@
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">En la 0.1.229, 32 códigos no tienen ningún programa incorrecto en ninguno de los dos corpus, y la respuesta los nombra.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">57 de los 392 exports de la librería estándar vuelven sin firma</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 de los 397 exports de la librería estándar vuelven sin firma</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Detalles</summary><div class="body">
-                <p>57 de los 392 exports de la stdlib vuelven sin firma. La mayoría son tipos y constantes, como <code>std/schema::MAX_DEPTH</code>, y <code>glyph_symbol</code> sobre uno de ellos da <code>kind: null</code> con ese motivo. <code>std/schema::schema</code> también es uno: el checker rechaza cada llamada, y <code>glyph_symbol</code> dice por qué y remite a <code>T.schema</code>.</p>
+                <p>59 de los 397 exports de la stdlib vuelven sin firma. La mayoría son tipos y constantes, como <code>std/schema::MAX_DEPTH</code>, y <code>glyph_symbol</code> sobre uno de ellos da <code>kind: null</code> con ese motivo. <code>std/schema::schema</code> también es uno: el checker rechaza cada llamada, y <code>glyph_symbol</code> dice por qué y remite a <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">De los 335 que sí la tienen, 12 todavía llevan un <code>?</code> donde va el tipo de un parámetro.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">De los 338 que sí la tienen, 12 todavía llevan un <code>?</code> donde va el tipo de un parámetro.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">El documento es una instantánea que descargas. No hay capa de recuperación, ni embeddings, ni una interfaz de chat por encima.</span></span></li>
           </ul>
         </section>

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "tr",
-  "source_hash": "afb41dbafb986da8",
+  "source_hash": "be86381555ba6514",
   "segments": [
     {
       "id": "title",
@@ -173,10 +173,10 @@
       "tr": "Paketle gelen VS Code eklentisi onun etrafında ince bir istemcidir, ama hiçbir şey VS Code'a özgü değildir: LSP destekleyen <strong>herhangi bir</strong> editörü (Neovim, Helix, Zed, Emacs (eglot)) <code>glyph lsp</code>'ye yönlendirin, aynı şekilde davranır."
     },
     {
-      "id": "h-1cde591c",
+      "id": "h-8ecb7e15",
       "kind": "html",
-      "en": "It's the same binary you already installed (<code>npx @glyphlang/glyph lsp</code>), so there's no separate server to fetch.",
-      "tr": "Zaten kurduğunuz binary ile aynıdır (<code>npx @glyphlang/glyph lsp</code>), yani ayrıca indirilecek bir sunucu yoktur."
+      "en": "It's the same binary you already installed (<code>npx @glyphlang/glyph lsp</code>), so there's no separate server to fetch. <a href=\"/tooling/\">Editors and integrations</a> has the install steps and the config for VS Code, Neovim, Helix and Emacs.",
+      "tr": "Zaten kurduğunuz binary ile aynıdır (<code>npx @glyphlang/glyph lsp</code>), yani ayrıca indirilecek bir sunucu yoktur. VS Code, Neovim, Helix ve Emacs için kurulum adımları ve yapılandırma <a href=\"/tooling/\">Editörler ve entegrasyonlar</a> sayfasında."
     },
     {
       "id": "h-7122439f",
@@ -188,9 +188,7 @@
       "id": "h-3688ce28",
       "kind": "html",
       "en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, go to implementation (on a record of functions or a function type, every value the checker held to it), a call hierarchy (incoming and outgoing calls, including calls through a field of a record of functions), and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
-      "tr": "Sunucu bir editörün ihtiyaç duyduklarını uygular: aşağıdaki kararlı kodlarla canlı diagnostic'ler, hover tipleri, tanıma gitme (adlandırılmış bir import üzerinden modüller arasında; bir namespace üzerinden ise <code>ui.Button</code> hâlâ yanıt vermez), tamamlama, ana hat ve sembol araması için doküman ve workspace sembolleri, workspace genelinde referans bulma, yeniden adlandırma, uygulamaya gitme (bir fonksiyon record'u ya da bir fonksiyon tipi üzerinde, checker'ın ona tabi tuttuğu her değer), bir çağrı hiyerarşisi (bir fonksiyon record'unun alanı üzerinden yapılanlar dahil gelen ve giden çağrılar) ve kaydederken biçimlendirme için kanonik <code>glyph fmt</code> düzeninde formatlama.",
-      "was_en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
-      "was_tr": "Sunucu bir editörün ihtiyaç duyduklarını uygular: aşağıdaki kararlı kodlarla canlı diagnostic'ler, hover tipleri, tanıma gitme (adlandırılmış bir import üzerinden modüller arasında; bir namespace üzerinden ise <code>ui.Button</code> hâlâ yanıt vermez), tamamlama, ana hat ve sembol araması için doküman ve workspace sembolleri, workspace genelinde referans bulma, yeniden adlandırma ve kaydederken biçimlendirme için kanonik <code>glyph fmt</code> düzeninde formatlama."
+      "tr": "Sunucu bir editörün ihtiyaç duyduklarını uygular: aşağıdaki kararlı kodlarla canlı diagnostic'ler, hover tipleri, tanıma gitme (adlandırılmış bir import üzerinden modüller arasında; bir namespace üzerinden ise <code>ui.Button</code> hâlâ yanıt vermez), tamamlama, ana hat ve sembol araması için doküman ve workspace sembolleri, workspace genelinde referans bulma, yeniden adlandırma, uygulamaya gitme (bir fonksiyon record'u ya da bir fonksiyon tipi üzerinde, checker'ın ona tabi tuttuğu her değer), bir çağrı hiyerarşisi (bir fonksiyon record'unun alanı üzerinden yapılanlar dahil gelen ve giden çağrılar) ve kaydederken biçimlendirme için kanonik <code>glyph fmt</code> düzeninde formatlama."
     },
     {
       "id": "h-7897dc1a",
@@ -400,25 +398,19 @@
       "id": "h-0a447ebb",
       "kind": "html",
       "en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, go to implementation, a call hierarchy, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
-      "tr": "Vurgulama, diagnostic'ler, hover, tanıma gitme, tamamlama, semboller, workspace genelinde referans bulma ve yeniden adlandırma, uygulamaya gitme, bir çağrı hiyerarşisi ve kaydederken biçimlendirme sunan bir dil sunucusu (stdio üzerinden <code>glyph lsp</code>, her editör; VS Code eklentisi paketle birlikte). 0.1.124'ten beri modül sınırları arasında da yanıt verir: sunucu proje başına bir veritabanı tutar ve açık buffer'larınızı diskteki dosyaların üzerine katmanlar; böylece import edilmiş bir fonksiyonun ya da import edilmiş bir record'un bir alanının üzerine gelmek <code>glyph query hover</code>'ın verdiği yanıtı verir, bir dosyadaki kaydedilmemiş bir düzenleme başka bir dosyadan görülür ve bir tuş vuruşu tek dosyalı hâline göre yüzde bir ile dokuz arasında daha fazla maliyet getirir;",
-      "was_en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
-      "was_tr": "Vurgulama, diagnostic'ler, hover, tanıma gitme, tamamlama, semboller, workspace genelinde referans bulma ve yeniden adlandırma ile kaydederken biçimlendirme sunan bir dil sunucusu (stdio üzerinden <code>glyph lsp</code>, her editör; VS Code eklentisi paketle birlikte). 0.1.124'ten beri modül sınırları arasında da yanıt verir: sunucu proje başına bir veritabanı tutar ve açık buffer'larınızı diskteki dosyaların üzerine katmanlar; böylece import edilmiş bir fonksiyonun ya da import edilmiş bir record'un bir alanının üzerine gelmek <code>glyph query hover</code>'ın verdiği yanıtı verir, bir dosyadaki kaydedilmemiş bir düzenleme başka bir dosyadan görülür ve bir tuş vuruşu tek dosyalı hâline göre yüzde bir ile dokuz arasında daha fazla maliyet getirir;"
+      "tr": "Vurgulama, diagnostic'ler, hover, tanıma gitme, tamamlama, semboller, workspace genelinde referans bulma ve yeniden adlandırma, uygulamaya gitme, bir çağrı hiyerarşisi ve kaydederken biçimlendirme sunan bir dil sunucusu (stdio üzerinden <code>glyph lsp</code>, her editör; VS Code eklentisi paketle birlikte). 0.1.124'ten beri modül sınırları arasında da yanıt verir: sunucu proje başına bir veritabanı tutar ve açık buffer'larınızı diskteki dosyaların üzerine katmanlar; böylece import edilmiş bir fonksiyonun ya da import edilmiş bir record'un bir alanının üzerine gelmek <code>glyph query hover</code>'ın verdiği yanıtı verir, bir dosyadaki kaydedilmemiş bir düzenleme başka bir dosyadan görülür ve bir tuş vuruşu tek dosyalı hâline göre yüzde bir ile dokuz arasında daha fazla maliyet getirir;"
     },
     {
       "id": "h-a1dbf32f",
       "kind": "html",
       "en": "A <code>glyph mcp</code> Model Context Protocol server with eighteen tools",
-      "tr": "On sekiz araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu",
-      "was_en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
-      "was_tr": "On iki araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu"
+      "tr": "On sekiz araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu"
     },
     {
       "id": "h-16c44e94",
       "kind": "html",
       "en": "a <code>glyph mcp</code> Model Context Protocol server with eighteen tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> and <code>glyph_refactor</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client. <code>glyph_refactor</code> writes a rename, a new variant, a new member, or an added or removed parameter as a patch, with a <code>todo</code> for each value only you can write;",
-      "tr": "on sekiz araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu: editörün sorguları artı <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> ve <code>glyph_refactor</code>; her birinin, MCP istemcisi olmayan bir ajan için aynı JSON'u yazdıran bir <code>glyph query</code> fiili var. <code>glyph_refactor</code> yeniden adlandırmayı, yeni bir variant'ı, yeni bir üyeyi ya da eklenen veya çıkarılan bir parametreyi bir patch olarak yazar ve yalnızca sizin yazabileceğiniz her değer için bir <code>todo</code> bırakır;",
-      "was_en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "was_tr": "on iki araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu: editörün sorguları artı <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> ve <code>glyph_exports</code>; her birinin, MCP istemcisi olmayan bir ajan için aynı JSON'u yazdıran bir <code>glyph query</code> fiili var;"
+      "tr": "on sekiz araçlı bir <code>glyph mcp</code> Model Context Protocol sunucusu: editörün sorguları artı <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> ve <code>glyph_refactor</code>; her birinin, MCP istemcisi olmayan bir ajan için aynı JSON'u yazdıran bir <code>glyph query</code> fiili var. <code>glyph_refactor</code> yeniden adlandırmayı, yeni bir variant'ı, yeni bir üyeyi ya da eklenen veya çıkarılan bir parametreyi bir patch olarak yazar ve yalnızca sizin yazabileceğiniz her değer için bir <code>todo</code> bırakır;"
     },
     {
       "id": "h-88c1a36e",

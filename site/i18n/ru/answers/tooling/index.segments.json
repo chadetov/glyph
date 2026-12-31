@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/tooling/index.html",
   "locale": "ru",
-  "source_hash": "afb41dbafb986da8",
+  "source_hash": "be86381555ba6514",
   "segments": [
     {
       "id": "title",
@@ -173,10 +173,10 @@
       "tr": "Встроенное расширение для VS Code это тонкий клиент вокруг него, но ничего специфичного для VS Code там нет: направьте <strong>любой</strong> редактор с поддержкой LSP, Neovim, Helix, Zed, Emacs (eglot), на <code>glyph lsp</code>, и он будет вести себя так же."
     },
     {
-      "id": "h-1cde591c",
+      "id": "h-8ecb7e15",
       "kind": "html",
-      "en": "It's the same binary you already installed (<code>npx @glyphlang/glyph lsp</code>), so there's no separate server to fetch.",
-      "tr": "Это тот же бинарный файл, который вы уже установили (<code>npx @glyphlang/glyph lsp</code>), так что отдельный сервер скачивать не нужно."
+      "en": "It's the same binary you already installed (<code>npx @glyphlang/glyph lsp</code>), so there's no separate server to fetch. <a href=\"/tooling/\">Editors and integrations</a> has the install steps and the config for VS Code, Neovim, Helix and Emacs.",
+      "tr": "Это тот же бинарный файл, который вы уже установили (<code>npx @glyphlang/glyph lsp</code>), так что отдельный сервер скачивать не нужно. На странице <a href=\"/tooling/\">Редакторы и интеграции</a> есть шаги установки и конфигурация для VS Code, Neovim, Helix и Emacs."
     },
     {
       "id": "h-7122439f",
@@ -188,9 +188,7 @@
       "id": "h-3688ce28",
       "kind": "html",
       "en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, go to implementation (on a record of functions or a function type, every value the checker held to it), a call hierarchy (incoming and outgoing calls, including calls through a field of a record of functions), and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
-      "tr": "Сервер реализует то, что нужно редактору: диагностики на лету со стабильными кодами (о них ниже), типы при наведении, переход к определению (между модулями через именованный импорт; через пространство имён <code>ui.Button</code> по-прежнему ничего не возвращает), автодополнение, символы документа и рабочего пространства для структуры и поиска символов, поиск ссылок по всему рабочему пространству, переименование, переход к реализации (на записи из функций или типе функции: каждое значение, которое проверщик с ним сверил), иерархию вызовов (входящие и исходящие вызовы, включая вызовы через поле записи из функций) и форматирование в канонической раскладке <code>glyph fmt</code> для форматирования при сохранении.",
-      "was_en": "The server implements what an editor needs: live diagnostics with the stable codes below, hover types, go-to-definition (across modules through a named import; through a namespace, <code>ui.Button</code> still answers nothing), completion, document and workspace symbols for outline and symbol search, workspace-wide find-references, rename, and formatting in the canonical <code>glyph fmt</code> layout for format-on-save.",
-      "was_tr": "Сервер реализует то, что нужно редактору: диагностики на лету со стабильными кодами (о них ниже), типы при наведении, переход к определению (между модулями через именованный импорт; через пространство имён <code>ui.Button</code> по-прежнему ничего не возвращает), автодополнение, символы документа и рабочего пространства для структуры и поиска символов, поиск ссылок по всему рабочему пространству, переименование и форматирование в канонической раскладке <code>glyph fmt</code> для форматирования при сохранении."
+      "tr": "Сервер реализует то, что нужно редактору: диагностики на лету со стабильными кодами (о них ниже), типы при наведении, переход к определению (между модулями через именованный импорт; через пространство имён <code>ui.Button</code> по-прежнему ничего не возвращает), автодополнение, символы документа и рабочего пространства для структуры и поиска символов, поиск ссылок по всему рабочему пространству, переименование, переход к реализации (на записи из функций или типе функции: каждое значение, которое проверщик с ним сверил), иерархию вызовов (входящие и исходящие вызовы, включая вызовы через поле записи из функций) и форматирование в канонической раскладке <code>glyph fmt</code> для форматирования при сохранении."
     },
     {
       "id": "h-7897dc1a",
@@ -400,25 +398,19 @@
       "id": "h-0a447ebb",
       "kind": "html",
       "en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, go to implementation, a call hierarchy, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
-      "tr": "Языковой сервер (<code>glyph lsp</code> через stdio, любой редактор; расширение для VS Code в комплекте) с подсветкой, диагностиками, наведением, переходом к определению, автодополнением, символами, поиском ссылок и переименованием по всему рабочему пространству, переходом к реализации, иерархией вызовов и форматированием при сохранении, который с 0.1.124 отвечает через границу модуля: сервер держит одну базу данных на проект, где ваши открытые буферы наложены поверх файлов на диске, так что наведение на импортированную функцию или поле импортированной записи даёт тот же ответ, что и <code>glyph query hover</code>, несохранённая правка в одном файле видна из другого, а нажатие клавиши стоит на один-девять процентов больше, чем в однофайловом режиме;",
-      "was_en": "A language server (<code>glyph lsp</code> over stdio, any editor; VS Code extension bundled) with highlighting, diagnostics, hover, go-to-def, completion, symbols, workspace-wide find-references and rename, and format-on-save, answering across a module boundary since 0.1.124: the server holds one database per project with your open buffers layered over the files on disk, so hovering an imported function or a field of an imported record gives the answer <code>glyph query hover</code> gives, an unsaved edit in one file is seen from another, and a keystroke costs one to nine percent more than it did single-file;",
-      "was_tr": "Языковой сервер (<code>glyph lsp</code> через stdio, любой редактор; расширение для VS Code в комплекте) с подсветкой, диагностиками, наведением, переходом к определению, автодополнением, символами, поиском ссылок и переименованием по всему рабочему пространству и форматированием при сохранении, который с 0.1.124 отвечает через границу модуля: сервер держит одну базу данных на проект, где ваши открытые буферы наложены поверх файлов на диске, так что наведение на импортированную функцию или поле импортированной записи даёт тот же ответ, что и <code>glyph query hover</code>, несохранённая правка в одном файле видна из другого, а нажатие клавиши стоит на один-девять процентов больше, чем в однофайловом режиме;"
+      "tr": "Языковой сервер (<code>glyph lsp</code> через stdio, любой редактор; расширение для VS Code в комплекте) с подсветкой, диагностиками, наведением, переходом к определению, автодополнением, символами, поиском ссылок и переименованием по всему рабочему пространству, переходом к реализации, иерархией вызовов и форматированием при сохранении, который с 0.1.124 отвечает через границу модуля: сервер держит одну базу данных на проект, где ваши открытые буферы наложены поверх файлов на диске, так что наведение на импортированную функцию или поле импортированной записи даёт тот же ответ, что и <code>glyph query hover</code>, несохранённая правка в одном файле видна из другого, а нажатие клавиши стоит на один-девять процентов больше, чем в однофайловом режиме;"
     },
     {
       "id": "h-a1dbf32f",
       "kind": "html",
       "en": "A <code>glyph mcp</code> Model Context Protocol server with eighteen tools",
-      "tr": "MCP-сервер <code>glyph mcp</code> с восемнадцатью инструментами",
-      "was_en": "A <code>glyph mcp</code> Model Context Protocol server with twelve tools",
-      "was_tr": "MCP-сервер <code>glyph mcp</code> с двенадцатью инструментами"
+      "tr": "MCP-сервер <code>glyph mcp</code> с восемнадцатью инструментами"
     },
     {
       "id": "h-16c44e94",
       "kind": "html",
       "en": "a <code>glyph mcp</code> Model Context Protocol server with eighteen tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> and <code>glyph_refactor</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client. <code>glyph_refactor</code> writes a rename, a new variant, a new member, or an added or removed parameter as a patch, with a <code>todo</code> for each value only you can write;",
-      "tr": "MCP-сервер <code>glyph mcp</code> с восемнадцатью инструментами: запросы редактора плюс <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> и <code>glyph_refactor</code>, у каждого есть команда <code>glyph query</code>, печатающая тот же JSON для агента без MCP-клиента. <code>glyph_refactor</code> записывает переименование, новый вариант, новый member, а также добавленный или удалённый параметр в виде патча, с <code>todo</code> на месте каждого значения, которое можете написать только вы;",
-      "was_en": "a <code>glyph mcp</code> Model Context Protocol server with twelve tools, the editor's queries plus <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> and <code>glyph_exports</code>, each with a <code>glyph query</code> verb printing the same JSON for an agent with no MCP client;",
-      "was_tr": "MCP-сервер <code>glyph mcp</code> с двенадцатью инструментами, запросами редактора плюс <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code> и <code>glyph_exports</code>, у каждого есть команда <code>glyph query</code>, печатающая тот же JSON для агента без MCP-клиента;"
+      "tr": "MCP-сервер <code>glyph mcp</code> с восемнадцатью инструментами: запросы редактора плюс <code>glyph_symbol</code>, <code>glyph_impact</code>, <code>glyph_assignable</code>, <code>glyph_signatures</code>, <code>glyph_dependencies</code>, <code>glyph_exports</code>, <code>glyph_map</code>, <code>glyph_verify</code>, <code>glyph_implementations</code>, <code>glyph_calls</code>, <code>glyph_plan</code> и <code>glyph_refactor</code>, у каждого есть команда <code>glyph query</code>, печатающая тот же JSON для агента без MCP-клиента. <code>glyph_refactor</code> записывает переименование, новый вариант, новый member, а также добавленный или удалённый параметр в виде патча, с <code>todo</code> на месте каждого значения, которое можете написать только вы;"
     },
     {
       "id": "h-88c1a36e",

@@ -755,57 +755,47 @@ pub enum TscOutcome {
 /// Type-check `<out>` by running `tsc -p <out>/tsconfig.json`. Looks up `tsc`
 /// on `PATH`; a project that installs TypeScript locally can instead run that
 /// command itself against the generated config.
-pub fn check_with_tsc(out: &Path) -> std::io::Result<TscOutcome> {
-    let tsconfig = out.join("tsconfig.json");
-    match std::process::Command::new("tsc")
-        .arg("-p")
-        .arg(&tsconfig)
-        .output()
-    {
-        Ok(output) if output.status.success() => Ok(TscOutcome::Passed),
-        Ok(output) => {
-            let mut msg = String::from_utf8_lossy(&output.stdout).into_owned();
-            msg.push_str(&String::from_utf8_lossy(&output.stderr));
-            Ok(TscOutcome::Failed(msg))
-        }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(TscOutcome::NotFound),
-        Err(e) => Err(e),
+///
+/// With `read` given, `tsc` also lists the files it read to answer (the
+/// emitted modules, the declarations of every package they reach, and
+/// TypeScript's own library) and they are pushed onto it. `glyph run` keeps the
+/// answer, and this is what the answer depends on.
+pub fn check_with_tsc(
+    out: &Path,
+    read: Option<&mut Vec<PathBuf>>,
+) -> std::io::Result<TscOutcome> {
+    let mut cmd = std::process::Command::new("tsc");
+    cmd.arg("-p").arg(out.join("tsconfig.json"));
+    if read.is_some() {
+        cmd.arg("--listFiles");
     }
-}
-
-/// `check_with_tsc`, and the files `tsc` read to answer: the emitted modules,
-/// the declarations of every package they reach, and TypeScript's own library.
-/// `glyph run` keeps the answer, and this is what the answer depends on.
-pub fn check_with_tsc_inputs(out: &Path) -> std::io::Result<(TscOutcome, Vec<PathBuf>)> {
-    let result = std::process::Command::new("tsc")
-        .arg("-p")
-        .arg(out.join("tsconfig.json"))
-        .arg("--listFiles")
-        .output();
-    let output = match result {
+    let output = match cmd.output() {
         Ok(output) => output,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            return Ok((TscOutcome::NotFound, Vec::new()))
-        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(TscOutcome::NotFound),
         Err(e) => return Err(e),
     };
-    // The list shares stdout with the diagnostics, one absolute path to a line.
-    let mut inputs = Vec::new();
+    let stdout = String::from_utf8_lossy(&output.stdout);
     let mut msg = String::new();
-    for line in String::from_utf8_lossy(&output.stdout).lines() {
-        let path = Path::new(line);
-        if path.is_absolute() && path.is_file() {
-            inputs.push(path.to_path_buf());
-        } else {
-            msg.push_str(line);
-            msg.push('\n');
+    match read {
+        // The list shares stdout with the diagnostics, one absolute path to a line.
+        Some(files) => {
+            for line in stdout.lines() {
+                let path = Path::new(line);
+                if path.is_absolute() && path.is_file() {
+                    files.push(path.to_path_buf());
+                } else {
+                    msg.push_str(line);
+                    msg.push('\n');
+                }
+            }
         }
+        None => msg.push_str(&stdout),
     }
     if output.status.success() {
-        return Ok((TscOutcome::Passed, inputs));
+        return Ok(TscOutcome::Passed);
     }
     msg.push_str(&String::from_utf8_lossy(&output.stderr));
-    Ok((TscOutcome::Failed(msg), inputs))
+    Ok(TscOutcome::Failed(msg))
 }
 
 /// Type-check every project of a tree build (D41). Each project's `--out`
@@ -825,7 +815,7 @@ pub fn check_tree_with_tsc(
         if p.report.emitted.is_empty() {
             continue;
         }
-        match check_with_tsc(&out.join(&p.project.out_rel))? {
+        match check_with_tsc(&out.join(&p.project.out_rel), None)? {
             TscOutcome::Passed => {}
             TscOutcome::NotFound => return Ok(TscOutcome::NotFound),
             TscOutcome::Failed(msg) => failures.get_or_insert_with(String::new).push_str(&msg),

@@ -832,7 +832,11 @@ is an `int`, and so is `id(3)` read by an annotation or under `T: number`. An
 operator whose operands are all written widens the same way (G723):
 `let r = 1 + 2` and `let k = N + 1` are `number`s and `const C = 60 * 60` is an
 `int`. It is not a literal, so a bound that admits a primitive does not keep
-it: `id(1 + 2)` under `T: number` is a `number` at an unannotated `let`.
+it: `id(1 + 2)` under `T: number` is a `number` at an unannotated `let`. At a
+call it is a `number` candidate wherever it stands, the whole argument or an
+arm of a `match` that is (G762), as `tsc` types an operator's result as
+`number`: `pair(a, 1 + 2)` with `a: int` binds `number`, as `g([1 + 2, a])`
+does. An operator over a declared `int` (`a + 1`) stays an `int` (D31).
 
 At an unannotated `let` and a lambda's inferred return, a `match` is read
 through each arm it ends in, a block arm through its tail, and each arm is

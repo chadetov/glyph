@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-784 entries, 605 are fixed, 19 are partly fixed, 25 are decided, and
-135 are open. G144, the D28 boundary cast that never reached the returns a
+784 entries, 606 are fixed, 19 are partly fixed, 25 are decided, and
+134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22619,7 +22619,7 @@ and is the owner's to confirm.
   `const K2 = I` widens, although `[K2]` keeps `int`. That is lenient, not a
   refusal, and it is not scheduled.
 
-- **G762. Under a bound that admits a primitive, a written operator result
+- **G762. [FIXED] Under a bound that admits a primitive, a written operator result
   binds `int` at a call and `number` in an array.** With `a: int` and
   `fn h<T: number>(x: T) -> T`, `h(match c { true => 1 + 2, false => a, })`,
   `pair(a, 1 + 2)` under `T: number` and `pairu(a, 1 + 2)` with no bound each
@@ -22681,6 +22681,27 @@ and is the owner's to confirm.
   joined, as G757 does for `match` arms. Also, `let r = 1 + 2` is a
   `number` today (D31 as amended by G723), not an `int`. Back to the owner
   with this diagnosis; not landed.
+
+  Fixed in 0.1.303, by the ruling on the diagnosis above (option (a)). The
+  cause was not the join of `int` and `number`: in all five programs both
+  candidates are `int`. It was the operator result's own type. Under D31
+  as amended by G723 an arithmetic result whose operands are all written
+  is a `number` (`let r = 1 + 2` already was one), so it is now a `number`
+  candidate at a call wherever it stands, the whole argument or an arm of
+  a `match` that is, as it already was inside an array or an object
+  literal. `h(match c { true => 1 + 2, false => a, })`, `pair(a, 1 + 2)`
+  and `pairu(a, 1 + 2)` now bind `number`, so the later `mut r = 0.5`
+  passes `check --no-tsc` and full `check`, as the two array probes did.
+  `pair(a, 3)` and `h(3)` keep `int`, since the literal is written, and
+  `pair(a, a + 1)` binds `int` by D31. `let w: Record<number, number> =
+  keyed(1 + 2)` with `fn keyed<K: number>(k: K) -> Record<K, number>`
+  moves from E0204 to accepted with it, as `tsc` binds `number`. The same
+  rule refuses three programs of the inference fuzzer's `int` population
+  (1444, 2403 and 3686) that `tsc` accepts: the call now binds a `number`
+  where an `int`-keyed map is declared, and D30 keeps `int` and `number`
+  keys distinct. That refusal is Glyph's alone, and 2620, 3830 and 3840
+  move with it. D92 states the rule, and a test holds the five programs.
+  The stored probe is deleted.
 
 - **G763. [HALF FIXED] A function value inside `Some(...)` where `Option<fn(...)>` is
   declared is not compared.** `let h: Option<fn(number) -> number> =

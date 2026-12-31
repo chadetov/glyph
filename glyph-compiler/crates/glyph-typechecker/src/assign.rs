@@ -11610,8 +11610,8 @@ impl Assigner<'_> {
     /// refers to itself: directly (`type F = Array<F>`), or through other
     /// transparent declarations and second names (`type A<T> = B<T>` beside
     /// `type B<T> = A<T>`). Such a declaration is not expanded and keeps its
-    /// name (D46, record 176): expanding it would never end, and comparing
-    /// recursive types structurally is a separate rule (G455). Answered once
+    /// name (D46, record 176): expanding it would never end, so the
+    /// relation unfolds it one level at a time instead (G455). Answered once
     /// per declaration, with a visited set over the declarations reached, so
     /// the walk is finite whatever the program declares. A record or a union
     /// the body reaches is not walked into, because it is never expanded.
@@ -11624,6 +11624,57 @@ impl Assigner<'_> {
         let recursive = self.reaches_decl(key, body, &mut visited);
         self.recursive_transparent.borrow_mut().insert(key.clone(), recursive);
         recursive
+    }
+
+    /// G455. One level of a recursive transparent declaration or
+    /// function-type alias: `type F = Array<F>` at `F` is `Array<F>`, and
+    /// `type H = fn(H) -> number` at `H` is `fn(H) -> number`, with an
+    /// application's arguments put in. `None` for anything else, a
+    /// non-recursive declaration included, which `fn_shape` and
+    /// `canonicalize_aliases` already read through. The
+    /// declaration's identity comes back with it, so the relation can tell
+    /// two spellings of one recursive type from two recursive types.
+    fn recursive_unfolding(&self, ty: &Ty) -> Option<(DeclKey, Vec<Ty>, Ty)> {
+        let (base, args) = split_type_app(ty);
+        let end = match base {
+            Ty::Named { .. } => self.resolve_alias_chain(base),
+            Ty::Imported { .. } => base.clone(),
+            _ => return None,
+        };
+        let (key, owner, body, generics, recursive) = match self.transparent_decl(&end) {
+            Some((key, owner, body, generics)) => {
+                let recursive = self.is_recursive_transparent(&key, &body);
+                (key, owner, body, generics, recursive)
+            }
+            None => {
+                let (key, owner, body, generics) = self.fn_alias_decl(&end)?;
+                let recursive = self.is_recursive_fn_alias(&key, &body);
+                (key, owner, body, generics, recursive)
+            }
+        };
+        if !recursive {
+            return None;
+        }
+        let unfolded = alias_body_applied(&body, &owner, &generics, args)?;
+        Some((key, args.to_vec(), unfolded))
+    }
+
+    /// G455. The pairing to compare in place of `found` against `expected`
+    /// when either names a recursive transparent declaration: each such side
+    /// unfolded one level, the other as written. `None` when neither does,
+    /// and when both are the same declaration with the same arguments, which
+    /// is one type and needs no unfolding.
+    fn recursive_unfolded_pair(&self, found: &Ty, expected: &Ty) -> Option<(Ty, Ty)> {
+        let fu = self.recursive_unfolding(found);
+        let eu = self.recursive_unfolding(expected);
+        match (fu, eu) {
+            (None, None) => None,
+            (Some((fk, fa, _)), Some((ek, ea, _))) if fk == ek && fa == ea => None,
+            (fu, eu) => Some((
+                fu.map_or_else(|| found.clone(), |(_, _, t)| t),
+                eu.map_or_else(|| expected.clone(), |(_, _, t)| t),
+            )),
+        }
     }
 
     /// Whether a name inside `ty`, followed through second names and into
@@ -18010,6 +18061,18 @@ impl Assigner<'_> {
         if position == Position::RecordKey {
             return self.record_keys_differ(found, expected);
         }
+        // G455. A recursive transparent declaration keeps its name (D46,
+        // record 176), and the relation compares it by its body, one level
+        // at a time: `type F = Array<F>` against `type G = Array<G>` is
+        // `Array<F>` against `Array<G>`, which meets `F` against `G` again.
+        // A pairing met again while it is still being compared is assumed
+        // to hold, `tsc`'s maybe-related stack, as G883's instance rule
+        // already assumes; a mismatch anywhere else in the walk is still
+        // found, so a `G` where a `number` is declared is refused at
+        // `Array<G>` against `number`. The depth limit stays.
+        if let Some((f, e)) = self.recursive_unfolded_pair(found, expected) {
+            return self.while_relating(found, expected, false, || self.assign_incompatible_at(&f, &e, position));
+        }
         if let Some(verdict) = self.react_verdict(found, expected) {
             return verdict;
         }
@@ -19047,6 +19110,17 @@ impl Assigner<'_> {
         }
         if matches!(expected, Ty::Never) {
             return None;
+        }
+        // G455, the accepting face of the refusing relation's rule: a
+        // recursive declaration is compared by its body, and a pairing met
+        // again inside its own comparison is assumed to hold.
+        if let Some((f, e)) = self.recursive_unfolded_pair(found, expected) {
+            let accepted = self.while_relating(found, expected, true, || self.accepting_rule(&f, &e).is_some());
+            return accepted.then_some(
+                "a recursive declaration is compared by its body, one level at a time, and a \
+                 pairing met again while it is still being compared is assumed to hold \
+                 (G455), as `tsc` assumes it; every other pairing is itself accepted",
+            );
         }
         // G314. An enclosing type parameter is accepted as itself. Against
         // anything else the refusing relation decides it or leaves it open,
@@ -33769,22 +33843,37 @@ fn f(a: Answer) -> number {
     /// return, refused)`: a refusal is the nominal E0204 naming both names.
     #[test]
     fn a_recursive_transparent_declaration_keeps_its_name() {
+        // Each side is compared by its body, one level at a time, and a
+        // pairing met again while it is still being compared is assumed to
+        // hold (G455), so two recursive declarations of one shape are
+        // accepted as `tsc` accepts them, and a mismatch anywhere in the
+        // walk is still found.
         let cases: &[(&str, &str, &str, bool)] = &[
             ("type F = Array<F>\n", "F", "Array<F>", false),
             ("type F = Array<F>\n", "Array<F>", "F", false),
-            ("type F = Option<F>\ntype G = Option<G>\n", "F", "G", true),
+            ("type F = Option<F>\ntype G = Option<G>\n", "F", "G", false),
             ("type F = Array<F>\n", "F", "F", false),
-            ("type F = Array<F>\ntype H = Array<Array<H>>\n", "F", "H", true),
+            ("type F = Array<F>\ntype H = Array<Array<H>>\n", "F", "H", false),
             (
                 "type F<X> = Result<F<X>, F<X>>\ntype G<X> = Result<G<X>, G<X>>\n",
                 "F<number>",
                 "G<number>",
-                true,
+                false,
             ),
-            ("type F = Array<F>\ntype G = Array<G>\n", "F", "G", true),
-            // Through a second declaration: neither is expanded.
-            ("type A<T> = B<T>\ntype B<T> = A<T>\n", "A<number>", "B<number>", true),
+            ("type F = Array<F>\ntype G = Array<G>\n", "F", "G", false),
+            // Two declarations that only name each other: every pairing is
+            // met again, so nothing is refused (`tsc` refuses the
+            // declarations themselves, TS2456).
+            ("type A<T> = B<T>\ntype B<T> = A<T>\n", "A<number>", "B<number>", false),
             ("type L = Array<P>\ntype P = L\n", "L", "Array<P>", false),
+            // A real mismatch, found at the depth it sits at.
+            ("type G = Array<G>\n", "G", "number", true),
+            ("type G = Array<G>\n", "Array<G>", "Array<number>", true),
+            ("type F = Array<F>\n", "F", "Array<Array<number>>", true),
+            ("type F = Option<F>\ntype G = Array<G>\n", "F", "G", true),
+            // A recursive function-type alias is compared the same way.
+            ("type H = fn(H) -> number\ntype K = fn(K) -> number\n", "H", "K", false),
+            ("type H = fn(H) -> number\ntype K = fn(K) -> string\n", "H", "K", true),
         ];
         for (decls, param, ret, refused) in cases {
             let src = format!("module x\n{decls}fn g(x: {param}) -> {ret} {{\n  return x\n}}\n");
@@ -33805,6 +33894,40 @@ fn f(a: Answer) -> number {
              fn go() -> number {\n  let j: Json = {}\n  let n: Node = { kids: [], }\n  return depth(j) + n.kids.length\n}\n",
         );
         assert!(errs.is_empty(), "{errs:?}");
+    }
+
+    /// G455. The coinductive relation, on both faces: an accepted recursive
+    /// type is accepted by `accepting_rule` as well as not refused, and a
+    /// mismatch several levels down is refused with the outer pairing named.
+    #[test]
+    fn a_recursive_type_is_compared_coinductively() {
+        let accepted = errors_of(
+            "module x\n\
+             type F = Array<F>\n\
+             type H = Array<Array<H>>\n\
+             type T<X> = Option<Result<X, T<X>>>\n\
+             type U<X> = Option<Result<X, U<X>>>\n\
+             fn a(x: F) -> H {\n  return x\n}\n\
+             fn b(x: T<string>) -> U<string> {\n  return x\n}\n\
+             fn c(xs: Array<F>) -> Array<H> {\n  return xs\n}\n",
+        );
+        assert!(accepted.is_empty(), "{accepted:?}");
+        // The mismatch is the `string` against `number` two levels into
+        // each unfolding; the cycle around it does not hide it.
+        let refused = errors_of(
+            "module x\n\
+             type T<X> = Option<Result<X, T<X>>>\n\
+             type U<X> = Option<Result<X, U<X>>>\n\
+             fn b(x: T<string>) -> U<number> {\n  return x\n}\n",
+        );
+        assert!(
+            refused.iter().any(|e| matches!(
+                e,
+                TypeError::TypeMismatch { expected, found, .. } if expected == "U<number>" && found == "T<string>"
+            )),
+            "{refused:?}"
+        );
+        assert_eq!(refused.len(), 1, "{refused:?}");
     }
 
     /// What G315 leaves alone: a record and a union keep their identity

@@ -1,0 +1,34 @@
+{
+  "gap": "G924",
+  "kind": "missed-refusal",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2456] Error: tsc: Type alias 'F' circularly references itself."
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `type F = Option<F>` with `depth(x: F)` exits 0 under `check --no-tsc` and 1 under full `check`, with TS2456."
+}

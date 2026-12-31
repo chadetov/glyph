@@ -30870,9 +30870,9 @@ fn label(s: Status) -> string {
         // Function return covariance: a `string`-returning fn is not assignable
         // where a `number`-returning one is expected.
         assert!(definitely_incompatible(&func(string()), &func(num())));
-        // A `void` return on either side is skipped (callback contravariance and
-        // the un-annotated-lambda `void` stub must not be trusted).
-        assert!(!definitely_incompatible(&func(void()), &func(num())));
+        // A declared `void` return is skipped (callback contravariance); a
+        // `void` return where a value is declared is compared (G662).
+        assert!(definitely_incompatible(&func(void()), &func(num())));
         assert!(!definitely_incompatible(&func(num()), &func(void())));
 
         // Structural records: a field-type mismatch, or a required field of the

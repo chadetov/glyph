@@ -9387,8 +9387,8 @@ fn signature_type_cell(
             ),
             "The comparison neither accepts nor refuses this pairing. For two function \
              types that is a generic function value whose type parameters the declared \
-             type does not bind, or a `void` return where a value is declared, which it \
-             skips",
+             type does not bind, or a `void` return where an `Option` or a `Nullable` \
+             is declared, which it has no rule for (G923)",
             arg_ty,
             param_ty,
         ),
@@ -20690,12 +20690,12 @@ pub fn f() -> number {
     }
 
     /// The same cell, undecided. A field holding a function that returns
-    /// `void` where one returning a value is declared is the shape the record
-    /// rule recurses into and the relation declines.
+    /// `void` where one returning an `Option` is declared is the shape the
+    /// record rule recurses into and the relation declines (G923).
     #[test]
     fn signature_type_structural_against_structural_is_undetermined_with_a_reason() {
         let entry = signature_call_entry(
-            "module api\npub fn f(r: { a: fn(string) -> int }) -> int {\n  return 1\n}\n\
+            "module api\npub fn f(r: { a: fn(string) -> Option<int> }) -> int {\n  return 1\n}\n\
              pub fn g(r: { a: fn(string) -> void }) -> int {\n  return f(r)\n}\n",
             "api::f",
             "api::g",
@@ -20708,7 +20708,7 @@ pub fn f() -> number {
             "the rule is unnamed: {entry}"
         );
         assert!(
-            because.contains("a `void` return where a value is declared"),
+            because.contains("a `void` return where an `Option` or a `Nullable` is declared"),
             "the declined shape is unnamed: {entry}"
         );
     }
@@ -23469,10 +23469,12 @@ pub fn f() -> number {
     }
 
     /// `COMPATIBLE` is a rule accepting, never the relation staying silent.
-    /// A function returning `void` where one returning a value is declared
-    /// is the shape of the difference: the relation skips a `void` return, so
-    /// a pass there proves nothing and comes back `UNDETERMINED`. Two function
-    /// types it reads in full are decided (G491).
+    /// A function returning `void` where one returning an `Option` is
+    /// declared is the shape of the difference: the relation has no rule for
+    /// `void` against an `Option` (G923), so a pass there proves nothing and
+    /// comes back `UNDETERMINED`. Two function types it reads in full are
+    /// decided (G491), and a `void` return where a `bool` is declared is
+    /// refused (G662).
     #[test]
     fn assignable_accepts_only_where_a_rule_looked() {
         let root = assignable_root();
@@ -23488,7 +23490,9 @@ pub fn f() -> number {
         assert!(same["diagnostics"].is_null(), "{same}");
         assert!(!same["diagnostics_absent"].is_null(), "{same}");
 
-        let fns = assignable(&root, "fn(string) -> void", "fn(string) -> bool");
+        let refused = assignable(&root, "fn(string) -> void", "fn(string) -> bool");
+        assert_eq!(refused["verdict"], "WILL_FAIL", "{refused}");
+        let fns = assignable(&root, "fn(string) -> void", "fn(string) -> Option<bool>");
         assert_eq!(fns["verdict"], "UNDETERMINED", "{fns}");
         let because = fns["because"].as_str().unwrap_or_default();
         assert!(because.contains("no rule"), "{fns}");

@@ -13,8 +13,8 @@
       "name": "Boban",
       "url": "https://github.com/Kajme",
       "avatar": "/avatars/kajme.jpg",
-      "merged_prs": 25,
-      "commits": 26,
+      "merged_prs": 26,
+      "commits": 27,
       "first": "2026-12-26",
       "last": "2026-12-31",
       "prs": [
@@ -148,6 +148,12 @@
           "number": 413,
           "title": "Keep hand-written files in a build's output folder",
           "url": "https://github.com/chadetov/glyph/pull/413",
+          "merged": "2026-12-31"
+        },
+        {
+          "number": 412,
+          "title": "Keep evaluation order and short circuits around `?`",
+          "url": "https://github.com/chadetov/glyph/pull/412",
           "merged": "2026-12-31"
         },
         {

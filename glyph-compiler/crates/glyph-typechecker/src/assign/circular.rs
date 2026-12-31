@@ -18,16 +18,26 @@
 //! declarations, at the same place. A recursive type that goes through a
 //! constructor stays accepted and is compared coinductively (G455).
 //!
-//! Not judged: a declaration in another module (each module's own
-//! declarations are checked there), a `where` refinement, and `Nullable`,
-//! whose recursive argument is already E0227.
+//! The walk follows imports (G933): with `pub type A<T> = other.B<T>` here
+//! and `pub type B<T> = main.A<T>` in `other`, each module's check reports
+//! its own declaration, as `tsc` reports both. A declaration in another
+//! module is read through the cross-module type query, lowered on its own
+//! side, so the three import spellings reach it alike.
+//!
+//! Not judged: a `where` refinement, and `Nullable`, whose recursive
+//! argument is already E0227.
 
 use glyph_ast::{TypeDecl, TypeExpr};
-use glyph_resolver::{ResolvedRef, SymbolKind};
+use glyph_resolver::{ResolvedRef, SymbolId, SymbolKind};
 
 use super::Assigner;
+use crate::ty::Ty;
 use crate::TypeError;
 use glyph_ast::Decl;
+
+/// A declaration in some module, by its module key and name: the address
+/// the cross-module type query takes.
+type DeclKey = (String, String);
 
 impl Assigner<'_> {
     /// E0278 on the declaration `td`, when its body reaches it again through
@@ -40,7 +50,8 @@ impl Assigner<'_> {
             return;
         };
         let mut visiting = vec![target];
-        if self.reaches_through_names(target, &td.body, &mut visiting) {
+        let mut imported = Vec::new();
+        if self.reaches_through_names(target, &td.body, &mut visiting, &mut imported) {
             self.errors.push(TypeError::CircularTypeDecl {
                 name: td.name.to_string(),
                 span: td.span,
@@ -81,32 +92,43 @@ impl Assigner<'_> {
 
     /// Whether resolving `te` eagerly, as `tsc` resolves an alias body,
     /// reaches the declaration `target`.
-    fn reaches_through_names(&self, target: usize, te: &TypeExpr, visiting: &mut Vec<usize>) -> bool {
+    fn reaches_through_names(
+        &self,
+        target: usize,
+        te: &TypeExpr,
+        visiting: &mut Vec<usize>,
+        imported: &mut Vec<DeclKey>,
+    ) -> bool {
         match te {
             TypeExpr::Path { .. } => match self.local_type_decl_at(te) {
-                Some(idx) => self.reaches_through_decl(target, idx, visiting),
-                None => false,
+                Some(idx) => self.reaches_through_decl(target, idx, visiting, imported),
+                // A declaration in another module, under any import spelling.
+                None => self.reaches_through_ty(target, &self.lowerer.lower(te), imported),
             },
             TypeExpr::Generic { base, args, .. } => {
                 if let Some(name) = self.prelude_type_name(base) {
                     // An array defers its element; the aliases resolve their
                     // arguments to be instantiated. `Nullable` is E0227's.
                     return match name.as_str() {
-                        "Option" | "Result" | "Record" => {
-                            args.iter().any(|a| self.reaches_through_names(target, a, visiting))
-                        }
+                        "Option" | "Result" | "Record" => args
+                            .iter()
+                            .any(|a| self.reaches_through_names(target, a, visiting, imported)),
                         _ => false,
                     };
                 }
-                match self.local_type_decl_at(base) {
+                let through_base = match self.local_type_decl_at(base) {
                     // A declared generic type, of any body, is a TypeScript
                     // alias applied to its arguments.
-                    Some(idx) => {
-                        self.reaches_through_decl(target, idx, visiting)
-                            || args.iter().any(|a| self.reaches_through_names(target, a, visiting))
-                    }
-                    None => false,
-                }
+                    Some(idx) => self.reaches_through_decl(target, idx, visiting, imported),
+                    None => match self.lowerer.lower(base) {
+                        base @ Ty::Imported { .. } => self.reaches_through_ty(target, &base, imported),
+                        _ => return false,
+                    },
+                };
+                through_base
+                    || args
+                        .iter()
+                        .any(|a| self.reaches_through_names(target, a, visiting, imported))
             }
             _ => false,
         }
@@ -114,7 +136,13 @@ impl Assigner<'_> {
 
     /// Whether the declaration `idx` is `target`, or is a second name or a
     /// generic alias whose body reaches it.
-    fn reaches_through_decl(&self, target: usize, idx: usize, visiting: &mut Vec<usize>) -> bool {
+    fn reaches_through_decl(
+        &self,
+        target: usize,
+        idx: usize,
+        visiting: &mut Vec<usize>,
+        imported: &mut Vec<DeclKey>,
+    ) -> bool {
         if idx == target {
             return true;
         }
@@ -128,8 +156,56 @@ impl Assigner<'_> {
             return false;
         }
         visiting.push(idx);
-        let found = self.reaches_through_names(target, &td.body, visiting);
+        let found = self.reaches_through_names(target, &td.body, visiting, imported);
         visiting.pop();
         found
+    }
+
+    /// The same walk over a type lowered on another module's side, where a
+    /// declaration is a `Ty::Imported` and this module's own declarations
+    /// come back under this module's key. `target` is reached when the walk
+    /// comes back to it by that key.
+    fn reaches_through_ty(&self, target: usize, ty: &Ty, imported: &mut Vec<DeclKey>) -> bool {
+        match ty {
+            Ty::Imported { module, name } => {
+                let key = (module.as_str().to_string(), name.to_string());
+                let Some(Decl::Type(td)) = self.module.items.get(target) else {
+                    return false;
+                };
+                if key.0 == self.own_module_key() && key.1 == td.name.as_ref() {
+                    return true;
+                }
+                if imported.contains(&key) {
+                    return false;
+                }
+                let Some(decl) = self.decl_ty_resolver.imported_type_decl(&key.0, &key.1) else {
+                    return false;
+                };
+                if decl.refined || !matches!(decl.body, Ty::Imported { .. } | Ty::App { .. }) {
+                    return false;
+                }
+                imported.push(key);
+                let found = self.reaches_through_ty(target, &decl.body, imported);
+                imported.pop();
+                found
+            }
+            Ty::App { base, args } => match base.as_ref() {
+                Ty::Named { symbol, path } => {
+                    let Some(name) = path.last().map(|n| n.as_ref()) else {
+                        return false;
+                    };
+                    let prelude = self.lowerer.prelude.lookup(name) == Some(SymbolId(symbol.0));
+                    prelude
+                        && matches!(name, "Option" | "Result" | "Record")
+                        && args.iter().any(|a| self.reaches_through_ty(target, a, imported))
+                }
+                Ty::Imported { .. } => {
+                    self.reaches_through_ty(target, base, imported)
+                        || args.iter().any(|a| self.reaches_through_ty(target, a, imported))
+                }
+                _ => false,
+            },
+            _ => false,
+        }
     }
 }

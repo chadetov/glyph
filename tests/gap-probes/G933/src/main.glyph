@@ -1,9 +1,0 @@
-module main
-
-import other
-
-pub type A<T> = other.B<T>
-
-pub fn f(x: A<number>) -> A<number> {
-  return x
-}

@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-796 entries, 619 are fixed, 19 are partly fixed, 25 are decided, and
-133 are open. G144, the D28 boundary cast that never reached the returns a
+796 entries, 620 are fixed, 19 are partly fixed, 25 are decided, and
+132 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29244,7 +29244,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (a build of main with #412, #417 and #418),
   timed by the run-time property test.*
 
-- **G933. An alias cycle across modules is not checked.** With `pub type
+- **G933. [FIXED] An alias cycle across modules is not checked.** With `pub type
   A<T> = other.B<T>` in `main` and `pub type B<T> = main.A<T>` in `other`,
   each module importing the other, `check --no-tsc` reports no diagnostics,
   and full `check` refuses both declarations at its `tsc` stage (TS2456,
@@ -29257,6 +29257,19 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the dev build): the two modules exit 0 under
   `check --no-tsc` and 1 under full `check`, with TS2456 for `A` and `B`.*
+
+  Fixed in 0.1.304. E0278's walk follows imports: a path that names a
+  type in another module reads that declaration through the cross-module
+  type query, lowered on its own side, and the walk is done when it comes
+  back to the declaration by this module's key. Each module reports its
+  own declaration, so the probe is E0278 at `A` in `main` and at `B` in
+  `other`, as `tsc` reports TS2456 for both. A namespace, an aliased and a
+  named import reach it alike, and so do `Option`, `Result`, `Record` and
+  a declared generic type across the edge, and a cycle through three
+  modules. A path back through a record's field or an array stays
+  accepted. D46 and the explain text say so, an integration test holds
+  both sides, the case `tests/negative/alias_cycle_across_modules/` holds
+  the refusal, and the stored probe is deleted.
 
 - **G934. A `?` inside a lambda whose return is not a matching `Result` is
   accepted by Glyph's checker.** In `fn go() -> Result<int, string>`, `let

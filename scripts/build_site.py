@@ -116,6 +116,12 @@ supports: every page's body was rewritten that day when the site moved to
 this generator. scripts/check_site_built.py fails when site/lastmod.json is not
 what a build would write, which keeps the dates from drifting.
 
+/contributors/ carries {{contributors:maintainer}} and {{contributors:grid}},
+which scripts/site_contributors.py fills from site/contributors.json. That
+file and the avatars under site/static/avatars/ are written by
+scripts/update_contributors.py, which reads GitHub and is run by hand before
+a release; this script never touches the network.
+
 Some pages also get a Markdown copy, web/<path>/index.md, linked from the
 page and listed in web/llms-pages.txt; see scripts/site_markdown.py.
 
@@ -151,6 +157,7 @@ import re
 import sys
 
 import site_catches
+import site_contributors
 import site_diary
 import site_highlight
 import site_i18n
@@ -825,6 +832,10 @@ def render(path: pathlib.Path, site: dict, version: str, fm: dict, body: str, ur
         site_diary.check_keys(fm, url, where)
         body = site_diary.expand(body, url, where, parse_front)
     except site_diary.DiaryError as e:
+        raise SiteError(str(e)) from None
+    try:
+        body = site_contributors.expand(body, where)
+    except site_contributors.ContributorsError as e:
         raise SiteError(str(e)) from None
     body = stack_wide_pairs(body)
     body = mark_wrapping_blocks(body)

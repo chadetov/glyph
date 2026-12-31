@@ -1,0 +1,13 @@
+{
+  "name": "glyph-react18",
+  "private": true,
+  "description": "React 18 and its types, pinned by a lockfile. The todo app runs on React 19; check_react_example.py builds the same app against this tree so React 18 stays checked end to end, and check_runtime_ts_floor.py's React 18 row installs from it. CI installs it with `npm ci`; the tree is not committed.",
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7"
+  }
+}

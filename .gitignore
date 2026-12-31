@@ -72,6 +72,8 @@ examples/apps/*/node_modules/
 .github/ci-tools/node_modules/
 # Same for the packages the docs' `needs-npm` fences are compiled against.
 scripts/fixtures/docs-deps/node_modules/
+# And for React 18, which the todo app is also checked against.
+scripts/fixtures/react18/node_modules/
 examples/apps/*/dist/
 # `glyph build --out gen`, the layout a Vite app uses (G444).
 examples/apps/*/gen/

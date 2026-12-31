@@ -46,3 +46,20 @@ updates:
         update-types:
           - minor
           - patch
+
+  # The React 18 fixture exists to stay on React 18, so it takes minor and
+  # patch updates and never a major one.
+  - package-ecosystem: npm
+    directory: /scripts/fixtures/react18
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+    groups:
+      react18-minor-and-patch:
+        update-types:
+          - minor
+          - patch

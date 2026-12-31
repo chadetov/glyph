@@ -1074,6 +1074,7 @@ fn resolve_subject(err: &ResolveError) -> Option<String> {
             Some(bare.to_string())
         }
         R::DuplicateName { .. }
+        | R::DuplicateLet { .. }
         | R::RelativeImport { .. }
         | R::ReservedModulePrefix { .. }
         | R::BarrelFile { .. }
@@ -1273,6 +1274,7 @@ pub fn entity_id(module_path: &str, module: &glyph_ast::Module, offset: u32) -> 
 pub fn stage_label_for(err: &ResolveError) -> &'static str {
     match err {
         ResolveError::DuplicateName { .. } => "collect",
+        ResolveError::DuplicateLet { .. } => "resolve",
         ResolveError::RelativeImport { .. } => "collect",
         ResolveError::BarrelFile { .. } => "collect",
         ResolveError::ReservedModulePrefix { .. } => "collect",

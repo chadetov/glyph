@@ -17,7 +17,7 @@
 //! local module" (the importing module knows the name exists); the
 //! typechecker doesn't yet check the target export.
 
-use indexmap::IndexMap;
+use indexmap::{IndexMap, IndexSet};
 
 use glyph_ast::{
     jsx_member_name, ArrayElem, Block, Decl, Expr, GenericParam, Ident, JsxAttr, JsxChild,
@@ -165,6 +165,7 @@ pub fn resolve_module(
         qualified_type_refs: Vec::new(),
         pattern_paths: Vec::new(),
         prelude_type_spellings: Vec::new(),
+        let_defs: IndexSet::new(),
     };
 
     for item in &module.items {
@@ -245,6 +246,10 @@ struct Resolver<'a> {
     qualified_type_refs: Vec<QualifiedTypeRef>,
     pattern_paths: Vec<PatternPath>,
     prelude_type_spellings: Vec<Span>,
+    /// The definition-site key of every name a `let` binds, so a second
+    /// `let` of a name is told apart from a `let` beside a match arm's
+    /// pattern binding, which shares the arm's scope (G929).
+    let_defs: IndexSet<u32>,
 }
 
 impl Resolver<'_> {
@@ -301,6 +306,23 @@ impl Resolver<'_> {
         }
         if let Some(top) = self.scopes.last_mut() {
             top.insert(name, def_span.start);
+        }
+    }
+
+    /// E0100 when a `let` in this block already binds `name` (G929). Only an
+    /// earlier `let` counts: parameters and loop bindings bind in scopes of
+    /// their own, and a match arm's pattern binding, which shares the arm
+    /// block's scope, is not a `let`. `_` discards and binds nothing.
+    fn refuse_second_let(&mut self, name: &Ident, span: Span) {
+        if name.as_ref() == "_" {
+            return;
+        }
+        let earlier = self.scopes.last().and_then(|top| top.get(name).copied());
+        if earlier.is_some_and(|d| self.let_defs.contains(&d)) {
+            self.errors.push(ResolveError::DuplicateLet {
+                name: name.to_string(),
+                span,
+            });
         }
     }
 
@@ -564,7 +586,9 @@ impl Resolver<'_> {
                         if let Some(top) = self.pending.last_mut() {
                             top.shift_remove(name);
                         }
+                        self.refuse_second_let(name, l.span);
                         self.bind_local(name.clone(), l.span);
+                        self.let_defs.insert(l.span.start);
                     }
                     // D48: each name binds at its own span, the way a match
                     // arm's pattern binds. The parser has already refused every
@@ -574,6 +598,10 @@ impl Resolver<'_> {
                             for (name, _) in p.bindings() {
                                 top.shift_remove(name);
                             }
+                        }
+                        for (name, span) in p.bindings() {
+                            self.refuse_second_let(name, span);
+                            self.let_defs.insert(span.start);
                         }
                         self.walk_pattern(p);
                     }
@@ -1133,6 +1161,23 @@ mod tests {
                 "no E0110 for `{name}` in {decl:?}: {errs:?}"
             );
         }
+    }
+
+    /// G929: a second `let` of a name in one block is E0100. An inner
+    /// block's `let` shadows, `let _` binds nothing, and a `let` beside a
+    /// match arm's pattern binding is G935's open question, not this rule.
+    #[test]
+    fn a_second_let_in_one_block_is_refused() {
+        let src = "module x\nfn f(n: number) -> number {\n  let _ = 1\n  let _ = 2\n  let x = 1\n  for k in [1] {\n    let x = k\n    mut x = x + 1\n  }\n  let [p, q] = [1, 2]\n  let p = 3\n  let g = fn() {\n    let y = 1\n    let y = 2\n    y\n  }\n  let r = match n {\n    v => {\n      let v = 2\n      v\n    },\n  }\n  let x = 4\n  return x + p + q + g() + r\n}\n";
+        let (_, errs) = resolve(src);
+        let names: Vec<&str> = errs
+            .iter()
+            .filter_map(|e| match e {
+                ResolveError::DuplicateLet { name, .. } => Some(name.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(names, ["p", "y", "x"], "errors were: {errs:?}");
     }
 
     #[test]

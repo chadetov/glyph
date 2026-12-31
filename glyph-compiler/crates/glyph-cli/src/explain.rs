@@ -265,7 +265,16 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Two top-level declarations share a name. Glyph requires one \
             declaration site per name so `grep` finds exactly one definition \
             (greppability).\n\n\
-            Rename one of them.",
+            Rename one of them.\n\n\
+            The same code covers a second `let` of a name in one block \
+            (G929). Both would be emitted as `let` in one block, which `tsc` \
+            refuses (TS2451) and JavaScript will not run. A `let` in an inner \
+            block, such as a loop body or a match arm, shadows the outer name \
+            and stays legal, and `let _` binds nothing, so it may repeat.\n\n\
+            Before:  let x = 1\n\
+            \x20        let x = 2\n\
+            After:   let x = 1\n\
+            \x20        mut x = 2",
         "E0101" => "E0101: relative import\n\n\
             A module is named from the source root, never from the importing file's \
             own directory. Relative paths (`./`, `../`) are not allowed (D15): they \
@@ -3187,8 +3196,8 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0100",
         phase: "resolver",
-        meaning: "Duplicate top-level name",
-        fix: "Rename one; names are unique",
+        meaning: "Duplicate top-level name, or a second `let` of a name in one block (G929), which `tsc` refuses as TS2451",
+        fix: "Rename one; names are unique. In a block, reassign with `mut` or give the second binding a new name",
     },
     CodeEntry {
         code: "E0101",

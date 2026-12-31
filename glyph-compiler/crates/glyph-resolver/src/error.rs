@@ -31,6 +31,14 @@ pub enum ResolveError {
     #[error("name `{name}` declared more than once")]
     DuplicateName { name: String, second_span: Span },
 
+    /// A second `let` of a name an earlier `let` in the same block already
+    /// binds (G929). The emitter writes both as `let` in one block, which
+    /// `tsc` refuses (TS2451) and JavaScript will not run. A `let` in an inner
+    /// block shadows the outer one and stays legal; `_` discards and binds
+    /// nothing.
+    #[error("`{name}` is already bound by a `let` in this block")]
+    DuplicateLet { name: String, span: Span },
+
     #[error("relative imports are not allowed (D15)")]
     RelativeImport { span: Span },
 
@@ -264,6 +272,7 @@ impl ResolveError {
     pub fn span(&self) -> Span {
         match self {
             ResolveError::DuplicateName { second_span, .. } => *second_span,
+            ResolveError::DuplicateLet { span, .. } => *span,
             ResolveError::RelativeImport { span } => *span,
             ResolveError::ReservedModulePrefix { span, .. } => *span,
             ResolveError::BarrelFile { span } => *span,
@@ -302,6 +311,7 @@ impl ResolveError {
     pub fn code(&self) -> &'static str {
         match self {
             ResolveError::DuplicateName { .. } => "E0100",
+            ResolveError::DuplicateLet { .. } => "E0100",
             ResolveError::RelativeImport { .. } => "E0101",
             ResolveError::BarrelFile { .. } => "E0102",
             ResolveError::UnresolvedName { .. } => "E0103",
@@ -368,6 +378,11 @@ impl ResolveError {
                 )
             }));
         }
+        if let ResolveError::DuplicateLet { name, .. } = self {
+            return Some(std::borrow::Cow::Owned(format!(
+                "A `let` binds a name once per block. To change its value, write `mut {name} = ...`; to keep both values, give the second binding a new name."
+            )));
+        }
         self.static_help().map(std::borrow::Cow::Borrowed)
     }
 
@@ -376,6 +391,7 @@ impl ResolveError {
             ResolveError::DuplicateName { .. } => {
                 "Rename one of them. Every top-level name must be unique (greppability)."
             }
+            ResolveError::DuplicateLet { .. } => unreachable!("answered above with the name"),
             // One copy, shared with the parser's E0101 (G223). Both stages
             // report the same rule, so improving the sentence in one place
             // cannot leave the other behind.

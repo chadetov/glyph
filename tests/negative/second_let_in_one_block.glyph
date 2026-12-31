@@ -1,0 +1,11 @@
+// G929: two `let`s of one name in one block would be emitted as two `let`s
+// in one block, which `tsc` refuses (TS2451) and JavaScript will not run.
+// Glyph refuses the second one with E0100.
+module neg
+
+pub fn twice() -> number {
+  let x = 1
+  print(number.to_string(x))
+  let x = 2
+  return x
+}

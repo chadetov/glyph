@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-796 entries, 618 are fixed, 19 are partly fixed, 25 are decided, and
-134 are open. G144, the D28 boundary cast that never reached the returns a
+796 entries, 619 are fixed, 19 are partly fixed, 25 are decided, and
+133 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29160,7 +29160,7 @@ and is the owner's to confirm.
   with `scripts/check_runtime_semantics.py` passing at 2000 programs per
   category, and the stored probe is deleted.
 
-- **G929. `let x = 1` then `let x = 2` in the same scope passes `check
+- **G929. [FIXED] `let x = 1` then `let x = 2` in the same scope passes `check
   --no-tsc`.** Glyph's checker reads the second `let` as shadowing the first.
   The emitter writes both as `let x` in one block, so full `check` refuses it
   at its `tsc` stage (TS2451, twice) and `run --no-tsc` fails before
@@ -29170,6 +29170,18 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the dev build, the stored probe): exit 0
   under `check --no-tsc` and 1 under full `check`, with TS2451.*
+
+  Fixed in 0.1.304. A second `let` of a name in one block is E0100 in the
+  resolver, at the second `let`, with a help that names `mut x = ...`: a
+  plain `let`, a name a destructuring `let` binds, in a function body, a
+  loop body, a lambda body or a block arm. A `let` in an inner block
+  shadows as before, and `let _` binds nothing and may repeat. A `let`
+  beside a parameter or a match arm's pattern binding is not a second
+  `let` and is G935's open question. The probe exits 1 under both modes
+  with E0100. D20 states the rule, the explain text and code tables say
+  so and are mirrored to llms.txt, a unit test holds both sides, the case
+  `tests/negative/second_let_in_one_block.glyph` holds the refusal, and
+  the stored probe is deleted.
 
 - **G930. [FIXED] `mut` on a loop binder is not refused by Glyph's checker.** In
   `for i in array.range(4) { mut i = i + 1  mut seen = seen + 1 }`, the

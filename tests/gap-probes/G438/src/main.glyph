@@ -1,9 +1,0 @@
-module main
-
-const MODE = "read"
-
-fn f() -> bool { return MODE == "zzz" }
-
-fn main(argv: Array<string>) -> number {
-  return 0
-}

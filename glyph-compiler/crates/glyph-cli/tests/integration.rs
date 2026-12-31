@@ -17039,24 +17039,27 @@ fn a_comparison_with_an_unannotated_const_keeps_the_structural_helper() {
         return;
     }
     let k03 = "module main\n\nimport std/io\n\nconst MODE = \"read\"\nconst N = 5\n\n\
-               fn main(argv: Array<string>) -> number {\n  let s = MODE == \"write\"\n  let t = N == 6\n  \
+               fn main(argv: Array<string>) -> number {\n  let s = MODE == \"read\"\n  let t = N == 6\n  \
                let h = match MODE {\n    \"read\" => 1,\n  }\n  io.println(\"${s} ${t} ${h}\")\n  return 0\n}\n";
     let (code, all) = full_check_of("g433-k03", k03);
     assert_eq!(code, 0, "{all}");
     assert!(all.contains("tsc --strict passed."), "{all}");
 
     // k04 adds `m == "zzz"` on a `Mode`. Glyph refuses it itself since
-    // 0.1.242 (E0270, G438), so `tsc` is not reached; the two comparisons
-    // with the constants add nothing, because a name for an unannotated
-    // `const` is compared as `string` or `number`.
+    // 0.1.242 (E0270, G438), so `tsc` is not reached. Since 0.1.302 a name
+    // for an unannotated `const` holding one string literal keeps its literal
+    // type in a comparison (G438), so `MODE == "write"` is refused too, as
+    // `tsc` would refuse the `===`; `N == 6` adds nothing, because a numeric
+    // `const` is compared as a `number`.
     let k04 = "module main\n\nimport std/io\n\ntype Mode = \"read\" | \"write\"\nconst MODE = \"read\"\nconst N = 5\n\n\
                fn f(m: Mode) -> bool {\n  return m == \"zzz\"\n}\n\n\
                fn main(argv: Array<string>) -> number {\n  let s = MODE == \"write\"\n  let t = N == 6\n  \
                io.println(\"${s} ${t}\")\n  return 0\n}\n";
     let (code, all) = full_check_of("g433-k04", k04);
     assert_eq!(code, 1, "{all}");
-    assert_eq!(all.matches("[E0270]").count(), 1, "{all}");
+    assert_eq!(all.matches("[E0270]").count(), 2, "{all}");
     assert!(all.contains("`m` is a `Mode`, which never holds `\"zzz\"`"), "{all}");
+    assert!(all.contains("`MODE` is a `\"read\"`, which never holds `\"write\"`"), "{all}");
     assert!(!all.contains("[TS2367]"), "{all}");
 
     let root = unique_tmp("g433-emit");
@@ -17065,7 +17068,7 @@ fn a_comparison_with_an_unannotated_const_keeps_the_structural_helper() {
     write_file(&src, "main.glyph", k03);
     build_project_inner(&src, &out, false).expect("build");
     let ts = std::fs::read_to_string(out.join("main.ts")).expect("main.ts");
-    assert!(ts.contains("__glyph_eq(MODE, \"write\")"), "{ts}");
+    assert!(ts.contains("__glyph_eq(MODE, \"read\")"), "{ts}");
     assert!(ts.contains("__glyph_eq(N, 6)"), "{ts}");
 }
 

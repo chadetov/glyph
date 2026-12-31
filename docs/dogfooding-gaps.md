@@ -62,7 +62,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-783 entries, 601 are fixed, 20 are partly fixed, 25 are decided, and
+783 entries, 602 are fixed, 19 are partly fixed, 25 are decided, and
 137 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -19278,7 +19278,7 @@ and is the owner's to confirm.
   `Opt`, found `{ nick: string }`: missing field `name`", and with a
   structural record declared both sides are written out.
 
-- **G438. [HALF FIXED] An `==` or `!=` whose operands can never be equal passes without
+- **G438. [FIXED] An `==` or `!=` whose operands can never be equal passes without
   `tsc`.** With `m: Mode` and `type Mode = "read" | "write"`, `m == "zzz"`
   is `no diagnostics` under `check --no-tsc`; full `check` reports `[TS2367]
   This comparison appears to be unintentional because the types 'Mode' and
@@ -19340,6 +19340,18 @@ and is the owner's to confirm.
   may write `===` there. Numeric and boolean constants stay widened (Glyph has
   no numeric or boolean literal types), and a literal nested in an object or
   array literal still widens (D20, D30). Scheduled after 0.1.252.
+
+  Fixed in 0.1.302, by the owner's decision above. A name for an
+  unannotated module `const` holding one string literal keeps that literal
+  type as an operand of `==` and `!=`, local, imported by name or read
+  through a namespace, as `tsc` types the `const` the emitter writes.
+  `MODE == "zzz"` with `const MODE = "read"` is now E0270 "`MODE` is a
+  `"read"`, which never holds `"zzz"`" under `check --no-tsc` and full
+  `check`, and so is `MODE == OTHER` over two such constants. A `const`
+  holding a `match` of literals still widens, as `tsc` widens the function
+  the emitter writes for it, and so do numeric and boolean constants. The
+  emitter keeps `__glyph_eq` for these operands. D42 and E0270's entry
+  state the rule, and the stored probe is deleted.
 - **G439. [FIXED] An array index read has no type, so nothing that uses it is checked.**
   `let ys = [1, 2]` then `let b: string = ys[0]` is `no diagnostics` under
   `check --no-tsc`; full `check` reports `[TS2322] Type 'number' is not

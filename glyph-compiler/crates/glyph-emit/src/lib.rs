@@ -10404,10 +10404,11 @@ impl<'a> Emitter<'a> {
                 // 163). `tsc` gives that `const` a literal type (`5`, `"read"`)
                 // Glyph's checker does not have, so `N === 6` would be TS2367
                 // on a comparison Glyph accepts, and full `check` would refuse
-                // a program the agent gate passes. G438 decides disjoint
-                // string-literal operands in the checker; until then the
-                // emit for these operands is what it was before they were
-                // typed.
+                // a program the agent gate passes. Since G438 the checker
+                // judges a `const` holding one string literal by its literal
+                // type, so `===` would be safe for it; the helper stays for
+                // every such operand, numeric ones included, and the emit
+                // is what it was before they were typed.
                 if matches!(op, BinOp::Eq | BinOp::NotEq)
                     && (!(self.is_primitive_operand(left) && self.is_primitive_operand(right))
                         || self.names_unannotated_const(left)

@@ -61,6 +61,8 @@ GATES = [
     ("check_temp_dirs", "no temp directory is named by the process id alone"),
     ("check_catches", "the paired demos still catch what they claim"),
     ("check_runtime_semantics", "2000 generated programs per category run as the reference evaluator says"),
+    ("check_stdlib_runtime", "every documented std function runs under node, or is allowlisted"),
+    ("check_stdlib_security", "the security checklist for http, websocket, fs and the run cache"),
     ("check_exact_or_absent", "no impact edge is manufactured under degeneracy"),
     ("check_scaffold_docs", "what `glyph init` writes still builds"),
     ("check_run_smoke", "a scaffolded project with modules and examples runs under `glyph run` and `npm start`"),

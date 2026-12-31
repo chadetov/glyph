@@ -1025,14 +1025,13 @@ captures(pattern: Pattern, text: string) -> Array<string> // capture groups of t
 captures_all(pattern: Pattern, text: string) -> Array<Array<string>>  // capture groups of every match
 replace_all(pattern: Pattern, text: string, replacement: string) -> string  // inserts the replacement as written
 replace_all_template(pattern: Pattern, text: string, template: Template) -> string  // expands $&, $1, $$; template is a constant
-replace_all_literal(pattern: Pattern, text: string, replacement: string) -> string  // the same as replace_all
 split(pattern: Pattern, text: string) -> Array<string>
 escape(text: string) -> Pattern                           // a pattern that matches exactly text
 from_trusted(pattern: Trusted<string>) -> Result<Regex, RegexError>  // a pattern decided at run time
 matches_with(r: Regex, text: string) -> bool              // and find_all_with, find_first_with,
                                                           // captures_with, captures_all_with,
                                                           // replace_all_with, replace_all_template_with,
-                                                          // replace_all_literal_with, split_with:
+                                                          // split_with:
                                                           // the same, taking a Regex
 ```
 
@@ -1071,7 +1070,9 @@ the match, `$1` a capture group and `$$` one dollar sign:
 `regex.replace_all_template("(o)", "foo", "<$1>")` is `"f<o><o>"`. Its
 template is a `regex.Template`, held to the same constant rule as a pattern, so
 a template built from a run-time value is E0239 and text from a user is never
-read as a template. `replace_all_literal` is the same as `replace_all`.
+read as a template. `replace_all_literal`, which was the same as
+`replace_all`, is removed in 0.1.301, and a call to it is E0105 naming
+`regex.replace_all`.
 
 `captures` and `captures_all` return groups 1 onward: the whole match is not in
 the array, so group 1 is at index 0. That differs from JavaScript's `matchAll`,

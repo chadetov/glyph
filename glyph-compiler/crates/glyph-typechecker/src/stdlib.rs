@@ -909,11 +909,11 @@ pub(crate) fn regex_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
             vec![required(regex()), required(string())],
             array_ty(prelude, array_ty(prelude, string())?)?,
         ),
-        "replace_all" | "replace_all_literal" => (
+        "replace_all" => (
             vec![required(pattern()), required(string()), required(string())],
             string(),
         ),
-        "replace_all_with" | "replace_all_literal_with" => (
+        "replace_all_with" => (
             vec![required(regex()), required(string()), required(string())],
             string(),
         ),

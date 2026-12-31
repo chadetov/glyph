@@ -97,15 +97,6 @@ export function replace_all_template(
   return text.replace(new RegExp(pattern, "g"), template);
 }
 
-// The same as `replace_all`: the replacement is inserted as written.
-export function replace_all_literal(
-  pattern: Pattern,
-  text: string,
-  replacement: string,
-): string {
-  return text.replace(new RegExp(pattern, "g"), () => replacement);
-}
-
 // `text` as a pattern that matches exactly that text: every character a
 // pattern gives a meaning to is escaped with a backslash, so
 // `regex.matches(regex.escape(s), t)` asks whether `t` contains `s`.
@@ -156,10 +147,6 @@ export function replace_all_with(r: Regex, text: string, replacement: string): s
 
 export function replace_all_template_with(r: Regex, text: string, template: Template): string {
   return replace_all_template(source(r), text, template);
-}
-
-export function replace_all_literal_with(r: Regex, text: string, replacement: string): string {
-  return replace_all_literal(source(r), text, replacement);
 }
 
 export function split_with(r: Regex, text: string): Array<string> {

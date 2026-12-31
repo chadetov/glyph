@@ -745,8 +745,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // `html.markup` adds one, modeled, and `html.Markup` has no call
         // signature (G920). `regex.replace_all_template` and its `_with`
         // twin add two, modeled, and `regex.Template` has no call signature
-        // (G921).
-        (326, 12, 59),
+        // (G921). `regex.replace_all_literal` and its `_with` twin are
+        // removed, two modeled rows fewer (0.1.301).
+        (324, 12, 59),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );

@@ -1,12 +1,13 @@
-//! `regex.escape`, `regex.replace_all_literal` and `html.escape`: the helpers
-//! for text a program did not write itself.
+//! `regex.escape`, `regex.replace_all` and `html.escape`: the helpers for
+//! text a program did not write itself.
 //!
 //! The checker types each one from its row, and the runtime answers the
 //! `@example`s, which run under `glyph check`. A pattern built with
 //! `regex.escape` matches its text exactly, a replacement given to
-//! `replace_all_literal` is inserted as written where `replace_all` expands
+//! `replace_all` is inserted as written where `replace_all_template` expands
 //! `$&`, and `html.escape` writes the five characters HTML reads as markup as
-//! entities.
+//! entities. `replace_all_literal`, which 0.1.296 added and 0.1.300 made the
+//! same as `replace_all`, is removed, and a call names `replace_all`.
 
 mod support;
 
@@ -47,11 +48,11 @@ pub fn contains(text: string, needle: string) -> bool {
   return regex.matches(regex.escape(needle), text)
 }
 
-@example regex.replace_all_literal("o", "foo", "$&$&") == "f$&$&$&$&"
+@example regex.replace_all("o", "foo", "$&$&") == "f$&$&$&$&"
 @example regex.replace_all_template("o", "foo", "[$&]") == "f[o][o]"
-@example regex.replace_all_literal("o", "foo", "$1") == "f$1$1"
+@example regex.replace_all("o", "foo", "$1") == "f$1$1"
 pub fn price(text: string, amount: string) -> string {
-  return regex.replace_all_literal("PRICE", text, amount)
+  return regex.replace_all("PRICE", text, amount)
 }
 
 @example html.escape("<b>Tom & \"Jerry\"</b>") == "&lt;b&gt;Tom &amp; &quot;Jerry&quot;&lt;/b&gt;"
@@ -100,7 +101,7 @@ import std/regex
 pub fn f(n: number) -> number {
   let a: number = regex.escape("x")
   let b = html.escape(n)
-  let c = regex.replace_all_literal("x", "y", n)
+  let c = regex.replace_all("x", "y", n)
   return a
 }
 "#;
@@ -109,4 +110,38 @@ pub fn f(n: number) -> number {
     assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("[E0204]") && out.contains("expected `number`, found `regex.Pattern`"), "{out}");
     assert_eq!(out.matches("[E0211]").count(), 2, "{out}");
+}
+
+/// `regex.replace_all_literal` and its `_with` twin are removed: since
+/// 0.1.300 `replace_all` inserts its replacement as written, so the two were
+/// one function under two names. A call through the namespace or a named
+/// import is E0105, and the message names `regex.replace_all`.
+#[test]
+fn replace_all_literal_is_removed_and_names_replace_all() {
+    let src = r#"module main
+
+import std/regex
+
+pub fn f(r: regex.Regex) -> string {
+  let a = regex.replace_all_literal("o", "foo", "x")
+  let b = regex.replace_all_literal_with(r, "foo", "x")
+  return a + b
+}
+"#;
+    let dir = project("removed", src);
+    let (code, out) = glyph(&dir, &["check", "--no-tsc", "--no-test", "src"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert!(
+        out.contains(
+            "[E0105] Error: import: `replace_all_literal` is not exported by `std/regex` (removed in 0.1.301: \
+             `replace_all` now inserts the replacement as written, so write `regex.replace_all`)"
+        ),
+        "{out}"
+    );
+    assert!(out.contains("so write `regex.replace_all_with`)"), "{out}");
+    let named = "module main\n\nimport std/regex { replace_all_literal }\n\npub fn f() -> string {\n  return replace_all_literal(\"o\", \"foo\", \"x\")\n}\n";
+    let dir = project("removed_named", named);
+    let (code, out) = glyph(&dir, &["check", "--no-tsc", "--no-test", "src"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert!(out.contains("so write `regex.replace_all`)"), "{out}");
 }

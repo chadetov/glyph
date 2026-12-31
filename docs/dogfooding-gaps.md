@@ -62,7 +62,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-795 entries, 616 are fixed, 19 are partly fixed, 25 are decided, and
+796 entries, 617 are fixed, 19 are partly fixed, 25 are decided, and
 135 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -29099,7 +29099,7 @@ and is the owner's to confirm.
   emitter unit test holds both shapes, suite 1's known-failure entry is
   deleted and `KNOWN_CEILING` is 2, and the stored probe is deleted.
 
-- **G927. An inner scope that reads an outer name and then binds the same
+- **G927. [FIXED] An inner scope that reads an outer name and then binds the same
   name throws at run time.** With `j: number`, `for k in [5] { let j = j + k
   .. }` passes `check --no-tsc`: Glyph reads the right side's `j` as the
   outer one. The emitter renames the inner binding to `j2` and renames the
@@ -29117,6 +29117,26 @@ and is the owner's to confirm.
   body's `let j = j + k` and `for x in x` exit 0 under `check --no-tsc` and
   1 under full `check`, with TS2448 for each, and `run --no-tsc` throws the
   ReferenceError.*
+
+  Fixed in 0.1.304. A binding that the emitted code would read in its
+  temporal dead zone is written under a name of its own, `j$1`, together
+  with every read the resolver ties to it; a `$` never appears in a Glyph
+  name, so the new name collides with nothing. That is a block's `let`
+  whose name the same block reads, before it or in its value, as a
+  binding from outside the block (an outer local, a parameter, a match
+  arm's binding, a module or prelude name), and a `for...of` binding its
+  own iterand names. A counting loop over a direct `array.range` binds in
+  its body after its bounds are evaluated and keeps its name, and so does
+  any binding with no such read. The probe exits 0 under both modes and
+  prints `6` and `3`, and the block arm, lambda body and read-before-let
+  forms run as Glyph reads them. One shape changed what a program accepted
+  by both modes does: a lambda written before the inner `let` that reads
+  the outer name read the inner binding at run time; it now reads the
+  outer one, as the checker typed it. Emitter unit tests hold the renamed
+  and the unrenamed cases, suite 1's known-failure entry is deleted and
+  `KNOWN_CEILING` is 1, and the stored probe is deleted. A `let` that
+  binds a parameter's or an arm binding's name in the body's top block
+  with no read of it is still TS2300 or TS2451; that is G935.
 
 - **G928. Two `let _ = match ..` in one scope redeclare `_`.** G97 made a
   bare `let _ = expr` emit its initializer as a statement, so two of them
@@ -29231,6 +29251,25 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the dev build): exits 0 under `check
   --no-tsc` and 1 under full `check`, with the TS2322 above.*
+
+- **G935. A `let` that binds a parameter's or a match arm binding's name in
+  the body's top block is accepted by Glyph's checker.** `fn param(x:
+  number) -> number { let x = 5 ... }` and `match n { v => { let v = 2
+  v }, }` pass `check --no-tsc`. Glyph reads each `let` as shadowing in an
+  inner scope, since the parameters and the arm's pattern bind in a scope
+  of their own. The emitter writes the parameter and the body in one
+  JavaScript scope, and the arm's `const v` and the block's `let v` in one
+  `case` block, so full `check` refuses them at its `tsc` stage (TS2300
+  and TS2451) and `run --no-tsc` fails before running. The same `let`
+  reading the outer name (`let x = x + 5`) builds and runs since G927,
+  which renames the inner binding. Two answers fit: refuse it in Glyph's
+  checker as G929 refuses a second `let` in one scope, or rename the
+  inner binding as G927 does whether or not it is read. It is a fork for
+  the decision record. Found fixing G927.
+
+  *Reproduced against 0.1.303 (the published release) and the 0.1.304
+  build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
+  with TS2300 and TS2451, and `run --no-tsc` refuses the emitted `let x`.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

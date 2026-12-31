@@ -1721,11 +1721,6 @@ struct Known {
 
 const KNOWN: &[Known] = &[
     Known {
-        shape: "an inner scope reads an outer name and then binds the same name",
-        fixed_by: "G927",
-        matches: has_read_then_shadow,
-    },
-    Known {
         shape: "two `let _ = match ..` in one scope",
         fixed_by: "G928",
         matches: has_two_discarded_matches,
@@ -1734,7 +1729,7 @@ const KNOWN: &[Known] = &[
 
 /// The most entries `KNOWN` may hold. Lower it when an entry goes; never raise
 /// it.
-const KNOWN_CEILING: usize = 2;
+const KNOWN_CEILING: usize = 1;
 
 /// Calls `f` on every statement and expression of `p`.
 fn walk(p: &Prog, f: &mut dyn FnMut(Node<'_>)) {
@@ -1794,21 +1789,6 @@ fn walk_ex(e: &Ex, f: &mut dyn FnMut(Node<'_>)) {
     }
 }
 
-/// Whether `e` reads the binding `name`, outside a lambda that rebinds it.
-fn reads(e: &Ex, name: &str) -> bool {
-    let mut hit = false;
-    walk_ex(e, &mut |n| {
-        if let Node::Ex(x) = n {
-            hit = hit
-                || match x {
-                    Ex::Var(v) | Ex::Len(v) | Ex::Field(v, _) | Ex::Call(v, _) => v == name,
-                    _ => false,
-                };
-        }
-    });
-    hit
-}
-
 /// A block with two `let _ = match ..`: each is lowered to a `let _`.
 fn has_two_discarded_matches(p: &Prog) -> bool {
     let twice = |sts: &[St]| sts.iter().filter(|st| matches!(st, St::Discard(Ex::Match(..)))).count() >= 2;
@@ -1823,47 +1803,6 @@ fn has_two_discarded_matches(p: &Prog) -> bool {
             }
     });
     hit
-}
-
-/// An inner block (a loop body, a block arm, a lambda body) where a name is
-/// read, by a statement before a `let` of the same name or by that `let`'s
-/// own value, and a `for` whose iterable reads the name it binds.
-fn has_read_then_shadow(p: &Prog) -> bool {
-    fn st_reads(st: &St, name: &str) -> bool {
-        match st {
-            St::Let(_, _, e) | St::Assign(_, e) | St::Discard(e) | St::Push(_, e) | St::BreakIf(e) | St::ContinueIf(e) => {
-                reads(e, name)
-            }
-            St::For(_, it, body) => reads(it, name) || body.iter().any(|b| st_reads(b, name)),
-        }
-    }
-    fn block(sts: &[St], inner: bool) -> bool {
-        for (i, st) in sts.iter().enumerate() {
-            if let St::Let(n, _, e) = st {
-                if inner && (reads(e, n) || sts[..i].iter().any(|b| st_reads(b, n))) {
-                    return true;
-                }
-            }
-            if let St::For(v, it, _) = st {
-                if reads(it, v) {
-                    return true;
-                }
-            }
-        }
-        false
-    }
-    let mut lists: Vec<(Vec<St>, bool)> = vec![(p.body.clone(), false)];
-    walk(p, &mut |n| match n {
-        Node::St(St::For(_, _, body)) => lists.push((body.clone(), true)),
-        Node::Ex(Ex::Lambda(_, body, _)) => lists.push((body.clone(), true)),
-        Node::Ex(Ex::Match(_, arms)) => {
-            for a in arms {
-                lists.push((a.body.clone(), true));
-            }
-        }
-        _ => {}
-    });
-    lists.iter().any(|(l, inner)| block(l, *inner))
 }
 
 // ---------------------------------------------------------------------------

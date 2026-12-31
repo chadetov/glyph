@@ -41,7 +41,6 @@ import std/regex
 import std/result { Result, Ok, Err }
 import std/store { create }
 import std/string
-import std/taint { trust_unchecked }
 import std/time
 
 // ---------------------------------------------------------------------------
@@ -296,7 +295,7 @@ fn validate_alias(current: Array<Link>, alias: string) -> Result<Option<string>,
 
 // A page is an `html.Html`. Every value that did not come from this file goes
 // in through `html.text`, which escapes it; the markup this file writes goes in
-// through `html.raw`, which takes it only by an explicit trust.
+// through `html.markup`, which takes only constant text.
 
 const STYLE = "
 body { font: 15px/1.5 system-ui, sans-serif; margin: 3rem auto; max-width: 46rem; padding: 0 1rem; }
@@ -314,34 +313,28 @@ code { font-family: ui-monospace, monospace; }
 fn page(title: string, body: Html) -> Html {
   return html.join(
     [
-      html.raw(
-        trust_unchecked(
-          "<!doctype html>
+      html.markup(
+        "<!doctype html>
 <html lang='en'>
 <head>
 <meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>",
-        ),
       ),
       html.text(title),
-      html.raw(
-        trust_unchecked(
-          "</title>
+      html.markup(
+        "</title>
 <style>${STYLE}</style>
 </head>
 <body>
 ",
-        ),
       ),
       body,
-      html.raw(
-        trust_unchecked(
-          "
+      html.markup(
+        "
 </body>
 </html>
 ",
-        ),
       ),
     ],
   )
@@ -350,11 +343,7 @@ fn page(title: string, body: Html) -> Html {
 fn error_banner(message: Option<string>) -> Html {
   return match message {
     Some(text) => html.join(
-      [
-        html.raw(trust_unchecked("<p class='error'>")),
-        html.text(text),
-        html.raw(trust_unchecked("</p>")),
-      ],
+      [html.markup("<p class='error'>"), html.text(text), html.markup("</p>")],
     ),
     None => html.text(""),
   }
@@ -365,42 +354,40 @@ fn row(l: Link) -> Html {
   let target = html.text(l.target)
   return html.join(
     [
-      html.raw(trust_unchecked("<tr><td><a href='/")),
+      html.markup("<tr><td><a href='/"),
       code,
-      html.raw(trust_unchecked("'><code>")),
+      html.markup("'><code>"),
       code,
-      html.raw(trust_unchecked("</code></a></td><td><a href='")),
+      html.markup("</code></a></td><td><a href='"),
       target,
-      html.raw(trust_unchecked("'>")),
+      html.markup("'>"),
       target,
-      html.raw(trust_unchecked("</a></td><td>")),
+      html.markup("</a></td><td>"),
       html.text(number.to_string(l.clicks)),
-      html.raw(trust_unchecked("</td><td>")),
+      html.markup("</td><td>"),
       html.text(time.format_iso(l.created_at)),
-      html.raw(trust_unchecked("</td><td><a href='/")),
+      html.markup("</td><td><a href='/"),
       code,
-      html.raw(trust_unchecked("+'>stats</a></td></tr>")),
+      html.markup("+'>stats</a></td></tr>"),
     ],
   )
 }
 
 fn table(current: Array<Link>) -> Html {
   return match array.len(current) == 0 {
-    true => html.raw(trust_unchecked("<p class='empty'>No links yet.</p>")),
+    true => html.markup("<p class='empty'>No links yet.</p>"),
     false => {
       let rows: Array<Html> = array.map(array.reverse(current), row)
       let newline = html.text("\n")
       let joined = array.flat_map(rows, fn(r: Html) -> Array<Html> { return [r, newline] })
       html.join(
         [
-          html.raw(
-            trust_unchecked(
-              "<table><thead><tr><th>Code</th><th>Target</th><th>Clicks</th><th>Created</th><th></th></tr></thead><tbody>
+          html.markup(
+            "<table><thead><tr><th>Code</th><th>Target</th><th>Clicks</th><th>Created</th><th></th></tr></thead><tbody>
 ",
-            ),
           ),
           html.join(joined),
-          html.raw(trust_unchecked("</tbody></table>")),
+          html.markup("</tbody></table>"),
         ],
       )
     },
@@ -410,30 +397,24 @@ fn table(current: Array<Link>) -> Html {
 fn home_page(current: Array<Link>, error: Option<string>) -> Html {
   let body = html.join(
     [
-      html.raw(
-        trust_unchecked(
-          "<h1>shortlink</h1>
+      html.markup(
+        "<h1>shortlink</h1>
 ",
-        ),
       ),
       error_banner(error),
-      html.raw(
-        trust_unchecked(
-          "
+      html.markup(
+        "
 <form method='post' action='/'>
 <input name='url' placeholder='https://example.com/a-long-path' autofocus>
 <input name='alias' placeholder='custom alias (optional)'>
 <button type='submit'>Shorten</button>
 </form>
 ",
-        ),
       ),
       table(current),
-      html.raw(
-        trust_unchecked(
-          "
+      html.markup(
+        "
 ",
-        ),
       ),
     ],
   )
@@ -445,46 +426,36 @@ fn stats_page(l: Link) -> Html {
   let target = html.text(l.target)
   let body = html.join(
     [
-      html.raw(trust_unchecked("<h1>/")),
+      html.markup("<h1>/"),
       code,
-      html.raw(
-        trust_unchecked(
-          "</h1>
+      html.markup(
+        "</h1>
 <table><tbody>
 <tr><th>Code</th><td><code>",
-        ),
       ),
       code,
-      html.raw(
-        trust_unchecked(
-          "</code></td></tr>
+      html.markup(
+        "</code></td></tr>
 <tr><th>Target</th><td><a href='",
-        ),
       ),
       target,
-      html.raw(trust_unchecked("'>")),
+      html.markup("'>"),
       target,
-      html.raw(
-        trust_unchecked(
-          "</a></td></tr>
+      html.markup(
+        "</a></td></tr>
 <tr><th>Created</th><td>",
-        ),
       ),
       html.text(time.format_iso(l.created_at)),
-      html.raw(
-        trust_unchecked(
-          "</td></tr>
+      html.markup(
+        "</td></tr>
 <tr><th>Clicks</th><td>",
-        ),
       ),
       html.text(number.to_string(l.clicks)),
-      html.raw(
-        trust_unchecked(
-          "</td></tr>
+      html.markup(
+        "</td></tr>
 </tbody></table>
 <p><a href='/'>&larr; all links</a></p>
 ",
-        ),
       ),
     ],
   )
@@ -494,19 +465,15 @@ fn stats_page(l: Link) -> Html {
 fn not_found_page(what: string) -> Html {
   let body = html.join(
     [
-      html.raw(
-        trust_unchecked(
-          "<h1>404</h1>
+      html.markup(
+        "<h1>404</h1>
 <p>No link with the code <code>",
-        ),
       ),
       html.text(what),
-      html.raw(
-        trust_unchecked(
-          "</code>.</p>
+      html.markup(
+        "</code>.</p>
 <p><a href='/'>&larr; all links</a></p>
 ",
-        ),
       ),
     ],
   )
@@ -588,10 +555,7 @@ fn handle_home(req: Request) -> Response {
         Err(message) => redirect(303, "/?error=${url_encode(message)}"),
       }
     },
-    else => http.html(
-      405,
-      page("405", html.raw(trust_unchecked("<h1>405</h1><p>Method not allowed.</p>"))),
-    ),
+    else => http.html(405, page("405", html.markup("<h1>405</h1><p>Method not allowed.</p>"))),
   }
 }
 

@@ -1154,6 +1154,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::CoalesceOnTagged { .. }
         | T::SqlFromRuntimeValue { .. }
         | T::PatternFromRuntimeValue { .. }
+        | T::MarkupFromRuntimeValue { .. }
         | T::InvalidPattern { .. }
         | T::MutationOutsideMut { .. }
         | T::MutOnNonMutatingCall { .. }

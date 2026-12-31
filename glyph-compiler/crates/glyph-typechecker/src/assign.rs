@@ -20807,6 +20807,7 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("sqlite", "Sql"),
     ("regex", "Pattern"),
     ("regex", "RegexError"),
+    ("html", "Markup"),
     ("taint", "Trusted"),
     ("taint", "Tainted"),
     ("decimal", "Decimal"),
@@ -20816,11 +20817,13 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
 ];
 
 /// The stdlib types that are a `string` whose text is fixed when the program
-/// is written (D52): `sqlite.Sql`, run as SQL, and `regex.Pattern`, compiled
-/// as a regular expression (G409). Each is declared `string` by its runtime
+/// is written (D52): `sqlite.Sql`, run as SQL, `regex.Pattern`, compiled
+/// as a regular expression (G409), and `html.Markup`, inserted into a page
+/// as markup (G920). Each is declared `string` by its runtime
 /// and compared as one both ways; the constant rule is judged on the value
 /// (E0239), because it is about where the text came from, not its type.
-pub(crate) const CONSTANT_TEXT_TYPES: &[(&str, &str)] = &[("sqlite", "Sql"), ("regex", "Pattern")];
+pub(crate) const CONSTANT_TEXT_TYPES: &[(&str, &str)] =
+    &[("sqlite", "Sql"), ("regex", "Pattern"), ("html", "Markup")];
 
 /// The stdlib types the checker names and does not model the shape of
 /// (G563, D49). Each is an object type in its runtime file

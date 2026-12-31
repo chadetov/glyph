@@ -48,7 +48,7 @@ const STDLIB_TYPE_ONLY: &[(&str, &[&str])] = &[
         ],
     ),
     ("std/log", &["Level"]),
-    ("std/html", &["Html"]),
+    ("std/html", &["Html", "Markup"]),
     ("std/dns", &["MailHost"]),
     ("std/net", &["Server", "ServerError", "ServerErrorKind", "Socket"]),
     ("std/nullable", &["Nullable"]),

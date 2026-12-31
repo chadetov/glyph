@@ -206,7 +206,7 @@ impl StdlibStubs {
         );
         // Text that goes into HTML: `escape` for a string, and the `Html`
         // builder `http.html` serves (G410).
-        s.add("std/html", &["escape", "Html", "text", "raw", "join"]);
+        s.add("std/html", &["escape", "Html", "Markup", "text", "raw", "markup", "join"]);
         // A hash set with value semantics for primitives; maps use `Record<K, V>`.
         s.add("std/set", &["Set", "create", "unique"]);
         // Cross-platform filesystem paths over node's `path`.

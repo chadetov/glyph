@@ -168,11 +168,10 @@ import std/http { serve, path, form, redirect, text, Request, Response }
 import std/record
 import std/result { Result, Ok }
 import std/option { Some, None }
-import std/taint { trust_unchecked }
 
 fn route(req: Request) -> Result<Response, string> {
   return match path(req) {
-    "/" => Ok(http.html(200, html.raw(trust_unchecked("<h1>hello</h1>")))),
+    "/" => Ok(http.html(200, html.markup("<h1>hello</h1>"))),
     "/new" => match record.get(form(req), "url") {
       Some(url) => Ok(redirect(302, "/")),
       None => Ok(http.html(400, html.text("missing url"))),
@@ -183,8 +182,10 @@ fn route(req: Request) -> Result<Response, string> {
 ```
 
 `http.html` serves an `html.Html` from `std/html`: `html.text(s)` escapes text,
-`html.raw` takes markup only through a `taint.Trusted<string>`, and `html.join`
-puts pieces together, so a `string` built with `${}` cannot reach the page.
+`html.markup` takes markup the program writes as a constant, `html.raw` takes
+markup decided at run time only through a `taint.Trusted<string>`, and
+`html.join` puts pieces together, so a `string` built with `${}` cannot reach
+the page.
 `html`, `redirect`, `text`, and `json` each set their own content type;
 `with_header(resp, name, value)` returns a copy carrying one more header.
 `form(req)` parses an `x-www-form-urlencoded` body (`+` is a space, percent

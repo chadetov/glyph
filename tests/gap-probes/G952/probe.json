@@ -1,0 +1,20 @@
+{
+  "gap": "G952",
+  "kind": "docs",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "threw RangeError: Division by zero"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `Decimal.div` by zero throws `RangeError: Division by zero`, which the reference does not mention."
+}

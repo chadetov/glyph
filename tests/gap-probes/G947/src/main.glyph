@@ -1,0 +1,11 @@
+module main
+
+fn units(n: number) -> int {
+  return n
+}
+
+fn main(argv: Array<string>) -> number {
+  let u = units(1.5)
+  print(number.to_string(u))
+  return 0
+}

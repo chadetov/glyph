@@ -1,0 +1,10 @@
+module main
+
+import std/intl
+
+// Documented: the locale the host would use, or "" when it supports none.
+// A malformed tag throws RangeError instead of answering "".
+@example intl.best_locale(["en_US"]) == ""
+fn best_locale_malformed() -> bool {
+  return true
+}

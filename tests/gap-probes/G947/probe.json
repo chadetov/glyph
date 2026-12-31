@@ -1,0 +1,33 @@
+{
+  "gap": "G947",
+  "kind": "soundness",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "tsc --strict passed"
+        ]
+      }
+    },
+    {
+      "args": [
+        "run",
+        "--no-test",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1.5"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): a `number` holding 1.5 returned where `int` is declared passes full `check`, and the `int` prints `1.5`."
+}

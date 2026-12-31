@@ -1,0 +1,9 @@
+module main
+
+pub fn paths(issues: Array<Issue>) -> Array<Array<string | number>> {
+  let out: Array<Array<string | number>> = []
+  for i in issues {
+    mut out.push(i.path)
+  }
+  return out
+}

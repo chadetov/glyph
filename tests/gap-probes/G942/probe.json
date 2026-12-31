@@ -1,0 +1,20 @@
+{
+  "gap": "G942",
+  "kind": "wrong-result",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "(int_is_whole()) != (true)"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `random.seeded(1).int(0.5, 3)` answers a value that is not whole."
+}

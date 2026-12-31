@@ -1,0 +1,34 @@
+{
+  "gap": "G953",
+  "kind": "missed-refusal",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "[TS2345]"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): pushing `i.path` of an `Issue` into an `Array<Array<string | number>>` passes `check --no-tsc` and full `check` refuses it (TS2345, `readonly`)."
+}

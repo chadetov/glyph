@@ -1,0 +1,23 @@
+{
+  "gap": "G957",
+  "kind": "docs",
+  "commands": [
+    {
+      "args": [
+        "run",
+        "--no-test",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "https://x.test/"
+        ],
+        "absent": [
+          "u:p@"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `url.format(url.parse(\"https://u:p@x.test/\"))` prints `https://x.test/`, the credentials dropped without a word."
+}

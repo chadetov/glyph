@@ -1,0 +1,13 @@
+module main
+
+import std/random
+
+// docs: rng.pick<T>(items: Array<T>) -> T, "a uniform element"
+// From an empty array it answers `undefined` typed as `number`, so the sum is
+// NaN and the example, which compares the value with itself, fails.
+@example picked_plus_one() == picked_plus_one()
+pub fn picked_plus_one() -> number {
+  let rng = random.seeded(1)
+  let empty: Array<number> = []
+  return rng.pick(empty) + 1
+}

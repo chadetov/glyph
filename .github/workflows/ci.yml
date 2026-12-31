@@ -428,6 +428,23 @@ jobs:
         timeout-minutes: 10
         run: python3 scripts/check_runtime_semantics.py
 
+      # Every documented std function run under node (suite 2), and the
+      # security checklist for std/http, websocket, fs and the run cache
+      # (suite 4). Each fails on a documented function with no test or a
+      # checklist item with none, and on a known failure that now passes; both
+      # allowlists only shrink. The READMEs under tests/stdlib-runtime and
+      # tests/stdlib-security state the bars.
+      - name: Check the stdlib at run time
+        timeout-minutes: 10
+        env:
+          GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: python3 scripts/check_stdlib_runtime.py
+      - name: Check the stdlib security checklist
+        timeout-minutes: 10
+        env:
+          GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: python3 scripts/check_stdlib_security.py
+
       # Skipped on an exact cache hit, with the save below: the restored cache
       # already is this key's cold build, so there is nothing new to save.
       #

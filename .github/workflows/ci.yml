@@ -224,10 +224,17 @@ jobs:
           done
           "$BIN" build ../examples --out "$RUNNER_TEMP/dist"
 
+      # The todo app is on React 19. This fixture pins React 18 and its types
+      # by its own lockfile, so the step below can build against 18 as well.
+      - name: Install React 18 for the React 18 build
+        working-directory: scripts/fixtures/react18
+        run: npm ci --no-audit --no-fund --loglevel=error
+
       # The examples tree builds against a React stub, so the React example is
-      # also checked against React's own declarations, from the todo app's
-      # installed node_modules (G271). Runs after the step above installed it.
-      - name: Check the React example against @types/react
+      # also checked against React's own declarations (G271), and the todo app
+      # with it: against React 19 from the todo app's node_modules, installed
+      # by the step above it, and against React 18 from the fixture.
+      - name: Check the React example and the todo app on React 18 and 19
         env:
           GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
         run: python3 scripts/check_react_example.py

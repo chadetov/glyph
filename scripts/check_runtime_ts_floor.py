@@ -31,8 +31,9 @@ and both must pass under `typescript@4.9.5`:
      4.9, so a project on the floor has to use that one.
   3. A project that renders JSX. `internal/react.ts`, the element helpers
      (D86), is written only into such a build and imports React's types, so
-     it is left out of the first two passes and compiled here against the
-     `@types/react` the todo app's lockfile pins.
+     it is left out of the first two passes and compiled here twice: against
+     the `@types/react` the todo app's lockfile pins (React 19), and against
+     the one `scripts/fixtures/react18`'s lockfile pins (React 18).
 
   4. The `@types/react` matrix (records 224, G714). The helpers once imported
      `jsx` and `jsxs` from `react/jsx-runtime` and `JSX` from `react`, which
@@ -40,7 +41,8 @@ and both must pass under `typescript@4.9.5`:
      lockfiles from late 2023 with the errors inside Glyph's own runtime file.
      This pass builds the todo app's full `check` against each `@types/react`
      in `REACT_TYPES` (16 and 17 at their latest, 18.2.8, 18.2.40, 18.2.58,
-     the todo app's pinned 18.3, and 19 at its latest), once with the
+     the React 18 fixture's pinned tree, 19 at its latest, and the todo app's
+     pinned 19), once with the
      compiler under test and once with the published `BASELINE`, the last
      release that emitted `React.createElement`. A version where the baseline
      passes and the build under test fails is a regression and fails the
@@ -71,6 +73,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUNTIME = ROOT / "glyph-compiler" / "runtime"
 CI_LOCK = ROOT / ".github" / "ci-tools" / "package-lock.json"
 TODO_LOCK = ROOT / "examples" / "apps" / "todo" / "package-lock.json"
+# React 18 and its types, pinned as a pair. The todo app is on React 19, and
+# installing its `@types/react` beside `@types/react-dom` 18 does not resolve.
+REACT18 = ROOT / "scripts" / "fixtures" / "react18"
 # Written into a build only when it renders an element; compiled in pass 3.
 JSX_HELPERS = RUNTIME / "internal" / "react.ts"
 
@@ -133,9 +138,9 @@ def runtime_sources() -> list[pathlib.Path]:
     return files
 
 
-def pinned_types_react() -> str | None:
-    lock = json.loads(TODO_LOCK.read_text())
-    entry = lock.get("packages", {}).get("node_modules/@types/react")
+def locked(lockfile: pathlib.Path, package: str) -> str | None:
+    lock = json.loads(lockfile.read_text())
+    entry = lock.get("packages", {}).get(f"node_modules/{package}")
     return entry.get("version") if entry else None
 
 
@@ -162,20 +167,23 @@ def run_pass(tsc: pathlib.Path, where: pathlib.Path, files: list[pathlib.Path],
 BASELINE = "0.1.206"
 
 # `@types/react` versions the matrix runs, with the React and `@types/react-dom`
-# each is installed beside.
+# each is installed beside. The "react18" row is installed from the React 18
+# fixture's own lockfile with `npm ci`; the "todo" row takes all four versions
+# from the todo app's lockfile.
 REACT_TYPES = [
     ("16", "16.14.0", "16"),
     ("17", "17", "17"),
     ("18.2.8", "18.3.1", "18"),
     ("18.2.40", "18.3.1", "18"),
     ("18.2.58", "18.3.1", "18"),
-    ("pinned", "18.3.1", "18"),
+    ("react18", None, None),
     ("19", "19", "19"),
+    ("todo", None, None),
 ]
 TODO = ROOT / "examples" / "apps" / "todo"
 
 
-def react_matrix(cache: pathlib.Path, pinned: str) -> bool:
+def react_matrix(cache: pathlib.Path) -> bool:
     """Pass 4: the todo app's full `check` per `@types/react`, under the
     compiler being tested and under `BASELINE`. True when no version that
     passes under the baseline fails under the build."""
@@ -190,28 +198,45 @@ def react_matrix(cache: pathlib.Path, pinned: str) -> bool:
     ok = True
     rows = []
     for types, react, dom in REACT_TYPES:
-        version = pinned if types == "pinned" else types
+        version = types
+        if types == "react18":
+            version = f"react18-{locked(REACT18 / 'package-lock.json', '@types/react')}"
+        elif types == "todo":
+            version = f"todo-{locked(TODO_LOCK, '@types/react')}"
+            react, dom = locked(TODO_LOCK, "react"), locked(TODO_LOCK, "@types/react-dom")
         where = cache / "react-matrix" / f"types-react-{version}"
         probe = where / "node_modules" / "@types" / "react" / "package.json"
         if not probe.is_file():
             if where.exists():
                 shutil.rmtree(where)
             (where / "src").mkdir(parents=True)
-            manifest = {
-                "name": "matrix", "private": True, "type": "module", "glyph": {},
-                "dependencies": {
-                    "react": react, "react-dom": react,
-                    "@types/react": version, "@types/react-dom": dom,
-                },
-            }
+            if types == "react18":
+                # The fixture's own manifest and lockfile, so the pair is the
+                # pinned one; `glyph` marks the copy as a resolution root.
+                manifest = json.loads((REACT18 / "package.json").read_text())
+                manifest["glyph"] = {}
+                manifest["type"] = "module"
+                shutil.copy(REACT18 / "package-lock.json", where / "package-lock.json")
+                command = ["npm", "ci", "--no-audit", "--no-fund"]
+            else:
+                manifest = {
+                    "name": "matrix", "private": True, "type": "module", "glyph": {},
+                    "dependencies": {
+                        "react": react, "react-dom": react,
+                        "@types/react": types if types != "todo" else version[len("todo-"):],
+                        "@types/react-dom": dom,
+                    },
+                }
+                command = ["npm", "install", "--no-audit", "--no-fund"]
             (where / "package.json").write_text(json.dumps(manifest, indent=2) + "\n")
-            r = subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=where,
-                               capture_output=True, text=True, timeout=600)
+            r = subprocess.run(command, cwd=where, capture_output=True, text=True, timeout=600)
             if r.returncode != 0 or not probe.is_file():
                 print(f"could not install @types/react@{version}; this check needs the network.")
                 print(r.stderr.strip() or r.stdout.strip())
                 return False
         installed = json.loads(probe.read_text())["version"]
+        if types in ("react18", "todo"):
+            installed += " (fixture)" if types == "react18" else " (todo)"
         for f in ("app.glyph", "main.glyph"):
             shutil.copy(TODO / f, where / "src" / f)
         verdicts = []
@@ -230,7 +255,7 @@ def react_matrix(cache: pathlib.Path, pinned: str) -> bool:
         rows.append((installed, old_ok, new_ok, label, new_out))
     print(f"pass @types/react matrix (todo app, full check, {BASELINE} against this build):")
     for installed, old_ok, new_ok, label, out in rows:
-        print(f"  @types/react {installed:9} {BASELINE}: {'pass' if old_ok else 'fail'}  "
+        print(f"  @types/react {installed:19} {BASELINE}: {'pass' if old_ok else 'fail'}  "
               f"this build: {'pass' if new_ok else 'fail'}  {label}")
         if label == "REGRESSION":
             print("\n".join("    " + line for line in out.splitlines()[-20:]))
@@ -255,14 +280,17 @@ def main() -> int:
         return 1
     if not install(node_prefix, f"@types/node@{types_node}", node_roots / "node" / "package.json"):
         return 1
-    types_react = pinned_types_react()
-    if types_react is None:
-        print(f"no @types/react pinned in {TODO_LOCK.relative_to(ROOT)}; pass 3 needs one.")
-        return 1
-    react_prefix = cache / f"types-react-{types_react}"
-    react_dir = react_prefix / "node_modules" / "@types" / "react"
-    if not install(react_prefix, f"@types/react@{types_react}", react_dir / "package.json"):
-        return 1
+    react_dirs = []
+    for lockfile, major in ((TODO_LOCK, "the todo app, React 19"), (REACT18 / "package-lock.json", "React 18")):
+        types_react = locked(lockfile, "@types/react")
+        if types_react is None:
+            print(f"no @types/react pinned in {lockfile.relative_to(ROOT)}; pass 3 needs one.")
+            return 1
+        react_prefix = cache / f"types-react-{types_react}"
+        react_dir = react_prefix / "node_modules" / "@types" / "react"
+        if not install(react_prefix, f"@types/react@{types_react}", react_dir / "package.json"):
+            return 1
+        react_dirs.append((types_react, major, react_dir))
     empty = cache / "no-types"
     if empty.exists():
         shutil.rmtree(empty)
@@ -274,14 +302,15 @@ def main() -> int:
         ("without @types/node", cache / "pass-shims", [shims, *sources], [], empty),
         (f"with @types/node {types_node}", cache / "pass-types-node", sources, ["node"], node_roots),
     ]
-    react_paths = {
-        "react": [str(react_dir / "index.d.ts")],
-        "react/jsx-runtime": [str(react_dir / "jsx-runtime.d.ts")],
-    }
-    passes.append(
-        (f"rendering JSX, with @types/react {types_react}", cache / "pass-jsx",
-         [JSX_HELPERS], [], empty, react_paths),
-    )
+    for types_react, major, react_dir in react_dirs:
+        react_paths = {
+            "react": [str(react_dir / "index.d.ts")],
+            "react/jsx-runtime": [str(react_dir / "jsx-runtime.d.ts")],
+        }
+        passes.append(
+            (f"rendering JSX, with @types/react {types_react} ({major})",
+             cache / f"pass-jsx-{types_react}", [JSX_HELPERS], [], empty, react_paths),
+        )
     failed = False
     for label, where, files, types, roots, *rest in passes:
         ok, out = run_pass(tsc, where, files, types, roots, *rest)
@@ -292,13 +321,13 @@ def main() -> int:
             print(f"pass {label}: the runtime does not compile on TypeScript {FLOOR}, the documented floor:\n")
             print(out)
             print()
-    if not react_matrix(cache, types_react):
+    if not react_matrix(cache):
         failed = True
         print("pass @types/react matrix: the build fails a version the baseline passes.\n")
     if failed:
         return 1
     print(f"runtime floor OK: {len(sources) + 1} runtime files compile under TypeScript {FLOOR} "
-          f"(--strict), with and without @types/node, the JSX helpers against @types/react, and "
+          f"(--strict), with and without @types/node, the JSX helpers against @types/react 18 and 19, and "
           f"the todo app passes full check on every @types/react in the matrix that {BASELINE} passes.")
     return 0
 

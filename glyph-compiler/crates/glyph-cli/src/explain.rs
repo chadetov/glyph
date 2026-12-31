@@ -2180,6 +2180,28 @@ pub fn explain(code: &str) -> Option<&'static str> {
             once Glyph's minimum Node version supports them. A \
             pattern decided at run time goes through `regex.from_trusted`, \
             which answers `Err` for one that does not compile.",
+        "E0277" => "E0277: an arithmetic operand that is not a number\n\n\
+            `-`, `*`, `/`, `%`, the bitwise operators and the shifts take two \
+            numbers: a `number`, an `int` or a `bigint`, read through second \
+            names and `where` refinements. `+` takes the same, or a string on \
+            either side, which makes it a concatenation (G756). Any other \
+            operand whose type is decided is refused:\n\n\
+            fn f(s: string, t: bool, u: unknown) -> number {\n\
+            \x20 let a = s - 1   // E0277: `s` is a `string`\n\
+            \x20 let c = t + t   // E0277: `t` is a `bool`\n\
+            \x20 let d = u + 1   // E0277: `u` is `unknown`\n\
+            \x20 return 0\n\
+            }\n\n\
+            A record, a tagged union, an `Option`, a `Nullable`, an array, a \
+            function and `void` are refused the same way. `tsc` refuses each \
+            of them (TS2362, TS2363, TS2365, TS18046, TS18047). Read the field \
+            that holds the number, convert a string with `number.parse`, and \
+            narrow an `unknown` (`match u { is number => u + 1, else => 0, }`) \
+            or a `Nullable` (`n ?? 0`) first. A `bigint` beside a `number` is \
+            E0258.\n\n\
+            Not judged: a value the checker does not type, a type parameter, \
+            an inline union of primitives, an `extern_ts` or `typeof` body \
+            and `never`, and a `+` beside any of them.",
         "E0272" => "E0272: an ordering whose operands are not two numbers or two strings\n\n\
             `<`, `<=`, `>` and `>=` take two numbers (`number`, `int` or \
             `bigint`, in any mix, as D38 allows) or two strings (G823). A \
@@ -3622,6 +3644,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A constant `regex.Pattern` that does not compile (G409): the pattern of a `std/regex` function, or any parameter, `let`, `const` or `return` declared `regex.Pattern`, is constant and is refused by the grammar `new RegExp` reads with no `u` flag, so the call would throw a `SyntaxError`. The message names the fault and its position. A `regex.escape(s)` piece is read for every text, the empty one included; a `regex.Pattern` made elsewhere joined with more text is refused unless it stands alone in `(?:...)` in a pattern with no named group and no `\\k`. Where engines differ the check follows Node 18 to 22, which throw on `(?i:...)` and on a group name used twice; they are accepted once Glyph's minimum Node version supports them. `tsc` accepts all of these",
         fix: "Fix the pattern as the help says (close the group, escape the character with `\\`); wrap a `regex.Pattern` made elsewhere in `(?:...)`, or build the whole pattern from constants in one place; a pattern decided at run time goes through `regex.from_trusted`, which answers `Err` instead of throwing",
+    },
+    CodeEntry {
+        code: "E0277",
+        phase: "typechecker",
+        meaning: "An operand of an arithmetic, bitwise or shift operator (`+`, `-`, `*`, `/`, `%`, `|`, `^`, `&`, `<<`, `>>`, `>>>`) whose type is decided and is not a number (`number`, `int` or `bigint`), read through second names and `where` refinements (G756). `+` with a string on either side concatenates and is not judged here (E0237 judges the other side). Refused: a `string` or string-literal union outside such a `+`, a `bool`, a record, a tagged union, an `Option`, a `Nullable`, an array, a function, `void` and `unknown`. `tsc` refuses each (TS2362, TS2363, TS2365, TS18046, TS18047). A `bigint` beside a `number` is E0258. An untyped value, a type parameter, an inline union of primitives, an `extern_ts` or `typeof` body and `never` are not judged, and `+` beside one is not judged",
+        fix: "Give the operator numbers: read the field that holds one, convert with `number.parse` or `string.from`, or narrow an `unknown` or a `Nullable` first",
     },
     // ----- emitter (E03xx) -----
     CodeEntry {

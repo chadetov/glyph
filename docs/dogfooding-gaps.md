@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-785 entries, 607 are fixed, 19 are partly fixed, 25 are decided, and
-134 are open. G144, the D28 boundary cast that never reached the returns a
+785 entries, 608 are fixed, 19 are partly fixed, 25 are decided, and
+133 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22558,7 +22558,7 @@ and is the owner's to confirm.
   G753, G746). `d2b` is E0204 at `mut o.n = 0.5`, and `mut o.s = "c"` is
   accepted.
 
-- **G756. An arithmetic operand of the wrong type passes Glyph's checker,
+- **G756. [FIXED] An arithmetic operand of the wrong type passes Glyph's checker,
   and `tsc` refuses it.** `s - 1`, `s * s` and `s % a` with `s: string`
   (TS2362, TS2363); `t + t` with `t: bool`, `a + t`, `rc + 1` on a record,
   `o + 1` on an `Option` and `xs + 1` on an array (TS2365); `u + 1` on an
@@ -22605,6 +22605,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `match b.v { is int => b.v + 1, else => 0, }` with `b.v: unknown`, plus `s - 1` on a string, `t + t` on a bool and `u + 1` on an `unknown`, pass `check --no-tsc` (exit 0, no diagnostics), and full `check` reports TS18046 twice, TS2362 and TS2365.*
 
   *Reproduced against 0.1.298 (the stored probe): `match b.v { is int => b.v + 1, else => 0, }` with `b.v: unknown`, plus `s - 1` on a string, `t + t` on a bool and `u + 1` on an `unknown`, pass `check --no-tsc` (exit 0, no diagnostics), and full `check` reports TS18046 twice, TS2362 and TS2365.*
+
+  Fixed in 0.1.303. An operand of `-`, `*`, `/`, `%`, a bitwise operator or
+  a shift, and of a `+` with no string on either side, whose type is
+  decided and is not a `number`, an `int` or a `bigint` is the new E0277,
+  which names each such operand and its type: "`s` is a `string`; `-`
+  takes two numbers". Every row of the entry is refused under `check
+  --no-tsc`, record 271's `b.v + 1` on an `unknown` field included, as
+  `tsc` refuses them. A `+` beside a string is D54's concatenation and
+  E0237 judges its other side; `-s` stays accepted, as `tsc` accepts it.
+  An untyped value, a type parameter, an inline union of primitives, an
+  `extern_ts` or `typeof` body and `never` are not judged, and a `+`
+  beside one is not. D31 states the rule, a test holds each row, and the
+  stored probe is deleted.
 
 - **G757. [FIXED] At an unannotated `let` or a lambda's inferred return, a
   `match` does not widen each arm as it would be alone.** A block arm stopped

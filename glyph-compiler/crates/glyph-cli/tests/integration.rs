@@ -23992,6 +23992,8 @@ fn main() -> void {
 /// `unknown` loop, over an array at the top level and inside an
 /// `is Array<unknown>` arm, give numeric indexes (`1,2,` for both), as they
 /// must for the validator's array loop.
+/// The top-level loop's index is `unknown`, so it is narrowed with
+/// `is number` before `+ 1` (E0277, G756); a string index would print `0,`.
 #[test]
 fn a_declared_unknown_loop_over_an_array_prints_numeric_indexes() {
     if !js_toolchain_available() {
@@ -24007,7 +24009,11 @@ import std/json
 fn walk(v: unknown) -> string {
   let out = ""
   for i, x in v {
-    mut out = out + "${i + 1},"
+    let k = match i {
+      is number => i + 1,
+      else => 0,
+    }
+    mut out = out + "${k},"
   }
   return out
 }

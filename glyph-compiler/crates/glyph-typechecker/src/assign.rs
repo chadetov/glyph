@@ -25,6 +25,7 @@ use glyph_resolver::{
     Prelude, PreludeKind, ResolvedModule, ResolvedRef, SymbolId, SymbolKind,
 };
 
+mod arithmetic;
 mod arms;
 mod coalesce;
 mod duplicate_names;
@@ -5229,7 +5230,11 @@ impl Assigner<'_> {
                             false => Ty::Unknown,
                         }
                     }
-                    _ => self.operator_result(*op, left, right, *span),
+                    // An operand that is not a number is E0277 (G756).
+                    _ => {
+                        self.judge_arithmetic(left, right, *op, *span);
+                        self.operator_result(*op, left, right, *span)
+                    }
                 };
                 // Record 259, section 2.3: an `int` over written operands is
                 // written too, and widens where a written literal does.

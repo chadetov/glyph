@@ -1,0 +1,47 @@
+{
+  "gap": "G936",
+  "kind": "missed-refusal",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "tsc --strict passed"
+        ]
+      }
+    },
+    {
+      "args": [
+        "run",
+        "--no-test",
+        "src/main.glyph"
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "done"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `let n = load()?` in a `fn save()` with no written return passes `check --no-tsc` and full `check`, and `glyph run` prints `done` with nothing about the `Err` that `load` returned."
+}

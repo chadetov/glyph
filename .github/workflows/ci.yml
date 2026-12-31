@@ -224,6 +224,19 @@ jobs:
           done
           "$BIN" build ../examples --out "$RUNNER_TEMP/dist"
 
+      # Every program under examples/ with a `main` is run, under `glyph run`
+      # and `glyph run --no-tsc`, and what it prints is compared with its
+      # record in tests/recorded-output/. The apps used to be measured with
+      # `glyph check` alone, which never starts a program. The same script
+      # holds each project's `@example` count, in both modes. The README next
+      # to the records states the bar. The apps' dependencies were installed
+      # by the step above.
+      - name: Check the programs print what their records say
+        timeout-minutes: 15
+        env:
+          GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: python3 scripts/check_recorded_output.py
+
       # The todo app is on React 19. This fixture pins React 18 and its types
       # by its own lockfile, so the step below can build against 18 as well.
       - name: Install React 18 for the React 18 build
@@ -477,3 +490,50 @@ jobs:
             ~/.cargo/git
             glyph-compiler/target
           key: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-${{ hashFiles('glyph-compiler/Cargo.lock') }}
+
+  tooling:
+    name: Tooling smoke (${{ matrix.os }})
+    # `glyph run`, `build`, `fmt`, `init` and the run cache on scratch
+    # projects: exit statuses, what is written where, signals, and planted
+    # links. The bar is Linux and macOS (tests/tooling-smoke/README.md). The
+    # matrix holds Linux only until a hosted macOS runner is agreed for every
+    # pull request: release.yml moved its macOS jobs to a self-hosted runner
+    # after the hosted pool ran short.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Restore only. The test job is the one that saves this cache.
+      - name: Restore the cargo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            glyph-compiler/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-${{ hashFiles('glyph-compiler/Cargo.lock') }}
+          restore-keys: |
+            cargo-${{ runner.os }}-${{ hashFiles('glyph-compiler/rust-toolchain.toml') }}-
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+        working-directory: .github/ci-tools
+      - run: |
+          echo "$GITHUB_WORKSPACE/.github/ci-tools/node_modules/.bin" >> "$GITHUB_PATH"
+          echo "NODE_PATH=$GITHUB_WORKSPACE/.github/ci-tools/node_modules" >> "$GITHUB_ENV"
+
+      - name: Build the compiler
+        working-directory: glyph-compiler
+        run: cargo build -q --locked -p glyph-cli
+
+      - name: Run the tooling smoke matrix
+        timeout-minutes: 10
+        env:
+          GLYPH_BIN: ${{ github.workspace }}/glyph-compiler/target/debug/glyph
+        run: python3 scripts/check_tooling_smoke.py

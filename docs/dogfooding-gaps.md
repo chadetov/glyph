@@ -18224,6 +18224,15 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): in `match v { is Array<unknown> => { .. for i, x in v { let n: number = i .. } .. } }`, `glyph query hover` on `for`, `i` and `x` at the arm's `for` line answers `"string"`, the iterand `v` answers `"Array<unknown>"` and the use of `i` in `let n: number = i` answers `null`.*
 
+  Note, 0.1.303: the stored probe's last command moved, and the gap did
+  not. Since 0.1.301 (G451) the index of a two-binding loop over an array
+  is a `number`, so hover on the use of `i` in `let n: number = i` answers
+  `"number"` where it answered `null` (0.1.300 `null`, 0.1.301 and 0.1.302
+  `"number"`, checked on each published binary). That answer is correct.
+  Hover on `for`, `i` and `x` at the arm's `for` line still answers the
+  arm's `"string"`. The probe now expects `"number"` for the use, and the
+  entry is not re-stamped from the old probe.
+
 - **G421. A function-kind mismatch at a `let`, `const`, `return` or field says
   only ``expected `function`, found `async function` ``.** 0.1.159 refuses
   a sync function where an async one is declared and an async function where

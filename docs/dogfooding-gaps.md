@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-785 entries, 608 are fixed, 19 are partly fixed, 25 are decided, and
-133 are open. G144, the D28 boundary cast that never reached the returns a
+785 entries, 609 are fixed, 19 are partly fixed, 25 are decided, and
+132 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -22768,7 +22768,7 @@ and is the owner's to confirm.
   the program with that E0204, and the impact answer above is unchanged
   from 0.1.254.*
 
-- **G764. A named function passed to a built-in `Array` method's callback slot
+- **G764. [FIXED] A named function passed to a built-in `Array` method's callback slot
   is compared by kind only.** `xs.map(width)` with `width(n: number, m:
   string)` passes `check --no-tsc`, and full `check` reports TS2345, where
   `array.map(xs, width)` is E0211. Impact reports such a read `UNDETERMINED`
@@ -22800,6 +22800,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `xs.map(width)` with `width(n: number, m: string)` exits 0 under `check --no-tsc` and full `check` exits 1 with TS2345, where `array.map(xs, width)` is E0211.*
 
   *Reproduced against 0.1.298 (the stored probe): `xs.map(width)` with `width(n: number, m: string)` exits 0 under `check --no-tsc` and full `check` exits 1 with TS2345, where `array.map(xs, width)` is E0211.*
+
+  Fixed in 0.1.303. A named function passed to a per-element built-in
+  `Array<T>` method (`forEach`, `map`, `flatMap`, `filter`, `find`,
+  `findIndex`, `findLast`, `findLastIndex`, `some`, `every`) is compared
+  with the slot TypeScript declares, `(value: T, index: number, array:
+  T[])`, by arity and parameter by parameter, as `array.map(xs, width)`
+  compares it. `xs.map(width)` with `width(n: number, m: string)` is now
+  E0211 under `check --no-tsc` ("parameter 2: the slot passes a
+  `number`"), and so is a function taking four required parameters. The
+  return is not judged, since the slot returns `U`, `unknown` or `void`,
+  and a lambda is typed by the slot (D55) and not compared again. `impact`
+  still records no slot for such a callback and answers `UNDETERMINED`
+  there; its reason now says the checker compares it in full. D55 states
+  the rule, a test holds both directions, and the stored probe is deleted.
 
 - **G765. Signature search does not compare a built-in method with a callback,
   overloads or an untyped position.** `map`, `filter`, `every`, `split` and

@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 597 are fixed, 20 are partly fixed, 25 are decided, and
-140 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 598 are fixed, 20 are partly fixed, 25 are decided, and
+139 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -21017,7 +21017,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.232 (the release build) on the `tests/exact-or-absent/verdicts` fixture's `api.glyph`: `glyph query impact --entity api::width --change change_arity` (and `change_signature_type`) answers `NOT_INDEXED` for `api::sizer`, and making the edit raises E0204 there ("the function takes 2 parameters and the slot passes 1").*
 
-- **G532. A generic function value whose binding fails on its shape passes.**
+- **G532. [FIXED] A generic function value whose binding fails on its shape passes.**
   `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) ->
   number` passes `check --no-tsc`, and `tsc` refuses it (TS2322): no `T`
   makes `Array<T>` accept a `string`. G491's instantiation binds the value's
@@ -21069,6 +21069,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
 
   *Reproduced against 0.1.298 (the stored probe): `let k2: fn(string) -> number = first` with `fn first<T>(xs: Array<T>) -> number` exits 0 under `check --no-tsc` with no diagnostic; full `check` reports TS2322.*
+
+  Fixed in 0.1.301. A generic function value one of whose type parameters
+  the slot leaves unbound is compared with that parameter undecided, so a
+  position that names it refuses nothing and a refusal that holds for
+  every `T` stands. The probe's `let k2: fn(string) -> number = first` is
+  E0204 under `check --no-tsc` ("parameter 1: the slot passes a `string`,
+  which the function's `Array<T>` parameter does not take"), and so is
+  `apply(first)` at an argument (E0211), as `tsc` refuses both. A value
+  that takes more parameters than the slot passes is refused the same way,
+  by arity (`fn two<T>(a: T, b: T)` where `fn() -> number` is declared). A
+  value whose unbound parameter reaches only its return stays undecided.
+  D40 states it, and the stored probe is deleted.
 - **G546. The editor's references and rename do not see a name in a test.**
   The language server's `textDocument/references` and `textDocument/rename`
   read each file's own resolution table, so a call inside an `@example` or a

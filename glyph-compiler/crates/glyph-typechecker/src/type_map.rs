@@ -112,13 +112,6 @@ pub struct TypeMap {
     /// written fields reads it to pair a merged field with the value written
     /// for it.
     spread_origins: IndexMap<(u32, u32), Vec<Option<Span>>>,
-    /// G409: the replacement argument of a `regex.replace_all` or
-    /// `regex.replace_all_with` call whose text is not fixed when the
-    /// program is written, keyed by the argument's span. A constant
-    /// replacement may use JavaScript's `$&` and `$1` templates; one built at
-    /// run time is inserted as written, so the emitter doubles each `$` in
-    /// it before the call reads it as a template.
-    literal_replacements: indexmap::IndexSet<(u32, u32)>,
 }
 
 /// A declaration named by its module key and its name: the identity D49
@@ -315,16 +308,6 @@ impl TypeMap {
     /// Record the return the callable whose body is at `span` declares.
     pub fn record_declared_return(&mut self, span: Span, ty: Ty) {
         self.declared_returns.insert((span.start, span.end), ty);
-    }
-
-    /// Record that the replacement at `span` is built at run time (G409).
-    pub fn insert_literal_replacement(&mut self, span: Span) {
-        self.literal_replacements.insert((span.start, span.end));
-    }
-
-    /// Whether the replacement at `span` is inserted as written (G409).
-    pub fn is_literal_replacement(&self, span: Span) -> bool {
-        self.literal_replacements.contains(&(span.start, span.end))
     }
 
     /// Record that the call at `span` took a literal from a written one.

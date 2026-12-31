@@ -54,7 +54,7 @@ const STDLIB_TYPE_ONLY: &[(&str, &[&str])] = &[
     ("std/nullable", &["Nullable"]),
     ("std/option", &["Option"]),
     ("std/random", &["Rng"]),
-    ("std/regex", &["Pattern", "Regex", "RegexError"]),
+    ("std/regex", &["Pattern", "Regex", "RegexError", "Template"]),
     ("std/result", &["Result"]),
     ("std/schema", &["Issue"]),
     ("std/set", &["Set"]),

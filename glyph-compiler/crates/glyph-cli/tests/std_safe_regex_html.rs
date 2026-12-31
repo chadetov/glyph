@@ -3,8 +3,9 @@
 //! A `std/regex` pattern is constant: a run-time one is E0239 and a constant
 //! one that does not compile is E0276. A pattern decided at run time goes
 //! through `regex.from_trusted`, which answers `Err` for one that does not
-//! compile, and its `Regex` through the `*_with` functions. A replacement
-//! built at run time is inserted as written. `http.html` serves an
+//! compile, and its `Regex` through the `*_with` functions. `replace_all`
+//! inserts its replacement as written, however it is called, and
+//! `replace_all_template` expands a constant template (G921). `http.html` serves an
 //! `html.Html`, which `html.text` escapes, `html.raw` takes only by a trust,
 //! `html.markup` takes only as a constant, and `html.join` concatenates; a
 //! `string` there is refused by Glyph and by `tsc`, and an `Html` has no text
@@ -55,9 +56,24 @@ pub fn compiled(pattern: string) -> string {
 
 @example put("foo", "$&") == "f$&$&"
 @example put("foo", "$$") == "f$$$$"
-@example regex.replace_all("o", "foo", "[$&]") == "f[o][o]"
+@example regex.replace_all("o", "foo", "[$&]") == "f[$&][$&]"
+@example regex.replace_all_template("(o)", "foo", "[$1|$&|$$]") == "f[o|o|$][o|o|$]"
 pub fn put(text: string, replacement: string) -> string {
   return regex.replace_all("o", text, replacement)
+}
+
+@example put_through("foo", "[$&]") == "f[$&][$&]"
+pub fn put_through(text: string, replacement: string) -> string {
+  let f = regex.replace_all
+  return f("o", text, replacement)
+}
+
+@example tag("foo", "<$&>") == "f<o><o>"
+pub fn tag(text: string, template: regex.Template) -> string {
+  return match regex.from_trusted(taint.trust_unchecked("o")) {
+    Ok(r) => regex.replace_all_template_with(r, text, template),
+    Err(e) => e.message,
+  }
 }
 
 @example put_with("foo", "$1") == "f$1$1"
@@ -106,7 +122,7 @@ fn trusted_patterns_literal_replacements_and_pages_run() {
     let dir = project("runs", RUNS);
     let (code, out) = glyph(&dir, &["check", "src"]);
     assert_eq!(code, Some(0), "the examples should pass:\n{out}");
-    assert!(out.contains("11 example(s)"), "all eleven examples ran:\n{out}");
+    assert!(out.contains("14 example(s)"), "all fourteen examples ran:\n{out}");
 
     let wrong = RUNS.replace(
         "@example put(\"foo\", \"$&\") == \"f$&$&\"",
@@ -201,4 +217,40 @@ fn markup_built_from_a_run_time_value_is_e0239() {
     assert!(out.contains("`piece` is declared `html.Markup`, which is inserted into a page as markup"), "{out}");
     assert!(out.contains("`piece` is reassigned with `mut`"), "{out}");
     assert!(out.contains("Text decided at run time goes through `html.text`"), "{out}");
+}
+
+const TEMPLATE_REFUSED: &str = r#"module main
+
+import std/regex
+
+pub fn fill(text: string, user: string) -> string {
+  return regex.replace_all_template("o", text, user)
+}
+
+pub fn held(text: string, user: string) -> string {
+  let t: regex.Template = "[${user}]"
+  return regex.replace_all_template("o", text, t)
+}
+
+pub fn escaped(text: string, user: string) -> string {
+  return regex.replace_all_template("o", text, regex.escape(user))
+}
+"#;
+
+/// G921: `replace_all_template` reads its template only when the text is a
+/// constant under D52's rule. A run-time one is E0239, whose help names
+/// `regex.replace_all`; `regex.escape(s)` is a pattern, not a template, so it
+/// is refused there too. `tsc` accepts all three.
+#[test]
+fn a_template_built_from_a_run_time_value_is_e0239() {
+    let dir = project("template_refused", TEMPLATE_REFUSED);
+    let (code, out) = glyph(&dir, &["check", "--no-tsc", "--no-test", "src"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(out.matches("[E0239]").count(), 3, "three E0239:\n{out}");
+    assert!(
+        out.contains("`regex.replace_all_template` reads this argument as a replacement template, and this one is `user`, a value known only at run time, so a `$&` in it is read as the match"),
+        "{out}"
+    );
+    assert!(out.contains("`t` is declared `regex.Template`, which is read as a replacement template"), "{out}");
+    assert!(out.contains("A replacement decided at run time goes through `regex.replace_all`"), "{out}");
 }

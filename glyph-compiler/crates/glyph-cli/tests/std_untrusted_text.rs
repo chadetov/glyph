@@ -48,7 +48,7 @@ pub fn contains(text: string, needle: string) -> bool {
 }
 
 @example regex.replace_all_literal("o", "foo", "$&$&") == "f$&$&$&$&"
-@example regex.replace_all("o", "foo", "[$&]") == "f[o][o]"
+@example regex.replace_all_template("o", "foo", "[$&]") == "f[o][o]"
 @example regex.replace_all_literal("o", "foo", "$1") == "f$1$1"
 pub fn price(text: string, amount: string) -> string {
   return regex.replace_all_literal("PRICE", text, amount)

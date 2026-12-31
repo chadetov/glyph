@@ -1155,6 +1155,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::SqlFromRuntimeValue { .. }
         | T::PatternFromRuntimeValue { .. }
         | T::MarkupFromRuntimeValue { .. }
+        | T::TemplateFromRuntimeValue { .. }
         | T::InvalidPattern { .. }
         | T::MutationOutsideMut { .. }
         | T::MutOnNonMutatingCall { .. }

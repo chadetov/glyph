@@ -261,6 +261,15 @@
       "also": ["G920"],
       "releases": ["0.1.300"],
       "page": "Markup built from a run-time value is E0239 ... tsc accepts any string there, so the markup rule is Glyph's own"
+    },
+    {
+      "id": "b30",
+      "codes": ["E0239"],
+      "pattern": "reads this argument as a replacement template|as a `regex\\.Template`|is declared `regex\\.Template`|returns a `regex\\.Template`|held as a `regex\\.Template`",
+      "decision": "D52",
+      "also": ["G921"],
+      "releases": ["0.1.300"],
+      "page": "A template built from a run-time value is E0239 ... tsc accepts any string as a replacement, so the template rule is Glyph's own"
     }
   ],
   "without_matcher": [

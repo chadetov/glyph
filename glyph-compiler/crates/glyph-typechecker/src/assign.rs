@@ -6030,11 +6030,6 @@ impl Assigner<'_> {
                         if self.const_text_of(&expected).is_some() {
                             self.note_sql_call_arg(callee, args, i, p);
                         }
-                        if i == 2 {
-                            if let Some(at) = self.literal_replacement(callee, args) {
-                                self.tm.insert_literal_replacement(at);
-                            }
-                        }
                         if let Some(e) = self.async_callback_refusal(callee, a, &found, &p.ty) {
                             self.errors.push(e);
                             param_names_into(&p.ty, &mut refused_params);
@@ -20807,6 +20802,7 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("sqlite", "Sql"),
     ("regex", "Pattern"),
     ("regex", "RegexError"),
+    ("regex", "Template"),
     ("html", "Markup"),
     ("taint", "Trusted"),
     ("taint", "Tainted"),
@@ -20818,12 +20814,13 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
 
 /// The stdlib types that are a `string` whose text is fixed when the program
 /// is written (D52): `sqlite.Sql`, run as SQL, `regex.Pattern`, compiled
-/// as a regular expression (G409), and `html.Markup`, inserted into a page
-/// as markup (G920). Each is declared `string` by its runtime
+/// as a regular expression (G409), `regex.Template`, read as a replacement
+/// template (G921), and `html.Markup`, inserted into a page as markup
+/// (G920). Each is declared `string` by its runtime
 /// and compared as one both ways; the constant rule is judged on the value
 /// (E0239), because it is about where the text came from, not its type.
 pub(crate) const CONSTANT_TEXT_TYPES: &[(&str, &str)] =
-    &[("sqlite", "Sql"), ("regex", "Pattern"), ("html", "Markup")];
+    &[("sqlite", "Sql"), ("regex", "Pattern"), ("regex", "Template"), ("html", "Markup")];
 
 /// The stdlib types the checker names and does not model the shape of
 /// (G563, D49). Each is an object type in its runtime file

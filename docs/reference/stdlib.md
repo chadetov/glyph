@@ -1023,15 +1023,17 @@ find_all(pattern: Pattern, text: string) -> Array<string> // every match (global
 find_first(pattern: Pattern, text: string) -> string      // first match, or ""
 captures(pattern: Pattern, text: string) -> Array<string> // capture groups of the first match
 captures_all(pattern: Pattern, text: string) -> Array<Array<string>>  // capture groups of every match
-replace_all(pattern: Pattern, text: string, replacement: string) -> string  // a written replacement expands $&, $1, $$
-replace_all_literal(pattern: Pattern, text: string, replacement: string) -> string  // inserts it as written
+replace_all(pattern: Pattern, text: string, replacement: string) -> string  // inserts the replacement as written
+replace_all_template(pattern: Pattern, text: string, template: Template) -> string  // expands $&, $1, $$; template is a constant
+replace_all_literal(pattern: Pattern, text: string, replacement: string) -> string  // the same as replace_all
 split(pattern: Pattern, text: string) -> Array<string>
 escape(text: string) -> Pattern                           // a pattern that matches exactly text
 from_trusted(pattern: Trusted<string>) -> Result<Regex, RegexError>  // a pattern decided at run time
 matches_with(r: Regex, text: string) -> bool              // and find_all_with, find_first_with,
                                                           // captures_with, captures_all_with,
-                                                          // replace_all_with, replace_all_literal_with,
-                                                          // split_with: the same, taking a Regex
+                                                          // replace_all_with, replace_all_template_with,
+                                                          // replace_all_literal_with, split_with:
+                                                          // the same, taking a Regex
 ```
 
 A pattern is a `regex.Pattern`, a `string` whose text is fixed when the program
@@ -1062,12 +1064,14 @@ match regex.from_trusted(taint.trust_unchecked(rule)) {
 }
 ```
 
-`replace_all` reads a replacement written in the program as JavaScript's
-replacement template: `$&` is the match, `$1` a capture group and `$$` one
-dollar sign. A replacement built at run time is inserted as written: the
-emitted call doubles each `$` in it, so `regex.replace_all("o", "foo", user)`
-with `user` holding `$&` is `"f$&$&"`. `replace_all_literal` inserts its
-replacement as written in both cases.
+`replace_all` inserts its replacement as written, however it is called:
+`regex.replace_all("o", "foo", "[$&]")` is `"f[$&][$&]"`. A replacement that
+uses JavaScript's template goes through `replace_all_template`, where `$&` is
+the match, `$1` a capture group and `$$` one dollar sign:
+`regex.replace_all_template("(o)", "foo", "<$1>")` is `"f<o><o>"`. Its
+template is a `regex.Template`, held to the same constant rule as a pattern, so
+a template built from a run-time value is E0239 and text from a user is never
+read as a template. `replace_all_literal` is the same as `replace_all`.
 
 `captures` and `captures_all` return groups 1 onward: the whole match is not in
 the array, so group 1 is at index 0. That differs from JavaScript's `matchAll`,

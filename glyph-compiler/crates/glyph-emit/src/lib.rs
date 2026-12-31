@@ -17154,6 +17154,24 @@ pub fn n() -> number {\n  return 1\n}
     }
 
     #[test]
+    fn a_lambda_reads_the_binding_in_scope_where_it_is_written() {
+        // G927, record 431 section 1: a lambda written before the inner `let`
+        // reads the outer `x`, and one written after it reads the inner one,
+        // as the resolver ties each read. The inner binding is renamed, so
+        // the emitted code agrees on both sides.
+        let ts = emit(
+            "module x\npub fn f(x: number) -> number {\n  let out = 0\n  for k in [1] {\n    let before = fn() {\n      x\n    }\n    let x = 100\n    let after = fn() {\n      x\n    }\n    mut out = before() + after() + k\n  }\n  return out\n}\n",
+        );
+        assert!(ts.contains("let x$1 = 100;"), "{ts}");
+        let before = ts.split("const before").nth(1).or_else(|| ts.split("let before").nth(1)).expect("before");
+        let before = &before[..before.find("};").expect("end of before")];
+        assert!(before.contains("return x;") && !before.contains("x$1"), "{ts}");
+        let after = ts.split("let after").nth(1).expect("after");
+        let after = &after[..after.find("};").expect("end of after")];
+        assert!(after.contains("return x$1;"), "{ts}");
+    }
+
+    #[test]
     fn a_shadowing_binding_with_no_outer_read_keeps_its_name() {
         let ts = emit(
             "module x\npub fn f(j: number) -> number {\n  let acc = 0\n  for k in [5] {\n    let j = k\n    mut acc = acc + j\n  }\n  return acc + j\n}\n",

@@ -198,12 +198,12 @@ sha256sum -c SHA256SUMS                                                 # per-ar
 
 Glyph is better for the people who send fixes. Thank you to:
 
-- **Boban Karišik** ([@Kajme](https://github.com/Kajme)), 25 merged pull
-  requests: the order of effects around `?`, nested `match` results, range
-  loops, timers, task errors, HTTP and WebSocket safety, the build and run
-  tools, and more.
+- **Boban Karišik** ([@Kajme](https://github.com/Kajme)): the order of effects
+  around `?`, nested `match` results, range loops, timers, task errors, HTTP
+  and WebSocket safety, and the build and run tools
+  ([all pull requests](https://github.com/chadetov/glyph/pulls?q=is%3Apr+is%3Amerged+author%3AKajme)).
 
-Everyone is listed with their merged pull requests on the
+Everyone is listed, with a note on their work, on the
 [contributors page](https://glyphlang.io/contributors/). To join them, start
 with [`CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 

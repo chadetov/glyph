@@ -64,7 +64,9 @@ is specified in the docstring of `scripts/site_versions.py`, and
   contributor in What changed, with their GitHub login linked to their
   profile and a link to the merged pull request. Run
   `python3 scripts/update_contributors.py` before `python3 scripts/build_site.py`
-  at each release, so `/contributors/` lists the same people.
+  at each release, so `/contributors/` lists the same people. A first-time
+  contributor also needs a note in `site/contributor-notes.json`, one or two
+  sentences on what their work changed; the build stops until it is written.
 
 The page itself adds a "Try it" block with the `npx` and pinned `npm install`
 commands for that version, a Related block, the previous and next release, a

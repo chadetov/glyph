@@ -10,8 +10,11 @@ body, which fills two placeholders from that file:
                                first, or a line saying none have merged yet
 
 A card shows the avatar (served from the site, never hotlinked), the name
-linking to the GitHub profile, the merged PR count, and links to the PRs:
-the three newest in view, the rest behind a "N more" disclosure.
+linking to the GitHub profile, the merged PR count, a short note on what
+their work changed, and links to all their merged pull requests and commits
+on GitHub. The notes are written by hand in site/contributor-notes.json,
+keyed by login; the build stops while a listed contributor has no note, so
+nobody appears on the page without a sentence about their work.
 
 Python standard library only.
 """
@@ -25,8 +28,8 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "site" / "contributors.json"
+NOTES = ROOT / "site" / "contributor-notes.json"
 STATIC = ROOT / "site" / "static"
-SHOWN = 3
 
 
 class ContributorsError(Exception):
@@ -66,37 +69,49 @@ def who(p: dict) -> str:
     return (f'<a class="person-name" href="{html.escape(p["url"])}">{name}</a>{handle}')
 
 
-def pr_item(pr: dict) -> str:
-    return (f'<li><a class="pr-link" href="{html.escape(pr["url"])}"><span class="pr-num">#{pr["number"]}</span> '
-            f'{html.escape(pr["title"])}</a></li>')
+def load_notes(path: pathlib.Path = NOTES) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ContributorsError(f"{path.relative_to(ROOT)} is missing") from None
 
 
-def card(p: dict, where: str) -> str:
+def note_html(text: str) -> str:
+    """Escape a note and turn `code` spans into <code>."""
+    parts = html.escape(text).split("`")
+    if len(parts) % 2 == 0:
+        raise ContributorsError(f"contributor note has an unpaired backtick: {text[:60]!r}")
+    return "".join(f"<code>{s}</code>" if i % 2 else s for i, s in enumerate(parts))
+
+
+def card(p: dict, repo: str, notes: dict, where: str) -> str:
+    login = p["login"]
+    note = notes.get(login)
+    if not note:
+        raise ContributorsError(f"{where}: no note for contributor {login}; write one sentence or two about "
+                                f"what their work changed in {NOTES.relative_to(ROOT)}")
     n, c = p["merged_prs"], p["commits"]
-    counts = []
-    if n:
-        counts.append(plural(n, "merged pull request", "merged pull requests"))
-    if c and not n:
-        counts.append(plural(c, "commit", "commits"))
+    count = (plural(n, "merged pull request", "merged pull requests") if n
+             else plural(c, "commit", "commits"))
     since = month(p["first"])
     span = f"since {since}" if month(p["last"]) != since else f"in {since}"
-    out = [f'          <li class="person">',
-           f'            {face(p, where)}',
-           f'            <div class="person-body">',
-           f'              <p class="person-head">{who(p)}</p>',
-           f'              <p class="person-meta"><span class="num">{", ".join(counts)}</span> {span}</p>']
-    prs = p["prs"]
-    if prs:
-        out.append('              <ul class="person-prs">')
-        out += [f"                {pr_item(pr)}" for pr in prs[:SHOWN]]
-        out.append("              </ul>")
-        if len(prs) > SHOWN:
-            out.append(f'              <details class="person-more"><summary>{len(prs) - SHOWN} more</summary>')
-            out.append('              <ul class="person-prs">')
-            out += [f"                {pr_item(pr)}" for pr in prs[SHOWN:]]
-            out.append("              </ul></details>")
-    out += ["            </div>", "          </li>"]
-    return "\n".join(out)
+    q = html.escape(login)
+    links = []
+    if n:
+        links.append(f'<a href="https://github.com/{repo}/pulls?q=is%3Apr+is%3Amerged+author%3A{q}">'
+                     f'{"The pull request" if n == 1 else f"All {n} pull requests"}</a>')
+    links.append(f'<a href="https://github.com/{repo}/commits/main?author={q}">Commits on main</a>')
+    return "\n".join([
+        '          <li class="person">',
+        f'            {face(p, where)}',
+        '            <div class="person-body">',
+        f'              <p class="person-head">{who(p)}</p>',
+        f'              <p class="person-meta"><span class="num">{count}</span> {span}</p>',
+        f'              <p class="person-note">{note_html(note)}</p>',
+        f'              <p class="person-links">{" · ".join(links)}</p>',
+        '            </div>',
+        '          </li>',
+    ])
 
 
 def maintainer(data: dict, where: str) -> str:
@@ -119,7 +134,9 @@ def grid(data: dict, where: str) -> str:
     if not people:
         return ('        <p class="person-empty">No outside pull request has merged yet. '
                 'The first one to merge puts its author here.</p>\n')
-    cards = "\n".join(card(p, where) for p in people)
+    notes = load_notes()
+    repo = html.escape(data["repo"])
+    cards = "\n".join(card(p, repo, notes, where) for p in people)
     return f'        <ul class="person-grid">\n{cards}\n        </ul>\n'
 
 

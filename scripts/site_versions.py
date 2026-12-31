@@ -91,7 +91,9 @@ A release that carries an outside contribution names the contributor in
 "What changed", with their GitHub login linked to their profile and a link
 to the merged pull request. Run `python3 scripts/update_contributors.py`
 before `python3 scripts/build_site.py` at each release, so /contributors/
-lists the same people the release notes name.
+lists the same people the release notes name. A first-time contributor also
+needs a note in site/contributor-notes.json on what their work changed; the
+build stops until it is written.
 
 The page adds, after the five sections and not in the file, a "Try it"
 block (`npx -y @glyphlang/glyph@<version> --version` and `npm install -D

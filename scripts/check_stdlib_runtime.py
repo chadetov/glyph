@@ -69,6 +69,11 @@ LANDED_UNTESTED = frozenset(
     }
 )
 
+# Documented functions that are untested because every call is refused on
+# purpose (record 430 section 3). They are listed in `untested.txt` with the
+# reason starting "refused on purpose:", and they do not count toward the bar.
+REFUSED_ON_PURPOSE = frozenset({"std/schema.schema"})
+
 # The known failures as they landed. Never add to this set.
 LANDED_KNOWN = frozenset(
     {
@@ -174,11 +179,17 @@ def coverage(binary: pathlib.Path, report: bool) -> tuple[list[str], int, int, i
             problems.append(f"untested.txt names {name} with no reason")
         if name not in LANDED_UNTESTED:
             problems.append(f"untested.txt gained {name}: the list only shrinks")
+        if reason.startswith("refused on purpose:") != (name in REFUSED_ON_PURPOSE):
+            problems.append(
+                f"untested.txt: only {', '.join(sorted(REFUSED_ON_PURPOSE))} may be marked "
+                "\"refused on purpose:\", and it must be"
+            )
     if report:
         for d, fs in by_fn.items():
             print(f"{d:<42} {', '.join(sorted(set(fs))) or '-'}")
     tested = len(docs) - len(untested)
-    return problems, len(docs), tested, len(untested_list)
+    open_entries = [n for n, r in untested_list.items() if not r.startswith("refused on purpose:")]
+    return problems, len(docs), tested, len(open_entries)
 
 
 def main() -> int:
@@ -214,6 +225,7 @@ def main() -> int:
     print(
         f"stdlib runtime: {tested} of {total} documented std functions tested, "
         f"{allowed} on the untested allowlist (bar 0), "
+        f"{len(REFUSED_ON_PURPOSE)} refused on purpose, "
         f"{len(found)} known failures"
         + ("" if args.coverage else f"; {examples} examples and {ts_passed} TypeScript tests passed")
         + f" ({time.monotonic() - start:.0f}s)"

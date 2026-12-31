@@ -9,7 +9,7 @@ The projects are written by the script, so nothing here but this file.
 
 **Every check passes on Linux and macOS, and the known-failure list is empty.**
 
-Today 24 of 27 checks pass. Three are known failures, each a finding: a build
+Today 24 of 27 checks pass. Three are known failures, each a finding with its gap (G961 to G963): a build
 writes through a link planted at `<out>/.glyph-runtime` and at
 `<out>/<module>.ts.map`, and `glyph init` creates a file through a dangling
 link planted at a scaffold path.

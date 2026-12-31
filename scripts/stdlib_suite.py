@@ -70,6 +70,8 @@ def check_known_list(
     for slug, entry in listed.items():
         if not isinstance(entry, dict) or not entry.get("finding"):
             problems.append(f"known-failures.json entry `{slug}` names no finding")
+        elif not re.fullmatch(r"G\d+", str(entry.get("gap", ""))):
+            problems.append(f"known-failures.json entry `{slug}` names no gap (`\"gap\": \"GNNN\"`)")
     return problems
 
 

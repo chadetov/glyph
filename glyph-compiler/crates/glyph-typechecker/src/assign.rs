@@ -5657,11 +5657,14 @@ impl Assigner<'_> {
                             }
                             // Under such a bound an operator's result inside
                             // the literal still widens (record 259, section
-                            // 2.3, item 2).
-                            false if matches!(a, Expr::Object { .. } | Expr::Array { .. }) => {
-                                widen_written_operators(a, found, self.tm)
-                            }
-                            false => found,
+                            // 2.3, item 2), and so does one standing as the
+                            // whole argument or as an arm of a `match` that
+                            // is (G762): an operator's result is never a
+                            // fresh literal, so it is a `number` candidate at
+                            // any bound, as `tsc` types `1 + 2` as `number`.
+                            // Only a literal that is written keeps its `int`
+                            // under a bound that admits a primitive.
+                            false => widen_written_operators(a, found, self.tm),
                         };
                         let literal = literal_candidate(&p.ty, a);
                         let mut own = Candidates::default();

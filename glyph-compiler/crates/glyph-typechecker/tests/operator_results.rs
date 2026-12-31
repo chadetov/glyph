@@ -172,8 +172,11 @@ fn glyph_only_rules_reach_through_int_results() {
     let keyed = "fn keyed<K: number>(k: K) -> Record<K, number> {\n  return extern_ts(\"({}) as Record<K, number>\")\n}\n";
     let keyi1 = format!("module main\n\n{keyed}\npub fn f(i: int) -> number {{\n  let w: Record<number, number> = keyed(i + 1)\n  return 1\n}}\n");
     assert_eq!(codes(&keyi1), vec!["E0204"]);
+    // A written operator is a `number` candidate (G762), so `keyed(1 + 2)`
+    // binds `K` to `number` and is accepted, as `tsc` binds it; on 0.1.300
+    // it bound `int` and was E0204.
     let keylit = format!("module main\n\n{keyed}\npub fn f() -> number {{\n  let w: Record<number, number> = keyed(1 + 2)\n  return 1\n}}\n");
-    assert_eq!(codes(&keylit), vec!["E0204"]);
+    assert_eq!(codes(&keylit), Vec::<&str>::new());
     let keyok = format!("module main\n\n{keyed}\npub fn f(i: int, n: number) -> number {{\n  let w: Record<int, number> = keyed(i + 1)\n  let v: Record<number, number> = keyed(n + 1)\n  let u: Record<number, number> = keyed(i / 2)\n  let t: Record<number, number> = keyed(i + n)\n  return 1\n}}\n");
     assert_eq!(codes(&keyok), Vec::<&str>::new());
     let mutarith = "module main\n\npub fn f(a: int) -> number {\n  let r = a + 1\n  mut r = 0.5\n  let q = -a\n  mut q = 1.5\n  let ys = [a * 2]\n  mut ys.push(0.5)\n  return r + q\n}\n";
@@ -307,4 +310,39 @@ fn a_fold_seeded_with_a_literal_is_a_number() {
     let start = src.rfind("t\n}").expect("the return") as u32;
     let found = tm.iter().find(|(span, _)| span.start == start && span.end == start + 1).map(|(_, t)| t.clone());
     assert_eq!(found, Some(NUMBER));
+}
+
+/// G762 (D92 as ruled on 2026-12-31): an operator's result is never a fresh
+/// literal candidate. Where every operand is written it is a `number`
+/// candidate at a call, the whole argument or an arm of a `match` that is,
+/// as `tsc` types `1 + 2` as `number`, so each of the gap's five programs
+/// accepts a later `mut r = 0.5`, as `tsc` does. On 0.1.300 the first three
+/// bound `int` and drew E0204 there.
+#[test]
+fn a_written_operator_is_a_number_candidate_at_a_call() {
+    let head = "module main\n\n\
+                fn one() -> int {\n  return 1\n}\n\n\
+                fn h<T: number>(x: T) -> T {\n  return x\n}\n\n\
+                fn pair<T: number>(a: T, b: T) -> T {\n  return a\n}\n\n\
+                fn pairu<T>(a: T, b: T) -> T {\n  return a\n}\n\n\
+                fn g<T: number>(xs: Array<T>) -> T {\n  return xs[0]\n}\n\n\
+                const A: int = one()\n\n";
+    for call in [
+        "h(match c { true => 1 + 2, false => a, })",
+        "pair(a, 1 + 2)",
+        "pairu(a, 1 + 2)",
+        "pairu(1 + 2, a)",
+        "g([1 + 2, a])",
+        "g([match c { true => 1 + 2, false => a, }])",
+    ] {
+        let src = format!("{head}pub fn f(c: bool) -> number {{\n  let a: int = A\n  let r = {call}\n  mut r = 0.5\n  return r\n}}\n");
+        assert_eq!(diags(&src), vec![], "{call}");
+        assert_eq!(ty_at(&src, call), NUMBER, "{call}");
+    }
+    // A literal that is written keeps its `int` under the bound, and an
+    // operator over a declared `int` is an `int` (D31): each binds `int`.
+    for call in ["pair(a, 3)", "h(3)", "pair(a, a + 1)", "h(match c { true => 3, false => a, })"] {
+        let src = format!("{head}pub fn f(c: bool) -> number {{\n  let a: int = A\n  let r = {call}\n  mut r = 0.5\n  return r\n}}\n");
+        assert_eq!(codes(&src), vec!["E0204"], "{call}");
+    }
 }

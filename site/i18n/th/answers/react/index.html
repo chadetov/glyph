@@ -1,7 +1,7 @@
 ---
 title: ใช้กับ React, hook และ Context ได้ไหม? · Glyph
 description: React มีมาในตัว: component คอมไพล์เป็น function component, JSX ถูกแปลงเป็น jsx runtime ของ React แบบเดียวกับ TSX และ action ของ reducer ถูก match แบบครบทุกกรณี
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; ก่อนหน้า | generate client และ server ที่มี type จากสเปก API ได้ไหม?
 next: /answers/react-not-yet/ | ถัดไป &rarr; | Glyph ยังทำอะไรกับ React ไม่ได้บ้าง?
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">หน้าเว็บผ่าน <code>std/dom</code> (title, จุด mount, ที่อยู่), <code>std/storage</code> และ <code>std/console</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">ข้อความใน JSX อ่านแบบที่ TSX อ่าน <code>&lt;p&gt;Don't stop&lt;/p&gt;</code> จึงเป็นข้อความธรรมดา ส่วน <code>}</code>, <code>&gt;</code>, <code>//</code> และ HTML entity อย่าง <code>&amp;amp;</code> ถูกปฏิเสธในข้อความ (E0012) พร้อมวิธีเขียนที่ควรใช้แทน</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">การอ่าน member บน array ถูกตรวจ <code>{items.foo}</code> บน <code>Array&lt;string&gt;</code> จึงเป็น E0210</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> เป็นแอปเต็มบน React 18 ที่ bundle ด้วย Vite และ render ในเบราว์เซอร์</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> เป็นแอปเต็มบน React 19 ที่ bundle ด้วย Vite และ render ในเบราว์เซอร์ CI build มันกับ React 18 ด้วย</span></span></li>
           </ul>
         </section>
 

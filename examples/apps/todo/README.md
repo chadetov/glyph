@@ -2,7 +2,7 @@
 
 ## What it is
 
-A counter and a todo list in the browser, against real React 18. Every hook is
+A counter and a todo list in the browser, against real React 19. Every hook is
 React's own (`useState`, `useEffect`), imported by name and destructured with
 `let [count, set_count] = useState(0)`. The page is reached through the
 standard library: `std/dom` finds the mount point and sets the title,
@@ -26,7 +26,10 @@ and `npx vite` side by side. The output sits in `gen/` rather than under
 `dist/` because Vite's dev server does not watch its own build directory.
 
 `glyph check` from this directory type-checks it against React's own
-declarations with `tsc --strict`. `python3 scripts/check_todo_renders.py` from
+declarations with `tsc --strict`. React 18 is still checked:
+`python3 scripts/check_react_example.py` from the repository root builds the
+same two modules against React 19 from this directory and against React 18 from
+`scripts/fixtures/react18`. `python3 scripts/check_todo_renders.py` from
 the repository root builds and bundles it, then drives it in headless Chromium
 and checks the text on the page; CI runs it on every push.
 

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react-not-yet/index.html",
   "locale": "ko",
-  "source_hash": "4d55e07e71b04416",
+  "source_hash": "b519300addf6d074",
   "segments": [
     {
       "id": "title",
@@ -263,10 +263,10 @@
       "tr": "동작하는 표기"
     },
     {
-      "id": "h-676070c2",
+      "id": "h-2741bc23",
       "kind": "html",
-      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
-      "tr": "한 모듈에 세 가지 표기가 있습니다. 선택적 <code>children</code>, <code>-&gt; void</code>로 표시한 이펙트, 콜백 ref입니다. 이 모듈은 React 18에 대해 <code>tsc --strict</code>와 함께 <code>glyph check</code>를 통과하며, 사이트 빌드가 실행될 때마다 다시 컴파일합니다."
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 19, and the site build compiles it again on every run.",
+      "tr": "한 모듈에 세 가지 표기가 있습니다. 선택적 <code>children</code>, <code>-&gt; void</code>로 표시한 이펙트, 콜백 ref입니다. 이 모듈은 React 19에 대해 <code>tsc --strict</code>와 함께 <code>glyph check</code>를 통과하며, 사이트 빌드가 실행될 때마다 다시 컴파일합니다."
     },
     {
       "id": "h-48de2ea1",

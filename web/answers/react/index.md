@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-12-17. -->
+<!-- Markdown copy of https://glyphlang.io/answers/react/, generated from the same source as the page. Last changed 2026-12-31. -->
 
 13 · Frontend
 
@@ -238,7 +238,7 @@ index.html, next to the two modules
 - The page through `std/dom` (title, mount point, address), `std/storage` and `std/console`
 - JSX text is read as TSX reads it, so `<p>Don't stop</p>` is plain text; `}`, `>`, `//` and an HTML entity such as `&amp;` are refused in text (E0012), with the spelling to use instead. E0012
 - A member read on an array is checked, so `{items.foo}` on an `Array<string>` is E0210. E0210
-- [examples/apps/todo](https://github.com/chadetov/glyph/tree/main/examples/apps/todo) is a whole app on React 18 that bundles with Vite and renders in a browser.
+- [examples/apps/todo](https://github.com/chadetov/glyph/tree/main/examples/apps/todo) is a whole app on React 19 that bundles with Vite and renders in a browser. CI builds it against React 18 as well.
 
 ### On the way
 
@@ -248,4 +248,4 @@ index.html, next to the two modules
 - A props type written inline still shows as `record` in these messages; a named one shows its name.
 - Embedding the Glyph output in an existing Vite app, with the UI in TypeScript, is in [the deployment guide](https://github.com/chadetov/glyph/blob/main/docs/guide/deployment.md).
 
-Code examples on this page are checked against Glyph 0.1.302 on every build. Last changed 17 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.302 on every build. Last changed 31 Dec 2026.

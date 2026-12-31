@@ -120,7 +120,7 @@ TypeScript that touches Node.
 ## A whole browser app in Glyph
 
 An app can also be Glyph from the entry down, with no TypeScript of its own.
-`examples/apps/todo` is one: React 18 and its hooks imported by name,
+`examples/apps/todo` is one: React 19 and its hooks imported by name,
 `std/dom` for the mount point and the title, `std/storage` for saved state.
 Glyph has no top-level statements, so the entry module declares
 `pub fn main() -> void` and the page calls it. That is not the

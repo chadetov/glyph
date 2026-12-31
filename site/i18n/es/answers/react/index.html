@@ -1,7 +1,7 @@
 ---
 title: ¿Funciona con React, hooks y Context? · Glyph
 description: React viene integrado: un component compila a un componente de función, el JSX se traduce al runtime jsx de React como hace TSX y las acciones de un reducer se comprueban con match exhaustivo.
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; Anterior | ¿Puedo generar un cliente y un servidor tipados a partir de la especificación de mi API?
 next: /answers/react-not-yet/ | Siguiente &rarr; | ¿Qué no hace Glyph todavía con React?
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">La página a través de <code>std/dom</code> (título, punto de montaje, dirección), <code>std/storage</code> y <code>std/console</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">El texto JSX se lee como lo lee TSX, así que <code>&lt;p&gt;Don't stop&lt;/p&gt;</code> es texto normal; <code>}</code>, <code>&gt;</code>, <code>//</code> y una entidad HTML como <code>&amp;amp;</code> se rechazan en el texto (E0012), con la forma que hay que usar en su lugar.</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">La lectura de un miembro sobre un array se comprueba, así que <code>{items.foo}</code> sobre un <code>Array&lt;string&gt;</code> da E0210.</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> es una app completa sobre React 18 que se empaqueta con Vite y se renderiza en un navegador.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> es una app completa sobre React 19 que se empaqueta con Vite y se renderiza en un navegador. CI también la compila contra React 18.</span></span></li>
           </ul>
         </section>
 

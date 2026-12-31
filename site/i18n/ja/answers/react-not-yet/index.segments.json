@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react-not-yet/index.html",
   "locale": "ja",
-  "source_hash": "4d55e07e71b04416",
+  "source_hash": "b519300addf6d074",
   "segments": [
     {
       "id": "title",
@@ -263,10 +263,10 @@
       "tr": "動く書き方"
     },
     {
-      "id": "h-676070c2",
+      "id": "h-2741bc23",
       "kind": "html",
-      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
-      "tr": "1 つのモジュールに 3 つの書き方があります。省略可能な <code>children</code>、<code>-&gt; void</code> と注釈したエフェクト、コールバック ref です。React 18 に対して <code>tsc --strict</code> 付きの <code>glyph check</code> を通り、サイトのビルドが毎回もう一度コンパイルします。"
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 19, and the site build compiles it again on every run.",
+      "tr": "1 つのモジュールに 3 つの書き方があります。省略可能な <code>children</code>、<code>-&gt; void</code> と注釈したエフェクト、コールバック ref です。React 19 に対して <code>tsc --strict</code> 付きの <code>glyph check</code> を通り、サイトのビルドが毎回もう一度コンパイルします。"
     },
     {
       "id": "h-48de2ea1",

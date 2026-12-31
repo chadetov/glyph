@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react-not-yet/index.html",
   "locale": "zh-cn",
-  "source_hash": "4d55e07e71b04416",
+  "source_hash": "b519300addf6d074",
   "segments": [
     {
       "id": "title",
@@ -263,10 +263,10 @@
       "tr": "可行的写法"
     },
     {
-      "id": "h-676070c2",
+      "id": "h-2741bc23",
       "kind": "html",
-      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
-      "tr": "一个模块里的三种写法：可选的 <code>children</code>、标注为 <code>-&gt; void</code> 的 effect，以及回调 ref。它在针对 React 18 的 <code>tsc --strict</code> 下通过 <code>glyph check</code>，网站每次构建都会重新编译它。"
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 19, and the site build compiles it again on every run.",
+      "tr": "一个模块里的三种写法：可选的 <code>children</code>、标注为 <code>-&gt; void</code> 的 effect，以及回调 ref。它在针对 React 19 的 <code>tsc --strict</code> 下通过 <code>glyph check</code>，网站每次构建都会重新编译它。"
     },
     {
       "id": "h-48de2ea1",

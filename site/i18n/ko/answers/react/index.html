@@ -1,7 +1,7 @@
 ---
 title: React의 hook, Context와 함께 쓸 수 있나요? · Glyph
 description: React가 내장되어 있습니다. component는 함수 컴포넌트로 컴파일되고, JSX는 TSX처럼 React의 jsx 런타임으로 변환되며, reducer의 액션은 망라적으로 매칭됩니다.
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; 이전 | API 명세에서 타입이 있는 클라이언트와 서버를 생성할 수 있나요?
 next: /answers/react-not-yet/ | 다음 &rarr; | Glyph가 React에서 아직 못 하는 것은?
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code>(제목, 마운트 지점, 주소), <code>std/storage</code>, <code>std/console</code>로 다루는 페이지</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX 텍스트는 TSX와 같은 방식으로 읽으므로 <code>&lt;p&gt;Don't stop&lt;/p&gt;</code>는 평범한 텍스트입니다. 텍스트 안의 <code>}</code>, <code>&gt;</code>, <code>//</code>, 그리고 <code>&amp;amp;</code> 같은 HTML 엔티티는 대신 쓸 표기와 함께 거부됩니다(E0012).</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">배열에 대한 멤버 읽기는 검사되므로 <code>Array&lt;string&gt;</code>에 대한 <code>{items.foo}</code>는 E0210입니다.</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>는 Vite로 번들하고 브라우저에서 렌더링되는 React 18 기반 앱 전체입니다.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>는 Vite로 번들하고 브라우저에서 렌더링되는 React 19 기반 앱 전체입니다. CI는 React 18에 대해서도 빌드합니다.</span></span></li>
           </ul>
         </section>
 

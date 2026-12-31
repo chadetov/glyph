@@ -1,7 +1,7 @@
 ---
 title: Glyph 在 React 上还有哪些做不到？ · Glyph
 description: Glyph 目前还不支持的 React 写法，每个缺口编号一行，并写明在此期间怎么写。关闭缺口的那个版本会删掉对应的行。
-source_hash: 4d55e07e71b04416
+source_hash: b519300addf6d074
 prev: /answers/react/ | &larr; 上一篇 | 能和 React 一起用吗：组件、hooks 和 Context？
 next: /answers/state/ | 下一篇 &rarr; | 怎样在函数之间共享可变状态？
 ---
@@ -43,7 +43,7 @@ next: /answers/state/ | 下一篇 &rarr; | 怎样在函数之间共享可变状�
 
       <h2 class="ak-h" id="the-spellings-that-work">可行的写法<a class="ak-anchor" href="#the-spellings-that-work" aria-label="链接到本节"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        一个模块里的三种写法：可选的 <code>children</code>、标注为 <code>-&gt; void</code> 的 effect，以及回调 ref。它在针对 React 18 的 <code>tsc --strict</code> 下通过 <code>glyph check</code>，网站每次构建都会重新编译它。
+        一个模块里的三种写法：可选的 <code>children</code>、标注为 <code>-&gt; void</code> 的 effect，以及回调 ref。它在针对 React 19 的 <code>tsc --strict</code> 下通过 <code>glyph check</code>，网站每次构建都会重新编译它。
       </p>
       <div class="code">
         <span class="cap">app.glyph</span>

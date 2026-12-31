@@ -34,7 +34,7 @@ checked, so none of them becomes a blanket way out:
                        nothing else outside `std/`: a `component`, which emits
                        a React import of its own, or an import of `react` or
                        `react-dom`. It is compiled in a project whose
-                       `node_modules` is the todo app's (React 18 and
+                       `node_modules` is the todo app's (React 19 and
                        `@types/react`, from that app's lockfile) and has to
                        pass `tsc --strict` there. A missing `node_modules` is
                        a failure, never a skip. It may also import a sibling

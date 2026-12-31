@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/react-not-yet/index.html",
   "locale": "pt-br",
-  "source_hash": "4d55e07e71b04416",
+  "source_hash": "b519300addf6d074",
   "segments": [
     {
       "id": "title",
@@ -263,10 +263,10 @@
       "tr": "As formas que funcionam"
     },
     {
-      "id": "h-676070c2",
+      "id": "h-2741bc23",
       "kind": "html",
-      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 18, and the site build compiles it again on every run.",
-      "tr": "Três formas num módulo: um <code>children</code> opcional, um effect anotado com <code>-&gt; void</code> e um callback ref. Ele passa no <code>glyph check</code> com <code>tsc --strict</code> contra o React 18, e o build do site o compila de novo a cada execução."
+      "en": "Three spellings in one module: an optional <code>children</code>, an effect annotated <code>-&gt; void</code>, and a callback ref. It passes <code>glyph check</code> with <code>tsc --strict</code> against React 19, and the site build compiles it again on every run.",
+      "tr": "Três formas num módulo: um <code>children</code> opcional, um effect anotado com <code>-&gt; void</code> e um callback ref. Ele passa no <code>glyph check</code> com <code>tsc --strict</code> contra o React 19, e o build do site o compila de novo a cada execução."
     },
     {
       "id": "h-48de2ea1",

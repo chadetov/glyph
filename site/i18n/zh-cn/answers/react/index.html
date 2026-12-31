@@ -1,7 +1,7 @@
 ---
 title: 能和 React 一起用吗：组件、hooks 和 Context？ · Glyph
 description: React 是内置支持的：component 编译成函数组件，JSX 像 TSX 一样转换为 React 的 jsx 运行时，reducer 的 action 会被穷尽匹配。
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; 上一篇 | 能根据 API 规范生成类型化的客户端和服务端吗？
 next: /answers/react-not-yet/ | 下一篇 &rarr; | Glyph 在 React 上还有哪些做不到？
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">通过 <code>std/dom</code>（标题、挂载点、地址）、<code>std/storage</code> 和 <code>std/console</code> 访问的页面</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX 文本按 TSX 的方式读取，所以 <code>&lt;p&gt;Don't stop&lt;/p&gt;</code> 是普通文本；文本中的 <code>}</code>、<code>&gt;</code>、<code>//</code> 以及 <code>&amp;amp;</code> 这样的 HTML 实体会被拒绝（E0012），并给出应该使用的写法。</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">数组上的成员读取会被检查，所以对 <code>Array&lt;string&gt;</code> 写 <code>{items.foo}</code> 是 E0210。</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> 是一个基于 React 18 的完整应用，用 Vite 打包并在浏览器中渲染。</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> 是一个基于 React 19 的完整应用，用 Vite 打包并在浏览器中渲染。CI 也会针对 React 18 构建它。</span></span></li>
           </ul>
         </section>
 

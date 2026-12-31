@@ -1,7 +1,7 @@
 ---
 title: Работает ли он с React, хуками и Context? · Glyph
 description: React встроен: компонент компилируется в функциональный компонент, JSX понижается в jsx-рантайм React, как в TSX, а действия редьюсера сопоставляются исчерпывающе.
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; Назад | Можно ли сгенерировать типизированный клиент и сервер из спецификации API?
 next: /answers/react-not-yet/ | Далее &rarr; | Чего Glyph пока не умеет с React?
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Страница через <code>std/dom</code> (заголовок, точка монтирования, адрес), <code>std/storage</code> и <code>std/console</code></span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Текст в JSX читается так же, как его читает TSX, поэтому <code>&lt;p&gt;Don't stop&lt;/p&gt;</code> это обычный текст; <code>}</code>, <code>&gt;</code>, <code>//</code> и HTML-сущность вроде <code>&amp;amp;</code> в тексте отклоняются (E0012) с подсказкой, как написать вместо этого.</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Обращение к члену массива проверяется, поэтому <code>{items.foo}</code> на <code>Array&lt;string&gt;</code> даёт E0210.</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> это целое приложение на React 18, которое собирается Vite и отрисовывается в браузере.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a> это целое приложение на React 19, которое собирается Vite и отрисовывается в браузере. CI также собирает его против React 18.</span></span></li>
           </ul>
         </section>
 

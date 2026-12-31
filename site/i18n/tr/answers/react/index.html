@@ -1,7 +1,7 @@
 ---
 title: React, hook'lar ve Context ile çalışıyor mu? · Glyph
 description: React yerleşik olarak destekleniyor: bir component bir function component'e derlenir, JSX tıpkı TSX'te olduğu gibi React'in jsx runtime'ına indirgenir ve bir reducer'ın action'ları kapsamı tam olarak eşleştirilir.
-source_hash: 7a36db3fcd01037b
+source_hash: 376f61dbb51e76b3
 prev: /answers/codegen/ | &larr; Önceki | API spesifikasyonumdan tipli bir istemci ve sunucu üretebilir miyim?
 next: /answers/react-not-yet/ | Sonraki &rarr; | Glyph React için henüz neyi yapmıyor?
 ---
@@ -248,7 +248,7 @@ pub fn main() -&gt; void {
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>std/dom</code> (başlık, mount noktası, adres), <code>std/storage</code> ve <code>std/console</code> üzerinden sayfa</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">JSX metni TSX'in okuduğu gibi okunur, yani <code>&lt;p&gt;Don't stop&lt;/p&gt;</code> düz metindir; <code>}</code>, <code>&gt;</code>, <code>//</code> ve <code>&amp;amp;</code> gibi bir HTML entity'si metinde reddedilir (E0012) ve yerine kullanılacak yazılış söylenir.</span><span class="chip code">E0012</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl">Bir array üzerindeki üye okuması kontrol edilir, yani bir <code>Array&lt;string&gt;</code> üzerinde <code>{items.foo}</code> E0210'dur.</span><span class="chip code">E0210</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>, React 18 üzerinde Vite ile paketlenen ve bir tarayıcıda render edilen eksiksiz bir uygulamadır.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><a href="https://github.com/chadetov/glyph/tree/main/examples/apps/todo">examples/apps/todo</a>, React 19 üzerinde Vite ile paketlenen ve bir tarayıcıda render edilen eksiksiz bir uygulamadır. CI onu React 18'e karşı da derler.</span></span></li>
           </ul>
         </section>
 

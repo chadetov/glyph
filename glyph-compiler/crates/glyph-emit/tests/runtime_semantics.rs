@@ -1710,7 +1710,7 @@ fn pick(rng: &mut Lcg, weights: &[usize]) -> usize {
 
 /// A shape of program that mismatches on `main` today. Each entry names the
 /// shape, a predicate that recognises it, and what fixes it: an open pull
-/// request (`#412`) or a gap in `docs/dogfooding-gaps.md` (`G926`). A mismatch is excused only when its program has a known
+/// request (`#NNN`) or a gap in `docs/dogfooding-gaps.md` (`G926`). A mismatch is excused only when its program has a known
 /// shape. The list may only shrink: `known_failure_list_only_shrinks` holds
 /// it to `KNOWN_CEILING`.
 struct Known {
@@ -1720,11 +1720,6 @@ struct Known {
 }
 
 const KNOWN: &[Known] = &[
-    Known {
-        shape: "a `?` inside a larger expression runs before what is written to its left",
-        fixed_by: "#412",
-        matches: has_nested_try,
-    },
     Known {
         shape: "a `match` whose only arm is a catch-all and binds a name",
         fixed_by: "G926",
@@ -1744,7 +1739,7 @@ const KNOWN: &[Known] = &[
 
 /// The most entries `KNOWN` may hold. Lower it when an entry goes; never raise
 /// it.
-const KNOWN_CEILING: usize = 4;
+const KNOWN_CEILING: usize = 3;
 
 /// Calls `f` on every statement and expression of `p`. `f` gets each
 /// expression with whether it is the whole value of its statement or arm.
@@ -1824,20 +1819,6 @@ fn reads(e: &Ex, name: &str) -> bool {
                 };
         }
     });
-    hit
-}
-
-fn has_nested_try(p: &Prog) -> bool {
-    any(p, &mut |n| {
-        matches!(n, Node::Ex(Ex::Try(_), false))
-            // `match .. {}?` as the whole value of a `let` is hoisted whole.
-            || matches!(n, Node::Ex(Ex::Try(inner), true) if contains_try(inner))
-    })
-}
-
-fn contains_try(e: &Ex) -> bool {
-    let mut hit = false;
-    walk_ex(e, true, &mut |n| hit = hit || matches!(n, Node::Ex(Ex::Try(_), _)));
     hit
 }
 

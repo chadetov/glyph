@@ -3552,7 +3552,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0266",
         phase: "typechecker",
-        meaning: "A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement",
+        meaning: "A body that can end without the value its callable declares (G424, D4): a `fn` or lambda with a written return other than `void`, or a `component`, whose last statement is a `let`, a `mut`, a `for`, a `defer` or a `loop` a `break` leaves, or whose body is empty, with no `return` on that path. `tsc` refuses the same body (TS2355, TS2366). A `-> never` body that can reach its end is refused too (TS2534). A path ends at a `return`, a `match` all of whose arms end, a `loop` with no `break`, or a `-> never` call written as a statement whose callee carries a written type, so a `-> never` lambda bound by an unannotated `let` does not end one (G681)",
         fix: "End the body with the value it returns, or `return` one after the loop or the last statement. For `-> never`, end it in a `-> never` call or a `loop` with no `break`",
     },
     CodeEntry {

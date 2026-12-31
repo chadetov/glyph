@@ -433,7 +433,7 @@ function count(a: Array<Step>, b: Array<number>, c: Step, d: Step): number {
 }
 
 export function placed(xs: Array<number>, p: Pace): Result<number, string> {
-  const __t39 = xs.map((n) => {
+  const __t39 = xs.map((n: any) => {
     return { name: "each", mode: "fast", n: n };
   });
   const __t40 = empty();

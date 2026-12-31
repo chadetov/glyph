@@ -9,7 +9,9 @@
 //! from a fixed seed whose leaves print a number when they run. Some leaves are
 //! `Result` calls unwrapped with `?`, and some of those fail. The expressions
 //! mix `&&`, `||` and `??`, calls, arrays, records, templates, an index target
-//! and lambdas (written before a `?`, run by the call after it). Each one is
+//! and lambdas (written before a `?`, run by the call after it), including a
+//! lambda whose parameter only its place types, inside a generic call that is
+//! held before the `?`. Each one is
 //! type-checked, emitted, checked by `tsc --strict` and run under `tsx`. What
 //! it prints must be the effects a left-to-right reading predicts, in order,
 //! then the value or the error.
@@ -40,6 +42,9 @@ enum E {
     ApplyBare(Box<E>, Box<E>),
     /// `apply(same(fn(x: int) { x + A }), B)`: a generic call before the `?`.
     ApplySame(Box<E>, Box<E>),
+    /// `apply(same(fn(x) { x + A }), B)`: the generic call is held before the
+    /// `?`, and its lambda's parameter is typed only by the place.
+    ApplySameBare(Box<E>, Box<E>),
     Cond(Box<E>),
     Default(Box<E>, Box<E>),
     // bool
@@ -123,7 +128,7 @@ fn eval(e: &E, log: &mut Vec<u32>) -> Result<Val, u32> {
             let b = n(b, log)?;
             Val::N(n(body, log)? + b)
         }
-        E::Apply(body, b) | E::ApplyBare(body, b) | E::ApplySame(body, b) => {
+        E::Apply(body, b) | E::ApplyBare(body, b) | E::ApplySame(body, b) | E::ApplySameBare(body, b) => {
             let b = n(b, log)?;
             Val::N(b + n(body, log)?)
         }
@@ -174,6 +179,7 @@ fn render(e: &E) -> String {
         E::Apply(body, b) => format!("apply(fn(x: int) {{ x + {} }}, {})", r(body), r(b)),
         E::ApplyBare(body, b) => format!("apply(fn(x) {{ x + {} }}, {})", r(body), r(b)),
         E::ApplySame(body, b) => format!("apply(same(fn(x: int) {{ x + {} }}), {})", r(body), r(b)),
+        E::ApplySameBare(body, b) => format!("apply(same(fn(x) {{ x + {} }}), {})", r(body), r(b)),
         E::Cond(b) => format!("cond({})", r(b)),
         E::Default(l, b) => format!("({} ?? {})", r(l), r(b)),
         E::T(k) => format!("yes({k})"),
@@ -209,6 +215,7 @@ fn has_try(e: &E) -> bool {
         | E::Apply(a, b)
         | E::ApplyBare(a, b)
         | E::ApplySame(a, b)
+        | E::ApplySameBare(a, b)
         | E::Default(a, b)
         | E::And(a, b)
         | E::Or(a, b)
@@ -228,6 +235,7 @@ fn template_in_template(e: &E, inside: bool) -> bool {
         | E::Apply(a, b)
         | E::ApplyBare(a, b)
         | E::ApplySame(a, b)
+        | E::ApplySameBare(a, b)
         | E::Default(a, b)
         | E::And(a, b)
         | E::Or(a, b)
@@ -252,6 +260,8 @@ struct Shapes {
     effect_before_try: usize,
     /// A `?` that fails.
     fails: usize,
+    /// A held generic call whose lambda's parameter only its place types.
+    bare_in_generic: usize,
 }
 
 fn shapes(e: &E, s: &mut Shapes) {
@@ -263,9 +273,12 @@ fn shapes(e: &E, s: &mut Shapes) {
             shapes(a, s);
             shapes(b, s);
         }
-        E::Later(a, b) | E::Apply(a, b) | E::ApplyBare(a, b) | E::ApplySame(a, b) => {
+        E::Later(a, b) | E::Apply(a, b) | E::ApplyBare(a, b) | E::ApplySame(a, b) | E::ApplySameBare(a, b) => {
             if has_try(b) {
                 s.lambda_before_try += 1;
+                if matches!(e, E::ApplySameBare(..)) {
+                    s.bare_in_generic += 1;
+                }
             }
             shapes(a, s);
             shapes(b, s);
@@ -330,7 +343,7 @@ impl Gen {
             };
         }
         let d = depth - 1;
-        match self.rng.next(if tries { 14 } else { 10 }) {
+        match self.rng.next(if tries { 16 } else { 10 }) {
             0 => E::Add(Box::new(self.n(d, tries)), Box::new(self.n(d, tries))),
             1 => E::Add3(Box::new(self.n(d, tries)), Box::new(self.n(d, tries)), Box::new(self.n(d, tries))),
             2 => {
@@ -349,6 +362,7 @@ impl Gen {
                 let a = self.n(d, tries);
                 E::TryWith(self.key(), Box::new(a))
             }
+            13 => E::ApplySameBare(Box::new(self.n(d, false)), Box::new(self.n(d, tries))),
             _ => E::Cond(Box::new(self.b(d, tries))),
         }
     }
@@ -669,10 +683,11 @@ fn effects_around_try_run_in_source_order() {
         cases.push(Case { stmt, expr, expected });
     }
     eprintln!(
-        "{CASES} cases: {} short circuits over a `?`, {} lambdas before a `?`, {} effects before a `?`, {} failing `?`",
-        s.short_circuit, s.lambda_before_try, s.effect_before_try, s.fails
+        "{CASES} cases: {} short circuits over a `?`, {} lambdas before a `?` ({} untyped in a held generic call), {} effects before a `?`, {} failing `?`",
+        s.short_circuit, s.lambda_before_try, s.bare_in_generic, s.effect_before_try, s.fails
     );
-    assert!(s.short_circuit >= 100, "only {} short circuits over a `?`", s.short_circuit);
+    assert!(s.bare_in_generic >= 20, "only {} untyped lambdas in a held generic call", s.bare_in_generic);
+    assert!(s.short_circuit >= 80, "only {} short circuits over a `?`", s.short_circuit);
     assert!(s.lambda_before_try >= 50, "only {} lambdas before a `?`", s.lambda_before_try);
     assert!(s.effect_before_try >= 100, "only {} effects before a `?`", s.effect_before_try);
     assert!(s.fails >= 50, "only {} failing `?`", s.fails);

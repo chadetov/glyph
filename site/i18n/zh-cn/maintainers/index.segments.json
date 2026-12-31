@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "maintainers/index.html",
   "locale": "zh-cn",
-  "source_hash": "6eae48f8bb3362f6",
+  "source_hash": "f66284867e1bd139",
   "segments": [
     {
       "id": "title",
@@ -245,10 +245,10 @@
       "tr": "发布节奏"
     },
     {
-      "id": "h-e9c92a45",
+      "id": "h-06df04d2",
       "kind": "html",
-      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
-      "tr": "工作合入后就发布版本，0.1.x 版本线推进得很快。次版本号升级（0.2.0、0.3.0）标志着达到一个里程碑。每个版本都是一个触发发布工作流的 <code>v*</code> git 标签，所以 npm 版本和打标签的源代码始终一致。如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。<a href=\"/teams/\">团队页面</a>说明了这在实践中意味着什么，<a href=\"/versions/\">版本说明</a>列出了每个版本。"
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted, and from 0.1.300 on also when it changes what an accepted program does; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "工作合入后就发布版本，0.1.x 版本线推进得很快。次版本号升级（0.2.0、0.3.0）标志着达到一个里程碑。每个版本都是一个触发发布工作流的 <code>v*</code> git 标签，所以 npm 版本和打标签的源代码始终一致。如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。从 0.1.300 起，改变已接受程序行为的版本也会被标记。<a href=\"/teams/\">团队页面</a>说明了这在实践中意味着什么，<a href=\"/versions/\">版本说明</a>列出了每个版本。"
     },
     {
       "id": "h-5acfe848",

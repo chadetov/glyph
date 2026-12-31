@@ -1,7 +1,7 @@
 ---
 title: Evidências · como cada afirmação deste site é verificada · Glyph
 description: Como cada afirmação deste site é verificada: as fixtures de casos e o gate de CI por trás delas, a configuração de TypeScript com que são comparadas e como reproduzir uma.
-source_hash: 8aadc88a38a0e47d
+source_hash: dce714352d5856dd
 next_steps: |
   O resto do registro
   Recomendado | /catches/ | catches | O que detecta | Cada caso: o TypeScript, o Glyph, o erro e se o TypeScript com ferramentas o detectaria. | Ver todos os casos
@@ -132,6 +132,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
         <h2 class="block-label">Como uma release é marcada como Breaking</h2>
         <p>
-          Uma release é marcada como Breaking quando recusa um programa que a versão anterior aceitava. Rodamos o menor programa afetado nas duas versões e comparamos os códigos de saída. As releases anteriores à 0.1.99 não foram testadas. O registro está na <a href="/versions/">página de versões</a>.
+          Uma release é marcada como Breaking quando recusa um programa que a versão anterior aceitava. A partir da 0.1.300, uma release que muda o que um programa aceito faz também é marcada. Rodamos o menor programa afetado nas duas versões e comparamos os códigos de saída e a saída impressa. As releases anteriores à 0.1.99 não foram testadas. O registro está na <a href="/versions/">página de versões</a>.
         </p>
       </div>

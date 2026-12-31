@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "evidence/index.html",
   "locale": "ja",
-  "source_hash": "8aadc88a38a0e47d",
+  "source_hash": "dce714352d5856dd",
   "segments": [
     {
       "id": "title",
@@ -251,10 +251,10 @@
       "tr": "リリースに Breaking の印を付ける方法"
     },
     {
-      "id": "h-389e8660",
+      "id": "h-a8437bbb",
       "kind": "html",
-      "en": "A release is marked Breaking when it rejects a program the previous version accepted. We run the smallest affected program under both versions and compare exit codes. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
-      "tr": "前のバージョンが受け入れていたプログラムを拒否するリリースには Breaking の印が付きます。影響を受ける最小のプログラムを両方のバージョンで実行し、終了コードを比べます。0.1.99 より前のリリースは確認していません。記録は<a href=\"/versions/\">バージョンのページ</a>にあります。"
+      "en": "A release is marked Breaking when it rejects a program the previous version accepted. From 0.1.300 on, it is also marked when it changes what an accepted program does. We run the smallest affected program under both versions and compare exit codes and output. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
+      "tr": "前のバージョンが受け入れていたプログラムを拒否するリリースには Breaking の印が付きます。0.1.300 以降は、受け入れられたプログラムの動作を変えるリリースにも印が付きます。影響を受ける最小のプログラムを両方のバージョンで実行し、終了コードと出力を比べます。0.1.99 より前のリリースは確認していません。記録は<a href=\"/versions/\">バージョンのページ</a>にあります。"
     }
   ]
 }

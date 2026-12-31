@@ -50,7 +50,10 @@ is specified in the docstring of `scripts/site_versions.py`, and
   heard of Glyph: the first paragraph says what Glyph is in one sentence.
   Decisions cite D-decisions from `docs/language/spec.md` and gap numbers from
   `docs/dogfooding-gaps.md`. Upgrading says whether the release is Breaking
-  and how that was measured, and what to change. A small release says it is
+  and how that was measured, and what to change. Breaking means the release
+  refuses a program the previous version accepted, or changes what an
+  accepted program does; the second half applies from 0.1.300 on (changed
+  2026-12-31), and earlier pages stay as written. A small release says it is
   small instead of padding.
 - **Facts.** Only from the release's sources: its `releases.md` entry, its
   commits, the gap entries it closed and the spec. A code example is either

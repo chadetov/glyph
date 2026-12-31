@@ -1,7 +1,7 @@
 ---
 title: 证据 · 本站的每条说法是怎样验证的 · Glyph
 description: 本站的每条说法是怎样验证的：catches 中的测试用例及其背后的 CI 检查，用来对比的 TypeScript 配置，以及如何复现一个案例。
-source_hash: 8aadc88a38a0e47d
+source_hash: dce714352d5856dd
 next_steps: |
   其余记录
   推荐 | /catches/ | catches | 案例 | 每个案例：TypeScript 版、Glyph 版、报错，以及配齐工具的 TypeScript 能否发现。 | 查看所有案例
@@ -132,6 +132,6 @@ glyph check: 1 error(s) across 1 module(s)</pre>
 
         <h2 class="block-label">版本如何被标记为 Breaking</h2>
         <p>
-          如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。我们用两个版本分别运行受影响的最小程序，然后比较退出码。0.1.99 之前的版本没有经过这样的测试。记录见<a href="/versions/">版本页面</a>。
+          如果一个版本拒绝了上一版本接受的程序，它就会被标记为 Breaking。从 0.1.300 起，改变已接受程序行为的版本也会被标记。我们用两个版本分别运行受影响的最小程序，然后比较退出码和输出。0.1.99 之前的版本没有经过这样的测试。记录见<a href="/versions/">版本页面</a>。
         </p>
       </div>

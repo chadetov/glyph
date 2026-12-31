@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "maintainers/index.html",
   "locale": "ja",
-  "source_hash": "6eae48f8bb3362f6",
+  "source_hash": "f66284867e1bd139",
   "segments": [
     {
       "id": "title",
@@ -245,10 +245,10 @@
       "tr": "リリースの頻度"
     },
     {
-      "id": "h-e9c92a45",
+      "id": "h-06df04d2",
       "kind": "html",
-      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
-      "tr": "リリースは作業が入った時点で作られ、0.1.x 系は速く進みます。マイナーバージョンの更新（0.2.0、0.3.0）はマイルストーンの到達を示します。どのリリースも publish ワークフローを起動する <code>v*</code> の git タグなので、npm のバージョンとタグ付けされたソースは常に一致します。前のバージョンが受け入れたプログラムを拒否するリリースには Breaking の印が付きます。それが実際に何を意味してきたかは<a href=\"/teams/\">チーム向けページ</a>に、すべてのバージョンは<a href=\"/versions/\">リリースノート</a>にあります。"
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted, and from 0.1.300 on also when it changes what an accepted program does; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "リリースは作業が入った時点で作られ、0.1.x 系は速く進みます。マイナーバージョンの更新（0.2.0、0.3.0）はマイルストーンの到達を示します。どのリリースも publish ワークフローを起動する <code>v*</code> の git タグなので、npm のバージョンとタグ付けされたソースは常に一致します。前のバージョンが受け入れたプログラムを拒否するリリースには Breaking の印が付きます。0.1.300 以降は、受け入れられたプログラムの動作を変えるリリースにも印が付きます。それが実際に何を意味してきたかは<a href=\"/teams/\">チーム向けページ</a>に、すべてのバージョンは<a href=\"/versions/\">リリースノート</a>にあります。"
     },
     {
       "id": "h-5acfe848",

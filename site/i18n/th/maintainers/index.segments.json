@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "maintainers/index.html",
   "locale": "th",
-  "source_hash": "6eae48f8bb3362f6",
+  "source_hash": "f66284867e1bd139",
   "segments": [
     {
       "id": "title",
@@ -245,10 +245,10 @@
       "tr": "จังหวะการออกรุ่น"
     },
     {
-      "id": "h-e9c92a45",
+      "id": "h-06df04d2",
       "kind": "html",
-      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
-      "tr": "รุ่นใหม่ออกเมื่องานเสร็จ และสาย 0.1.x เดินเร็ว การเพิ่ม minor (0.2.0, 0.3.0) หมายถึงถึงหลักไมล์หนึ่งแล้ว ทุกรุ่นเป็น git tag <code>v*</code> ที่สั่ง publish workflow เวอร์ชันบน npm กับซอร์สที่ติด tag จึงตรงกันเสมอ รุ่นหนึ่งถูกระบุเป็น Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนหน้ายอมรับ <a href=\"/teams/\">หน้าสำหรับทีม</a>บอกว่าในทางปฏิบัติหมายถึงอะไร และ<a href=\"/versions/\">บันทึกรุ่น</a>แสดงทุกเวอร์ชัน"
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted, and from 0.1.300 on also when it changes what an accepted program does; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "รุ่นใหม่ออกเมื่องานเสร็จ และสาย 0.1.x เดินเร็ว การเพิ่ม minor (0.2.0, 0.3.0) หมายถึงถึงหลักไมล์หนึ่งแล้ว ทุกรุ่นเป็น git tag <code>v*</code> ที่สั่ง publish workflow เวอร์ชันบน npm กับซอร์สที่ติด tag จึงตรงกันเสมอ รุ่นหนึ่งถูกระบุเป็น Breaking เมื่อมันปฏิเสธโปรแกรมที่รุ่นก่อนหน้ายอมรับ ตั้งแต่ 0.1.300 รุ่นที่เปลี่ยนสิ่งที่โปรแกรมที่ยอมรับแล้วทำก็ถูกทำเครื่องหมายด้วย <a href=\"/teams/\">หน้าสำหรับทีม</a>บอกว่าในทางปฏิบัติหมายถึงอะไร และ<a href=\"/versions/\">บันทึกรุ่น</a>แสดงทุกเวอร์ชัน"
     },
     {
       "id": "h-5acfe848",

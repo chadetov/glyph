@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "evidence/index.html",
   "locale": "tr",
-  "source_hash": "8aadc88a38a0e47d",
+  "source_hash": "dce714352d5856dd",
   "segments": [
     {
       "id": "title",
@@ -251,10 +251,10 @@
       "tr": "Bir sürüm nasıl Breaking olarak işaretlenir"
     },
     {
-      "id": "h-389e8660",
+      "id": "h-a8437bbb",
       "kind": "html",
-      "en": "A release is marked Breaking when it rejects a program the previous version accepted. We run the smallest affected program under both versions and compare exit codes. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
-      "tr": "Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir. Etkilenen en küçük programı iki sürüm altında da çalıştırır ve çıkış kodlarını karşılaştırırız. 0.1.99'dan önceki sürümler test edilmedi. Kayıt <a href=\"/versions/\">sürümler sayfasında</a>."
+      "en": "A release is marked Breaking when it rejects a program the previous version accepted. From 0.1.300 on, it is also marked when it changes what an accepted program does. We run the smallest affected program under both versions and compare exit codes and output. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
+      "tr": "Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir. 0.1.300'den itibaren, kabul edilmiş bir programın yaptığını değiştiren bir sürüm de işaretlenir. Etkilenen en küçük programı iki sürüm altında da çalıştırır ve çıkış kodlarını ve çıktıyı karşılaştırırız. 0.1.99'dan önceki sürümler test edilmedi. Kayıt <a href=\"/versions/\">sürümler sayfasında</a>."
     }
   ]
 }

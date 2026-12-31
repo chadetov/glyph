@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "maintainers/index.html",
   "locale": "es",
-  "source_hash": "6eae48f8bb3362f6",
+  "source_hash": "f66284867e1bd139",
   "segments": [
     {
       "id": "title",
@@ -245,10 +245,10 @@
       "tr": "Ritmo de versiones"
     },
     {
-      "id": "h-e9c92a45",
+      "id": "h-06df04d2",
       "kind": "html",
-      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
-      "tr": "Las versiones se publican cuando llega trabajo, y la línea 0.1.x avanza rápido. Un salto menor (0.2.0, 0.3.0) marca un hito alcanzado. Cada versión es un tag de git <code>v*</code> que dispara el workflow de publicación, así que la versión de npm y el código etiquetado siempre coinciden. Una versión se marca como Breaking cuando rechaza un programa que la anterior aceptaba. <a href=\"/teams/\">La página para equipos</a> dice qué ha supuesto eso en la práctica, y <a href=\"/versions/\">las notas de versión</a> listan cada versión."
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted, and from 0.1.300 on also when it changes what an accepted program does; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "Las versiones se publican cuando llega trabajo, y la línea 0.1.x avanza rápido. Un salto menor (0.2.0, 0.3.0) marca un hito alcanzado. Cada versión es un tag de git <code>v*</code> que dispara el workflow de publicación, así que la versión de npm y el código etiquetado siempre coinciden. Una versión se marca como Breaking cuando rechaza un programa que la anterior aceptaba. Desde la 0.1.300 también se marca una versión que cambia lo que hace un programa aceptado. <a href=\"/teams/\">La página para equipos</a> dice qué ha supuesto eso en la práctica, y <a href=\"/versions/\">las notas de versión</a> listan cada versión."
     },
     {
       "id": "h-5acfe848",

@@ -1726,16 +1726,6 @@ const KNOWN: &[Known] = &[
         matches: has_nested_try,
     },
     Known {
-        shape: "a `let` or `mut` of a `match` whose nested arms bind the same name",
-        fixed_by: "#417",
-        matches: has_match_binding_its_target,
-    },
-    Known {
-        shape: "a range bound that is not whole, or that reads the name the loop binds",
-        fixed_by: "#418",
-        matches: has_odd_range,
-    },
-    Known {
         shape: "a `match` whose only arm is a catch-all and binds a name",
         fixed_by: "G926",
         matches: has_lone_catch_all_binding,
@@ -1754,7 +1744,7 @@ const KNOWN: &[Known] = &[
 
 /// The most entries `KNOWN` may hold. Lower it when an entry goes; never raise
 /// it.
-const KNOWN_CEILING: usize = 6;
+const KNOWN_CEILING: usize = 4;
 
 /// Calls `f` on every statement and expression of `p`. `f` gets each
 /// expression with whether it is the whole value of its statement or arm.
@@ -1849,50 +1839,6 @@ fn contains_try(e: &Ex) -> bool {
     let mut hit = false;
     walk_ex(e, true, &mut |n| hit = hit || matches!(n, Node::Ex(Ex::Try(_), _)));
     hit
-}
-
-/// `let x = match ..` or `mut x = match ..` where an arm inside binds `x`
-/// again, with a `let` or a pattern.
-fn has_match_binding_its_target(p: &Prog) -> bool {
-    any(p, &mut |n| match n {
-        Node::St(St::Let(name, _, e @ Ex::Match(..)) | St::Assign(name, e @ Ex::Match(..))) => {
-            let mut hit = false;
-            walk_ex(e, true, &mut |m| {
-                hit = hit
-                    || match m {
-                        Node::St(St::Let(n2, ..)) => n2 == name,
-                        Node::Ex(Ex::Match(_, arms), _) => arms.iter().any(|a| pat_binds(&a.pat, name)),
-                        _ => false,
-                    }
-            });
-            hit
-        }
-        _ => false,
-    })
-}
-
-fn pat_binds(p: &Pat, name: &str) -> bool {
-    match p {
-        Pat::Bind(b) | Pat::B(Some(b)) => b == name,
-        Pat::A(sub) => pat_binds(sub, name),
-        _ => false,
-    }
-}
-
-fn has_odd_range(p: &Prog) -> bool {
-    let odd = |b: &Ex| {
-        let mut hit = false;
-        walk_ex(b, true, &mut |n| hit = hit || matches!(n, Node::Ex(Ex::Bin("/", ..), _)));
-        hit
-    };
-    any(p, &mut |n| match n {
-        Node::St(St::For(v, it, _)) => match it {
-            Ex::Range(b) => odd(b) || reads(b, v),
-            Ex::RangeFrom(a, b) => odd(a) || odd(b) || reads(a, v) || reads(b, v),
-            _ => false,
-        },
-        _ => false,
-    })
 }
 
 fn has_lone_catch_all_binding(p: &Prog) -> bool {

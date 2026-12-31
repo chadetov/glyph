@@ -1,0 +1,105 @@
+module sqlite_cases
+
+import std/sqlite
+import std/taint
+import std/array
+import std/record
+import std/string
+import std/option { Option, Some, None }
+
+fn fresh() -> sqlite.Db {
+  let db = sqlite.open(":memory:")
+  db.exec("CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)")
+  return db
+}
+
+@example run_counts() == [1, 1, 2, 2]
+fn run_counts() -> Array<number> {
+  let db = fresh()
+  let a = db.run("INSERT INTO t (name) VALUES (?)", ["a"])
+  let b = db.run("INSERT INTO t (name) VALUES (?)", ["b"])
+  let id = db.last_insert_id()
+  let changed = db.run("UPDATE t SET name = ?", ["z"])
+  db.close()
+  return [a, b, id, changed]
+}
+
+@example query_rows() == ["a", "b"]
+fn query_rows() -> Array<string> {
+  let db = fresh()
+  let _a = db.run("INSERT INTO t (name) VALUES (?)", ["a"])
+  let _b = db.run("INSERT INTO t (name) VALUES (?)", ["b"])
+  let rows = db.query("SELECT name FROM t ORDER BY id", [])
+  db.close()
+  return array.map(
+    rows,
+    fn(r: sqlite.Row) -> string {
+      return match record.get(r, "name") {
+        Some(v) => string_of(v),
+        None => "",
+      }
+    },
+  )
+}
+
+fn string_of(v: unknown) -> string {
+  return string.from(v)
+}
+
+@example query_one_case("a") == Some("a")
+@example query_one_case("missing") == None
+fn query_one_case(name: string) -> Option<string> {
+  let db = fresh()
+  let _a = db.run("INSERT INTO t (name) VALUES (?)", ["a"])
+  let row = db.query_one("SELECT name FROM t WHERE name = ?", [name])
+  db.close()
+  return match row {
+    Some(r) => Some(
+      match record.get(r, "name") {
+        Some(v) => string_of(v),
+        None => "",
+      },
+    ),
+    None => None,
+  }
+}
+
+// A parameter is bound as data: text that looks like SQL is stored as text.
+@example injection_stays_data() == [1, 1]
+fn injection_stays_data() -> Array<number> {
+  let db = fresh()
+  let evil = "x'); DROP TABLE t; --"
+  let _r = db.run("INSERT INTO t (name) VALUES (?)", [evil])
+  let found = db.query("SELECT id FROM t WHERE name = ?", [evil])
+  let all = db.query("SELECT id FROM t", [])
+  db.close()
+  return [array.len(found), array.len(all)]
+}
+
+@example from_trusted_runs() == 3
+fn from_trusted_runs() -> number {
+  let db = fresh()
+  let _a = db.run("INSERT INTO t (name) VALUES (?)", ["a"])
+  let _b = db.run("INSERT INTO t (name) VALUES (?)", ["b"])
+  let _c = db.run("INSERT INTO t (name) VALUES (?)", ["c"])
+  let ids = [1, 2, 3]
+  let marks = array.map(ids, fn(_i: number) -> string { return "?" })
+  let text = "SELECT id FROM t WHERE id IN (" + string_join(marks) + ")"
+  let q = sqlite.from_trusted(taint.trust_unchecked(text))
+  let rows = db.query(q, [1, 2, 3])
+  db.close()
+  return array.len(rows)
+}
+
+fn string_join(xs: Array<string>) -> string {
+  return array.fold(
+    xs,
+    "",
+    fn(acc: string, x: string) -> string {
+      return match acc == "" {
+        true => x,
+        false => acc + ", " + x,
+      }
+    },
+  )
+}

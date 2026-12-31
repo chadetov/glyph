@@ -1,0 +1,37 @@
+module log_cases
+
+import std/log
+
+fn level_name(l: log.Level) -> string {
+  return match l {
+    "debug" => "d",
+    "info" => "i",
+    "warn" => "w",
+    "error" => "e",
+  }
+}
+
+@example emit_all() == true
+fn emit_all() -> bool {
+  log.debug("stdlib-runtime log.debug")
+  log.info("stdlib-runtime log.info")
+  log.warn("stdlib-runtime log.warn")
+  log.error("stdlib-runtime log.error")
+  log.info("")
+  return true
+}
+
+@example with_fields_case() == true
+fn with_fields_case() -> bool {
+  log.with_fields("info", "request", { path: "/", status: 200 })
+  log.with_fields("debug", "empty fields", {})
+  log.with_fields("warn", "nested", { inner: [1, 2], quote: "a\"b" })
+  log.with_fields("error", "failure", { code: "E1" })
+  return true
+}
+
+@example level_name("debug") == "d"
+@example level_name("error") == "e"
+fn level_marker() -> bool {
+  return true
+}

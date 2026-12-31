@@ -1,0 +1,179 @@
+module array_cases
+
+import std/array
+import std/option { Some, None }
+import std/result { Ok, Err }
+
+type Item = { name: string, score: number }
+
+fn item(name: string, score: number) -> Item {
+  return { name: name, score: score }
+}
+
+fn add_positive(sum: number, x: number) -> Result<number, string> {
+  return match x < 0 {
+    true => Err("negative ${number.to_string(x)}"),
+    false => Ok(sum + x),
+  }
+}
+
+// try_fold never visits elements after the first Err: the counter proves it.
+fn try_fold_visits(xs: Array<number>) -> number {
+  let visited = 0
+  let step = fn(acc: number, x: number) -> Result<number, string> {
+    mut visited = visited + 1
+    return add_positive(acc, x)
+  }
+  let _ = array.try_fold(xs, 0, step)
+  return visited
+}
+
+// fold_while stops before the next element once done(acc) holds.
+fn fold_while_visits(xs: Array<number>, limit: number) -> number {
+  let visited = 0
+  let step = fn(acc: number, x: number) -> number {
+    mut visited = visited + 1
+    return acc + x
+  }
+  let _ = array.fold_while(xs, 0, step, fn(acc: number) -> bool { acc >= limit })
+  return visited
+}
+
+// all stops at the first false.
+fn all_visits(xs: Array<number>) -> number {
+  let visited = 0
+  let pred = fn(x: number) -> bool {
+    mut visited = visited + 1
+    return x > 0
+  }
+  let _ = array.all(xs, pred)
+  return visited
+}
+
+// max_by calls key once per element.
+fn max_by_key_calls(xs: Array<number>) -> number {
+  let calls = 0
+  let key = fn(x: number) -> number {
+    mut calls = calls + 1
+    return x
+  }
+  let _ = array.max_by(xs, key)
+  return calls
+}
+
+// push, concat, reverse, sort and slice never mutate the input.
+fn input_unchanged() -> Array<number> {
+  let xs = [3, 1, 2]
+  let _a = array.push(xs, 9)
+  let _b = array.concat(xs, [7])
+  let _c = array.reverse(xs)
+  let _d = array.sort(xs, fn(a: number, b: number) -> number { a - b })
+  let _e = array.slice(xs, 1)
+  return xs
+}
+
+@example array.find([1, 2, 3, 4], fn(x: number) -> bool { x > 2 }) == Some(3)
+@example array.find([1, 2], fn(x: number) -> bool { x > 5 }) == None
+@example array.find([], fn(x: number) -> bool { x > 0 }) == None
+@example array.find_last([1, 2, 3, 4], fn(x: number) -> bool { x > 2 }) == Some(4)
+@example array.find_last([1, 2], fn(x: number) -> bool { x > 5 }) == None
+@example array.filter([1, 2, 3, 4], fn(x: number) -> bool { x % 2 == 0 }) == [2, 4]
+@example array.filter([1, 3], fn(x: number) -> bool { x % 2 == 0 }) == []
+@example array.map([1, 2, 3], fn(x: number) -> number { x * 10 }) == [10, 20, 30]
+@example array.map([], fn(x: number) -> number { x * 10 }) == []
+@example array.zip([1, 2, 3], ["a", "b"], fn(n: number, s: string) -> string { "${s}${number.to_string(n)}" }) == ["a1", "b2"]
+@example array.zip([], [1], fn(a: number, b: number) -> number { a + b }) == []
+@example array.len([1, 2, 3]) == 3
+@example array.len([]) == 0
+pub fn basics() -> bool {
+  true
+}
+
+@example array.get([1, 2, 3], 0) == Some(1)
+@example array.get([1, 2, 3], 2) == Some(3)
+@example array.get([1, 2, 3], 3) == None
+@example array.get([1, 2, 3], 0 - 1) == None
+@example array.get([1, 2, 3], 1.5) == None
+@example array.get([], 0) == None
+@example array.push([1, 2], 3) == [1, 2, 3]
+@example array.push([], 1) == [1]
+@example array.concat([1], [2, 3]) == [1, 2, 3]
+@example array.concat([], []) == []
+@example array.reverse([1, 2, 3]) == [3, 2, 1]
+@example array.reverse([]) == []
+@example array.slice([1, 2, 3, 4], 1, 3) == [2, 3]
+@example array.slice([1, 2, 3, 4], 2) == [3, 4]
+@example array.slice([1, 2, 3, 4], 0 - 2) == [3, 4]
+@example array.slice([1, 2, 3], 5) == []
+@example input_unchanged() == [3, 1, 2]
+pub fn access() -> bool {
+  true
+}
+
+@example array.any([1, 2, 3], fn(x: number) -> bool { x > 2 }) == true
+@example array.any([1, 2, 3], fn(x: number) -> bool { x > 5 }) == false
+@example array.any([], fn(x: number) -> bool { x > 0 }) == false
+@example array.all([1, 2, 3], fn(x: number) -> bool { x > 0 }) == true
+@example array.all([1, 2, 3], fn(x: number) -> bool { x > 1 }) == false
+@example array.all([], fn(x: number) -> bool { x > 100 }) == true
+@example all_visits([1, 0 - 1, 2, 3]) == 2
+@example array.contains([1, 2, 3], 2) == true
+@example array.contains([1, 2, 3], 4) == false
+@example array.contains(["a"], "a") == true
+@example array.index_of([5, 6, 7, 6], 6) == Some(1)
+@example array.index_of([5, 6], 9) == None
+@example array.index_of([], 1) == None
+pub fn search() -> bool {
+  true
+}
+
+@example array.sort([3, 1, 2], fn(a: number, b: number) -> number { a - b }) == [1, 2, 3]
+@example array.sort([3, 1, 2], fn(a: number, b: number) -> number { b - a }) == [3, 2, 1]
+@example array.sort([item("a", 1), item("b", 0), item("c", 1), item("d", 0)], fn(a: Item, b: Item) -> number { a.score - b.score }) == [item("b", 0), item("d", 0), item("a", 1), item("c", 1)]
+@example array.fold([1, 2, 3], 0, fn(acc: number, x: number) -> number { acc + x }) == 6
+@example array.fold([], 7, fn(acc: number, x: number) -> number { acc + x }) == 7
+@example array.fold(["a", "b"], "", fn(acc: string, x: string) -> string { acc + x }) == "ab"
+@example array.fold_while([4, 5, 6, 7], 0, fn(acc: number, x: number) -> number { acc + x }, fn(acc: number) -> bool { acc >= 10 }) == 15
+@example fold_while_visits([4, 5, 6, 7], 10) == 3
+@example array.fold_while([1, 2], 5, fn(acc: number, x: number) -> number { acc + x }, fn(acc: number) -> bool { acc >= 5 }) == 5
+@example fold_while_visits([1, 2], 0) == 0
+@example array.fold_while([1, 2], 0, fn(acc: number, x: number) -> number { acc + x }, fn(acc: number) -> bool { acc >= 100 }) == 3
+@example array.try_fold([1, 2, 3], 0, add_positive) == Ok(6)
+@example array.try_fold([1, 2, 0 - 1, 4], 0, add_positive) == Err("negative -1")
+@example array.try_fold([1, 0 - 2, 0 - 3], 0, add_positive) == Err("negative -2")
+@example array.try_fold([], 9, add_positive) == Ok(9)
+@example try_fold_visits([1, 2, 0 - 1, 4, 5]) == 3
+pub fn folds() -> bool {
+  true
+}
+
+@example array.max([3, 9, 2]) == Some(9)
+@example array.max([0 - 3, 0 - 1]) == Some(0 - 1)
+@example array.max([]) == None
+@example array.min([3, 9, 2]) == Some(2)
+@example array.min([]) == None
+@example array.sum([1, 2, 3.5]) == 6.5
+@example array.sum([]) == 0
+@example array.max_by([item("a", 1), item("b", 3), item("c", 3)], fn(i: Item) -> number { i.score }) == Some(item("b", 3))
+@example array.max_by([], fn(i: Item) -> number { i.score }) == None
+@example array.min_by([item("a", 2), item("b", 1), item("c", 1)], fn(i: Item) -> number { i.score }) == Some(item("b", 1))
+@example array.min_by([], fn(i: Item) -> number { i.score }) == None
+@example max_by_key_calls([1, 2, 3, 4]) == 4
+pub fn reductions() -> bool {
+  true
+}
+
+@example array.flat_map([1, 2], fn(x: number) -> Array<number> { [x, x] }) == [1, 1, 2, 2]
+@example array.flat_map([1, 2], fn(x: number) -> Array<Array<number>> { [[x]] }) == [[1], [2]]
+@example array.flat_map([1, 2], fn(x: number) -> Array<number> { [] }) == []
+@example array.range(4) == [0, 1, 2, 3]
+@example array.range(0) == []
+@example array.range(0 - 3) == []
+@example array.range(2.7) == [0, 1]
+@example array.range_from(2, 5) == [2, 3, 4]
+@example array.range_from(5, 5) == []
+@example array.range_from(5, 2) == []
+@example array.range_from(0 - 2, 1) == [0 - 2, 0 - 1, 0]
+pub fn generators() -> bool {
+  true
+}

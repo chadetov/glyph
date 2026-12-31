@@ -1,0 +1,12 @@
+module console_cases
+
+import std/console
+
+@example write_all() == true
+fn write_all() -> bool {
+  console.log("stdlib-runtime console.log")
+  console.warn("stdlib-runtime console.warn")
+  console.error("stdlib-runtime console.error")
+  console.log("")
+  return true
+}

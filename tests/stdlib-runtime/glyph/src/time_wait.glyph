@@ -1,0 +1,47 @@
+module time_wait_cases
+
+import std/time
+import std/store
+import std/array
+
+@example (await sleep_waits(30)) == true
+@example (await sleep_waits(0)) == true
+async fn sleep_waits(ms: number) -> bool {
+  let start = time.now()
+  await time.sleep(time.Duration.ms(ms))
+  return time.now() - start >= ms - 2
+}
+
+// `f` runs at most once per `wait`, with the latest arguments.
+@example (await debounce_latest()) == ["c"]
+async fn debounce_latest() -> Array<string> {
+  let seen = store.create<Array<string>>([])
+  let push = time.debounce(
+    time.Duration.ms(20),
+    fn(x: string) -> void {
+      mut seen.update(fn(xs: Array<string>) -> Array<string> { return array.concat(xs, [x]) })
+    },
+  )
+  push("a")
+  push("b")
+  push("c")
+  let early = seen.get()
+  await time.sleep(time.Duration.ms(60))
+  return array.concat(early, seen.get())
+}
+
+@example (await debounce_twice()) == ["a", "b"]
+async fn debounce_twice() -> Array<string> {
+  let seen = store.create<Array<string>>([])
+  let push = time.debounce(
+    time.Duration.ms(10),
+    fn(x: string) -> void {
+      mut seen.update(fn(xs: Array<string>) -> Array<string> { return array.concat(xs, [x]) })
+    },
+  )
+  push("a")
+  await time.sleep(time.Duration.ms(40))
+  push("b")
+  await time.sleep(time.Duration.ms(40))
+  return seen.get()
+}

@@ -1,0 +1,10 @@
+module main
+
+import std/decimal
+
+// docs: d.div(other, scale) -> Decimal; division by zero is not documented,
+// and the module promises a malformed amount is "a handled value"
+@example div_by_zero() == "0.00"
+pub fn div_by_zero() -> string {
+  return decimal.from_int(5, 2).div(decimal.zero, 2).to_string()
+}

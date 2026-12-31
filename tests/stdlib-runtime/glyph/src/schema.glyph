@@ -1,0 +1,58 @@
+module schema_cases
+
+import std/schema
+import std/json
+import std/string
+
+type Node = { next: Array<Node> }
+
+pub type Issue = { id: string, title: string }
+
+// n levels of Node: the innermost object sits at depth 2n - 1.
+fn chain(n: number) -> string {
+  return string.repeat("{\"next\":[", n) + string.repeat("]}", n)
+}
+
+fn codes(r: Result<Node, Array<schema.Issue>>) -> Array<string> {
+  return match r {
+    Ok(_) => ["ok"],
+    Err(issues) => issue_codes(issues),
+  }
+}
+
+fn issue_codes(issues: Array<schema.Issue>) -> Array<string> {
+  let out: Array<string> = []
+  for i in issues {
+    mut out.push(i.code ?? "none")
+  }
+  return out
+}
+
+fn via_schema(text: string) -> Array<string> {
+  return match json.parse(text) {
+    Ok(v) => codes(Node.schema.parse(v)),
+    Err(_) => ["syntax"],
+  }
+}
+
+fn load(text: string) -> Result<Array<Issue>, Array<schema.Issue>> {
+  return json.parse<Array<Issue>>(text)
+}
+
+fn load_count(text: string) -> number {
+  return match load(text) {
+    Ok(xs) => xs.length,
+    Err(_) => 0 - 1,
+  }
+}
+
+@example schema.MAX_DEPTH == 1000
+@example codes(json.parse<Node>(chain((schema.MAX_DEPTH) / 2))) == ["ok"]
+@example codes(json.parse<Node>(chain((schema.MAX_DEPTH) / 2 + 1))) == ["depth"]
+@example via_schema(chain(501)) == ["depth"]
+@example via_schema(chain(500)) == ["ok"]
+@example load_count("""[{"id":"1","title":"t"}]""") == 1
+@example load_count("""[{"id":1,"title":"t"}]""") == 0 - 1
+pub fn limits() -> bool {
+  true
+}

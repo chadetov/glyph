@@ -1,0 +1,85 @@
+module collections_cases
+
+import std/collections
+import std/option { Some, None }
+
+fn as_queue() -> Array<Option<number>> {
+  let q = collections.deque<number>()
+  mut q.push_back(1)
+  mut q.push_back(2)
+  let a = q.peek_front()
+  mut q.pop_front()
+  let b = q.peek_front()
+  mut q.pop_front()
+  let c = q.peek_front()
+  return [a, b, c]
+}
+
+fn as_stack() -> Array<Option<number>> {
+  let q = collections.deque([1, 2, 3])
+  let a = q.peek_back()
+  mut q.pop_back()
+  let b = q.peek_back()
+  return [a, b]
+}
+
+fn both_ends() -> Array<number> {
+  let q = collections.deque([2])
+  mut q.push_front(1)
+  mut q.push_back(3)
+  mut q.push_front(0)
+  return q.values()
+}
+
+// popping an empty deque is a no-op: the deque still works afterwards.
+fn pop_empty() -> Array<Option<string>> {
+  let q = collections.deque<string>()
+  mut q.pop_front()
+  mut q.pop_back()
+  mut q.push_back("a")
+  return [q.peek_front(), q.peek_back()]
+}
+
+fn lengths() -> Array<number> {
+  let q = collections.deque([1, 2])
+  let a = q.len()
+  mut q.push_back(3)
+  let b = q.len()
+  mut q.pop_front()
+  mut q.pop_front()
+  mut q.pop_front()
+  mut q.pop_front()
+  return [a, b, q.len()]
+}
+
+// the seed array is copied, and values() hands back a copy.
+fn seed_untouched() -> Array<number> {
+  let seed = [1, 2]
+  let q = collections.deque(seed)
+  mut q.push_back(3)
+  mut q.pop_front()
+  return seed
+}
+
+fn values_is_copy() -> Array<number> {
+  let q = collections.deque([1, 2])
+  let snapshot = q.values()
+  mut q.push_back(3)
+  return snapshot
+}
+
+@example collections.deque<number>().len() == 0
+@example collections.deque<number>().values() == []
+@example collections.deque([1, 2, 3]).values() == [1, 2, 3]
+@example collections.deque([1, 2]).peek_front() == Some(1)
+@example collections.deque([1, 2]).peek_back() == Some(2)
+@example as_queue() == [Some(1), Some(2), None]
+@example as_stack() == [Some(3), Some(2)]
+@example both_ends() == [0, 1, 2, 3]
+@example pop_empty() == [Some("a"), Some("a")]
+@example lengths() == [2, 3, 0]
+@example seed_untouched() == [1, 2]
+@example values_is_copy() == [1, 2]
+pub fn deques() -> bool {
+  true
+}

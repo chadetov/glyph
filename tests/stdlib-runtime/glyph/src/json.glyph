@@ -1,0 +1,136 @@
+module json_cases
+
+import std/json
+import std/string
+import std/option { Some, None }
+import std/result { Ok }
+
+type Port = { host: string, port: int }
+
+type Ports = Array<Port>
+
+type Mode = "read" | "write"
+
+fn ok_or_codes<T>(r: Result<T, Array<Issue>>) -> Array<string> {
+  return match r {
+    Ok(_) => ["ok"],
+    Err(issues) => array_codes(issues),
+  }
+}
+
+fn array_codes(issues: Array<Issue>) -> Array<string> {
+  let out: Array<string> = []
+  for i in issues {
+    mut out.push(i.code ?? "none")
+  }
+  return out
+}
+
+fn paths(r: Result<Ports, Array<Issue>>) -> Array<string> {
+  return match r {
+    Ok(_) => [],
+    Err(issues) => issue_paths(issues),
+  }
+}
+
+fn issue_paths(issues: Array<Issue>) -> Array<string> {
+  let out: Array<string> = []
+  for i in issues {
+    mut out.push(i.path.join("."))
+  }
+  return out
+}
+
+fn is_err<T>(r: Result<T, Array<Issue>>) -> bool {
+  return match r {
+    Ok(_) => false,
+    Err(_) => true,
+  }
+}
+
+fn nested(depth: number) -> string {
+  return string.repeat("[", depth) + string.repeat("]", depth)
+}
+
+type Tree = { kids: Array<Tree> }
+
+// n levels of Tree: the innermost object sits at depth 2n - 1, its empty
+// kids array at depth 2n.
+fn tree(n: number) -> string {
+  return string.repeat("{\"kids\":[", n) + string.repeat("]}", n)
+}
+
+fn decode_unknown(text: string) -> bool {
+  return is_err(json.parse(text))
+}
+
+@example json.parse<Port>("""{"host":"a","port":80}""") == Ok({ host: "a", port: 80 })
+@example ok_or_codes(json.parse<Port>("""{"host":"a"}""")) == ["missing"]
+@example ok_or_codes(json.parse<Port>("""{"host":"a","port":"80"}""")) == ["type"]
+@example ok_or_codes(json.parse<Port>("""{"host":"a","port":80,"x":1}""")) == ["unexpected"]
+@example ok_or_codes(json.parse<Port>("[]")) == ["type"]
+@example ok_or_codes(json.parse<Port>("null")) == ["type"]
+@example is_err(json.parse<Port>("{not json")) == true
+@example is_err(json.parse<Port>("")) == true
+@example paths(json.parse<Ports>("""[{"host":"a","port":1},{"host":"b","port":1},{"host":"c","port":"x"}]""")) == ["2.port"]
+@example json.parse<int>("2") == Ok(2)
+@example is_err(json.parse<int>("2.5")) == true
+@example json.parse<number>("2.5") == Ok(2.5)
+@example json.parse<Mode>("\"read\"") == Ok("read")
+@example is_err(json.parse<Mode>("\"exec\"")) == true
+@example is_err(json.parse<Array<unknown>>("{}")) == true
+@example json.parse<Option<number>>("""{"tag":"None"}""") == Ok(None)
+@example json.parse<Record<Mode, int>>("""{"read":1,"write":2}""") == Ok({ "read": 1, "write": 2 })
+@example is_err(json.parse<Record<Mode, int>>("""{"read":1}""")) == true
+@example is_err(json.parse<Record<Mode, int>>("""{"read":1,"write":2,"exec":3}""")) == true
+pub fn typed_parse() -> bool {
+  true
+}
+
+@example ok_or_codes(json.parse<Array<unknown>>(nested(1000))) == ["ok"]
+@example ok_or_codes(json.parse<Array<unknown>>(nested(1001))) == ["ok"]
+@example ok_or_codes(json.parse<Tree>(tree(500))) == ["ok"]
+@example ok_or_codes(json.parse<Tree>(tree(501))) == ["depth"]
+@example ok_or_codes(json.parse<Array<Tree>>("[" + tree(500) + "]")) == ["depth"]
+@example decode_unknown(nested(5000)) == false
+@example decode_unknown("[1,2]") == false
+@example decode_unknown("{oops") == true
+@example decode_unknown("") == true
+pub fn depth_and_untyped() -> bool {
+  true
+}
+
+@example json.parse_with("""{"host":"a","port":1}""", Port.schema) == Ok({ host: "a", port: 1 })
+@example json.parse_with("""[{"host":"a","port":1}]""", Port.schema.array()) == Ok([{ host: "a", port: 1 }])
+@example ok_or_codes(json.parse_with("""{"host":1,"port":1}""", Port.schema)) == ["type"]
+@example is_err(json.parse_with("nope", Port.schema)) == true
+pub fn parse_with_cases() -> bool {
+  true
+}
+
+@example json.stringify({ a: 1, b: [true, false] }) == """{"a":1,"b":[true,false]}"""
+@example json.stringify([1, 2], { indent: 2 }) == "[\n  1,\n  2\n]"
+@example json.stringify("q\"") == "\"q\\\"\""
+@example json.stringify(Some(1)) == """{"tag":"Some","value":1}"""
+@example json.stringify([]) == "[]"
+@example json.parse<Port>(json.stringify({ host: "h", port: 2 })) == Ok({ host: "h", port: 2 })
+pub fn stringify_cases() -> bool {
+  true
+}
+
+@example discriminant_of("""{"petType":"cat"}""", "petType") == Some("cat")
+@example discriminant_of("""{"petType":3}""", "petType") == None
+@example discriminant_of("""{"other":"cat"}""", "petType") == None
+@example discriminant_of("null", "petType") == None
+@example discriminant_of("\"cat\"", "length") == None
+@example discriminant_of("""["a"]""", "0") == Some("a")
+pub fn discriminant_cases() -> bool {
+  true
+}
+
+fn discriminant_of(text: string, field: string) -> Option<string> {
+  return match json.parse(text) {
+    Ok(v) => json.discriminant(v, field),
+    Err(_) => None,
+  }
+}

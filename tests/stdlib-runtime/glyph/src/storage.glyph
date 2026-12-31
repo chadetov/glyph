@@ -1,0 +1,32 @@
+module storage_cases
+
+import std/storage
+import std/result { Ok, Err }
+import std/option { None }
+
+// Under node with no --localstorage-file there is no store: a read is None,
+// a write is Err with kind "unavailable", and a removal does nothing.
+fn set_kind(key: string, value: string) -> string {
+  return match storage.set(key, value) {
+    Ok(_) => "ok",
+    Err(e) => e.kind,
+  }
+}
+
+fn set_has_message(key: string) -> bool {
+  return match storage.set(key, "v") {
+    Ok(_) => false,
+    Err(e) => e.message != "",
+  }
+}
+
+@example storage.get("stdlib-runtime-key") == None
+@example storage.get("") == None
+@example set_kind("stdlib-runtime-key", "v") == "unavailable"
+@example set_has_message("stdlib-runtime-key") == true
+@example remove_then_get() == None
+fn remove_then_get() -> Option<string> {
+  storage.remove("stdlib-runtime-key")
+  storage.remove("never-written")
+  return storage.get("stdlib-runtime-key")
+}

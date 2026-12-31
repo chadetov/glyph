@@ -1,0 +1,7 @@
+# Documented std functions no test runs yet, one per line with its reason.
+# This list only shrinks (scripts/check_stdlib_runtime.py holds it under the
+# set it landed with). The bar is an empty list.
+std/io.read_line reads the process's stdin; an example has none to give it
+std/io.read_to_string reads the process's stdin; an example has none to give it
+std/process.exit ends the process that runs the examples
+std/schema.schema every call is E0211 by design; it needs a TypeScript type predicate Glyph cannot write

@@ -1,0 +1,85 @@
+module random_cases
+
+import std/random
+import std/array
+import std/math
+
+fn draws(seed: number, n: number) -> Array<number> {
+  let rng = random.seeded(seed)
+  let out: Array<number> = []
+  for _i in array.range(n) {
+    mut out.push(rng.next())
+  }
+  return out
+}
+
+fn all_in_unit(seed: number, n: number) -> bool {
+  return array.all(draws(seed, n), fn(x: number) -> bool { x >= 0 && x < 1 })
+}
+
+fn ints(seed: number, lo: number, hi: number, n: number) -> Array<number> {
+  let rng = random.seeded(seed)
+  let out: Array<number> = []
+  for _i in array.range(n) {
+    mut out.push(rng.int(lo, hi))
+  }
+  return out
+}
+
+fn ints_ok(seed: number, lo: number, hi: number, n: number) -> bool {
+  let pred = fn(x: number) -> bool { x >= lo && x < hi && math.trunc(x) == x }
+  return array.all(ints(seed, lo, hi, n), pred)
+}
+
+// over enough draws every whole number in [lo, hi) shows up.
+fn ints_cover(seed: number, lo: number, hi: number, n: number) -> bool {
+  let xs = ints(seed, lo, hi, n)
+  return array.all(array.range_from(lo, hi), fn(v: number) -> bool { array.contains(xs, v) })
+}
+
+fn bools(seed: number, p: number, n: number) -> Array<bool> {
+  let rng = random.seeded(seed)
+  let out: Array<bool> = []
+  for _i in array.range(n) {
+    mut out.push(rng.bool(p))
+  }
+  return out
+}
+
+fn default_bools_mixed(seed: number, n: number) -> bool {
+  let rng = random.seeded(seed)
+  let out: Array<bool> = []
+  for _i in array.range(n) {
+    mut out.push(rng.bool())
+  }
+  return array.contains(out, true) && array.contains(out, false)
+}
+
+fn picks_ok(seed: number, items: Array<string>, n: number) -> bool {
+  let rng = random.seeded(seed)
+  let out: Array<string> = []
+  for _i in array.range(n) {
+    mut out.push(rng.pick(items))
+  }
+  let all_members = array.all(out, fn(x: string) -> bool { array.contains(items, x) })
+  let all_seen = array.all(items, fn(x: string) -> bool { array.contains(out, x) })
+  return all_members && all_seen
+}
+
+@example draws(42, 5) == draws(42, 5)
+@example draws(1, 5) != draws(2, 5)
+@example all_in_unit(7, 1000) == true
+@example all_in_unit(0, 1000) == true
+@example ints_ok(3, 0, 10, 1000) == true
+@example ints_ok(3, 0 - 5, 5, 1000) == true
+@example ints_cover(3, 0, 6, 500) == true
+@example ints(9, 4, 5, 20) == array.map(array.range(20), fn(_i: number) -> number { 4 })
+@example ints(11, 0, 100, 10) == ints(11, 0, 100, 10)
+@example array.contains(bools(5, 0, 500), true) == false
+@example array.contains(bools(5, 1, 500), false) == false
+@example default_bools_mixed(5, 200) == true
+@example picks_ok(8, ["a", "b", "c"], 300) == true
+@example picks_ok(8, ["only"], 10) == true
+pub fn rng() -> bool {
+  true
+}

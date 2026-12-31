@@ -1,0 +1,87 @@
+module http_cases
+
+import std/http
+import std/html
+import std/record
+import std/option { Option, Some, None }
+
+fn req(url: string, raw: string) -> http.Request {
+  return {
+    url: url,
+    method: "POST",
+    headers: { "x-token": "t", "content-type": "text/plain" },
+    body: raw,
+    raw: raw,
+  }
+}
+
+@example http.query(req("/x?a=1&b=2", "")) == { a: "1", b: "2" }
+@example http.query(req("/x", "")) == {}
+@example http.query(req("/x?a=1&a=2", "")) == { a: "2" }
+@example http.query(req("/x?q=a%20b+c", "")) == { q: "a b c" }
+fn query_case() -> bool {
+  return true
+}
+
+@example http.path(req("/tasks/5?x=1", "")) == "/tasks/5"
+@example http.path(req("/tasks/5", "")) == "/tasks/5"
+fn path_case() -> bool {
+  return true
+}
+
+@example http.segments(req("/tasks/5?x=1", "")) == ["tasks", "5"]
+@example http.segments(req("//a///b/", "")) == ["a", "b"]
+@example http.segments(req("/", "")) == []
+fn segments_case() -> bool {
+  return true
+}
+
+@example http.header(req("/", ""), "X-Token") == Some("t")
+@example http.header(req("/", ""), "x-token") == Some("t")
+@example http.header(req("/", ""), "missing") == None
+fn header_case() -> bool {
+  return true
+}
+
+@example http.query_param(req("/x?a=1&b=", ""), "a") == Some("1")
+@example http.query_param(req("/x?a=1&b=", ""), "b") == Some("")
+@example http.query_param(req("/x?a=1", ""), "c") == None
+@example http.query_param(req("/x", ""), "a") == None
+fn query_param_case() -> bool {
+  return true
+}
+
+// `+` decodes as a space, percent-escapes as their bytes, a repeated key keeps
+// the last value, and `form` reads `raw` without touching `body`.
+@example http.form(req("/", "a=1&b=hello+world&c=%C3%A9&a=2")) == { a: "2", b: "hello world", c: "é" }
+@example http.form(req("/", "")) == {}
+fn form_case() -> bool {
+  return true
+}
+
+@example http.raw(req("/", "{\"a\": 1}")) == "{\"a\": 1}"
+@example http.raw(req("/", "")) == ""
+fn raw_case() -> bool {
+  return true
+}
+
+@example content_type(http.json(201, 1)) == Some("application/json")
+@example content_type(http.text(200, "x")) == Some("text/plain; charset=utf-8")
+@example content_type(http.html(200, html.text("<b>"))) == Some("text/html; charset=utf-8")
+@example http.json(201, 1).status == 201
+@example http.json(200, "hi").raw == "\"hi\""
+@example http.text(200, "hi").raw == "hi"
+@example http.html(200, html.text("<b>")).raw == "&lt;b&gt;"
+@example http.redirect(301, "/next").headers == { location: "/next" }
+@example http.redirect(301, "/next").raw == ""
+@example http.json(200, 1).url == ""
+fn content_type(r: http.Response) -> Option<string> {
+  return record.get(r.headers, "content-type")
+}
+
+@example http.with_header(http.text(200, "x"), "Content-Type", "text/csv").headers == { "Content-Type": "text/csv" }
+@example http.with_header(http.text(200, "x"), "cache-control", "no-store").headers == { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+@example http.with_header(http.text(404, "x"), "a", "b").status == 404
+fn with_header_case() -> bool {
+  return true
+}

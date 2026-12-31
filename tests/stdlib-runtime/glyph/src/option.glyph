@@ -1,0 +1,63 @@
+module option_cases
+
+import std/option
+import std/option { Some, None }
+import std/result { Ok, Err }
+
+type Box = { label?: string, count?: number, flag?: bool, inner?: Inner }
+
+type Inner = { name?: string }
+
+fn label_of(b: Box) -> Option<string> {
+  return option.from_optional(b.label)
+}
+
+fn count_of(b: Box) -> Option<number> {
+  return option.from_optional(b.count)
+}
+
+fn flag_of(b: Box) -> Option<bool> {
+  return option.from_optional(b.flag)
+}
+
+fn inner_name(b: Box) -> Option<string> {
+  return option.from_optional(b.inner?.name)
+}
+
+fn twice(x: number) -> number {
+  return x * 2
+}
+
+@example Some(1) == Some(1)
+@example Some(1) != Some(2)
+@example Some(1) != None
+@example None == None
+@example Some([1, 2]) == Some([1, 2])
+@example Some(Some(3)) == Some(Some(3))
+pub fn constructors() -> bool {
+  true
+}
+
+@example label_of({ label: "a" }) == Some("a")
+@example label_of({}) == None
+@example label_of({ label: "" }) == Some("")
+@example count_of({ count: 0 }) == Some(0)
+@example flag_of({ flag: false }) == Some(false)
+@example inner_name({ inner: { name: "n" } }) == Some("n")
+@example inner_name({ inner: {} }) == None
+@example inner_name({}) == None
+pub fn optional_reads() -> bool {
+  true
+}
+
+@example option.map(Some(3), twice) == Some(6)
+@example option.map(None, twice) == None
+@example option.map(Some(3), fn(x: number) -> string { number.to_string(x) }) == Some("3")
+@example option.unwrap_or(Some(3), 9) == 3
+@example option.unwrap_or(None, 9) == 9
+@example option.unwrap_or(Some(""), "d") == ""
+@example option.ok_or(Some(3), "missing") == Ok(3)
+@example option.ok_or(None, "missing") == Err("missing")
+pub fn helpers() -> bool {
+  true
+}

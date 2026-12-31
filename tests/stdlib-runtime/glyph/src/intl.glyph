@@ -1,0 +1,111 @@
+module intl_cases
+
+import std/intl
+import std/string
+
+@example intl.plural_category("en", 1) == "one"
+@example intl.plural_category("en", 0) == "other"
+@example intl.plural_category("en", 2) == "other"
+@example intl.plural_category("pl", 1) == "one"
+@example intl.plural_category("pl", 3) == "few"
+@example intl.plural_category("pl", 5) == "many"
+@example intl.plural_category("pl", 22) == "few"
+@example intl.plural_category("ar", 0) == "zero"
+@example intl.plural_category("ar", 2) == "two"
+@example intl.plural_category("ar", 3) == "few"
+@example intl.plural_category("ar", 11) == "many"
+@example intl.plural_category("ar", 100) == "other"
+fn plural_marker() -> bool {
+  return true
+}
+
+@example intl.ordinal_category("en", 1) == "one"
+@example intl.ordinal_category("en", 2) == "two"
+@example intl.ordinal_category("en", 3) == "few"
+@example intl.ordinal_category("en", 4) == "other"
+@example intl.ordinal_category("en", 11) == "other"
+@example intl.ordinal_category("en", 22) == "two"
+fn ordinal_marker() -> bool {
+  return true
+}
+
+@example intl.format_number("en", 1234567.89) == "1,234,567.89"
+@example intl.format_number("de", 1234567.89) == "1.234.567,89"
+@example intl.format_number("pl", 1234567.89) == "1\u{A0}234\u{A0}567,89"
+@example intl.format_number("en", 0) == "0"
+@example intl.format_number("en", -5) == "-5"
+fn number_marker() -> bool {
+  return true
+}
+
+@example intl.format_fixed("en", 1.5, 2) == "1.50"
+@example intl.format_fixed("en", 1.005, 0) == "1"
+@example intl.format_fixed("en", 2.345, 1) == "2.3"
+@example intl.format_fixed("de", 1234.5, 2) == "1.234,50"
+@example intl.format_fixed("en", 3, 0) == "3"
+fn fixed_marker() -> bool {
+  return true
+}
+
+@example intl.format_currency("en-US", 1234.5, "USD") == "$1,234.50"
+@example intl.format_currency("de-DE", 1234.5, "EUR") == "1.234,50\u{A0}€"
+@example intl.format_currency("pl-PL", 1234.5, "PLN") == "1234,50\u{A0}zł"
+@example intl.format_currency("en-US", 0, "JPY") == "¥0"
+fn currency_marker() -> bool {
+  return true
+}
+
+@example intl.format_percent("en", 0.42) == "42%"
+@example intl.format_percent("en", 0) == "0%"
+@example intl.format_percent("de", 0.42) == "42\u{A0}%"
+fn percent_marker() -> bool {
+  return true
+}
+
+@example intl.format_list("en", ["a", "b", "c"]) == "a, b, and c"
+@example intl.format_list("pl", ["a", "b", "c"]) == "a, b i c"
+@example intl.format_list("en", ["a", "b"]) == "a and b"
+@example intl.format_list("en", ["a"]) == "a"
+@example intl.format_list("en", []) == ""
+fn list_marker() -> bool {
+  return true
+}
+
+@example intl.relative_time("en", -3, "day") == "3 days ago"
+@example intl.relative_time("en", 2, "hour") == "in 2 hours"
+@example intl.relative_time("en", -1, "day") == "yesterday"
+@example intl.relative_time("en", 1, "quarter") == "next quarter"
+@example intl.relative_time("en", 0, "second") == "now"
+fn relative_marker() -> bool {
+  return true
+}
+
+// 2026-01-03T00:00:00Z. Date formatting uses the host's time zone, so assert
+// by property: the year shows, and the date-only form carries no time.
+@example string.contains(intl.format_date("en-US", 1767398400000), "2026") == true
+@example string.contains(intl.format_date("en-US", 1767398400000), ":") == false
+@example string.contains(intl.format_datetime("en-US", 1767398400000), "2026") == true
+@example string.contains(intl.format_datetime("en-US", 1767398400000), ":") == true
+fn date_marker() -> bool {
+  return true
+}
+
+@example intl.compare("en", "a", "b") < 0
+@example intl.compare("en", "b", "a") > 0
+@example intl.compare("en", "a", "a") == 0
+@example intl.compare("en", "Z", "a") > 0
+@example intl.compare("en", "é", "z") < 0
+fn compare_marker() -> bool {
+  return true
+}
+
+@example intl.best_locale(["pl-PL"]) != ""
+@example intl.best_locale(["en-US", "fr"]) == "en-US"
+@example intl.best_locale([]) == ""
+@example intl.best_locale(["zz-ZZ"]) == ""
+@example intl.best_locale(["zz-ZZ", "pl"]) == "pl"
+@example intl.format_number("zz", 5) != ""
+@example intl.plural_category("zz", 2) == "other"
+fn best_locale_marker() -> bool {
+  return true
+}

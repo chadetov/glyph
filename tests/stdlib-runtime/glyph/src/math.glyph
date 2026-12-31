@@ -1,0 +1,66 @@
+module math_cases
+
+import std/math
+
+fn is_nan(x: number) -> bool {
+  return x != x
+}
+
+@example math.PI == 3.141592653589793
+@example math.E == 2.718281828459045
+pub fn constants() -> bool {
+  true
+}
+
+@example math.abs(0 - 3) == 3
+@example math.abs(3) == 3
+@example math.abs(0) == 0
+@example math.abs(0 - 1 / 0) == 1 / 0
+@example is_nan(math.abs(0 / 0)) == true
+@example math.floor(1.7) == 1
+@example math.floor(0 - 1.2) == 0 - 2
+@example math.ceil(1.2) == 2
+@example math.ceil(0 - 1.7) == 0 - 1
+@example math.round(1.5) == 2
+@example math.round(1.4) == 1
+@example math.round(0 - 1.5) == 0 - 1
+@example math.trunc(1.9) == 1
+@example math.trunc(0 - 1.9) == 0 - 1
+@example is_nan(math.floor(0 / 0)) == true
+@example math.trunc(1 / 0) == 1 / 0
+pub fn rounding() -> bool {
+  true
+}
+
+@example math.sqrt(9) == 3
+@example math.sqrt(0) == 0
+@example is_nan(math.sqrt(0 - 1)) == true
+@example math.sign(0 - 5) == 0 - 1
+@example math.sign(5) == 1
+@example math.sign(0) == 0
+@example math.sign(0 - 1 / 0) == 0 - 1
+@example math.min(1, 2) == 1
+@example math.min(0 - 1, 2) == 0 - 1
+@example is_nan(math.min(0 / 0, 1)) == true
+@example math.max(1, 2) == 2
+@example is_nan(math.max(1, 0 / 0)) == true
+@example math.pow(2, 10) == 1024
+@example math.pow(2, 0 - 1) == 0.5
+@example math.pow(5, 0) == 1
+@example math.pow(10, 400) == 1 / 0
+pub fn arithmetic() -> bool {
+  true
+}
+
+@example math.imul(3, 4) == 12
+@example math.imul(2147483647, 2) == 0 - 2
+@example math.imul(65536, 65536) == 0
+@example math.imul(0 - 5, 12) == 0 - 60
+@example math.clamp(5, 0, 10) == 5
+@example math.clamp(0 - 5, 0, 10) == 0
+@example math.clamp(15, 0, 10) == 10
+@example math.clamp(0, 0, 10) == 0
+@example math.clamp(10, 0, 10) == 10
+pub fn integer_ops() -> bool {
+  true
+}

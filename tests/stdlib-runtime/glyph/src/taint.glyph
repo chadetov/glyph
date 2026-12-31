@@ -1,0 +1,30 @@
+module taint_cases
+
+import std/taint
+import std/string
+
+fn escape_html(s: string) -> string {
+  return string.replace_all(string.replace_all(s, "<", "&lt;"), ">", "&gt;")
+}
+
+// A sink that takes only sanitized text.
+fn render(html: taint.Trusted<string>) -> string {
+  return "<p>${taint.expose(html)}</p>"
+}
+
+fn from_user(raw: string) -> string {
+  let t = taint.taint(raw)
+  return render(taint.sanitize(t, escape_html))
+}
+
+@example taint.reveal_tainted(taint.taint("<b>")) == "<b>"
+@example taint.reveal_tainted(taint.taint(42)) == 42
+@example taint.expose(taint.sanitize(taint.taint("<b>"), escape_html)) == "&lt;b&gt;"
+@example taint.expose(taint.sanitize(taint.taint(" x "), string.trim)) == "x"
+@example taint.expose(taint.trust_unchecked("SELECT 1")) == "SELECT 1"
+@example taint.expose(taint.trust_unchecked([1, 2])) == [1, 2]
+@example from_user("<script>") == "<p>&lt;script&gt;</p>"
+@example render(taint.trust_unchecked("ok")) == "<p>ok</p>"
+pub fn discipline() -> bool {
+  true
+}

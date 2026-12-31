@@ -1,0 +1,33 @@
+module html_cases
+
+import std/html
+import std/io
+import std/taint
+
+@example html.escape("&") == "&amp;"
+@example html.escape("<") == "&lt;"
+@example html.escape(">") == "&gt;"
+@example html.escape("\"") == "&quot;"
+@example html.escape("'") == "&#39;"
+@example html.escape("") == ""
+@example html.escape("plain text") == "plain text"
+@example html.escape("<a href=\"x\">Tom & Jerry's</a>") == "&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#39;s&lt;/a&gt;"
+@example html.escape("&amp;") == "&amp;amp;"
+fn escape_marker() -> bool {
+  return true
+}
+
+// An Html has no text form; std/io's render shows the markup it holds.
+fn shown(h: html.Html) -> string {
+  return io.render(h)
+}
+
+@example shown(html.text("<b>&\"'</b>")) == shown(html.raw(taint.trust_unchecked("&lt;b&gt;&amp;&quot;&#39;&lt;/b&gt;")))
+@example shown(html.text("")) == shown(html.markup(""))
+@example shown(html.markup("<p>")) == shown(html.raw(taint.trust_unchecked("<p>")))
+@example shown(html.markup("<p>")) != shown(html.text("<p>"))
+@example shown(html.join([html.markup("<p>Hello, "), html.text("<script>"), html.markup("</p>")])) == shown(html.markup("<p>Hello, &lt;script&gt;</p>"))
+@example shown(html.join([])) == shown(html.markup(""))
+fn html_marker() -> bool {
+  return true
+}

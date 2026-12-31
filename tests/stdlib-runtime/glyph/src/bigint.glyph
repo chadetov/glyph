@@ -1,0 +1,45 @@
+module bigint_cases
+
+import std/bigint
+import std/string
+import std/result { Ok }
+
+fn err_text<T>(r: Result<T, string>) -> string {
+  return match r {
+    Ok(_) => "ok",
+    Err(e) => e,
+  }
+}
+
+fn names_function_and_value(r: Result<number, string>, value: string) -> bool {
+  let e = err_text(r)
+  return string.contains(e, "to_number") && string.contains(e, value)
+}
+
+@example bigint.from_number(42) == Ok(42n)
+@example bigint.from_number(0 - 7) == Ok(0n - 7n)
+@example bigint.from_number(0) == Ok(0n)
+@example bigint.from_number(0 - 0) == Ok(0n)
+@example bigint.from_number(-0.0) == Ok(0n)
+@example bigint.from_number(9007199254740992) == Ok(9007199254740992n)
+@example bigint.from_number(1e21) == Ok(1000000000000000000000n)
+@example err_text(bigint.from_number(1.5)) != "ok"
+@example err_text(bigint.from_number(0 / 0)) != "ok"
+@example err_text(bigint.from_number(1 / 0)) != "ok"
+@example err_text(bigint.from_number(0 - 1 / 0)) != "ok"
+@example string.contains(err_text(bigint.from_number(1.5)), "from_number") == true
+@example string.contains(err_text(bigint.from_number(1.5)), "1.5") == true
+pub fn from_number_cases() -> bool {
+  true
+}
+
+@example bigint.to_number(42n) == Ok(42)
+@example bigint.to_number(0n) == Ok(0)
+@example bigint.to_number(9007199254740991n) == Ok(9007199254740991)
+@example bigint.to_number(0n - 9007199254740991n) == Ok(0 - 9007199254740991)
+@example err_text(bigint.to_number(9007199254740992n)) != "ok"
+@example err_text(bigint.to_number(0n - 9007199254740992n)) != "ok"
+@example names_function_and_value(bigint.to_number(9007199254740993n), "9007199254740993") == true
+pub fn to_number_cases() -> bool {
+  true
+}

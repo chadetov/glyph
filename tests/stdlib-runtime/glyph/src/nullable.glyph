@@ -1,0 +1,39 @@
+module nullable_cases
+
+import std/nullable
+import std/option { Some, None }
+
+fn empty_text() -> Nullable<string> {
+  return nullable.none<string>()
+}
+
+fn empty_inferred() -> Nullable<number> {
+  return nullable.none()
+}
+
+@example nullable.to_option(nullable.of(3)) == Some(3)
+@example nullable.to_option(empty_text()) == None
+@example nullable.to_option(nullable.of("")) == Some("")
+@example nullable.to_option(nullable.of(0)) == Some(0)
+@example nullable.to_option(nullable.of(false)) == Some(false)
+pub fn to_option_cases() -> bool {
+  true
+}
+
+@example nullable.is_null(nullable.from_option(None)) == true
+@example nullable.is_null(nullable.from_option(Some(1))) == false
+@example nullable.to_option(nullable.from_option(Some("x"))) == Some("x")
+@example nullable.from_option(Some(5)) == nullable.of(5)
+pub fn from_option_cases() -> bool {
+  true
+}
+
+@example nullable.is_null(empty_text()) == true
+@example nullable.is_null(empty_inferred()) == true
+@example nullable.is_null(nullable.of("")) == false
+@example nullable.is_null(nullable.of(0)) == false
+@example nullable.is_null(nullable.none<number>()) == true
+@example nullable.of(4) == nullable.of(4)
+pub fn constructors() -> bool {
+  true
+}

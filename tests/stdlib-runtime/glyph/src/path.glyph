@@ -1,0 +1,40 @@
+module path_cases
+
+import std/path
+
+@example path.join(["a", "b"]) == "a/b"
+@example path.join(["a", "..", "b"]) == "b"
+@example path.join(["/a/", "/b/", "c"]) == "/a/b/c"
+@example path.join(["a", "../../b"]) == "../b"
+@example path.join([]) == "."
+@example path.join(["", ""]) == "."
+fn join_marker() -> bool {
+  return true
+}
+
+@example path.dirname("/a/b/c.txt") == "/a/b"
+@example path.dirname("c.txt") == "."
+@example path.dirname("/") == "/"
+@example path.basename("/a/b/c.txt") == "c.txt"
+@example path.basename("/a/b/") == "b"
+@example path.basename("") == ""
+@example path.extname("c.tar.gz") == ".gz"
+@example path.extname(".bashrc") == ""
+@example path.extname("noext") == ""
+@example path.extname("dot.") == "."
+fn split_marker() -> bool {
+  return true
+}
+
+@example path.is_absolute("/a") == true
+@example path.is_absolute("a/b") == false
+@example path.is_absolute("") == false
+@example path.normalize("/a//b/../c/.") == "/a/c"
+@example path.normalize("") == "."
+@example path.normalize("../a/..") == ".."
+@example path.relative("/a/b/c", "/a/d") == "../../d"
+@example path.relative("/a", "/a") == ""
+@example path.relative("/a", "/a/b/c") == "b/c"
+fn misc_marker() -> bool {
+  return true
+}

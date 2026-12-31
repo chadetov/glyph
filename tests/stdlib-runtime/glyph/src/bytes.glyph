@@ -1,0 +1,173 @@
+module bytes_cases
+
+import std/bytes
+import std/result { Result, Ok, Err }
+import std/option { Some, None }
+
+fn arr(xs: Array<number>) -> bytes.Bytes {
+  return match bytes.from_array(xs) {
+    Ok(b) => b,
+    Err(_) => bytes.empty,
+  }
+}
+
+fn err_index<T>(r: Result<T, bytes.BytesError>) -> number {
+  return match r {
+    Ok(_) => -1,
+    Err(e) => e.index,
+  }
+}
+
+fn decoded(r: Result<bytes.Bytes, bytes.BytesError>) -> Array<number> {
+  return match r {
+    Ok(b) => bytes.to_array(b),
+    Err(_) => [-1],
+  }
+}
+
+@example empty_len() == 0
+@example empty_len_array() == []
+fn empty_len() -> number {
+  return bytes.len(bytes.empty)
+}
+
+fn empty_len_array() -> Array<number> {
+  return bytes.to_array(bytes.empty)
+}
+
+@example from_array_case([0, 255, 7]) == [0, 255, 7]
+@example from_array_case([]) == []
+@example err_index(bytes.from_array([1, 256])) == 1
+@example err_index(bytes.from_array([-1])) == 0
+@example err_index(bytes.from_array([1, 2, 1.5])) == 2
+fn from_array_case(xs: Array<number>) -> Array<number> {
+  return decoded(bytes.from_array(xs))
+}
+
+@example from_text_case("") == []
+@example from_text_case("A") == [65]
+@example from_text_case("é") == [195, 169]
+fn from_text_case(s: string) -> Array<number> {
+  return bytes.to_array(bytes.from_text(s))
+}
+
+@example bytes.to_text(bytes.from_text("héllo")) == Ok("héllo")
+@example bytes.to_text(bytes.empty) == Ok("")
+@example err_index(bytes.to_text(arr([65, 255]))) == 1
+@example err_index(bytes.to_text(arr([195]))) == 0
+@example err_index(bytes.to_text(arr([65, 66, 192, 128]))) == 2
+@example bytes.to_text(arr([239, 187, 191, 104, 105])) == Ok("hi")
+fn to_text_marker() -> bool {
+  return true
+}
+
+@example get_case([10, 20], 0) == Some(10)
+@example get_case([10, 20], 1) == Some(20)
+@example get_case([10, 20], 2) == None
+@example get_case([10, 20], -1) == None
+@example get_case([], 0) == None
+fn get_case(xs: Array<number>, i: number) -> Option<number> {
+  return bytes.get(arr(xs), i)
+}
+
+@example slice_case([1, 2, 3, 4], 1, 3) == [2, 3]
+@example slice_case([1, 2, 3, 4], 2, 100) == [3, 4]
+@example slice_case([1, 2, 3, 4], 5, 9) == []
+@example slice_open([1, 2, 3, 4], 1) == [2, 3, 4]
+fn slice_case(xs: Array<number>, start: number, end: number) -> Array<number> {
+  return bytes.to_array(bytes.slice(arr(xs), start, end))
+}
+
+fn slice_open(xs: Array<number>, start: number) -> Array<number> {
+  return bytes.to_array(bytes.slice(arr(xs), start))
+}
+
+@example concat_case([1], [2, 3]) == [1, 2, 3]
+@example concat_case([], []) == []
+fn concat_case(a: Array<number>, b: Array<number>) -> Array<number> {
+  return bytes.to_array(bytes.concat(arr(a), arr(b)))
+}
+
+@example join_case() == [1, 2, 3]
+@example join_empty() == []
+fn join_case() -> Array<number> {
+  return bytes.to_array(bytes.join([arr([1]), bytes.empty, arr([2, 3])]))
+}
+
+fn join_empty() -> Array<number> {
+  return bytes.to_array(bytes.join([]))
+}
+
+@example bytes.equals(arr([1, 2]), arr([1, 2])) == true
+@example bytes.equals(arr([1, 2]), arr([1, 3])) == false
+@example bytes.equals(arr([1, 2]), arr([1])) == false
+@example bytes.equals(bytes.empty, arr([])) == true
+fn equals_marker() -> bool {
+  return true
+}
+
+@example index_case([1, 2, 3, 2, 3], [2, 3]) == Some(1)
+@example index_case([1, 2, 3], [4]) == None
+@example index_case([1, 2, 3], []) == Some(0)
+@example index_case([1], [1, 2]) == None
+fn index_case(h: Array<number>, n: Array<number>) -> Option<number> {
+  return bytes.index_of(arr(h), arr(n))
+}
+
+@example bytes.starts_with(arr([137, 80, 78, 71]), arr([137, 80])) == true
+@example bytes.starts_with(arr([137, 80]), arr([80])) == false
+@example bytes.starts_with(arr([1]), bytes.empty) == true
+@example bytes.starts_with(arr([1]), arr([1, 2])) == false
+fn starts_marker() -> bool {
+  return true
+}
+
+@example bytes.to_hex(arr([0, 15, 171, 255])) == "000fabff"
+@example bytes.to_hex(bytes.empty) == ""
+@example decoded(bytes.from_hex("000fABff")) == [0, 15, 171, 255]
+@example decoded(bytes.from_hex("")) == []
+@example err_index(bytes.from_hex("abc")) == 3
+@example err_index(bytes.from_hex("zz")) == 0
+@example err_index(bytes.from_hex("0g")) == 1
+fn hex_marker() -> bool {
+  return true
+}
+
+@example bytes.to_base64(bytes.from_text("")) == ""
+@example bytes.to_base64(bytes.from_text("f")) == "Zg=="
+@example bytes.to_base64(bytes.from_text("fo")) == "Zm8="
+@example bytes.to_base64(bytes.from_text("foo")) == "Zm9v"
+@example bytes.to_base64(arr([251, 255])) == "+/8="
+@example decoded(bytes.from_base64("Zm8=")) == [102, 111]
+@example decoded(bytes.from_base64("Zm8")) == [102, 111]
+@example decoded(bytes.from_base64("")) == []
+@example err_index(bytes.from_base64("-_8=")) == 0
+@example err_index(bytes.from_base64("Zm9v!")) == 4
+@example err_index(bytes.from_base64("Z")) == 0
+@example err_index(bytes.from_base64("Zh==")) == 1
+@example err_index(bytes.from_base64("Zg====")) == 2
+fn base64_marker() -> bool {
+  return true
+}
+
+@example bytes.to_base64url(arr([251, 255])) == "-_8"
+@example bytes.to_base64url(bytes.from_text("f")) == "Zg"
+@example bytes.to_base64url(bytes.empty) == ""
+@example decoded(bytes.from_base64url("-_8")) == [251, 255]
+@example decoded(bytes.from_base64url("Zg==")) == [102]
+@example err_index(bytes.from_base64url("+/8")) == 0
+fn base64url_marker() -> bool {
+  return true
+}
+
+@example bytes.to_base32(bytes.from_text("f")) == "MY======"
+@example bytes.to_base32(bytes.from_text("foobar")) == "MZXW6YTBOI======"
+@example bytes.to_base32(bytes.empty) == ""
+@example decoded(bytes.from_base32("MY======")) == [102]
+@example decoded(bytes.from_base32("my")) == [102]
+@example decoded(bytes.from_base32("MZXW6YTBOI")) == [102, 111, 111, 98, 97, 114]
+@example err_index(bytes.from_base32("M1")) == 1
+@example err_index(bytes.from_base32("M")) == 0
+fn base32_marker() -> bool {
+  return true
+}

@@ -18539,7 +18539,40 @@ impl Assigner<'_> {
     /// member written with method syntax is compared bivariantly. That
     /// bivariance is the unsound case, and Glyph does not copy it.
     fn fn_mismatch(&self, found: &Ty, expected: &Ty) -> Option<FnMismatch> {
-        let found = self.instantiate_fn_value(found, expected)?;
+        // G532. A generic value whose binding fails is compared with its
+        // unbound parameters undecided: a position that names one refuses
+        // nothing, so what is refused is refused for every `T`.
+        // `let k: fn(string) -> number = first` with `fn first<T>(xs:
+        // Array<T>)` is refused, since no `T` makes `Array<T>` take a
+        // `string`, as `tsc` refuses it (TS2322).
+        let found = match self.instantiate_fn_value(found, expected) {
+            Some(found) => found,
+            None => {
+                let partial = self.instantiate_fn_value_undecided(found, expected)?;
+                // The diagnostic names the parameter as the value declares
+                // it, `Array<T>`, and not with the undecided part put in.
+                let named = |t: &Ty| {
+                    map_params(t, &|name, _| {
+                        Some(Ty::Named {
+                            symbol: SymbolRef(u32::MAX),
+                            path: vec![name.clone()],
+                        })
+                    })
+                };
+                return match (self.fn_mismatch(&partial, expected)?, found) {
+                    (FnMismatch::Param { index, passed, .. }, Ty::Fn { params, .. }) => Some(FnMismatch::Param {
+                        index,
+                        passed,
+                        taken: named(&params.get(index - 1)?.ty),
+                    }),
+                    (FnMismatch::Return { declared, .. }, Ty::Fn { return_ty, .. }) => Some(FnMismatch::Return {
+                        returned: named(return_ty),
+                        declared,
+                    }),
+                    (other, _) => Some(other),
+                };
+            }
+        };
         let (
             Ty::Fn {
                 params: fp,
@@ -18686,6 +18719,50 @@ impl Assigner<'_> {
                 type_params: Some(Vec::new()),
             }),
             other => Some(other),
+        }
+    }
+
+    /// `instantiate_fn_value` for a value one of whose type parameters the
+    /// slot leaves unbound: the bound ones substituted and each unbound one
+    /// put in as undecided (G532). Only `fn_mismatch` reads it, to find a
+    /// refusal that holds for every choice of the unbound parameter; the
+    /// pairing is never accepted on it. `None` where `instantiate_fn_value`
+    /// would not instantiate at all.
+    fn instantiate_fn_value_undecided(&self, found: &Ty, slot: &Ty) -> Option<Ty> {
+        let (
+            Ty::Fn {
+                params: fp,
+                type_params: Some(own),
+                ..
+            },
+            Ty::Fn { params: sp, .. },
+        ) = (found, slot)
+        else {
+            return None;
+        };
+        let keys = self.call_param_keys(found, Some(own));
+        let mut cands = Candidates::default();
+        let reads = self.binder_reads();
+        for (f, s) in fp.iter().zip(sp.iter()) {
+            collect_type_param_bindings(&f.ty, &s.ty, &mut cands, &keys, &reads, false, None);
+        }
+        let (mut subst, _) = cands.resolve(&reads);
+        for k in &keys {
+            subst.entry(k.clone()).or_insert(Ty::Unknown);
+        }
+        match substitute_type_params(found, &subst) {
+            Ty::Fn {
+                params,
+                return_ty,
+                is_async,
+                ..
+            } => Some(Ty::Fn {
+                params,
+                return_ty,
+                is_async,
+                type_params: Some(Vec::new()),
+            }),
+            _ => None,
         }
     }
 
@@ -28669,6 +28746,34 @@ fn outer() -> string {
         assert!(msgs[0].contains("expected `string`, found `number`"), "{msgs:?}");
         assert!(msgs[1].contains("expected `number`, found `string`"), "{msgs:?}");
         assert!(msgs[2].contains("found `unknown`"), "{msgs:?}");
+    }
+
+    /// G532. A generic function value whose binding fails on the slot's
+    /// shape is refused when no choice of its parameter would fit: `first`
+    /// with `fn first<T>(xs: Array<T>) -> number` where `fn(string) -> number`
+    /// is declared, at a `let` and at an argument, as `tsc` refuses both
+    /// (TS2322, TS2345). A value whose unbound parameter reaches only its
+    /// return stays undecided. On 0.1.300 every one of these was undecided.
+    #[test]
+    fn a_generic_function_value_that_fits_no_binding_is_refused() {
+        let src = "module x\n\
+                   fn first<T>(xs: Array<T>) -> number {\n  return xs.length\n}\n\
+                   fn two<T>(a: T, b: T) -> number {\n  return 1\n}\n\
+                   fn make<T>() -> T {\n  return make()\n}\n\
+                   fn apply(f: fn(string) -> number) -> number {\n  return f(\"a\")\n}\n\
+                   pub fn a() -> number {\n  let k2: fn(string) -> number = first\n  return k2(\"a\")\n}\n\
+                   pub fn b() -> number {\n  return apply(first)\n}\n\
+                   pub fn c() -> number {\n  let k3: fn() -> number = two\n  return k3()\n}\n\
+                   pub fn d() -> number {\n  let k4: fn() -> number = make\n  return k4()\n}\n";
+        let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+        let got: Vec<(usize, &str)> = errs
+            .iter()
+            .map(|e| (src[..e.span().start as usize].matches('\n').count() + 1, e.code()))
+            .collect();
+        let msgs: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
+        assert_eq!(got, vec![(15, "E0204"), (19, "E0211"), (22, "E0204")], "{msgs:?}");
+        assert!(msgs[0].contains("the function's `Array<T>` parameter does not take"), "{msgs:?}");
+        assert!(msgs[2].contains("the function takes 2 parameters and the slot passes 0"), "{msgs:?}");
     }
 
     /// G291. A literal match over a type declared in a module this compile

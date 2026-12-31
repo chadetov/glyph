@@ -459,18 +459,41 @@
             <h3>Alias cycles across modules</h3>
             <p>Last release refused a type alias that reaches itself through names alone (E0278). The check now follows imports: <code>pub type A&lt;T&gt; = other.B&lt;T&gt;</code> in one module beside <code>pub type B&lt;T&gt; = main.A&lt;T&gt;</code> in the other is E0278 at both declarations, each in its own module, as TypeScript refuses both (TS2456).</p>
             <p>The run-time test now runs 2000 programs in each of its five categories with no known failures left on its list.</p>
+            <h3>Four more test suites</h3>
+            <p>The release also adds four suites that check what programs do, not only what the checker says. One runs a test of every documented standard-library function: 338 of 342 have one. One holds the security checklist for <code>std/http</code>, <code>websocket</code>, <code>fs</code> and the run cache. One builds, runs, formats and scaffolds small projects on Linux and macOS. One runs every example program and compares what it prints with a recorded transcript.</p>
+            <p>They found 28 problems, filed as G937 to G964, and each test that still fails names its entry. Among them: <code>timers.after(Infinity)</code> fires at once, <code>rng.int(0.5, 3)</code> returns numbers that are not whole, a <code>fetch</code> response body has no size limit, and <code>glyph build</code> writes through a symbolic link planted in its output folder. These are fixed in the coming releases, the wrong results first.</p>
 <h2 class="block-label" id="why">Why<a class="h-anchor" href="#why" aria-label="Link to this section">#</a></h2>
             <p>The first three fixes are wrong results: programs Glyph accepted that crashed, or computed a different value from the one the checker described. Those come first because the checker's claims are only worth what the running program does.</p>
             <p>The four refusals each passed <code>glyph check --no-tsc</code> and failed only at the TypeScript stage. An agent that edits and re-checks with the fast mode should get the answer the full build gives, with a message about the Glyph code it wrote.</p>
 <h2 class="block-label" id="decisions">Decisions<a class="h-anchor" href="#decisions" aria-label="Link to this section">#</a></h2>
             <p>D21 (G930): a loop's bindings are not <code>let</code>s, so a <code>mut</code> that writes one is E0212. D20 (G929): a <code>let</code> binds a name once per block; a second one is E0100. D18 (G934): a <code>?</code> is E0201 in a lambda whose return, written, declared by its slot, or given by its last expression, is a value that is not a <code>Result</code>. D46 (G933): E0278's walk follows imports.</p>
-            <p>G927 renames the inner binding rather than refusing the program, because Glyph's scoping already gives it a meaning and the checker typed it that way. A <code>let</code> that reuses a parameter's name with no read of it is still refused only by the TypeScript stage; whether to refuse it or rename it is G935, open. G926 and G928 change only how a <code>match</code> is lowered.</p>
+            <p>G927 renames the inner binding rather than refusing the program, because Glyph's scoping already gives it a meaning and the checker typed it that way. A <code>let</code> that reuses a parameter's name with no read of it is still refused only by the TypeScript stage; it will be E0100, as a second <code>let</code> is (G935). G926 and G928 change only how a <code>match</code> is lowered.</p>
 <h2 class="block-label" id="for-you">What it means for you<a class="h-anchor" href="#for-you" aria-label="Link to this section">#</a></h2>
             <p>If a program crashed at startup with "has already been declared" or "Cannot access before initialization", rebuild it: it now runs as written.</p>
             <p>If <code>glyph check --no-tsc</code> now reports E0212, E0100, E0201 or E0278 on code it accepted, the full <code>glyph check</code> already refused the same code, apart from one case: a lambda with no written return type and no slot, whose last expression is a number and which holds a <code>?</code>. TypeScript accepted that lambda when nothing used its result in a typed position. Make the lambda end in <code>Ok(...)</code>, or handle the error with <code>match</code> inside it.</p>
 <h2 class="block-label" id="upgrading">Upgrading<a class="h-anchor" href="#upgrading" aria-label="Link to this section">#</a></h2>
             <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.303 and this build on the smallest program for each change and compared the exit codes and the output.</p>
-            <p>The loop variable, second <code>let</code>, alias cycle and declared lambda slot examples each exit 0 under <code>check --no-tsc</code> on 0.1.303 and 1 here; full <code>check</code> exits 1 on both. A lambda with no slot that ends in a number and holds a <code>?</code> exits 0 under both modes on 0.1.303 and 1 here. A lambda written before an inner <code>let</code> that reads the outer name exits 0 under both modes on both versions, and prints 108 here where it printed 201. The shadowing, single-arm <code>match</code> and discarded <code>match</code> examples exit 0 under <code>check --no-tsc</code> on 0.1.303 but fail before they run, and full <code>check</code> refused them; here they exit 0 under both modes and run.</p>
+            <p>One accepted program changes what it does. A lambda reads the binding that is in scope where the lambda is written. On 0.1.303, a lambda written before an inner <code>let</code> of the same name read the inner binding when it ran, because JavaScript hoists that <code>let</code> to the top of its block. That gave a value the checker never typed. This program printed 201 on 0.1.303 and prints 108 now, which is what the checker described all along:</p>
+<pre><code><span class="k">module</span> main
+
+<span class="k">fn</span> closure_before(x: <span class="t">number</span>) <span class="op">-&gt;</span> <span class="t">number</span> {
+  <span class="k">let</span> out = <span class="n">0</span>
+  <span class="k">for</span> k <span class="k">in</span> [<span class="n">1</span>] {
+    <span class="k">let</span> g = <span class="k">fn</span>() {
+      x
+    }
+    <span class="k">let</span> x = <span class="n">100</span>
+    <span class="k">mut</span> out = g() + x + k
+  }
+  <span class="k">return</span> out
+}
+
+<span class="k">fn</span> main(argv: <span class="t">Array</span>&lt;<span class="t">string</span>&gt;) <span class="op">-&gt;</span> <span class="t">number</span> {
+  print(<span class="t">number</span>.to_string(closure_before(<span class="n">7</span>)))
+  <span class="k">return</span> <span class="n">0</span>
+}</code></pre>
+            <p>A lambda written after the inner <code>let</code> reads the inner binding, as before.</p>
+            <p>The loop variable, second <code>let</code>, alias cycle and declared lambda slot examples each exit 0 under <code>check --no-tsc</code> on 0.1.303 and 1 here; full <code>check</code> exits 1 on both. A lambda with no slot that ends in a number and holds a <code>?</code> exits 0 under both modes on 0.1.303 and 1 here. The shadowing, single-arm <code>match</code> and discarded <code>match</code> examples exit 0 under <code>check --no-tsc</code> on 0.1.303 but fail before they run, and full <code>check</code> refused them; here they exit 0 under both modes and run.</p>
             <p>Apart from those, no accepted program changes what it does. The 32 sample apps and a larger frozen application give the same diagnostics and example results as before.</p>
       </div>
       <section class="rel-try">

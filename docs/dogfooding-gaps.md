@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 600 are fixed, 20 are partly fixed, 25 are decided, and
-137 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 601 are fixed, 20 are partly fixed, 25 are decided, and
+136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29993,7 +29993,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): `return x[0]` and `return x()` in `pub fn t<T>(x: T) -> unknown` each exit 0 under `check --no-tsc` and 1 under full `check`, with TS7053 and TS2349; the same holds with `T: unknown`.*
 
-- **G681. A `-> never` lambda bound by an unannotated `let` ends a path for
+- **G681. [FIXED] A `-> never` lambda bound by an unannotated `let` ends a path for
   Glyph's checker and not for `tsc`.** In `fn f() -> number { let die = fn()
   -> never { process.exit(1) }  die()  let a = 1 }` (one statement per
   line), E0266 reads the call `die()` as ending the path, since it is typed
@@ -30035,6 +30035,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `pub fn f() -> number { let die = fn() -> never { process.exit(1) }  die()  let a = 1 }` with `import std/process` exits 0 under `check --no-tsc` (one E0107 warning for the unused `a`) and 1 under full `check` with TS2355.*
 
   *Reproduced against 0.1.298 (the stored probe): `pub fn f() -> number { let die = fn() -> never { process.exit(1) }  die()  let a = 1 }` with `import std/process` exits 0 under `check --no-tsc` (one E0107 warning for the unused `a`) and 1 under full `check` with TS2355.*
+
+  Fixed in 0.1.301. E0266 ends a path at a `never` call only where `tsc`
+  does: when the callee carries a written type, a `fn` declaration, a
+  stdlib function, a parameter or an annotated `let`. A call through a
+  name bound by an unannotated `let` does not end it, so the probe's body
+  is E0266 "`f` is declared to return `number`, but its body can end
+  without a value" under `check --no-tsc`, as full `check` refused it
+  (TS2355). `let die: fn() -> never = ...`, a `die: fn() -> never`
+  parameter and a `fn stop() -> never` declaration still end the path
+  under both checkers. D4 and E0266's entry state it, and the stored probe
+  is deleted.
 
 - **G626. [FIXED] AGENTS.md says the six functions with a `?` parameter are untyped.**
   Under "std/string", AGENTS.md (and its two `llms.txt` mirrors) says that

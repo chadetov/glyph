@@ -1,0 +1,10 @@
+module main
+
+type F = Option<F>
+
+pub fn depth(x: F) -> number {
+  return match x {
+    Some(_) => 1,
+    None => 0,
+  }
+}

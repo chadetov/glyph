@@ -62,7 +62,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-784 entries, 606 are fixed, 19 are partly fixed, 25 are decided, and
+785 entries, 607 are fixed, 19 are partly fixed, 25 are decided, and
 134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -20061,7 +20061,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): the `"""` string on line 7, which writes a backslash before the interpolation of `y` (the entry's `x`, `f("a\tb")`, `y`, `x` probe), is E0103, ``unresolved name `y` `` at 7:30.*
 
-- **G455. A recursive type is compared by name, against its own shape and every other.** `type F =
+- **G455. [FIXED] A recursive type is compared by name, against its own shape and every other.** `type F =
   Array<F>` against `type G = Array<G>`, `type F = Option<F>` against `type
   G = Option<G>`, and `type F = Array<F>` against `type H =
   Array<Array<H>>` are E0204 under `--no-tsc`, and `tsc --strict` accepts
@@ -20135,6 +20135,25 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
 
   *Reproduced against 0.1.298 (the stored probe): ``[E0204] type mismatch: expected `G`, found `F` `` for `Array<F>`/`Array<G>` and `Option<F>`/`Option<G>`, ``expected `H`, found `F` `` for `Array<F>`/`Array<Array<H>>`; with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) -> Array<number>` report nothing under `--no-tsc` and TS2322 under full `check`.*
+
+  Fixed in 0.1.303, by the ruling on the coinductive relation. A recursive
+  transparent declaration or function-type alias still keeps its name, and
+  the relation now compares it by its body, one level at a time. A pairing
+  met again while it is still being compared is assumed to hold, `tsc`'s
+  maybe-related stack, as G883's instance rule already assumed. So
+  `Array<F>` against `Array<G>`, `Option<F>` against `Option<G>` and
+  `Array<F>` against `Array<Array<H>>` are accepted under `check --no-tsc`,
+  and with `type G = Array<G>`, `a(x: G) -> number` and `c(x: Array<G>) ->
+  Array<number>` are E0204, as `tsc` refuses them (TS2322). A mismatch
+  further down is still found: `T<string>` where `U<number>` is declared,
+  with `type T<X> = Option<Result<X, T<X>>>` and its twin `U`, is E0204.
+  The entry's `Option<F>` probe is not accepted by `tsc` after all: it
+  refuses the declaration `type F = Option<F>` itself (TS2456), which
+  Glyph's checker does not judge. That is G924.
+  The depth limit and the cycle stack stay. `glyph_impact` and
+  `glyph_assignable` run the same relation and answer in step. D46 states
+  the rule, unit tests hold both directions, and the stored probe is
+  deleted.
 
 - **G456. [FIXED] A record field typed by a second name for the enclosing type
   parameter passes where a string map is declared.** With `type One<T> = {
@@ -28911,6 +28930,21 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.302 (the dev build): both lets exit 0 under
   `check --no-tsc` and 1 under full `check`, with TS2322 for each.*
+
+- **G924. A recursive declaration through an `Option` or a `Result` passes
+  `check --no-tsc`, and `tsc` refuses the declaration.** `type F =
+  Option<F>` with a function taking an `F` passes `check --no-tsc`, and
+  full `check` refuses it at its `tsc` stage (TS2456, "Type alias 'F'
+  circularly references itself"): the emitted `Option` and `Result` are
+  type aliases of a union, and `tsc` does not let an alias reach itself
+  through one. `type F = Array<F>` is accepted by both. Before 0.1.303 the
+  same declaration also passed `check --no-tsc`; G455's old rule refused
+  only a comparison of two such names, which hid it in that entry's `c5`
+  probe. Found fixing G455.
+
+  *Reproduced against 0.1.302 (the published release) and the 0.1.303
+  build: `type F = Option<F>` with `depth(x: F)` exits 0 under `check
+  --no-tsc` and 1 under full `check`, with TS2456.*
 
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`

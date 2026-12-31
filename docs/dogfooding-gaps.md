@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-783 entries, 602 are fixed, 19 are partly fixed, 25 are decided, and
-137 are open. G144, the D28 boundary cast that never reached the returns a
+783 entries, 603 are fixed, 19 are partly fixed, 25 are decided, and
+136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20882,7 +20882,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.298 (the stored probe): `v.indexOf(5)` on an `Array<string>` is E0211 with "Pass a value of the expected type, or change the parameter's type."*
 
-- **G526. A primitive where an interface whose members are all optional is
+- **G526. [FIXED] A primitive where an interface whose members are all optional is
   declared passes when it shares none of them.** `fn w(s: string) -> Weak {
   return s }` with `interface Weak { label?: string }` passes `check
   --no-tsc`; full `check` reports `TS2559 Type 'string' has no properties in
@@ -20935,6 +20935,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.293 (the stored probe): `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`.*
 
   *Reproduced against 0.1.298 (the stored probe): `fn w(s: string) -> Weak { return s }` with `interface Weak { label?: string }` passes `check --no-tsc` (exit 0); full `check` reports TS2559 `Type 'string' has no properties in common with type 'Weak'`.*
+
+  Fixed in 0.1.302. A primitive or an array where an interface whose
+  members are all optional is declared is refused when it has none of
+  them, TypeScript's weak-type rule, which records already met. `fn w(s:
+  string) -> Weak { return s }` with `interface Weak { label?: string }`
+  is now E0204 "`string` has no member in common with `Weak`, whose
+  members are all optional" under `check --no-tsc`, as full `check`
+  refused it at its `tsc` stage (TS2559), and `glyph query assignable`
+  answers `WILL_FAIL` there. A `number`, a `bool` and an `Array` are
+  refused the same way, and an interface sharing a member, such as
+  `length?: number` for a `string`, is compared through that member as
+  before. The stored probe is deleted.
 
 - **G527. [HALF FIXED] A prelude container and an interface are not compared.** With
   `interface HasName { name: string }`, an `Option<number>`, a `Result<number,

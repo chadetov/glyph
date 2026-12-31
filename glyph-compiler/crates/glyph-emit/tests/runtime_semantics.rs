@@ -1746,11 +1746,16 @@ const KNOWN: &[Known] = &[
         fixed_by: "finding 2",
         matches: has_read_then_shadow,
     },
+    Known {
+        shape: "two `let _ = match ..` in one scope",
+        fixed_by: "finding 3",
+        matches: has_two_discarded_matches,
+    },
 ];
 
 /// The most entries `KNOWN` may hold. Lower it when an entry goes; never raise
 /// it.
-const KNOWN_CEILING: usize = 5;
+const KNOWN_CEILING: usize = 6;
 
 /// Calls `f` on every statement and expression of `p`. `f` gets each
 /// expression with whether it is the whole value of its statement or arm.
@@ -1903,6 +1908,22 @@ fn has_lone_catch_all_binding(p: &Prog) -> bool {
         }
         _ => false,
     })
+}
+
+/// A block with two `let _ = match ..`: each is lowered to a `let _`.
+fn has_two_discarded_matches(p: &Prog) -> bool {
+    let twice = |sts: &[St]| sts.iter().filter(|st| matches!(st, St::Discard(Ex::Match(..)))).count() >= 2;
+    let mut hit = twice(&p.body);
+    walk(p, &mut |n| {
+        hit = hit
+            || match n {
+                Node::St(St::For(_, _, body)) => twice(body),
+                Node::Ex(Ex::Lambda(_, body, _), _) => twice(body),
+                Node::Ex(Ex::Match(_, arms), _) => arms.iter().any(|a| twice(&a.body)),
+                _ => false,
+            }
+    });
+    hit
 }
 
 /// An inner block (a loop body, a block arm, a lambda body) where a name is

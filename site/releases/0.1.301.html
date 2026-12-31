@@ -1,0 +1,106 @@
+---
+version: 0.1.301
+month: 2026-12
+date: 2026-12-31
+tags: breaking
+headline: A Nullable of any generic type takes its value, a two-binding for types its index, generic function values and match-arm lambdas are checked, and regex.replace_all_literal is gone
+title: Nullable generics, typed loop indexes and checked callbacks
+description: Glyph 0.1.301 accepts a Box or Option where a Nullable of it is declared, types a loop index, checks match-arm lambdas and drops replace_all_literal.
+related: /releases/0.1.300/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release fixes two places where Glyph refused a program TypeScript accepts, and six where Glyph accepted a program that only the TypeScript stage refused or that did the wrong thing at run time. It also removes one regex function that had become a second name for another.</p>
+            <h3>A Nullable of any generic type takes its value</h3>
+            <p>An array or a map was accepted where a <code>Nullable</code> of it was declared, but any other generic type was compared base against base and refused. A <code>Box&lt;number&gt;</code> where <code>Nullable&lt;Box&lt;number&gt;&gt;</code> is declared, a <code>Result</code>, and an <code>Option</code> bound through a <code>Nullable&lt;T&gt;</code> parameter are now paired with the <code>Nullable</code>'s argument, as TypeScript reads <code>T | null</code>:</p>
+<pre><code>module main
+
+import std/io
+
+type Box&lt;T&gt; = { v: T }
+
+fn label(b: Nullable&lt;Box&lt;number&gt;&gt;) -&gt; string {
+  return "${b?.v ?? 0}"
+}
+
+fn first(o: Option&lt;string&gt;, fallback: Option&lt;string&gt;) -&gt; Option&lt;string&gt; {
+  return pick(o, fallback)
+}
+
+fn pick&lt;T&gt;(p0: Nullable&lt;T&gt;, p1: T) -&gt; T {
+  return p0 ?? p1
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let b: Box&lt;number&gt; = { v: 1 }
+  io.println(label(b))
+  let o: Option&lt;string&gt; = Some("a")
+  let r = match first(o, None) {
+    Some(s) =&gt; s,
+    None =&gt; "none",
+  }
+  io.println(r)
+  return 0
+}</code></pre>
+            <p>This prints <code>1</code>, then <code>a</code>. 0.1.300 refused both calls with E0211.</p>
+            <h3>The index of a two-binding for is a number</h3>
+            <p><code>for i, row in rows</code> over an array left <code>i</code> untyped, so only the TypeScript stage caught a misuse. It is now a <code>number</code> to Glyph's checker too:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn names(rows: Array&lt;string&gt;) -&gt; string {
+  let out = ""
+  for i, row in rows {
+    let label: string = i
+    mut out = out + label + row
+  }
+  return out
+}</code></pre>
+<pre><code>[E0204] Error: typecheck: type mismatch: expected `string`, found `number`</code></pre>
+            <p>The loop also reads its iterand through type aliases now, local or imported. An iterand typed <code>Rows</code>, with <code>pub type Rows = Array&lt;string&gt;</code> in another module, lowered to a runtime helper whose pair TypeScript did not check, so a string method on the index passed and threw. A local alias of an array lowered as a record, which made the index the string <code>"0"</code>. Both now lower to <code>rows.entries()</code>. An iterand typed by an <code>extern_ts</code> declaration is decided at run time, and both bindings are <code>unknown</code>.</p>
+            <h3>Generic function values and match-arm lambdas are checked</h3>
+            <p>A generic function passed where its parameter can never fit was left undecided:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+fn first&lt;T&gt;(xs: Array&lt;T&gt;) -&gt; number {
+  return xs.length
+}
+
+pub fn size() -&gt; number {
+  let f: fn(string) -&gt; number = first
+  return f("a")
+}</code></pre>
+<pre><code>[E0204] Error: typecheck: type mismatch: expected `fn(string) -&gt; number`, found `fn&lt;T&gt;(Array&lt;T&gt;) -&gt; number`: parameter 1: the slot passes a `string`, which the function's `Array&lt;T&gt;` parameter does not take</code></pre>
+            <p>A lambda written as a <code>match</code> arm now takes its parameter types from the declared type, as a lambda written directly after <code>return</code> already did:</p>
+<pre data-check="expect-error E0210"><code>module main
+
+pub fn pick(t: string) -&gt; fn(int) -&gt; int {
+  return match t {
+    "a" =&gt; fn(x) { x.length },
+    else =&gt; fn(x) { x },
+  }
+}</code></pre>
+<pre><code>[E0210] Error: typecheck: type `int` has no field `length`</code></pre>
+            <p>Two smaller fixes follow the same pattern. <code>nullable.none()</code> in a <code>Nullable&lt;T&gt;</code> slot no longer stops <code>T</code> from binding from the other arguments, so <code>let k: number = g(nullable.none(), m)</code> with <code>m: Mode</code> is refused. And a <code>-&gt; never</code> lambda bound by an unannotated <code>let</code> no longer ends a path for the missing-return check, since TypeScript does not read its call that way.</p>
+            <h3>regex.replace_all_literal is removed</h3>
+            <p>Since 0.1.300, <code>regex.replace_all</code> inserts its replacement as written, so <code>replace_all_literal</code> did the same thing under another name. It is removed with its <code>_with</code> twin, and a call names the function to use:</p>
+<pre data-check="expect-error E0105"><code>module main
+
+import std/regex
+
+pub fn tidy(s: string) -&gt; string {
+  return regex.replace_all_literal(" +", s, " ")
+}</code></pre>
+<pre><code>[E0105] Error: import: `replace_all_literal` is not exported by `std/regex` (removed in 0.1.301: `replace_all` now inserts the replacement as written, so write `regex.replace_all`)</code></pre>
+<h2 id="why">Why</h2>
+            <p>Each of the six missed checks was a program that passed <code>glyph check --no-tsc</code> and failed only at the TypeScript stage, or passed both and did the wrong thing. An agent that edits and re-checks with the fast mode should see the same answer the full build gives. Moving these refusals into Glyph's own checker gives that answer earlier and with a Glyph message.</p>
+            <p>The two false refusals went the other way: a correct program, accepted by TypeScript, failed <code>glyph check</code>. That costs trust in every other refusal.</p>
+            <p>The removal keeps one spelling for one function. Two names for the same call make a reader wonder what the difference is.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D45 and D49 (G748, G749): a generic application that is never null is paired with the argument of a declared <code>Nullable</code>. E0227 still refuses a written <code>Nullable&lt;Option&lt;T&gt;&gt;</code>; it judges types a program writes, not a binding the checker infers.</p>
+            <p>D21 (G451, G916): the checker reads a two-binding loop's iterand through second names and records what it read, and the emitter lowers the loop from that answer, so the bindings' types and the lowering come from one reading.</p>
+            <p>D40 (G532): a generic function value whose parameter the slot leaves unbound is compared with that parameter undecided, so only a refusal that holds for every choice of it stands. D55 (G837) lists a <code>match</code> arm among the positions that type a lambda. D92 (G747) gives <code>nullable.none()</code> no candidate in a <code>Nullable&lt;T&gt;</code> slot. D4 (G681) ends a path at a <code>never</code> call only when the callee carries a written type.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If your code calls <code>regex.replace_all_literal</code> or <code>replace_all_literal_with</code>, rename the call to <code>regex.replace_all</code> or <code>replace_all_with</code>. The behaviour is the same.</p>
+            <p>If <code>glyph check --no-tsc</code> now reports one of the new errors, the full <code>glyph check</code> already refused the same line at its TypeScript stage, except for the two loop cases in Upgrading. Fix it as the message says.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.300 and this build on the smallest program for each change and compared the results.</p>
+            <p>A call to <code>regex.replace_all_literal</code> exits 0 on 0.1.300 and 1 on this build, under <code>check --no-tsc</code> and full <code>check</code>. The loop index, generic function value, match-arm lambda, <code>nullable.none()</code> and <code>never</code> examples each exit 0 under <code>check --no-tsc</code> on 0.1.300 and 1 here; full <code>check</code> exits 1 on both. A loop over an iterand typed in another module, misused as above, exits 0 under both modes on 0.1.300 and 1 here. A loop over a local alias of an array now binds a number index where it bound a string, so code that adds 1 to the index prints <code>1</code> where it printed <code>01</code>. A loop over an <code>extern_ts</code> type binds both names as <code>unknown</code>, so the same addition, which printed <code>01</code> on 0.1.300, is refused by full <code>check</code> here (TS18046). The <code>Nullable</code> example exits 1 on 0.1.300 and 0 here. The 32 sample apps and the documented examples give the same diagnostics and example results as before.</p>

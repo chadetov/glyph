@@ -5075,8 +5075,13 @@ impl<'a> Emitter<'a> {
                 (self.constructs_variant(callee) && args.iter().all(|a| self.is_settled(a)))
                     || (args.is_empty() && self.makes_an_empty_value(callee))
             }
+            // A `match` whose scrutinee and arms have no effect, such as one
+            // choosing between two lambdas, needs no hold.
             Expr::Match { scrutinee, arms, .. } => {
-                arms_are_literals(arms) && self.is_settled(scrutinee)
+                self.is_settled(scrutinee)
+                    && arms
+                        .iter()
+                        .all(|a| matches!(&a.body, MatchArmBody::Expr(b) if self.is_settled(b)))
             }
             Expr::Extern { raw, .. } => raw.starts_with(TYPED_IN_PLACE),
             _ => false,

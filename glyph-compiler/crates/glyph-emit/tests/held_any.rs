@@ -11,7 +11,8 @@
 //! field, nesting) and requires that every `any` sits inside a held `const`
 //! whose name is read by a dead-branch twin. The second emits the same shapes
 //! with each lambda used wrongly and requires `tsc --strict` to refuse every
-//! one of them on the copy in place, so the annotation hides no error.
+//! one of them on the copy in place, so the annotation hides no error. A
+//! third checks that a `match` with no effect is left in place, unheld.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -316,3 +317,16 @@ fn a_lambda_used_wrongly_in_a_held_operand_is_still_refused() {
     );
 }
 
+/// A `match` whose scrutinee and arms have no effect is not held: it stays in
+/// place and keeps its types, with no copy and no `any`.
+#[test]
+fn a_match_with_no_effect_is_not_held() {
+    let src = format!(
+        "{PRELUDE}pub fn pick(b: bool) -> Result<int, string> {{\n  return Ok(apply(match b {{\n    true => fn(x) {{ x + 1 }},\n    false => fn(x) {{ x }},\n  }}, g()?))\n}}\n"
+    );
+    assert_eq!(checker_errors(&src), 0);
+    let ts = emit(&src);
+    let body = &ts[ts.find("function pick").expect("pick is emitted")..];
+    assert!(!body.contains("const __t"), "the match is held:\n{body}");
+    assert!(!body.contains("any"), "`any` in:\n{body}");
+}

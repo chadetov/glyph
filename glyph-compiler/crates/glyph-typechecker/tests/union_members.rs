@@ -173,3 +173,33 @@ fn a_member_tsc_reads_off_the_encoding_is_refused_too() {
     let d = diags(&with("pub fn f() -> void { let _x = SH.tag }"));
     assert!(d[0].2.contains("`tag` is part of how the emitted TypeScript encodes a tagged union"), "{d:?}");
 }
+
+/// G876: a member read off a type's name is a read off its descriptor. A
+/// string-literal union has none, so every member is E0228, and a record's
+/// or a tagged union's holds `is`, `parse` and `schema` (and `redact` under
+/// `@redact`), so any other member is E0228. `tsc` refuses both (TS2693,
+/// TS2339).
+#[test]
+fn a_member_read_off_a_type_name_is_judged_against_its_descriptor() {
+    let src = "module main\n\n\
+               type Kind = \"created\" | \"deleted\"\n\
+               type Rec = { name: string, }\n\
+               @redact fields: [name]\n\
+               type Pii = { name: string, }\n\
+               type Sh = Circle(number) | Square\n\n\
+               pub fn a() -> unknown {\n  return Kind.values\n}\n\
+               pub fn b(u: unknown) -> bool {\n  return Kind.is(u)\n}\n\
+               pub fn c() -> unknown {\n  return Rec.values\n}\n\
+               pub fn d() -> unknown {\n  return Sh.Circle\n}\n\
+               pub fn e(u: unknown) -> bool {\n  return Rec.is(u) && Sh.is(u)\n}\n\
+               pub fn f() -> unknown {\n  return Rec.schema\n}\n\
+               pub fn g(p: Pii) -> unknown {\n  return Pii.redact(p)\n}\n\
+               pub fn h(r: Rec) -> unknown {\n  return Rec.redact(r)\n}\n";
+    let (_, errs) = check(src);
+    let lines: Vec<(&str, usize)> = errs
+        .iter()
+        .filter(|e| !matches!(e.code(), "E0107" | "E0112"))
+        .map(|e| (e.code(), src[..e.span().start as usize].matches('\n').count() + 1))
+        .collect();
+    assert_eq!(lines, vec![("E0228", 10), ("E0228", 13), ("E0228", 16), ("E0228", 19), ("E0228", 31)], "{errs:?}");
+}

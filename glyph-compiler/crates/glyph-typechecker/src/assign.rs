@@ -4818,6 +4818,10 @@ impl Assigner<'_> {
                     .insert(object.span(), Err(format!("its value is read with `{dot}{field}`")));
                 self.walk_expr(object);
                 self.member_object = outer_member_object;
+                if self.descriptor_member_refused(object, field) {
+                    self.tm.insert(*span, Ty::Unknown);
+                    return;
+                }
                 let mut obj_ty = self.read_through_bound(self.tm.get(object.span()));
                 // G304, D45. A chain this link continues moves out to it, and
                 // a `?.` over a `Nullable<R>` starts one and reads the field
@@ -8354,6 +8358,63 @@ impl Assigner<'_> {
     /// message. An `interface` answers for itself; every other declaration
     /// answers from its lowered body, so one reading of "what shape is this"
     /// serves the local and the imported case alike.
+    /// G876. A member read off a type's name declared in this module, which
+    /// is the type's descriptor when it has one: a record or a tagged union
+    /// emits a descriptor holding `is`, `parse` and `schema` (and `redact`
+    /// under `@redact`), and a string-literal union emits a TypeScript type
+    /// and no value at all. A read of any other member is E0228, as `tsc`
+    /// refuses it (TS2339, TS2693). `true` when it was refused. Other
+    /// declarations (a second name, a refinement, an interface, an
+    /// `extern_ts` body) are not judged here.
+    fn descriptor_member_refused(&mut self, object: &Expr, field: &Ident) -> bool {
+        let Expr::Ident { span, .. } = object else {
+            return false;
+        };
+        let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else {
+            return false;
+        };
+        let Some(sym) = self.resolved.symbols.table.get(id) else {
+            return false;
+        };
+        let SymbolKind::Type { decl_idx } = sym.kind else {
+            return false;
+        };
+        let Some(Decl::Type(td)) = self.module.items.get(decl_idx as usize) else {
+            return false;
+        };
+        if td.refinement.is_some() {
+            return false;
+        }
+        let name = td.name.to_string();
+        let construction = match &td.body {
+            TypeExpr::StringLiteralUnion { .. } => format!(
+                "a string-literal union has no descriptor, so `{name}.{field}` reads nothing; {}",
+                self.construction_of_ty(&self.lowerer.lower(&td.body))
+            ),
+            TypeExpr::Record { .. } | TypeExpr::Union { .. } => {
+                let redact = glyph_ast::redact_fields(&td.annotations).is_some();
+                if matches!(field.as_ref(), "is" | "parse" | "schema" | "__is" | "__parse")
+                    || (redact && field.as_ref() == "redact")
+                {
+                    return false;
+                }
+                let members = match redact {
+                    true => "`is`, `parse`, `schema` and `redact`",
+                    false => "`is`, `parse` and `schema`",
+                };
+                format!("as the receiver of a member read it is `{name}`'s descriptor, which holds {members} and no `{field}`")
+            }
+            _ => return false,
+        };
+        self.errors.push(TypeError::TypeNameAsValue {
+            name,
+            construction,
+            split_call: None,
+            span: *span,
+        });
+        true
+    }
+
     fn construction_of_local_type(&self, decl_idx: u32) -> String {
         match self.module.items.get(decl_idx as usize) {
             Some(Decl::Interface(_)) => {

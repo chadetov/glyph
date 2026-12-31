@@ -1,0 +1,15 @@
+// G934: the lambda stands where `fn(int) -> int` is declared, so it returns
+// an `int`, which cannot carry the `Err` a `?` hands back. `tsc` refuses the
+// emitted lambda (TS2322); Glyph refuses the `?` with E0201, naming the lambda.
+module neg
+
+import std/result { Result, Ok }
+
+fn g() -> Result<int, string> {
+  return Ok(3)
+}
+
+pub fn go() -> Result<int, string> {
+  let f: fn(int) -> int = fn(x) { x + g()? }
+  return Ok(f(1))
+}

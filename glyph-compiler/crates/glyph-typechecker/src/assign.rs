@@ -115,6 +115,18 @@ struct EnclosingReturn {
     /// a refused returned value can name the declaration whose type it is
     /// held to. `None` for a lambda, which no other site names.
     owner: Option<String>,
+    /// For a lambda, how a diagnostic names it: `fn(x)`, its parameters as
+    /// written. `None` for a `fn` or a `component`.
+    lambda: Option<String>,
+    /// The function type the slot a lambda with no written return stands in
+    /// declares, as shown (`fn(int) -> int`), and that return, when it is
+    /// decided. Read only by the `?` rule (G934): the lambda's own returns
+    /// are judged as they were, so `class` and `ty` do not change.
+    slot: Option<(String, Ty)>,
+    /// Each `?` met while this lambda was the innermost callable and its
+    /// return was not yet known: judged against the return its tail gives it
+    /// once the body is walked (G934).
+    questions: Vec<Span>,
 }
 
 /// Source of per-declaration `Ty` answers. The Assigner queries the resolver
@@ -6503,7 +6515,14 @@ impl Assigner<'_> {
                 if let Some(rt) = return_ty {
                     self.check_nullable_args(rt);
                 }
-                let er = self.enclosing_return(return_ty.as_ref(), *is_async);
+                let mut er = self.enclosing_return(return_ty.as_ref(), *is_async);
+                er.lambda = Some(lambda_shown(params));
+                // A sync lambda with no written return stands where its slot
+                // declares one, when the slot decides it: a `?` in the body is
+                // held to that return as to a written one (G934, D51).
+                if return_ty.is_none() && !*is_async {
+                    er.slot = self.lambda_return_contexts.get(&span.start).and_then(|c| c.declared.clone());
+                }
                 self.return_stack.push(er);
                 let context = self.lambda_contexts.shift_remove(&span.start);
                 self.bind_lambda_param_tys(params, context.as_deref());
@@ -6521,7 +6540,7 @@ impl Assigner<'_> {
                 }
                 self.record_declared_return(body, return_ty.is_some());
                 self.walk_body(body, returns_tail(Callable::Lambda, return_ty.as_ref()));
-                self.return_stack.pop();
+                let walked = self.return_stack.pop();
                 let mut ty = self.lowerer.lower_lambda_signature(params, return_ty.as_ref(), *is_async);
                 // D98 (G406): a sync lambda with no written return type
                 // returns its tail (the emitter's rule) and every `return`
@@ -6549,6 +6568,21 @@ impl Assigner<'_> {
                     }
                     if inferred.written {
                         self.written_literal_lambdas.insert(*span);
+                    }
+                    // A `?` in a sync lambda whose return is its tail is held
+                    // to that return: one that is decidably not a `Result`
+                    // cannot carry the `Err` the `?` hands back (G934).
+                    if let Some(er) = walked.filter(|er| !er.questions.is_empty() && !*is_async) {
+                        if self.is_a_value_but_no_result(&inferred.ty) {
+                            for q in er.questions {
+                                self.errors.push(TypeError::QuestionInLambda {
+                                    lambda: er.lambda.clone().unwrap_or_default(),
+                                    returns: ty_display(&inferred.ty),
+                                    slot: None,
+                                    span: q,
+                                });
+                            }
+                        }
                     }
                     if let Ty::Fn { return_ty, .. } = &mut ty {
                         *return_ty = Arc::new(inferred.ty);
@@ -9480,7 +9514,7 @@ impl Assigner<'_> {
         } else {
             ReturnClass::Unknown
         };
-        EnclosingReturn { class, ty, is_async, written: None, owner: None }
+        EnclosingReturn { class, ty, is_async, written: None, owner: None, lambda: None, slot: None, questions: Vec::new() }
     }
 
     fn enclosing_return(&self, return_ty: Option<&TypeExpr>, is_async: bool) -> EnclosingReturn {
@@ -9491,6 +9525,9 @@ impl Assigner<'_> {
                 is_async,
                 written: None,
                 owner: None,
+                lambda: None,
+                slot: None,
+                questions: Vec::new(),
             };
         };
         let ty = self.lowerer.lower(te);
@@ -9511,6 +9548,9 @@ impl Assigner<'_> {
             is_async,
             written: Some(te.clone()),
             owner: None,
+            lambda: None,
+            slot: None,
+            questions: Vec::new(),
         }
     }
 
@@ -9560,6 +9600,19 @@ impl Assigner<'_> {
     /// a `Result`. `Ty::Unknown`, an `App` over an `Unknown` base, and a
     /// generic `Ty::Param` (which could instantiate to `Result`) are all
     /// undecidable and return false.
+    /// Whether a lambda's return `ty` is decidably a value that is not a
+    /// `Result`, read through second names (G934). `void` and `never` are not
+    /// counted: a `?` in a callable that returns nothing is judged as it is
+    /// in a `fn` with no written return.
+    fn is_a_value_but_no_result(&self, ty: &Ty) -> bool {
+        let c = self.canonicalize_aliases(ty);
+        self.result_args(&c).is_none()
+            && ty_is_decidable(&c)
+            && !ty_mentions_unknown(&c)
+            && !matches!(c, Ty::Never | Ty::Prim(Primitive::Void) | Ty::Pending(_))
+            && self.is_decidably_non_result(&c)
+    }
+
     fn is_decidably_non_result(&self, ty: &Ty) -> bool {
         match ty {
             Ty::Unknown => false,
@@ -9590,13 +9643,45 @@ impl Assigner<'_> {
     ///   `QuestionErrorTypeMismatch`. Judged only when the enclosing return
     ///   is a decidable `Result` and both `E`s are decidable.
     fn check_question_operator(&mut self, span: Span, operand_ty: &Ty) -> Ty {
-        let enclosing = self.return_stack.last().cloned();
+        let mut enclosing = self.return_stack.last().cloned();
+        // A lambda with no written return is held to the return its slot
+        // declares, when that is decided (G934). Only here: its own returns
+        // are judged as before.
+        if let Some(er) = enclosing.as_mut().filter(|er| er.class == ReturnClass::Unknown) {
+            if let Some((_, ret)) = er.slot.clone() {
+                if self.result_args(&self.canonicalize_aliases(&ret)).is_some() {
+                    er.class = ReturnClass::Result;
+                    er.ty = ret;
+                } else if self.is_a_value_but_no_result(&ret) {
+                    er.class = ReturnClass::NonResult;
+                    er.ty = ret;
+                }
+            }
+        }
         let permitted = matches!(
             enclosing.as_ref().map(|e| e.class),
             Some(ReturnClass::Result | ReturnClass::Unknown)
         );
-        if !permitted {
-            self.errors.push(TypeError::QuestionOutsideResultFn { span });
+        match enclosing.as_ref() {
+            // A lambda with no written return whose slot declares none: its
+            // return is its tail, judged once the body is walked (G934).
+            Some(EnclosingReturn { class: ReturnClass::Unknown, lambda: Some(_), written: None, slot: None, .. }) => {
+                if let Some(top) = self.return_stack.last_mut() {
+                    top.questions.push(span);
+                }
+            }
+            // A lambda whose slot declares a return that is not a `Result`
+            // is named, with the slot (G934).
+            Some(EnclosingReturn { lambda: Some(lambda), slot: Some((shown, _)), written: None, ty, .. }) if !permitted => {
+                self.errors.push(TypeError::QuestionInLambda {
+                    lambda: lambda.clone(),
+                    returns: ty_display(ty),
+                    slot: Some(shown.clone()),
+                    span,
+                });
+            }
+            _ if !permitted => self.errors.push(TypeError::QuestionOutsideResultFn { span }),
+            _ => {}
         }
 
         match self.result_args(operand_ty) {
@@ -24650,6 +24735,13 @@ enum OperandClass {
     Other,
 }
 
+/// How a diagnostic names a lambda: `fn(x)`, `fn(a, b)`, its parameters as
+/// written without their annotations.
+fn lambda_shown(params: &[glyph_ast::LambdaParam]) -> String {
+    let names: Vec<&str> = params.iter().map(|p| p.name.as_ref()).collect();
+    format!("fn({})", names.join(", "))
+}
+
 struct ReturnContext {
     /// The return keeps the literals the lambda returns.
     keeps: bool,
@@ -31086,6 +31178,67 @@ fn f() -> void {
             errs.as_slice(),
             [TypeError::MutateConst { name, .. }] if name == "N"
         ), "errs: {errs:?}");
+    }
+
+    // ----- G934: `?` in a lambda whose return is not a `Result` -----
+
+    #[test]
+    fn a_question_in_a_lambda_is_held_to_the_lambdas_return() {
+        // The slot's declared return, a call argument's and an annotated
+        // `let`'s, and with no slot the return the tail gives the lambda.
+        let src = r#"module x
+import std/result { Result, Ok }
+fn apply(f: fn(int) -> int, n: int) -> int {
+  return f(n)
+}
+fn g() -> Result<int, string> {
+  return Ok(3)
+}
+fn go() -> Result<int, string> {
+  let f: fn(int) -> int = fn(x) { x + g()? }
+  let a = apply(fn(y) { y + g()? }, 1)
+  let free = fn(z: int) { z + g()? }
+  return Ok(f(1) + a + free(1))
+}
+"#;
+        let errs = ty_errors_of(src);
+        let named: Vec<(String, Option<String>)> = errs
+            .iter()
+            .filter_map(|e| match e {
+                TypeError::QuestionInLambda { lambda, slot, .. } => Some((lambda.clone(), slot.clone())),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            named,
+            [
+                ("fn(x)".to_string(), Some("fn(int) -> int".to_string())),
+                ("fn(y)".to_string(), Some("fn(int) -> int".to_string())),
+                ("fn(z)".to_string(), None),
+            ],
+            "{errs:?}"
+        );
+        assert!(errs.iter().all(|e| e.code() == "E0201"), "{errs:?}");
+    }
+
+    #[test]
+    fn a_question_in_a_lambda_that_returns_a_result_is_accepted() {
+        // A slot declaring a `Result` takes the `?`, and its error type is
+        // compared (E0203); a lambda ending in `Ok(..)` returns a `Result`.
+        let src = r#"module x
+import std/result { Result, Ok }
+fn g() -> Result<int, string> {
+  return Ok(3)
+}
+fn go() -> Result<int, string> {
+  let ok: fn(int) -> Result<int, string> = fn(x) { Ok(x + g()?) }
+  let tail = fn(y: int) { Ok(y + g()?) }
+  let bad: fn(int) -> Result<int, number> = fn(z) { Ok(z + g()?) }
+  return Ok(match ok(1) { Ok(v) => v, Err(_) => 0, } + match tail(1) { Ok(v) => v, Err(_) => 0, } + match bad(1) { Ok(v) => v, Err(_) => 0, })
+}
+"#;
+        let errs = ty_errors_of(src);
+        assert!(matches!(errs.as_slice(), [TypeError::QuestionErrorTypeMismatch { .. }]), "{errs:?}");
     }
 
     // ----- G930: mut on a loop binding -----

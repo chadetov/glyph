@@ -537,7 +537,14 @@ pub fn explain(code: &str) -> Option<&'static str> {
             The `?` operator returns the `Err` to the caller, so it is only valid \
             inside a function whose return type is `Result<_, _>`.\n\n\
             Either change the function to return `Result`, or handle the value \
-            with `match` instead of `?`.",
+            with `match` instead of `?`.\n\n\
+            A lambda is held to its own return (G934). With no written return \
+            it returns what its slot declares, or with no declaring slot its \
+            tail, and the message names the lambda:\n\n\
+            let f: fn(int) -> int = fn(x) { x + g()? }   // E0201: `fn(x)` returns `int`\n\
+            let h: fn(int) -> Result<int, string> = fn(x) { Ok(x + g()?) }   // accepted\n\n\
+            A lambda that returns nothing is judged as a `fn` with no written \
+            return is.",
         "E0202" => "E0202: `?` on a non-Result\n\n\
             `?` unwraps a `Result<T, E>` to its `T`, propagating `Err`. The operand \
             here is not a `Result`, so there is nothing to unwrap.\n\n\
@@ -3309,7 +3316,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0201",
         phase: "typechecker",
-        meaning: "`?` used outside a `Result`-returning function",
+        meaning: "`?` used outside a `Result`-returning function, or in a lambda whose return is not a `Result`: the one its slot declares, or with no slot its tail (G934); the message names the lambda",
         fix: "Return `Result`, or handle with `match`",
     },
     CodeEntry {

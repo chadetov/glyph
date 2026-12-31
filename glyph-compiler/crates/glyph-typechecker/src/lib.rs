@@ -786,6 +786,18 @@ pub enum TypeError {
     #[error("the `?` operator is only valid inside a function that returns `Result`")]
     QuestionOutsideResultFn { span: Span },
 
+    /// `expr?` inside a lambda whose return is not a `Result` (G934, D51):
+    /// the return its slot declares (`slot`), or, with no written return and
+    /// no declaring slot, the one its tail gives it. The lambda is named, as
+    /// `tsc`'s refusal names only the emitted function types.
+    #[error("the `?` operator needs a `Result` return, and the lambda `{lambda}` returns `{returns}`")]
+    QuestionInLambda {
+        lambda: String,
+        returns: String,
+        slot: Option<String>,
+        span: Span,
+    },
+
     /// `expr?` whose operand is decidably not a `Result`. The `?` operator
     /// unwraps a `Result`, propagating its `Err` to the caller, so its
     /// operand must be a `Result<T, E>` (week-3 task 2, operand side).
@@ -3032,6 +3044,7 @@ impl TypeError {
         match self {
             TypeError::NonExhaustiveMatch { span, .. } => *span,
             TypeError::QuestionOutsideResultFn { span } => *span,
+            TypeError::QuestionInLambda { span, .. } => *span,
             TypeError::QuestionOnNonResult { span, .. } => *span,
             TypeError::QuestionErrorTypeMismatch { span, .. } => *span,
             TypeError::TypeMismatch { span, .. } => *span,
@@ -3125,6 +3138,7 @@ impl TypeError {
         match self {
             TypeError::NonExhaustiveMatch { .. } => "E0200",
             TypeError::QuestionOutsideResultFn { .. } => "E0201",
+            TypeError::QuestionInLambda { .. } => "E0201",
             TypeError::QuestionOnNonResult { .. } => "E0202",
             TypeError::QuestionErrorTypeMismatch { .. } => "E0203",
             TypeError::TypeMismatch { .. } => "E0204",
@@ -3347,6 +3361,16 @@ impl TypeError {
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
         {
             return Some(Cow::Owned(help.clone()));
+        }
+        if let TypeError::QuestionInLambda { lambda, returns, slot, .. } = self {
+            return Some(Cow::Owned(match slot {
+                Some(slot) => format!(
+                    "`{lambda}` stands where `{slot}` is declared, so it returns `{returns}`, which cannot carry the `Err` a `?` hands back. Handle the error with `match` inside the lambda, or declare the slot's return as a `Result` with the same error type."
+                ),
+                None => format!(
+                    "`{lambda}` has no written return, so it returns its tail, a `{returns}`, which cannot carry the `Err` a `?` hands back. Handle the error with `match` inside the lambda, or end it with `Ok(...)` so it returns a `Result`."
+                ),
+            }));
         }
         // A plain value where `std/taint`'s branded wrapper is declared (G387,
         // record 132). "Change the parameter's type" is wrong advice for a
@@ -3602,6 +3626,7 @@ impl TypeError {
             TypeError::QuestionOutsideResultFn { .. } => {
                 "Use `?` only inside a function that returns `Result<_, _>`, or handle the error with `match`."
             }
+            TypeError::QuestionInLambda { .. } => unreachable!("answered above with the lambda and its return"),
             TypeError::QuestionOnNonResult { .. } => {
                 "`?` unwraps a `Result`; this operand is not one. Drop the `?`, or make the expression return a `Result`."
             }

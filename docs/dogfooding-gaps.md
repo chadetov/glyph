@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-796 entries, 620 are fixed, 19 are partly fixed, 25 are decided, and
-132 are open. G144, the D28 boundary cast that never reached the returns a
+796 entries, 620 are fixed, 20 are partly fixed, 25 are decided, and
+131 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29271,7 +29271,7 @@ and is the owner's to confirm.
   both sides, the case `tests/negative/alias_cycle_across_modules/` holds
   the refusal, and the stored probe is deleted.
 
-- **G934. A `?` inside a lambda whose return is not a matching `Result` is
+- **G934. [HALF FIXED] A `?` inside a lambda whose return is not a matching `Result` is
   accepted by Glyph's checker.** In `fn go() -> Result<int, string>`, `let
   fs: Array<fn(int) -> int> = [same(fn(x) { x + 1 }), same(fn(x) { x + g()?
   })]` with `fn g() -> Result<int, string>` passes `check --no-tsc`, and
@@ -29285,6 +29285,28 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the dev build): exits 0 under `check
   --no-tsc` and 1 under full `check`, with the TS2322 above.*
+
+  Half fixed in 0.1.304. A `?` in a lambda whose return is not a `Result`
+  is E0201 at the `?`, with a message that names the lambda (`fn(x)`) and
+  its return, and a help that names the slot. The return is the written
+  one, or for a sync lambda with no written return the one its slot
+  declares (a call argument, an annotated `let`, every D55 position), or
+  with no declaring slot the return its tail gives it (D98): `let f:
+  fn(int) -> int = fn(x) { x + g()? }`, `apply(fn(y) { y + g()? }, 1)` and
+  `let free = fn(z: int) { z + g()? }` are each refused, as `tsc` refuses
+  the first two (TS2322, TS2345). A slot declaring a `Result` takes the
+  `?` and compares its error type (E0203), a lambda ending in `Ok(..)`
+  returns a `Result`, and a lambda that returns nothing is judged as a
+  `fn` with no written return is. The stored probe's own shape is not
+  reached: a lambda in an element of an annotated `Array<fn(int) -> int>`,
+  or passed through a generic identity (`same(fn(x) { .. })`), stands in
+  no D55 position, so its parameters are untyped, its tail is undecided
+  and the `?` is not judged. Reaching it means typing a lambda from an
+  array element's declared type and from a generic call's result
+  position, which types the parameters of every lambda written there;
+  that is a fork for the decision record. The probe stays, unit tests and
+  the case `tests/negative/question_in_a_lambda_returning_int.glyph` hold
+  the refusals.
 
 - **G935. A `let` that binds a parameter's or a match arm binding's name in
   the body's top block is accepted by Glyph's checker.** `fn param(x:

@@ -1,0 +1,91 @@
+---
+version: 0.1.300
+month: 2026-12
+date: 2026-12-31
+tags: breaking
+headline: Constant HTML markup needs no trust step, regex.replace_all inserts its replacement as written, and a call inside an array or object literal widens like TypeScript
+title: Constant HTML markup and literal regex replacements in Glyph
+description: Glyph 0.1.300 adds html.markup for markup you write, makes regex.replace_all insert text as written with a template form, and widens literals like tsc.
+related: /releases/0.1.299/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release finishes the safe HTML and regex work of 0.1.299 and fixes one false refusal in how an unannotated <code>let</code> infers its type.</p>
+            <h3>Markup you write goes through html.markup</h3>
+            <p>In 0.1.299 every static piece of a page went through <code>html.raw(taint.trust_unchecked("..."))</code>, so the trust step meant for markup decided at run time was written around every literal. <code>html.markup(s)</code> takes markup the program writes and returns an <code>html.Html</code>. Its argument is an <code>html.Markup</code>, a string whose text is fixed when the program is written, under the same rule as a SQL query and a regex pattern:</p>
+<pre><code>module main
+
+import std/html
+import std/http
+import std/io
+
+fn greet(name: string) -&gt; http.Response {
+  return http.html(200, html.join([
+    html.markup("&lt;p&gt;Hello, "),
+    html.text(name),
+    html.markup("&lt;/p&gt;"),
+  ]))
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(greet("&lt;b&gt;").raw)
+  return 0
+}</code></pre>
+            <p>This prints <code>&lt;p&gt;Hello, &amp;lt;b&amp;gt;&lt;/p&gt;</code>. Markup built from a run-time value is refused:</p>
+<pre data-check="expect-error E0239"><code>module main
+
+import std/html
+
+pub fn greet(name: string) -&gt; html.Html {
+  return html.markup("&lt;p&gt;${name}&lt;/p&gt;")
+}</code></pre>
+<pre><code>[E0239] Error: typecheck: `html.markup` inserts this argument into a page as markup, and this one is built from `name` at run time, so a `&lt;` in it is read as markup
+  Help: Text decided at run time goes through `html.text`, which escapes it. Markup passed in is declared `html.Markup`, so each caller's is checked; markup decided at run time goes through `taint.sanitize` and `html.raw`.</code></pre>
+            <p>So <code>trust_unchecked</code> now appears only where the program trusts text it did not write.</p>
+            <h3>regex.replace_all inserts its replacement as written</h3>
+            <p>0.1.299 inserted a run-time replacement as written by rewriting the call where it was written. A call through a function value skipped the rewrite: with <code>let f = regex.replace_all</code>, <code>f("o", "foo", user)</code> with <code>user</code> holding <code>[$&amp;]</code> gave <code>f[o][o]</code>. Now <code>regex.replace_all</code> always inserts its replacement as written, in the runtime itself, so every call gives <code>f[$&amp;][$&amp;]</code>.</p>
+            <p>A replacement that uses JavaScript's template goes through the new <code>regex.replace_all_template</code>, where <code>$&amp;</code> is the match, <code>$1</code> a group and <code>$$</code> one dollar sign:</p>
+<pre><code>module main
+
+import std/io
+import std/regex
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  io.println(regex.replace_all("o", "foo", "[$&amp;]"))
+  io.println(regex.replace_all_template("(o)", "foo", "&lt;$1&gt;"))
+  return 0
+}</code></pre>
+            <p>This prints <code>f[$&amp;][$&amp;]</code>, then <code>f&lt;o&gt;&lt;o&gt;</code>. The template is a <code>regex.Template</code>, held to the same constant rule as a pattern, so a template built from a run-time value is E0239. <code>regex.replace_all_template_with</code> takes a compiled <code>regex.Regex</code>.</p>
+            <h3>A call inside an array or object literal widens</h3>
+            <p>With <code>fn id&lt;T&gt;(x: T) -&gt; T</code>, <code>let ys = [id("a"), id("b")]</code> held <code>Array&lt;"a" | "b"&gt;</code>, so <code>mut ys.push("c")</code> was refused, and <code>let o = { s: id("a") }</code> held <code>{ s: "a" }</code>. TypeScript widens both to <code>string</code>, and Glyph now does too, at an unannotated <code>let</code> and in a lambda's inferred return:</p>
+<pre><code>module main
+
+import std/io
+
+fn id&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let ys = [id("a"), id("b")]
+  mut ys.push("c")
+  let o = { s: id("a") }
+  mut o.s = "b"
+  io.println("${ys.length} ${o.s}")
+  return 0
+}</code></pre>
+            <p>This prints <code>3 b</code>. A call whose literal came through a name keeps it: <code>[id(m)]</code> with <code>m: Mode</code> is still an <code>Array&lt;Mode&gt;</code>, as in TypeScript.</p>
+<h2 id="why">Why</h2>
+            <p>A safety rule people write around on every line stops being read. When each static piece of a page needed <code>trust_unchecked</code>, a search for that name found every literal, and the one that wrapped user text looked like the rest. With <code>html.markup</code>, the trust step marks only the places that need a reviewer.</p>
+            <p>The replacement fix is about where a decision is made. A rule that depends on how a call is spelled breaks the first time the function is passed as a value. Putting the literal behaviour in the runtime means the answer no longer depends on the call site, and the compiler no longer chooses the emitted code from a value's constness.</p>
+            <p>The widening fix removes a false refusal: a program <code>tsc</code> accepts no longer fails <code>glyph check</code>.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D52, widened again (G920): <code>html.Markup</code> joins <code>sqlite.Sql</code> and <code>regex.Pattern</code> as text fixed when the program is written, checked by the same code. Markup built from a run-time value is E0239 ... tsc accepts any string there, so the markup rule is Glyph's own. A unit test holds queries, patterns, markup and templates to one accepted and refused set.</p>
+            <p>G921: <code>replace_all</code> inserts as written for every call, and templates move to their own function. A template built from a run-time value is E0239 ... tsc accepts any string as a replacement, so the template rule is Glyph's own. <code>regex.escape(s)</code> is a constant pattern but not a constant template, because its <code>\$</code> is still read as a template's <code>$</code>. <code>replace_all_literal</code> stays, and is now the same as <code>replace_all</code>.</p>
+            <p>G753 follows D92's rule for a generic call that took a written literal (G658): it widens inside an object or array literal at a binding that infers its type, as it does alone.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If your pages use <code>html.raw(taint.trust_unchecked("..."))</code> for markup you wrote, change it to <code>html.markup("...")</code>. A helper that takes a static piece declares the parameter <code>html.Markup</code>.</p>
+            <p>If you call <code>regex.replace_all</code> with a written replacement that uses <code>$&amp;</code>, <code>$1</code> or <code>$$</code>, change the call to <code>regex.replace_all_template</code>. Replacements without a <code>$</code> behave as before.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking at run time, in one way. We ran the published 0.1.299 and this build on the smallest program for each change and compared the results.</p>
+            <p>The replacement change: <code>io.println(regex.replace_all("o", "foo", "[$&amp;]"))</code> checks clean on both and prints <code>f[o][o]</code> on 0.1.299 and <code>f[$&amp;][$&amp;]</code> on this build. No exit code moves, so a program with this call still builds, and only its output changes. To keep the old output, call <code>regex.replace_all_template</code>. Two tests in the compiler's own suite used it; none of the 32 sample apps and none of the documented examples did.</p>
+            <p><code>html.markup</code> and <code>regex.replace_all_template</code> are new: a program that uses them is refused by 0.1.299 and accepted here, and no program 0.1.299 accepted is refused. The widening fix accepts programs 0.1.299 refused, such as the <code>id</code> example above, which exits 1 under <code>check --no-tsc</code> on 0.1.299 and 0 on this build. The sample apps <code>shortlink</code> and <code>webhook_ingress</code> move their static markup to <code>html.markup</code>, and the 32 apps give the same diagnostics and example results as before.</p>

@@ -34,8 +34,11 @@ The scaffold writes seven files:
 - `AGENTS.md` and `.mcp.json`, for coding agents. `AGENTS.md` points at
   `glyph llms`, which prints the core guide for agents offline, and
   `.mcp.json` registers `glyph mcp` so an agent can ask the compiler for types
-  and references. It starts the server through `npx`, which finds the compiler
-  `npm install` put in the project, or a global one.
+  and references. It starts the server with
+  `npx -y @glyphlang/glyph@<version> mcp`, where the version is the one
+  `package.json` pins. npx uses the project's install when it is that version
+  and downloads that version otherwise, so the server is the compiler that
+  builds the project. `glyph upgrade` moves both.
 - `.vscode/extensions.json`, which recommends the Glyph extension. VS Code,
   Cursor, Windsurf and VSCodium read it and offer to install the extension when
   you open the folder.
@@ -212,7 +215,8 @@ glyph upgrade           # move the pin and install it
 glyph build src --out dist
 ```
 
-`glyph upgrade` rewrites one line of `package.json` and runs `npm install`. It
+`glyph upgrade` rewrites one line of `package.json`, moves the version in
+`.mcp.json` to match, and runs `npm install`. It
 prints the release-notes link, and building after it is on you: a new release is
 allowed to report diagnostics the project did not have before.
 

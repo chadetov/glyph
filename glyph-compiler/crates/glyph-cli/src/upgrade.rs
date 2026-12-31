@@ -7,7 +7,8 @@
 //! that way. Upgrading becomes one command run on purpose, which is the whole
 //! point of pinning in the first place.
 //!
-//! It rewrites the `@glyphlang/glyph` entry in `package.json` and runs
+//! It rewrites the `@glyphlang/glyph` entry in `package.json`, moves the
+//! version `.mcp.json` beside it starts the MCP server at, and runs
 //! `npm install` so the change takes effect. It does not touch source, and it
 //! prints the release-notes URL, because the releases it moves across are
 //! allowed to reject code that previously compiled.
@@ -71,6 +72,8 @@ pub struct UpgradeReport {
     /// True when the manifest already named the target, so nothing was written.
     pub already: bool,
     pub installed: bool,
+    /// The `.mcp.json` whose server version moved with the pin, if any.
+    pub mcp_updated: Option<PathBuf>,
 }
 
 /// Find the `package.json` governing `dir`, climbing to the filesystem root.
@@ -99,7 +102,7 @@ fn find_manifest(dir: &Path) -> Option<PathBuf> {
 /// Rewriting the one pair textually is deliberate: parsing and re-emitting the
 /// manifest would reformat and reorder a file the developer owns, and turn a
 /// one-line diff into a whole-file one. `package.json` is theirs, not ours.
-fn find_pin(manifest: &str) -> Option<(String, String)> {
+pub(crate) fn find_pin(manifest: &str) -> Option<(String, String)> {
     let needle = format!("\"{}\"", registry::PACKAGE);
     let key_at = manifest.find(&needle)?;
     let after_key = key_at + needle.len();
@@ -124,6 +127,33 @@ fn find_pin(manifest: &str) -> Option<(String, String)> {
     let value = rest[value_start_rel + 1..value_end_rel].to_string();
     let pair = manifest[key_at..after_key + value_end_rel + 1].to_string();
     Some((value, pair))
+}
+
+/// `.mcp.json` text with every `"@glyphlang/glyph@<version>"` spec naming
+/// `to`, or `None` when it names no versioned spec or already names `to`.
+///
+/// `glyph init` writes the server as `npx -y @glyphlang/glyph@<pin> mcp`, so a
+/// pin moved in `package.json` alone would leave the server on the old compiler
+/// and its answers disagreeing with `glyph check`. Rewritten textually for the
+/// same reason as the manifest: the file is the developer's.
+fn retarget_mcp(mcp: &str, to: &str) -> Option<String> {
+    let needle = format!("\"{}@", registry::PACKAGE);
+    let mut out = String::with_capacity(mcp.len());
+    let mut rest = mcp;
+    let mut changed = false;
+    while let Some(at) = rest.find(&needle) {
+        let version_start = at + needle.len();
+        let Some(len) = rest[version_start..].find('"') else {
+            break;
+        };
+        let version = &rest[version_start..version_start + len];
+        out.push_str(&rest[..version_start]);
+        out.push_str(to);
+        changed |= version != to;
+        rest = &rest[version_start + len..];
+    }
+    out.push_str(rest);
+    changed.then_some(out)
 }
 
 /// Move `dir`'s project to `to` (or the latest published version).
@@ -160,6 +190,7 @@ pub fn run(
             to: target,
             already,
             installed: false,
+            mcp_updated: None,
         });
     }
 
@@ -167,9 +198,20 @@ pub fn run(
     std::fs::write(&manifest_path, updated)
         .map_err(|e| UpgradeError::Io(format!("cannot write {}: {e}", manifest_path.display())))?;
 
+    let root = manifest_path.parent().unwrap_or(Path::new("."));
+    let mcp_path = root.join(".mcp.json");
+    let mut mcp_updated = None;
+    if let Ok(mcp) = std::fs::read_to_string(&mcp_path) {
+        if let Some(moved) = retarget_mcp(&mcp, &target) {
+            std::fs::write(&mcp_path, moved).map_err(|e| {
+                UpgradeError::Io(format!("cannot write {}: {e}", mcp_path.display()))
+            })?;
+            mcp_updated = Some(mcp_path);
+        }
+    }
+
     let mut installed = false;
     if install {
-        let root = manifest_path.parent().unwrap_or(Path::new("."));
         let status = Command::new("npm").arg("install").current_dir(root).status();
         match status {
             Ok(s) if s.success() => installed = true,
@@ -184,12 +226,27 @@ pub fn run(
         to: target,
         already: false,
         installed,
+        mcp_updated,
     })
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{find_manifest, find_pin};
+    use super::{find_manifest, find_pin, retarget_mcp};
+
+    #[test]
+    fn moves_the_mcp_server_with_the_pin() {
+        let mcp = crate::init::mcp_json("0.1.70");
+        let moved = retarget_mcp(&mcp, "0.1.72").expect("moved");
+        assert_eq!(moved, crate::init::mcp_json("0.1.72"));
+        assert!(retarget_mcp(&moved, "0.1.72").is_none(), "already there");
+    }
+
+    #[test]
+    fn leaves_an_mcp_json_without_a_versioned_spec_alone() {
+        let mcp = r#"{ "mcpServers": { "glyph": { "command": "glyph", "args": ["mcp"] } } }"#;
+        assert!(retarget_mcp(mcp, "0.1.72").is_none());
+    }
 
     #[test]
     fn reads_an_exact_pin() {

@@ -1,7 +1,7 @@
 ---
 title: Für Agenten und Tool-Entwickler · Glyph
 description: Wie ein Agent mit Glyph arbeitet: ein MCP-Server mit achtzehn Tools, eine Prüfung nach jeder Änderung und glyph check --agent zum Reparieren eines roten Builds.
-source_hash: ae7263e564b1d686
+source_hash: 881093fd77ae8b6c
 next_steps: |
   Jedes Teil im Detail
   Hier anfangen | /mcp/ | agents | Der MCP-Server | Einrichtung, die achtzehn Tools mit ihren Argumenten, die Verben von <code>glyph query</code> und was der Server noch nicht kann. | Den Server einrichten
@@ -30,8 +30,8 @@ next_steps: |
 <pre>{
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph@{{version}}", "mcp"]
     }
   }
 }</pre>

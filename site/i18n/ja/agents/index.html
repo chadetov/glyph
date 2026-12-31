@@ -1,7 +1,7 @@
 ---
 title: エージェントとツールの開発者向け · Glyph
 description: エージェントが Glyph とどう連携するか。18 個のツールを持つ MCP サーバー、編集のたびに実行する検査、赤いビルドを直すための glyph check --agent。
-source_hash: ae7263e564b1d686
+source_hash: 881093fd77ae8b6c
 next_steps: |
   それぞれを詳しく
   ここから始める | /mcp/ | agents | MCP サーバー | セットアップ、18 個のツールとその引数、<code>glyph query</code> のサブコマンド、サーバーがまだできないこと。 | サーバーをセットアップする
@@ -30,8 +30,8 @@ next_steps: |
 <pre>{
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph@{{version}}", "mcp"]
     }
   }
 }</pre>

@@ -1,7 +1,7 @@
 ---
 title: 面向智能体和工具开发者 · Glyph
 description: 智能体如何与 Glyph 配合：一个提供十八个工具的 MCP 服务器，每次编辑后运行的检查，以及用于修复失败构建的 glyph check --agent。
-source_hash: ae7263e564b1d686
+source_hash: 881093fd77ae8b6c
 next_steps: |
   每一部分的详细说明
   从这里开始 | /mcp/ | agents | MCP 服务器 | 配置方法、十八个工具及其参数、<code>glyph query</code> 的各个子命令，以及服务器目前还做不到的事。 | 配置服务器
@@ -30,8 +30,8 @@ next_steps: |
 <pre>{
   "mcpServers": {
     "glyph": {
-      "command": "glyph",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "@glyphlang/glyph@{{version}}", "mcp"]
     }
   }
 }</pre>

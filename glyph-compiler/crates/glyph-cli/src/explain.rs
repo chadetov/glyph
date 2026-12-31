@@ -1095,7 +1095,12 @@ pub fn explain(code: &str) -> Option<&'static str> {
             The one expression position a type name belongs in is its own \
             descriptor: `Order.parse(raw)` validates an unknown value into a \
             `Result<Order, Array<Issue>>`, and `Order.is(v)` tests one. Those \
-            are not this error.\n\n\
+            are not this error. A record's or a tagged union's descriptor \
+            holds `is`, `parse` and `schema` (and `redact` under `@redact`), \
+            so any other member read off its name (`Order.values`) is this \
+            error, and a string-literal union has no descriptor at all, so \
+            `Mode.is(v)` is this error too (G876). `tsc` refuses both \
+            (TS2339, TS2693).\n\n\
             Until 0.1.121 the compiler said nothing about the mistake. \
             `return Order { ... }` parsed as a `return` followed by an object \
             literal, so the only diagnostic was `E0108 unreachable code` on the \
@@ -3432,7 +3437,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0228",
         phase: "typechecker",
-        meaning: "A type's name where a value is expected (`return Order`, `f(Order)`). Glyph has no `TypeName { ... }` construction form: the value is written on its own and the annotation carries the type. The message names the construction the declaration has, so a record lists its fields, a tagged union its variants, a string-literal union its literals. The receiver of a type's own descriptor (`Order.parse`, `Order.is`) is not this error, and `Order { ... }` written on one line is E0013, at parse",
+        meaning: "A type's name where a value is expected (`return Order`, `f(Order)`). Glyph has no `TypeName { ... }` construction form: the value is written on its own and the annotation carries the type. The message names the construction the declaration has, so a record lists its fields, a tagged union its variants, a string-literal union its literals. The receiver of a type's own descriptor (`Order.parse`, `Order.is`) is not this error; a member a record's or a tagged union's descriptor does not hold (it holds `is`, `parse`, `schema`, and `redact` under `@redact`), and any member read off a string-literal union's name, which has no descriptor, are (G876, TS2339 and TS2693 under `tsc`). `Order { ... }` written on one line is E0013, at parse",
         fix: "Write the value on its own (`return { id: \"a\" }`) and let the annotation carry the type. `Order.parse(raw)` and `Order.is(v)`, the descriptor forms, are not this error",
     },
     CodeEntry {

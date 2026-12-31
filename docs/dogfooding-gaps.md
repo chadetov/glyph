@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-786 entries, 610 are fixed, 19 are partly fixed, 25 are decided, and
-132 are open. G144, the D28 boundary cast that never reached the returns a
+786 entries, 611 are fixed, 19 are partly fixed, 25 are decided, and
+131 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -26248,7 +26248,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.292 (the dev build): `json.parse<T>(text)` in `fn decode<T>(text: string) -> Result<T, string>` is E0304 under `check --no-tsc`, its help naming `glyph llms --topic validators`, and `next` is null in `--json`.*
 
-- **G876. A member read on a string-literal union's name passes `check
+- **G876. [FIXED] A member read on a string-literal union's name passes `check
   --no-tsc`.** With `type Kind = "created" | "deleted"`, `return
   Kind.values` and `return Kind.schema` pass `check --no-tsc`, and full
   `check` gives TS2693 "'Kind' only refers to a type, but is being used as
@@ -26275,6 +26275,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.292 (the stored probe): with `type Kind = "created" | "deleted"`, `return Kind.values` and `return Kind.schema` pass `check --no-tsc`, and full `check` gives TS2693 "'Kind' only refers to a type, but is being used as a value here" for each.*
 
   *Reproduced against 0.1.298 (the stored probe): with `type Kind = "created" | "deleted"`, `return Kind.values` and `return Kind.schema` pass `check --no-tsc`, and full `check` gives TS2693 "'Kind' only refers to a type, but is being used as a value here" for each.*
+
+  Fixed in 0.1.303. A member read off the name of a type this module
+  declares is judged against the type's descriptor. A string-literal union
+  has none, so `Kind.values`, `Kind.schema` and `Kind.is(v)` are E0228
+  under `check --no-tsc` ("a string-literal union has no descriptor"). A
+  record's or a tagged union's descriptor holds `is`, `parse` and `schema`,
+  and `redact` under `@redact`, so `Rec.values` and `Sh.Circle` are E0228
+  naming those members. A second name, a refinement, an interface, an
+  `extern_ts` body and a type imported from a sibling are not judged by
+  this rule. D30 states it, E0228's entry names it, a test holds both
+  kinds, and the stored probe is deleted.
 
 - **G877. [FIXED] Two `glyph init` tests fail when a process id comes
   back.** `crates/glyph-cli/tests/init.rs` named its scratch directory by the

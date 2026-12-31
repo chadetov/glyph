@@ -39,7 +39,8 @@ Front matter, one `key: value` per line:
                and it is the page's datePublished. Without it, the first of
                the month stands in.
   tags         a comma list of `breaking` (the release rejects a program the
-               previous one accepted, established by running both) and
+               previous one accepted or, from 0.1.300 on, changes what an
+               accepted program does, established by running both) and
                `shipped`.
   headline     one sentence saying what the release is for. It is the line
                the /releases/ index, the month listings, the /versions/ hub

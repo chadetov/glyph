@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "evidence/index.html",
   "locale": "pt-br",
-  "source_hash": "8aadc88a38a0e47d",
+  "source_hash": "dce714352d5856dd",
   "segments": [
     {
       "id": "title",
@@ -251,10 +251,10 @@
       "tr": "Como uma release é marcada como Breaking"
     },
     {
-      "id": "h-389e8660",
+      "id": "h-a8437bbb",
       "kind": "html",
-      "en": "A release is marked Breaking when it rejects a program the previous version accepted. We run the smallest affected program under both versions and compare exit codes. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
-      "tr": "Uma release é marcada como Breaking quando recusa um programa que a versão anterior aceitava. Rodamos o menor programa afetado nas duas versões e comparamos os códigos de saída. As releases anteriores à 0.1.99 não foram testadas. O registro está na <a href=\"/versions/\">página de versões</a>."
+      "en": "A release is marked Breaking when it rejects a program the previous version accepted. From 0.1.300 on, it is also marked when it changes what an accepted program does. We run the smallest affected program under both versions and compare exit codes and output. Releases before 0.1.99 were not tested. The record is on <a href=\"/versions/\">the versions page</a>.",
+      "tr": "Uma release é marcada como Breaking quando recusa um programa que a versão anterior aceitava. A partir da 0.1.300, uma release que muda o que um programa aceito faz também é marcada. Rodamos o menor programa afetado nas duas versões e comparamos os códigos de saída e a saída impressa. As releases anteriores à 0.1.99 não foram testadas. O registro está na <a href=\"/versions/\">página de versões</a>."
     }
   ]
 }

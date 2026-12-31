@@ -1,7 +1,7 @@
 ---
 title: Ekipler için · Glyph neyi garanti ediyor, maliyeti ne · Glyph
 description: Glyph'i değerlendiren bir lider için: derleyicinin neyi garanti ettiği ve nerede durduğu, bir TypeScript uygulamasında benimsenmesi, çıkış yolu, sürüm sabitleme ve 1.0 öncesi durum.
-source_hash: dcba9b8e0d14be0e
+source_hash: 3bb3267c64967dee
 next_steps: |
   Buradan sonra nereye
   Önerilen | /catches/ | catches | TypeScript'in neleri geçirdiğini görün | Strict bir TypeScript projesinin kabul ettiği vakalar, sıralanmış, her biri <code>tsc --strict</code> altında ve Glyph altında çalıştırılmış. | Yakaladıklarını görün
@@ -85,7 +85,7 @@ glyph --update   <span class="cm"># moves the installed compiler itself</span></
 
         <h2 class="block-label">Sürüm temposu ve Breaking işareti</h2>
         <p>
-          <a href="/versions/">Sürümler sayfasında</a> 0.1.0'dan {{releases:latest}}'e kadar her sürüm için bir girdi var, toplam {{releases:count}} tane. Bunların {{releases:month-count}} tanesi {{releases:month-start}} ile {{releases:latest-date}} arasında çıktı. Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir; doğruluk düzeltmelerinin çoğu bu şekilde gelir. {{releases:breaking}} girdi bu işareti taşıyor. İşareti koymak için etkilenen en küçük programı iki sürümde de çalıştırırız. 0.1.99'dan önceki sürümler test edilmedi.
+          <a href="/versions/">Sürümler sayfasında</a> 0.1.0'dan {{releases:latest}}'e kadar her sürüm için bir girdi var, toplam {{releases:count}} tane. Bunların {{releases:month-count}} tanesi {{releases:month-start}} ile {{releases:latest-date}} arasında çıktı. Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir; doğruluk düzeltmelerinin çoğu bu şekilde gelir. 0.1.300'den itibaren, kabul edilmiş bir programın yaptığını değiştiren bir sürüm de işaretlenir. {{releases:breaking}} girdi bu işareti taşıyor. İşareti koymak için etkilenen en küçük programı iki sürümde de çalıştırırız. 0.1.99'dan önceki sürümler test edilmedi.
         </p>
         <p>
           Bir Breaking sürümün pratikte neye mal olduğu: son notların her biri, eski ve yeni sürümler repodaki örnek uygulamalar üzerinde çalıştırıldığında ne olduğunu söylüyor. Bunlar en yeni Breaking sürümler, notlarından alıntılandı:

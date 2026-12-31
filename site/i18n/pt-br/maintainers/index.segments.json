@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "maintainers/index.html",
   "locale": "pt-br",
-  "source_hash": "6eae48f8bb3362f6",
+  "source_hash": "f66284867e1bd139",
   "segments": [
     {
       "id": "title",
@@ -245,10 +245,10 @@
       "tr": "Ritmo de releases"
     },
     {
-      "id": "h-e9c92a45",
+      "id": "h-06df04d2",
       "kind": "html",
-      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
-      "tr": "As releases saem quando o trabalho é concluído, e a linha 0.1.x anda rápido. Um bump de minor (0.2.0, 0.3.0) marca um marco atingido. Toda release é uma tag git <code>v*</code> que dispara o workflow de publicação, então a versão no npm e o código da tag sempre batem. Uma release é marcada como Breaking quando rejeita um programa que a versão anterior aceitava; <a href=\"/teams/\">a página para times</a> diz o que isso significou na prática, e <a href=\"/versions/\">as notas de release</a> listam todas as versões."
+      "en": "Releases are cut when work lands, and the 0.1.x line moves quickly. A minor bump (0.2.0, 0.3.0) marks a milestone reached. Every release is a <code>v*</code> git tag that triggers the publish workflow, so the npm version and the tagged source always match. A release is marked Breaking when it rejects a program the previous version accepted, and from 0.1.300 on also when it changes what an accepted program does; <a href=\"/teams/\">the teams page</a> says what that has meant in practice, and <a href=\"/versions/\">the release notes</a> list every version.",
+      "tr": "As releases saem quando o trabalho é concluído, e a linha 0.1.x anda rápido. Um bump de minor (0.2.0, 0.3.0) marca um marco atingido. Toda release é uma tag git <code>v*</code> que dispara o workflow de publicação, então a versão no npm e o código da tag sempre batem. Uma release é marcada como Breaking quando rejeita um programa que a versão anterior aceitava ou, a partir da 0.1.300, muda o que um programa aceito faz; <a href=\"/teams/\">a página para times</a> diz o que isso significou na prática, e <a href=\"/versions/\">as notas de release</a> listam todas as versões."
     },
     {
       "id": "h-5acfe848",

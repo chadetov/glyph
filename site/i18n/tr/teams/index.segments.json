@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "teams/index.html",
   "locale": "tr",
-  "source_hash": "dcba9b8e0d14be0e",
+  "source_hash": "3bb3267c64967dee",
   "segments": [
     {
       "id": "title",
@@ -233,10 +233,10 @@
       "tr": "Sürüm temposu ve Breaking işareti"
     },
     {
-      "id": "h-486be969",
+      "id": "h-79d0a3d0",
       "kind": "html",
-      "en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. {{releases:breaking}} entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.",
-      "tr": "<a href=\"/versions/\">Sürümler sayfasında</a> 0.1.0'dan {{releases:latest}}'e kadar her sürüm için bir girdi var, toplam {{releases:count}} tane. Bunların {{releases:month-count}} tanesi {{releases:month-start}} ile {{releases:latest-date}} arasında çıktı. Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir; doğruluk düzeltmelerinin çoğu bu şekilde gelir. {{releases:breaking}} girdi bu işareti taşıyor. İşareti koymak için etkilenen en küçük programı iki sürümde de çalıştırırız. 0.1.99'dan önceki sürümler test edilmedi."
+      "en": "The <a href=\"/versions/\">versions page</a> has an entry for every release from 0.1.0 to {{releases:latest}}, {{releases:count}} in all, and {{releases:month-count}} of them shipped between {{releases:month-start}} and {{releases:latest-date}}. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. From 0.1.300 on, a release that changes what an accepted program does is marked too. {{releases:breaking}} entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.",
+      "tr": "<a href=\"/versions/\">Sürümler sayfasında</a> 0.1.0'dan {{releases:latest}}'e kadar her sürüm için bir girdi var, toplam {{releases:count}} tane. Bunların {{releases:month-count}} tanesi {{releases:month-start}} ile {{releases:latest-date}} arasında çıktı. Bir sürüm, önceki sürümün kabul ettiği bir programı reddediyorsa Breaking olarak işaretlenir; doğruluk düzeltmelerinin çoğu bu şekilde gelir. 0.1.300'den itibaren, kabul edilmiş bir programın yaptığını değiştiren bir sürüm de işaretlenir. {{releases:breaking}} girdi bu işareti taşıyor. İşareti koymak için etkilenen en küçük programı iki sürümde de çalıştırırız. 0.1.99'dan önceki sürümler test edilmedi."
     },
     {
       "id": "h-5ee8f8ce",

@@ -1710,8 +1710,7 @@ fn pick(rng: &mut Lcg, weights: &[usize]) -> usize {
 
 /// A shape of program that mismatches on `main` today. Each entry names the
 /// shape, a predicate that recognises it, and what fixes it: an open pull
-/// request (`#412`) or a finding not yet fixed (`finding N`, in the findings
-/// for this suite). A mismatch is excused only when its program has a known
+/// request (`#412`) or a gap in `docs/dogfooding-gaps.md` (`G926`). A mismatch is excused only when its program has a known
 /// shape. The list may only shrink: `known_failure_list_only_shrinks` holds
 /// it to `KNOWN_CEILING`.
 struct Known {
@@ -1738,17 +1737,17 @@ const KNOWN: &[Known] = &[
     },
     Known {
         shape: "a `match` whose only arm is a catch-all and binds a name",
-        fixed_by: "finding 1",
+        fixed_by: "G926",
         matches: has_lone_catch_all_binding,
     },
     Known {
         shape: "an inner scope reads an outer name and then binds the same name",
-        fixed_by: "finding 2",
+        fixed_by: "G927",
         matches: has_read_then_shadow,
     },
     Known {
         shape: "two `let _ = match ..` in one scope",
-        fixed_by: "finding 3",
+        fixed_by: "G928",
         matches: has_two_discarded_matches,
     },
 ];
@@ -2677,8 +2676,8 @@ fn known_failure_list_only_shrinks() {
     );
     for k in KNOWN {
         assert!(
-            k.fixed_by.starts_with('#') || k.fixed_by.starts_with("finding "),
-            "`{}` names neither a pull request nor a finding",
+            k.fixed_by.starts_with('#') || k.fixed_by.starts_with('G'),
+            "`{}` names neither a pull request nor a gap",
             k.shape
         );
     }

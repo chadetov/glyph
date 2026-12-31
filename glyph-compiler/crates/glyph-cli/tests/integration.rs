@@ -24603,3 +24603,76 @@ fn a_variant_payload_is_compared_in_every_spelling() {
     assert!(all.contains("expected `Point`, found `Size`"), "{all}");
     assert!(all.contains("expected `string`, found `int`"), "{all}");
 }
+
+/// G916: a two-binding `for` over an iterand typed in another module reads
+/// the type through the import. `rows: Rows` with `pub type Rows =
+/// Array<string>` lowers to `rows.entries()`, so its index is a `number` to
+/// both checkers and `let s: string = i` is E0204 without `tsc`; through
+/// 0.1.300 it took the run-time helper's `[any, any]` pair, passed full
+/// `check` and threw `TypeError` at `s.toUpperCase()`. An imported record and
+/// an imported map lower to `Object.entries`, and the program runs.
+#[test]
+fn a_two_binding_loop_reads_an_imported_iterand_type() {
+    let lib = "module lib\n\npub type Rows = Array<string>\n\npub type Cfg = { a: number, b: number }\n\npub type Counts = Record<string, number>\n";
+    let bad = r#"module main
+
+import std/io
+import lib { Rows }
+
+fn main(argv: Array<string>) -> number {
+  let rows: Rows = ["x", "y"]
+  for i, x in rows {
+    let s: string = i
+    io.println(s.toUpperCase() + x)
+  }
+  return 0
+}
+"#;
+    let root = unique_tmp("g916-imported-bad");
+    write_file(&root.join("src"), "lib.glyph", lib);
+    write_file(&root.join("src"), "main.glyph", bad);
+    let (code, stdout, stderr) = glyph_in(&root, &["check", "--no-tsc", "--no-test", "{src}"]);
+    assert_eq!(code, 1, "{stdout}\n{stderr}");
+    let all = format!("{stdout}\n{stderr}");
+    assert!(all.contains("[E0204] Error: typecheck: type mismatch: expected `string`, found `number`"), "{all}");
+    let ok = r#"module main
+
+import std/io
+import lib { Rows, Cfg, Counts }
+
+fn main(argv: Array<string>) -> number {
+  let rows: Rows = ["x", "y"]
+  for i, x in rows {
+    let n: number = i + 1
+    io.println("${n} ${x}")
+  }
+  let cfg: Cfg = { a: 1, b: 2 }
+  for k, v in cfg {
+    io.println(k)
+  }
+  let cs: Counts = { c: 3, }
+  for k, v in cs {
+    io.println(k)
+  }
+  return 0
+}
+"#;
+    let root = unique_tmp("g916-imported-ok");
+    write_file(&root.join("src"), "lib.glyph", lib);
+    write_file(&root.join("src"), "main.glyph", ok);
+    let out = root.join("out");
+    let (code, stdout, stderr) = glyph_in(&root, &["build", "--out", out.to_str().unwrap(), "{src}"]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    let ts = std::fs::read_to_string(out.join("main.ts")).unwrap();
+    assert!(ts.contains("for (const [i, x] of rows.entries())"), "{ts}");
+    assert!(ts.contains("for (const [k, v] of Object.entries(cfg))"), "{ts}");
+    assert!(ts.contains("for (const [k, v] of Object.entries(cs))"), "{ts}");
+    assert!(!ts.contains("__glyph_pairs(rows)"), "{ts}");
+    if !tsc_available() || !js_toolchain_available() {
+        eprintln!("skipping the G916 run: tsc or node/tsx not available");
+        return;
+    }
+    let (code, stdout, stderr) = glyph_in(&root, &["run", "{src}"]);
+    assert_eq!(code, 0, "{stdout}\n{stderr}");
+    assert_eq!(stdout.lines().collect::<Vec<_>>(), vec!["1 x", "2 y", "a", "b", "c"], "{stderr}");
+}

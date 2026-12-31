@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-782 entries, 596 are fixed, 20 are partly fixed, 25 are decided, and
-141 are open. G144, the D28 boundary cast that never reached the returns a
+782 entries, 597 are fixed, 20 are partly fixed, 25 are decided, and
+140 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -27775,7 +27775,7 @@ and is the owner's to confirm.
   wrong answer. The stored probe is deleted.
 
 
-- **G916. A two-binding `for` over an iterand typed in another module, or by
+- **G916. [FIXED] A two-binding `for` over an iterand typed in another module, or by
   an `extern_ts` body, picks its pairs without reading the type.** The
   emitter decides between `.entries()`, `Object.entries` and the run-time
   helper from the iterand's type as this module sees it. A `Ty::Imported`
@@ -27799,6 +27799,20 @@ and is the owner's to confirm.
   `TypeError: s.toUpperCase is not a function`; over `v: Raw` with `type Raw
   = extern_ts("number[]")`, the same body passes `check` and prints `0` and
   `1`.*
+
+  Fixed in 0.1.301. The checker reads a two-binding loop's iterand through
+  second names, local or imported, and records what it read; the emitter
+  lowers the loop from that answer. `rows: Rows` with `pub type Rows =
+  Array<string>` in a sibling is `rows.entries()`, its index a `number`
+  (G451) and its element a `string`, so `let s: string = i` is E0204 under
+  `check --no-tsc`. An imported record or map is `Object.entries`. A
+  parameter typed `type Raw = extern_ts("number[]")` is decided at run
+  time, both bindings `unknown` to both checkers, so `i + 1` prints `1`
+  and full `check` refuses the arithmetic on the `unknown` index (TS18046;
+  Glyph's silence there is G756). A local `type Rows = Array<string>` took
+  `Object.entries` too, with the string index, and lowers to
+  `rows.entries()` the same way; found while fixing this. A record's pair
+  is still untyped to Glyph's checker, local or imported.
 
 - **G917. [DECIDED - duplicate of G440] `string.from` with no `import std/string` passes `check --no-tsc`.**
   `io.println(string.from(1))` in a module that imports only `std/io` checks

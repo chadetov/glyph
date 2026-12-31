@@ -112,6 +112,24 @@ pub struct TypeMap {
     /// written fields reads it to pair a merged field with the value written
     /// for it.
     spread_origins: IndexMap<(u32, u32), Vec<Option<Span>>>,
+    pair_shapes: IndexMap<(u32, u32), PairShape>,
+}
+
+/// What the checker read a two-binding `for`'s iterand as, through second
+/// names local or imported (G916). The emitter chooses the loop's pairs from
+/// this answer, so the lowering and the bindings' types come from one reading.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PairShape {
+    /// The prelude `Array`: the pairs are `xs.entries()` and the index is a
+    /// `number`.
+    Array,
+    /// A record, or a `Record` map, declared in another module: the pairs are
+    /// `Object.entries(it)` and the key is a `string`, as for a local one.
+    Record,
+    /// A declaration whose body the checker does not read (`extern_ts` or
+    /// `typeof`): the pairs are decided at run time and both bindings are
+    /// `unknown`.
+    Opaque,
 }
 
 /// A declaration named by its module key and its name: the identity D49
@@ -387,6 +405,18 @@ impl TypeMap {
     /// Whether the call at `span` took a literal from a written one.
     pub fn is_literal_bound_call(&self, span: Span) -> bool {
         self.literal_bound_calls.contains(&(span.start, span.end))
+    }
+
+    /// Record what the checker read the iterand of a two-binding `for` at
+    /// `span` as (G916).
+    pub fn insert_pair_shape(&mut self, span: Span, shape: PairShape) {
+        self.pair_shapes.insert((span.start, span.end), shape);
+    }
+
+    /// What the checker read the iterand of a two-binding `for` at `span`
+    /// as, when it read it through a second name or an opaque body (G916).
+    pub fn pair_shape(&self, span: Span) -> Option<PairShape> {
+        self.pair_shapes.get(&(span.start, span.end)).copied()
     }
 
     /// Record the type an unannotated `let` at `span` binds its name to.

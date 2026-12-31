@@ -1,0 +1,12 @@
+// G924: two generic aliases that only name each other never resolve to a
+// type. `tsc` refuses both declarations (TS2456); Glyph refuses them at the
+// declaration with E0278. 0.1.302 refused only a use comparing the two.
+module neg
+
+type A<T> = B<T>
+
+type B<T> = A<T>
+
+pub fn same(x: A<number>) -> B<number> {
+  return x
+}

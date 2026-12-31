@@ -1608,6 +1608,13 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G924: a type declaration whose body reaches it again through second
+    /// names and generic aliases alone, with no record, tagged union,
+    /// function type or array in between. `tsc` refuses it at the
+    /// declaration (TS2456).
+    #[error("`{name}` refers to itself through type names alone, so it never resolves to a type")]
+    CircularTypeDecl { name: String, span: Span },
+
     /// D105: a use of the prelude `todo`. `glyph refactor` writes
     /// `todo("...")` where only the author knows the value (a new variant's
     /// arm), and every use is this error, never a warning, so a program that
@@ -3041,6 +3048,7 @@ impl TypeError {
             TypeError::NoOverlapComparison { span, .. } => *span,
             TypeError::UnorderedOperands { span, .. } => *span,
             TypeError::ArithmeticOperand { span, .. } => *span,
+            TypeError::CircularTypeDecl { span, .. } => *span,
             TypeError::AbsentRead { span, .. } => *span,
             TypeError::OptionalChainOnTagged { span, .. } => *span,
             TypeError::CoalesceOnTagged { span, .. } => *span,
@@ -3132,6 +3140,7 @@ impl TypeError {
             TypeError::NoOverlapComparison { .. } => "E0270",
             TypeError::UnorderedOperands { .. } => "E0272",
             TypeError::ArithmeticOperand { .. } => "E0277",
+            TypeError::CircularTypeDecl { .. } => "E0278",
             TypeError::AbsentRead { .. } => "E0235",
             TypeError::OptionalChainOnTagged { .. } | TypeError::CoalesceOnTagged { .. } => "E0236",
             TypeError::SqlFromRuntimeValue { .. } => "E0239",
@@ -3622,6 +3631,9 @@ impl TypeError {
             TypeError::DeadCoalesce { .. } => unreachable!("DeadCoalesce's help is computed above"),
             TypeError::NoOverlapComparison { .. } => unreachable!("NoOverlapComparison's help is computed above"),
             TypeError::UnorderedOperands { .. } => unreachable!("UnorderedOperands' help is computed above"),
+            TypeError::CircularTypeDecl { .. } => {
+                "Put a constructor on the path back: a record (`{ kids: Array<T>, }`), a tagged union's variant, a function type or an `Array`. An alias that names only itself has no values."
+            }
             TypeError::ArithmeticOperand { .. } => {
                 "Give the operator numbers: read the field that holds one, convert with `number.parse` or `string.from`, or narrow an `unknown` or a `Nullable` first (`match v { is number => v + 1, else => 0, }`, `n ?? 0`)."
             }

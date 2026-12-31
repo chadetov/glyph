@@ -1150,6 +1150,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::NoOverlapComparison { .. }
         | T::UnorderedOperands { .. }
         | T::ArithmeticOperand { .. }
+        | T::CircularTypeDecl { .. }
         | T::AbsentRead { .. }
         | T::OptionalChainOnTagged { .. }
         | T::CoalesceOnTagged { .. }

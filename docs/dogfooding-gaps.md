@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-786 entries, 613 are fixed, 19 are partly fixed, 25 are decided, and
-129 are open. G144, the D28 boundary cast that never reached the returns a
+786 entries, 614 are fixed, 19 are partly fixed, 25 are decided, and
+128 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -20149,7 +20149,10 @@ and is the owner's to confirm.
   with `type T<X> = Option<Result<X, T<X>>>` and its twin `U`, is E0204.
   The entry's `Option<F>` probe is not accepted by `tsc` after all: it
   refuses the declaration `type F = Option<F>` itself (TS2456), which
-  Glyph's checker does not judge. That is G924.
+  Glyph's checker does not judge. That is G924. The coinductive relation
+  also accepted a pure cycle of second names (`type A<T> = B<T>` beside
+  `type B<T> = A<T>`) that 0.1.302 refused at a use; since G924's fix both
+  are E0278 at the declaration.
   The depth limit and the cycle stack stay. `glyph_impact` and
   `glyph_assignable` run the same relation and answer in step. D46 states
   the rule, unit tests hold both directions, and the stored probe is
@@ -29014,7 +29017,7 @@ and is the owner's to confirm.
   declared `void` return. D98 states the rule, unit tests hold it, and
   the stored probe is deleted.
 
-- **G924. A recursive declaration through an `Option` or a `Result` passes
+- **G924. [FIXED] A recursive declaration through an `Option` or a `Result` passes
   `check --no-tsc`, and `tsc` refuses the declaration.** `type F =
   Option<F>` with a function taking an `F` passes `check --no-tsc`, and
   full `check` refuses it at its `tsc` stage (TS2456, "Type alias 'F'
@@ -29028,6 +29031,24 @@ and is the owner's to confirm.
   *Reproduced against 0.1.302 (the published release) and the 0.1.303
   build: `type F = Option<F>` with `depth(x: F)` exits 0 under `check
   --no-tsc` and 1 under full `check`, with TS2456.*
+
+  Fixed in 0.1.303, with the regression G455's coinduction opened: on
+  0.1.302 the pure cycle `type A<T> = B<T>` beside `type B<T> = A<T>` was
+  refused at a use comparing the two, and the coinductive relation
+  accepted that pairing. A type declaration whose body reaches it again
+  through second names and generic aliases alone is now E0278 at the
+  declaration, as `tsc` refuses it there (TS2456). That covers the pure
+  cycle, an alias of itself, and an alias applied to itself through
+  `Option`, `Result`, `Record`, a declared generic type (`Box<F>`) or a
+  generic alias (`type W<X> = Array<X>` then `type F = W<F>`), each checked
+  against `tsc` on the emitted file. Recursion through an array's element,
+  a record's field, a tagged union's payload or a function type is
+  accepted, as `tsc` defers it, and G455's relation compares it. A
+  declaration in another module is checked in its own module, and a
+  recursive `Nullable` argument stays E0227. D46 states the rule, unit
+  tests hold both sides, two cases under `tests/negative/` and the corpus
+  program `examples/corpus/alias_cycles.glyph` hold it for the corpus
+  measurement, and the stored probe is deleted.
 
 - **G925. A second name for an opaque stdlib type declared in another
   module is not refused against a primitive.** With `pub type MyTimer =

@@ -25523,7 +25523,9 @@ const G827_B: &str = "module b\n\nimport a\n\npub type B1 = a.S\n\npub type B2 =
 #[test]
 fn second_names_reach_their_variant_sets_in_every_adversarial_shape() {
     // Record 309 §3, adversarial 1 to 5, 8 and 9. A recursive second name
-    // (`F = Option<F>`) terminates and is checked one level. A generic one,
+    // (`F = Option<Array<F>>`) terminates and is checked one level; the
+    // recursion goes through an array, since `F = Option<F>` is E0278 at
+    // the declaration (G924). A generic one,
     // local or a sibling's, substitutes its argument. Three links across two
     // modules are followed under a namespace import and a named one. A nested
     // pattern over `Option<M3>` reaches `S` through the payload. A union with
@@ -25533,7 +25535,7 @@ fn second_names_reach_their_variant_sets_in_every_adversarial_shape() {
         let arm = |s: &str| if covered { s.to_string() } else { String::new() };
         format!(
             "module main\n\nimport a\nimport b\nimport b {{ B2 }}\n\n\
-             type F = Option<F>\n\ntype Maybe<T> = Option<T>\n\ntype M3 = b.B2\n\ntype N3 = B2\n\n\
+             type F = Option<Array<F>>\n\ntype Maybe<T> = Option<T>\n\ntype M3 = b.B2\n\ntype N3 = B2\n\n\
              type E3 = a.E2\n\ntype C2 = a.Code\n\ntype MN = Nullable<int>\n\ntype OS = Option<M3>\n\n\
              pub fn rec(x: F) -> int {{\n  return match x {{\n    Some(y) => 1,\n{none}  }}\n}}\n\n\
              pub fn gen(m: Maybe<int>) -> int {{\n  return match m {{\n    Some(n) => n,\n{none}  }}\n}}\n\n\
@@ -25565,16 +25567,16 @@ fn second_names_reach_their_variant_sets_in_every_adversarial_shape() {
     assert_eq!(all.matches("non-exhaustive match on `Ev`: missing variants `Miss`").count(), 2, "{all}");
     assert!(all.contains("missing variants \"EUR\""), "{all}");
 
-    // The recursive alias, with every arm named, is accepted by Glyph; tsc
-    // refuses `type F = Option<F>` itself (TS2456), so the full mode leaves
-    // it out.
+    // With every arm named the module is accepted by Glyph. The full mode
+    // is run without the recursive alias, as it was when the alias was
+    // `Option<F>`, which `tsc` refuses (TS2456).
     let covered = main(true);
     let owned = files(&covered);
     let refs: Vec<(&str, &str)> = owned.iter().map(|(n, t)| (*n, t.as_str())).collect();
     let (code, all) = check_project_of("g827-adversarial-covered", &refs, true);
     assert_eq!(code, 0, "{all}");
     let no_rec = covered
-        .replace("type F = Option<F>\n\n", "")
+        .replace("type F = Option<Array<F>>\n\n", "")
         .replace("pub fn rec(x: F) -> int {\n  return match x {\n    Some(y) => 1,\n    None => 0,\n  }\n}\n\n", "");
     let owned = files(&no_rec);
     let refs: Vec<(&str, &str)> = owned.iter().map(|(n, t)| (*n, t.as_str())).collect();

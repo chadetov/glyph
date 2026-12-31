@@ -2185,6 +2185,22 @@ pub fn explain(code: &str) -> Option<&'static str> {
             once Glyph's minimum Node version supports them. A \
             pattern decided at run time goes through `regex.from_trusted`, \
             which answers `Err` for one that does not compile.",
+        "E0278" => "E0278: a type that refers to itself through names alone\n\n\
+            A `type` whose body reaches the declaration again through second \
+            names and generic aliases, with nothing else in between, never \
+            resolves to a type (G924). `tsc` refuses it at the declaration \
+            (TS2456), and so does Glyph:\n\n\
+            type A<T> = B<T>\n\
+            type B<T> = A<T>       // E0278 at both\n\
+            type F = Option<F>     // E0278: `Option<F>` needs `F` first\n\
+            type T = Array<T>      // accepted: an array defers its element\n\
+            type N = { kids: Array<N> }   // accepted: a record field\n\n\
+            `Result<F, E>`, `Record<string, F>` and a declared generic type \
+            applied to the alias (`Box<F>`) are refused the same way. Put a \
+            constructor on the path back: a record, a tagged union's variant, \
+            a function type or an `Array`, as in `type F = Option<Array<F>>`. \
+            Those recursive types are compared by their bodies, one level at \
+            a time (G455).",
         "E0277" => "E0277: an arithmetic operand that is not a number\n\n\
             `-`, `*`, `/`, `%`, the bitwise operators and the shifts take two \
             numbers: a `number`, an `int` or a `bigint`, read through second \
@@ -3649,6 +3665,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A constant `regex.Pattern` that does not compile (G409): the pattern of a `std/regex` function, or any parameter, `let`, `const` or `return` declared `regex.Pattern`, is constant and is refused by the grammar `new RegExp` reads with no `u` flag, so the call would throw a `SyntaxError`. The message names the fault and its position. A `regex.escape(s)` piece is read for every text, the empty one included; a `regex.Pattern` made elsewhere joined with more text is refused unless it stands alone in `(?:...)` in a pattern with no named group and no `\\k`. Where engines differ the check follows Node 18 to 22, which throw on `(?i:...)` and on a group name used twice; they are accepted once Glyph's minimum Node version supports them. `tsc` accepts all of these",
         fix: "Fix the pattern as the help says (close the group, escape the character with `\\`); wrap a `regex.Pattern` made elsewhere in `(?:...)`, or build the whole pattern from constants in one place; a pattern decided at run time goes through `regex.from_trusted`, which answers `Err` instead of throwing",
+    },
+    CodeEntry {
+        code: "E0278",
+        phase: "typechecker",
+        meaning: "A type declaration whose body reaches it again through second names and generic aliases alone (G924): two aliases that only name each other (`type A<T> = B<T>` beside `type B<T> = A<T>`), an alias of itself, or an alias applied to itself (`type F = Option<F>`, `Result<F, E>`, `Record<string, F>`, or a declared generic type such as `Box<F>`). It is reported at the declaration, as `tsc` refuses it there (TS2456): resolving the body needs the alias first. Recursion through a constructor is accepted, since `tsc` defers it: an array's element (`type T = Array<T>`, `Option<Array<T>>`), a record's field, a tagged union's payload and a function type. A declaration in another module is checked there, and a recursive `Nullable` argument is E0227",
+        fix: "Put a constructor on the path back: a record (`{ kids: Array<T> }`), a tagged union's variant, a function type or an `Array`",
     },
     CodeEntry {
         code: "E0277",

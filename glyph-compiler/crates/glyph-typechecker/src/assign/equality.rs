@@ -408,7 +408,9 @@ mod tests {
             ("rec", "a: UserId", "a == ({ value: \"u1\", })", false),
             ("nul", "n: Nullable<int>, x: int", "n == x", false),
             ("unk", "u: unknown, s: string", "u == s", false),
-            ("p2 const", "", "MODE == \"write\"", false),
+            // An unannotated string `const` keeps its literal (G438).
+            ("p2 const", "", "MODE == \"write\"", true),
+            ("p2 const in", "", "MODE == \"read\"", false),
             ("p2 const int", "", "N == 6", false),
             ("find_by_id", "u: User, id: string", "u.id == id", true),
         ];

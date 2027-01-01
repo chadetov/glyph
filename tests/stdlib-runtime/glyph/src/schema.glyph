@@ -2,6 +2,7 @@ module schema_cases
 
 import std/schema
 import std/json
+import std/option
 import std/string
 
 type Node = { next: Array<Node> }
@@ -23,7 +24,11 @@ fn codes(r: Result<Node, Array<schema.Issue>>) -> Array<string> {
 fn issue_codes(issues: Array<schema.Issue>) -> Array<string> {
   let out: Array<string> = []
   for i in issues {
-    mut out.push(i.code ?? "none")
+    let code = match option.from_optional(i.code) {
+      Some(c) => c,
+      None => "none",
+    }
+    mut out.push(code)
   }
   return out
 }

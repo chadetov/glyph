@@ -1,9 +1,11 @@
 module main
 
+import std/string
+
 fn f(i: Issue) -> number {
   let p: number = i.path
-  let m: number = i.message
-  return p + m
+  let m: string = i.message
+  return p + string.len(m)
 }
 
 fn main(argv: Array<string>) -> number {

@@ -2,7 +2,7 @@ module json_cases
 
 import std/json
 import std/string
-import std/option { Some, None }
+import std/option { Some, None, from_optional }
 import std/result { Ok }
 
 type Port = { host: string, port: int }
@@ -21,7 +21,11 @@ fn ok_or_codes<T>(r: Result<T, Array<Issue>>) -> Array<string> {
 fn array_codes(issues: Array<Issue>) -> Array<string> {
   let out: Array<string> = []
   for i in issues {
-    mut out.push(i.code ?? "none")
+    let code = match from_optional(i.code) {
+      Some(c) => c,
+      None => "none",
+    }
+    mut out.push(code)
   }
   return out
 }

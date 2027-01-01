@@ -1,0 +1,10 @@
+module neg
+
+// `Issue.code` is the declared literal set, so `i.code ?? "type"` is a
+// string-literal union and a `Some` arm can never match it (G397).
+pub fn describe(i: Issue) -> string {
+  return match i.code ?? "type" {
+    Some(c) => c,
+    None => "none",
+  }
+}

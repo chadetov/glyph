@@ -5197,6 +5197,17 @@ impl Assigner<'_> {
                 if optional_field.is_none() && field.as_ref() == "code" && self.is_prelude_issue_ty(&obj_ty) {
                     optional_field = Some(prelude_issue_code_ty());
                 }
+                // G397: its `message` is a `string` and its `code` the
+                // declared literal set, as `glyph-prelude.d.ts` declares them,
+                // so `match i.code ?? "type"` has a decided scrutinee and a
+                // `Some` arm against it is E0274 without `tsc`. `path` is a
+                // `ReadonlyArray<string | number>`, which no Glyph type
+                // spells, and stays undecided.
+                let member_ty = match (member_ty.is_unknown() && self.is_prelude_issue_ty(&obj_ty), field.as_ref()) {
+                    (true, "message") => Ty::Prim(Primitive::String),
+                    (true, "code") => prelude_issue_code_ty(),
+                    _ => member_ty,
+                };
                 let member_ty = self.value_read_ty(e, member_ty);
                 // D102. A plain-dot read of a field declared `f?:` holds the
                 // field's type or `undefined`, so it opens a chain here, as a
@@ -29658,6 +29669,32 @@ fn outer() -> string {
             "the string-exhaustiveness fallback should not fire once `t` \
              carries the element type, got {errs:?}"
         );
+    }
+
+    /// G397. The prelude `Issue`'s `message` reads as a `string` and its
+    /// `code` as the declared literal set, so `i.code ?? "type"` is decided:
+    /// a `Some` or `None` arm over it is E0274 without `tsc`, a `string`
+    /// arm is accepted, and `message` where an `int` is declared is E0204.
+    /// `path` stays undecided.
+    #[test]
+    fn the_prelude_issue_reads_its_message_and_code() {
+        let src = "module x\n\
+                   pub fn f(i: Issue) -> string {\n\
+                   \x20 let n: int = i.message\n\
+                   \x20 let p: int = i.path\n\
+                   \x20 let a = match i.code ?? \"type\" {\n\
+                   \x20   \"missing\" => \"m\",\n\
+                   \x20   else => \"other\",\n\
+                   \x20 }\n\
+                   \x20 return match i.code ?? \"type\" {\n\
+                   \x20   Some(c) => c,\n\
+                   \x20   None => a,\n\
+                   \x20 }\n\
+                   }\n";
+        let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
+        let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+        assert_eq!(codes, vec!["E0204", "E0274", "E0274"], "{errs:?}");
+        assert!(errs[0].to_string().contains("found `string`"), "{errs:?}");
     }
 
     /// G451. The index of a two-binding `for` over an array is a whole

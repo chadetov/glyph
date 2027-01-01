@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "zh-cn",
-  "source_hash": "7b4cd42918ec41e2",
+  "source_hash": "6720c9d2b781553b",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "一个诊断条目包含目录中的说明句、一行修复提示、详细解释，以及从编译器实际给出的诊断中取得的 help 和 note。"
     },
     {
-      "id": "h-d8187145",
+      "id": "h-ede91445",
       "kind": "html",
-      "en": "65 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
-      "tr": "110 个错误码中有 65 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 45 个会说明语料库中没有它的案例。"
+      "en": "66 of the 111 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "111 个错误码中有 66 个还带有一个触发该错误码的错误程序，在你询问时现场编译；另外 45 个会说明语料库中没有它的案例。"
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "详情 <span class=\"hint\">三份副本合并成一份</span>"
     },
     {
-      "id": "h-018bcf05",
+      "id": "h-999cdbe2",
       "kind": "html",
-      "en": "110 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "110 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。"
+      "en": "111 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "111 个错误码都来自编译器中的一张表，<code>docs/error-codes.md</code> 和智能体引导文档中的目录表，都由一个脚本根据这张表写出，出现偏差时脚本会失败。合并原来那三份副本时，发现了一个有解释却不在列表中的错误码，还有一行因为转义的竖线悄悄破坏了它所在的表格。"
     },
     {
       "id": "h-7e62b4b3",
@@ -401,10 +401,10 @@
       "tr": "详情"
     },
     {
-      "id": "h-453162db",
+      "id": "h-14b25275",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 110 diagnostic codes, 65 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：110 个诊断错误码，其中 65 个带有现场编译的反例；32 个保留字；25 个 prelude 名字；43 个标准库模块及其 395 个导出；从规范中解析出的 85 项语言决策；以及十八个工具及其 <code>glyph query</code> 子命令和完整手册。"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 111 diagnostic codes, 66 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> 从编译器中输出七个部分：111 个诊断错误码，其中 66 个带有现场编译的反例；32 个保留字；25 个 prelude 名字；43 个标准库模块及其 395 个导出；从规范中解析出的 85 项语言决策；以及十八个工具及其 <code>glyph query</code> 子命令和完整手册。"
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "本页中出现了两个错误程序的数量，它们统计的东西不同"
     },
     {
-      "id": "h-4a90979e",
+      "id": "h-d9f20786",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 65 of the 110 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "本页中出现了两个错误程序的数量，它们统计的东西不同：110 个错误码中有 65 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 65 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。"
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 66 of the 111 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "本页中出现了两个错误程序的数量，它们统计的东西不同：111 个错误码中有 66 个带有来自 <code>tests/negative/</code> 的反例，而 0.1.229 中 <code>glyph llms --negative</code> 列出覆盖 66 个错误码的 172 个案例，因为它还会读取 <code>catches/</code> 中被拒绝的程序。"
     },
     {
       "id": "h-21220580",

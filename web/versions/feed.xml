@@ -8,6 +8,13 @@
   <updated>2027-01-01T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.306 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.306/" />
+    <id>https://glyphlang.io/versions/2027-01/#0.1.306</id>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Glyph 0.1.306 returns int from standard functions whose values are whole, warns where a number meets an int, and refuses a mut of an arm binding.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.305 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.305/" />
     <id>https://glyphlang.io/versions/2027-01/#0.1.305</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.277</id>
     <updated>2026-12-28T00:00:00Z</updated>
     <summary>Glyph 0.1.277 refuses a tagged union, Option and Result included, where a structural record or interface with a required field is declared.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.276 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.276/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.276</id>
-    <updated>2026-12-28T00:00:00Z</updated>
-    <summary>Glyph 0.1.276 accepts a comparison with Ok(..) against a literal union, checks an @example equality as a comparison, and refuses tagged union field reads.</summary>
   </entry>
 </feed>

@@ -1,0 +1,50 @@
+---
+version: 0.1.306
+month: 2027-01
+date: 2027-01-01
+tags: breaking
+headline: The standard library returns int wherever its values are whole, a number that may not be whole meets an int with a warning, and a mut of a match arm's binding is caught without tsc
+title: A warning when a number may not be whole in an int
+description: Glyph 0.1.306 returns int from standard functions whose values are whole, warns where a number meets an int, and refuses a mut of an arm binding.
+related: /releases/0.1.305/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its <code>int</code> type holds whole numbers. This release makes the standard library say when its results are whole, warns where a value that may have a fraction reaches an <code>int</code>, and fixes two places where the emitted TypeScript was wrong.</p>
+            <h3>Standard functions return <code>int</code> where their values are whole</h3>
+            <p><code>array.len</code>, <code>string.len</code>, <code>bytes.len</code>, the indices from <code>index_of</code>, <code>array.range</code>, <code>time.now</code>, <code>time.parse_iso</code>, <code>math.imul</code>, the socket ports, <code>Set.size()</code>, <code>Deque.len()</code> and <code>Db.run()</code> now return <code>int</code>, and so does an array's or a string's <code>.length</code>. An <code>int</code> goes wherever a <code>number</code> went, so no program changes. The rounding functions and <code>time.year</code>, <code>month</code> and <code>day</code> stay <code>number</code>, because <code>NaN</code> and the infinities pass through them.</p>
+            <h3>A warning where a number meets an <code>int</code></h3>
+            <p>A <code>number</code> could be returned where an <code>int</code> was declared, and a value holding <code>1.5</code> then travelled as an <code>int</code>. Glyph now warns with E0279 unless it can show the value is whole:</p>
+<pre><code>module main
+
+pub fn half(n: int) -&gt; int {
+  return n / 2
+}</code></pre>
+<pre><code>[E0279] Warning: typecheck: a `number` where an `int` is declared: Glyph cannot show the value is whole</code></pre>
+            <p>The help says what to write: <code>math.trunc(n)</code> or <code>math.round(n)</code>, or declare the source <code>int</code>. An <code>int</code>, a whole literal, <code>+</code>, <code>-</code> and <code>*</code> of those, the four roundings, and a <code>match</code> whose every value is one of these are accepted with no warning. <code>let i = 0</code> is a <code>number</code>, so a counter returned as an <code>int</code> is written <code>let i: int = 0</code>.</p>
+            <h3>A <code>mut</code> of a match arm's binding</h3>
+            <p>The names a <code>match</code> arm's pattern binds are constants in the emitted TypeScript. A <code>mut</code> of one passed Glyph's checker and failed at the TypeScript stage. It is now E0212, as a loop binding is:</p>
+<pre data-check="expect-error E0212"><code>module main
+
+pub fn bump(n: int) -&gt; int {
+  return match n {
+    v =&gt; {
+      mut v = v + 1
+      v
+    },
+  }
+}</code></pre>
+<pre><code>[E0212] Error: typecheck: cannot reassign `v`: it is a `match` arm's pattern binding</code></pre>
+            <h3>Two emitter fixes</h3>
+            <p>A lambda called where it is written, <code>fn(x: int) -&gt; int { x + 1 }(2)</code>, is emitted in parentheses, so TypeScript reads a call. An index after <code>?.</code>, as in <code>o.inner?.xs[0] ?? 0</code>, keeps the optional chain going, so a null <code>inner</code> gives the default instead of a TypeScript error.</p>
+<h2 id="why">Why</h2>
+            <p>An <code>int</code> that holds <code>1.5</code> breaks the promise its name makes, and <code>decimal.from_int</code> threw on one at run time. Making it an error today would break the benchmark's frozen application, which has eleven such sites, and would fail 21 of the 32 sample apps. So the standard library was made exact first, which removed many of the sites, and the rest are a warning. The sample apps were repaired in this release. Whether the warning becomes an error is decided later.</p>
+            <p>The arm binding and the two emitter fixes are programs that passed <code>glyph check --no-tsc</code> and failed at the TypeScript stage. An agent working in the fast mode should get the answer the full build gives.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D31 (G947): a standard function whose runtime always answers a whole number returns <code>int</code>, and a <code>number</code> the checker cannot show is whole, where an <code>int</code> is declared, is the warning E0279. The warning is Glyph's own, since TypeScript has no <code>int</code>. <code>math.max</code>, <code>min</code> and <code>abs</code> still return <code>number</code>; returning <code>int</code> over <code>int</code> arguments waits on a decision about how a standard signature writes a bounded type parameter. G946, the <code>from_int</code> throw, closes with the warning. D20 (G965): a <code>mut</code> cannot target a name a <code>match</code> arm's pattern binds. G343 and G578 change only the emitter.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>glyph check</code> shows E0279, look at where the value comes from. If it is whole, declare it <code>int</code>: a counter as <code>let i: int = 0</code>, a parameter as <code>n: int</code>. If it may have a fraction, as a number parsed from text or a division can, round it with <code>math.trunc</code> or <code>math.round</code>, or refuse it. The warning does not fail the build.</p>
+            <p>If it reports E0212 on a <code>mut</code> inside an arm, bind a new name with <code>let</code> instead.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.305 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p>The <code>mut</code> of an arm binding exits 0 under <code>check --no-tsc</code> on 0.1.305 and 1 here; full <code>check</code> already exited 1. The E0279 warning alone is not breaking: <code>return n</code> from a <code>number</code> parameter where <code>int</code> is declared exits 0 on both versions, in both modes. The called lambda and the index after <code>?.</code> exit 1 under full <code>check</code> on 0.1.305 and 0 here, so they accept more.</p>
+            <p>No accepted program changes what it does. The 32 sample apps give the same output and example results apart from the warnings, and the frozen application is the same apart from its eleven warnings.</p>

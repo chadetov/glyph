@@ -38,3 +38,27 @@ fn split_marker() -> bool {
 fn misc_marker() -> bool {
   return true
 }
+
+// A root that does not exist holds no links, so only the name is judged.
+fn within_kind(root: string, name: string) -> string {
+  return match path.within(root, name) {
+    Ok(p) => "ok ${p}",
+    Err(e) => match e.kind {
+      path.PathErrorKind.Absolute => "absolute",
+      path.PathErrorKind.Escapes => "escapes",
+      path.PathErrorKind.LinkOutside => "link",
+      path.PathErrorKind.Other({ code }) => "other ${code}",
+    },
+  }
+}
+
+@example within_kind("no-such-root", "a/b.txt") == "ok no-such-root/a/b.txt"
+@example within_kind("no-such-root", "a/../b.txt") == "ok no-such-root/b.txt"
+@example within_kind("no-such-root", "") == "ok no-such-root"
+@example within_kind("no-such-root", "../x") == "escapes"
+@example within_kind("no-such-root", "a/../../x") == "escapes"
+@example within_kind("no-such-root", "/etc/passwd") == "absolute"
+@example within_kind("no-such-root", "..x") == "ok no-such-root/..x"
+fn within_marker() -> bool {
+  return true
+}

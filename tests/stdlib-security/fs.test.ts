@@ -53,18 +53,39 @@ test("traversal: path.relative shows when a joined name has left its root", () =
   assert.equal(path.join([root, "/etc/passwd"]).startsWith(root), true);
 });
 
-// There is no std call that reads a name from a client under a root and
-// refuses to leave it. `path.join` resolves `..` past the root (as node's
-// does), and every `fs` call takes the result as given, so a file server
-// written with std alone serves whatever the process can read. Each program
-// has to rebuild the `relative` check above, and the symlink check below,
-// by hand.
-known("fs-no-contained-path", "traversal: an untrusted name joined under a root cannot read outside it", () => {
+// `path.within` keeps a name from a client under a root (G949): it refuses an
+// absolute name, a `..` that leaves the root, and a link that resolves outside
+// it, and answers the joined path otherwise. `path.join` stays as node's.
+test("traversal: an untrusted name joined under a root cannot read outside it", () => {
   const { root } = sandbox();
   for (const name of ["../secret.txt", "sub/../../secret.txt", "./../secret.txt"]) {
-    const r = fs.read_text(path.join([root, name]));
-    assert.notEqual(r.tag === "Ok" ? (r as { value: string }).value : "", "secret", name);
+    const r = path.within(root, name);
+    assert.equal(r.tag, "Err", name);
+    assert.deepEqual((r as { value: path.PathError }).value.kind, { tag: "Escapes" }, name);
   }
+  const abs = path.within(root, "/etc/passwd");
+  assert.deepEqual((abs as { value: path.PathError }).value.kind, { tag: "Absolute" });
+  const ok = path.within(root, "sub/../ok.txt");
+  assert.equal(ok.tag, "Ok");
+  const read = fs.read_text((ok as { value: string }).value);
+  assert.equal(read.tag === "Ok" ? (read as { value: string }).value : "", "public");
+  const nul = path.within(root, "ok.txt\u0000.png");
+  assert.equal(nul.tag, "Err");
+});
+
+test("symlinks: path.within refuses a link, live or dangling, that resolves outside the root", () => {
+  const { root, secret } = sandbox();
+  node_fs.symlinkSync(secret, p.join(root, "link"));
+  node_fs.symlinkSync(p.join(p.dirname(root), "nowhere"), p.join(root, "dangling"));
+  node_fs.symlinkSync(p.dirname(root), p.join(root, "up"));
+  node_fs.symlinkSync("ok.txt", p.join(root, "inner"));
+  for (const name of ["link", "dangling", "up/secret.txt", "up/new.txt"]) {
+    const r = path.within(root, name);
+    assert.equal(r.tag, "Err", name);
+    assert.deepEqual((r as { value: path.PathError }).value.kind, { tag: "LinkOutside" }, name);
+  }
+  assert.equal(path.within(root, "inner").tag, "Ok");
+  assert.equal(path.within(root, "new/dir/file.txt").tag, "Ok");
 });
 
 test("symlinks: remove takes the link away and leaves its target", () => {

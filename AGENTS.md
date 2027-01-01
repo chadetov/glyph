@@ -1707,14 +1707,25 @@ Cross-platform filesystem paths over node's `path`; the host separator is
 respected, so the same code runs on Unix and Windows:
 
 ```
-join(parts: Array<string>) -> string             // join segments
+join(parts: Array<string>) -> string             // join segments; does not contain
 dirname(p: string) -> string
 basename(p: string) -> string
 extname(p: string) -> string
 is_absolute(p: string) -> bool
 normalize(p: string) -> string
 relative(from: string, to: string) -> string
+within(root: string, name: string) -> Result<string, PathError>   // name kept under root
+
+type PathError = { kind: PathErrorKind, message: string }
+type PathErrorKind = Absolute | Escapes | LinkOutside | Other({ code: string })
 ```
+
+`join` does not contain: `join([root, "../secret.txt"])` is the file beside
+`root`. A name from outside the program goes through `within(root, name)`, which
+answers the joined path or an `Err` whose `kind` is `Absolute`, `Escapes` (a
+`..` climbs out), `LinkOutside` (an existing link resolves outside `root`) or
+`Other({ code })`. It checks once, so a link planted after the check is not
+caught.
 
 ### std/crypto
 
@@ -2170,7 +2181,7 @@ itself; `dangerouslySetInnerHTML` bypasses that and is not checked.
 
 ### Untrusted text: patterns, replacements and pages
 
-Text from a user, a file or a request is data. Three places read text as
+Text from a user, a file or a request is data. Four places read text as
 something else, and each has a spelling that keeps it data:
 
 ```glyph
@@ -2210,6 +2221,9 @@ pub fn greeting(name: string) -> http.Response {
   safe inside an element and a quoted attribute; `html.markup` takes markup
   the program writes as a constant, and `html.raw` takes markup decided at
   run time only through a `taint.Trusted<string>`.
+- A file name from outside the program goes through `path.within(root, name)`,
+  which refuses an absolute name, a `..` that leaves `root` and a link that
+  resolves outside it. `path.join` does not contain.
 
 `std/taint` makes the rule a type when a sink should only take checked text:
 give the sink a `Trusted<string>` parameter and reach it through `sanitize`.

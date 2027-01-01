@@ -21705,6 +21705,8 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("fs", "FsError"),
     ("fs", "FileInfo"),
     ("fs", "ErrorKind"),
+    ("path", "PathError"),
+    ("path", "PathErrorKind"),
     ("fetch", "HttpError"),
     ("bytes", "BytesError"),
     ("url", "Url"),
@@ -21869,7 +21871,7 @@ fn stdlib_union_variants(ty: &Ty) -> Option<(UnionRef, Vec<Ident>)> {
 /// errno, so `Other({ code })` binds `code` as a `string`.
 fn stdlib_variant_payload(ty: &Ty, variant: &Ident) -> Option<Ty> {
     match (stdlib_type_path(ty)?, variant.as_ref()) {
-        (("fs", "ErrorKind"), "Other") => Some(Ty::Record {
+        (("fs", "ErrorKind") | ("path", "PathErrorKind"), "Other") => Some(Ty::Record {
             fields: vec![RecordField {
                 name: Ident::from("code"),
                 ty: Ty::Prim(Primitive::String),

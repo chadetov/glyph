@@ -45,10 +45,16 @@ declare module "fs" {
   export interface Stats {
     isDirectory(): boolean;
     isFile(): boolean;
+    isSymbolicLink(): boolean;
     size: number;
     mtimeMs: number;
   }
   export function statSync(path: string): Stats;
+  // `std/path.within` reads a path through its links without following the
+  // last one (`lstatSync`), and resolves where a link points.
+  export function lstatSync(path: string): Stats;
+  export function readlinkSync(path: string): string;
+  export function realpathSync(path: string): string;
 }
 declare module "node:fs" {
   export * from "fs";

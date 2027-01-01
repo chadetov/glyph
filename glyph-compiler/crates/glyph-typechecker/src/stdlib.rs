@@ -1860,8 +1860,9 @@ pub(crate) fn bigint_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
 }
 
 /// The signature of a `std/path` function. Every one of them is string in,
-/// string out, except `join`, which takes the segments as an array, and
-/// `is_absolute`, which answers a `bool`.
+/// string out, except `join`, which takes the segments as an array,
+/// `is_absolute`, which answers a `bool`, and `within`, which answers a
+/// `Result` with a `path.PathError`.
 pub(crate) fn path_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<Ty> {
     if module_key != "std/path" {
         return None;
@@ -1878,6 +1879,11 @@ pub(crate) fn path_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
         }
         "is_absolute" => (vec![required(string())], Ty::Prim(Primitive::Bool)),
         "relative" => (vec![required(string()), required(string())], string()),
+        // G949: the joined path under the root, or why the name leaves it.
+        "within" => (
+            vec![required(string()), required(string())],
+            result_ty(prelude, string(), stdlib_named("path", "PathError"))?,
+        ),
         _ => return None,
     };
     Some(Ty::Fn {
@@ -2733,6 +2739,11 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
         }
         ("fs", "FsError") => vec![
             ("kind", stdlib_named("fs", "ErrorKind")),
+            ("message", Ty::Prim(Primitive::String)),
+        ],
+        // Why `path.within` refused a name (G949), shaped as `FsError` is.
+        ("path", "PathError") => vec![
+            ("kind", stdlib_named("path", "PathErrorKind")),
             ("message", Ty::Prim(Primitive::String)),
         ],
         ("fs", "FileInfo") => vec![

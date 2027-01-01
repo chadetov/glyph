@@ -213,7 +213,10 @@ impl StdlibStubs {
         // Cross-platform filesystem paths over node's `path`.
         s.add(
             "std/path",
-            &["join", "dirname", "basename", "extname", "is_absolute", "normalize", "relative"],
+            &[
+                "join", "dirname", "basename", "extname", "is_absolute", "normalize", "relative",
+                "within", "PathError", "PathErrorKind",
+            ],
         );
         // Hashing, HMAC, and randomness over node's `crypto`. Each digest has a
         // text form returning hex and a `_bytes` form over `std/bytes`, because

@@ -1278,6 +1278,9 @@ rng.bool(probability?: number) -> bool            // method: true with this prob
 rng.pick<T>(items: Array<T>) -> T                 // method: a uniform element
 ```
 
+`rng.int` draws uniformly from the whole numbers in the real interval
+`[lo, hi)`, from `ceil(lo)` to `ceil(hi) - 1`, so `int(0.5, 3)` gives 1 or 2.
+
 ## std/encoding
 
 base64, base64url, and hex text encodings, for when both sides are strings. When

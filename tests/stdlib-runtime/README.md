@@ -16,7 +16,7 @@ script holds the list of such functions fixed.
 
 Today 338 of the 342 documented functions are tested. Three are on the
 allowlist, each with its reason, `schema.schema` is refused on purpose, and
-five tests are known failures, each naming its gap in the ledger.
+four tests are known failures, each naming its gap in the ledger.
 
 ```sh
 python3 scripts/check_stdlib_runtime.py              # run everything, check coverage

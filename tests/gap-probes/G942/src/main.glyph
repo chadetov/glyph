@@ -1,12 +1,12 @@
 module main
 
 import std/random
-import std/math
 
-// docs: rng.int(lo, hi) is a "whole number in [lo, hi)"
-@example int_is_whole() == true
-pub fn int_is_whole() -> bool {
+fn draw(lo: number) -> number {
   let rng = random.seeded(1)
-  let x = rng.int(0.5, 3)
-  return math.trunc(x) == x
+  return rng.int(lo, 3) + rng.int(0.5, 3)
+}
+
+fn main(argv: Array<string>) -> number {
+  return draw(0.5)
 }

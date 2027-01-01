@@ -1,0 +1,12 @@
+module neg
+
+// An arm's pattern binding is a `const` in the emitted TypeScript, so a
+// `mut` of it is refused, as a loop binding's is (G965).
+pub fn bump(n: int) -> int {
+  return match n {
+    v => {
+      mut v = v + 1
+      v
+    },
+  }
+}

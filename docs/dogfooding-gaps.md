@@ -29716,6 +29716,19 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe passes full `check` and prints `1.5`.*
 
+  Record 432 section 2 ruled the rule: every position where an `int` is
+  declared accepts only a value the checker can show is whole. Measured
+  first on 0.1.305, it newly refuses 160 sites in 21 of the 32 apps and 13
+  in `app-v1.1`, plus 9 other corpus units, so nothing was applied. Record
+  433 set three steps for 0.1.306: declare `int` every standard-library
+  function whose runtime always returns a whole number (and make
+  `math.max`, `min` and `abs` return `int` over `int` arguments), measure
+  again, then report the remaining sites as a warning with a new code, the
+  32 apps repaired and the frozen `app-v1.1` left with its warnings.
+  Whether the warning becomes an error is the owner's call after v2 (phase
+  4), since it would break the frozen application and every program with
+  such a flow. G946 closes with step 3.
+
 - **G948. A `fetch` response body has no size limit.** `fetch.get` and every
   verb read the whole body into a string, so a server answering 9 MiB, or
   streaming forever, makes the program buffer without end. The server side

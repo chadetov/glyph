@@ -536,7 +536,7 @@ glyph check: tsc --strict passed.</pre>
 
       <div class="code">
         <span class="cap">lambda.glyph</span>
-<pre data-check="expect-error TS1005 G343">module lambda
+<pre>module lambda
 
 import std/io
 
@@ -574,6 +574,16 @@ pub fn main() -&gt; void {
           D104 made it a statement of its own. Wrapping the function in parentheses in the output
           is the remaining fix.
         </p>
+        <p>
+          Update: 0.1.306 wraps it. The same program now passes <code>glyph check</code> and runs:
+        </p>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.306, glyph check, then glyph run</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+start
+inside</pre>
       </div>
 
       <div class="detail">

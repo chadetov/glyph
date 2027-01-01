@@ -1711,7 +1711,7 @@ websocket.connect_with(url: string, protocols: Array<string>) -> Socket
 websocket.protocol(socket: Socket) -> string        // the subprotocol the server accepted, or ""
 
 websocket.listen(host: string, port: int, on_connection: fn(Socket) -> void,
-    options?: { max_message_bytes?: number })
+    options?: { max_message_bytes?: number, handshake_timeout_ms?: int, idle_timeout_ms?: int })
     -> Result<Server, ServerError>                  // async; resolves when BOUND
 websocket.stop(server: Server) -> void              // graceful; safe to call twice
 websocket.port(server: Server) -> int
@@ -1773,6 +1773,28 @@ in bytes. It must be a whole number of at least 1; any other value throws a
 match await websocket.listen("127.0.0.1", 8080, fn(peer: Socket) {
   websocket.on_binary(peer, fn(data) { io.println("${number.to_string(bytes.len(data))} bytes") })
 }, { max_message_bytes: 64 * 1024 * 1024 }) {
+  Ok(server) => io.println("on ${number.to_string(websocket.port(server))}"),
+  Err(e) => io.eprintln("cannot listen: ${e.message}"),
+}
+```
+
+A connection has 10 000 ms from the moment it is accepted to finish its
+handshake. One that has not, whether it sent nothing, half a request line or a
+request a byte at a time, is answered `HTTP/1.1 408 Request Timeout` with
+`Connection: close`, and the TCP connection is closed. No `Socket` was handed
+out, so `on_connection` never ran and no `on_close` runs. After the handshake a
+connection has no idle timeout unless you set one: with `idle_timeout_ms`, a
+connection that has received nothing from its peer for that long is closed
+with 1000 and the reason `idle for <n> ms`, and its `on_close` reports that code
+and reason. Sending from the server does not count as activity; a ping from the
+peer does. Both options are whole milliseconds from 1 to 2 147 483 647, the
+most a timer holds, and any other value throws a `RangeError` before the port
+is bound.
+
+```
+match await websocket.listen("127.0.0.1", 8080, fn(peer: Socket) {
+  websocket.on_close(peer, fn(code, reason) { io.println("closed ${number.to_string(code)} ${reason}") })
+}, { handshake_timeout_ms: 5000, idle_timeout_ms: 60000 }) {
   Ok(server) => io.println("on ${number.to_string(websocket.port(server))}"),
   Err(e) => io.eprintln("cannot listen: ${e.message}"),
 }

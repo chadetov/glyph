@@ -6,12 +6,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as ws from "../../glyph-compiler/runtime/std/websocket";
 import * as net_node from "node:net";
-import { known, raw_exchange, until } from "../stdlib-runtime/ts/harness";
+import { raw_exchange, until } from "../stdlib-runtime/ts/harness";
 
 const KEY = "dGhlIHNhbXBsZSBub25jZQ==";
 const HANDSHAKE = `GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${KEY}\r\nSec-WebSocket-Version: 13\r\n\r\n`;
 
-async function listen(on: (s: ws.Socket) => void, options?: { max_message_bytes?: number }): Promise<ws.Server> {
+async function listen(
+  on: (s: ws.Socket) => void,
+  options?: { max_message_bytes?: number; handshake_timeout_ms?: number },
+): Promise<ws.Server> {
   const r = await ws.listen("127.0.0.1", 0, on, options);
   assert.equal(r.tag, "Ok");
   return (r as { value: ws.Server }).value;
@@ -105,24 +108,28 @@ test("handshake limit: a handshake request over 16 KiB is answered 431 and close
   await stop(server);
 });
 
-// The server reads the handshake with no deadline: a client that connects and
-// sends nothing, or half a request, holds a socket and its buffer for as long
-// as it likes. Checked by asking node whether the accepted socket has any idle
-// timeout at all, so the test is not a wait.
-known("websocket-no-handshake-timeout", "read timeout: a client that never finishes the handshake is bounded", async () => {
-  const server = await listen(() => {});
-  const timeouts: Array<number | undefined> = [];
-  (server as unknown as net_node.Server).on("connection", (s: net_node.Socket) => {
-    setImmediate(() => timeouts.push(s.timeout));
-  });
+// A client that connects and sends nothing, or half a request, or a request a
+// byte at a time, is answered 408 and closed once the handshake deadline passes
+// (G951). The default is 10 seconds; the test lowers it so it is not a wait.
+test("read timeout: a client that never finishes the handshake is bounded", async () => {
+  const server = await listen(() => assert.fail("no connection should be made"), { handshake_timeout_ms: 200 });
   try {
+    for (const sent of ["GET / HTTP/1.1\r\n", ""]) {
+      const r = await raw_exchange(ws.port(server), sent, 3000);
+      assert.match(r.text, /^HTTP\/1\.1 408 Request Timeout\r\n/);
+      assert.equal(r.closed, true);
+    }
+    // A byte every 50 ms keeps a read timeout from firing; the deadline does not reset.
     const c = net_node.connect(ws.port(server), "127.0.0.1");
     c.on("error", () => {});
-    c.write("GET / HTTP/1.1\r\n");
-    await until(() => timeouts.length === 1);
+    let text = "";
+    c.on("data", (d) => (text += d.toString("latin1")));
+    const closed = new Promise<void>((r) => c.on("close", () => r()));
+    const trickle = setInterval(() => c.writable && c.write("G"), 50);
+    await Promise.race([closed, new Promise((r) => setTimeout(r, 3000))]);
+    clearInterval(trickle);
     c.destroy();
-    const t = timeouts[0];
-    assert.ok(t !== undefined && t > 0, `the accepted socket has no read timeout (${String(t)})`);
+    assert.match(text, /^HTTP\/1\.1 408/);
   } finally {
     await stop(server);
   }

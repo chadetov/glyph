@@ -16811,6 +16811,56 @@ pub async fn main() -> void {
     );
 }
 
+/// G951: `websocket.listen` takes `handshake_timeout_ms` and
+/// `idle_timeout_ms`, typed `int`. A connection that receives nothing for
+/// `idle_timeout_ms` is closed with 1000 and the reason `idle for <n> ms`,
+/// which `on_close` reports at both ends, and a fractional timeout is E0211.
+#[test]
+fn a_websocket_idle_timeout_closes_with_1000_and_its_reason() {
+    let program = r#"module main
+
+import std/io
+import std/websocket
+import std/websocket { Socket }
+
+pub async fn main() -> void {
+  match await websocket.listen("127.0.0.1", 0, fn(peer: Socket) {
+    websocket.on_close(peer, fn(code: number, reason: string) { io.println("closed ${number.to_string(code)} ${reason}") })
+  }, { handshake_timeout_ms: 5000, idle_timeout_ms: 100, }) {
+    Ok(server) => {
+      let c = websocket.connect("ws://127.0.0.1:${number.to_string(websocket.port(server))}")
+      websocket.on_close(c, fn(code: number, reason: string) {
+        io.println("client ${number.to_string(code)} ${reason}")
+        websocket.stop(server)
+      })
+    },
+    Err(e) => io.eprintln(e.message),
+  }
+}
+"#;
+    let root = unique_tmp("wsidle");
+    let src = root.join("src");
+    write_file(&src, "main.glyph", program);
+    let entry = src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[std::ffi::OsStr::new("run"), entry.as_os_str()]);
+    assert_eq!(code, 0, "the program should check and run: {stdout}\n{stderr}");
+    let mut lines = stdout.lines().collect::<Vec<_>>();
+    lines.sort_unstable();
+    assert_eq!(lines, ["client 1000 idle for 100 ms", "closed 1000 idle for 100 ms"], "{stdout}\n{stderr}");
+
+    let bad = unique_tmp("wsidlebad");
+    let bad_src = bad.join("src");
+    write_file(&bad_src, "main.glyph", &program.replace("idle_timeout_ms: 100,", "idle_timeout_ms: 1.5,"));
+    let bad_entry = bad_src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[
+        std::ffi::OsStr::new("check"),
+        std::ffi::OsStr::new("--no-tsc"),
+        bad_entry.as_os_str(),
+    ]);
+    assert_ne!(code, 0, "a fractional timeout is refused: {stdout}");
+    assert!(stderr.contains("E0211") || stdout.contains("E0211"), "{stdout}\n{stderr}");
+}
+
 /// A record payload's field matched against a nested pattern, two levels deep:
 /// the Okasaki red-black `balance` rotation, which is the shape D8 forces on
 /// any multi-field variant payload. The arm names a variant tag in one field

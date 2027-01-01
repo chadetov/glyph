@@ -1,3 +1,1 @@
-{
-  "websocket-no-handshake-timeout": { "finding": "the WebSocket server reads the handshake and frames with no idle timeout; a silent client holds a socket forever (missing limit)", "gap": "G951" }
-}
+{}

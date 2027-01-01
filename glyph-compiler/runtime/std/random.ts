@@ -34,10 +34,16 @@ export function seeded(seed: number): Rng {
   return {
     next: nextFloat,
     // A fractional bound is read exactly (G942): the whole numbers in [0.5, 3)
-    // are 1 and 2. Whole bounds draw the same sequence as before.
+    // are 1 and 2. Whole bounds draw the same sequence as before. A range
+    // holding no whole number is the caller's bug, as an index out of range
+    // is, so it throws (G943): [3, 3), [5, 1) and [0.2, 0.8).
     int: (lo: number, hi: number) => {
       const from = Math.ceil(lo);
-      return from + Math.floor(nextFloat() * (Math.ceil(hi) - from));
+      const to = Math.ceil(hi);
+      if (!(from < to)) {
+        throw new RangeError(`rng.int: no whole number in [${String(lo)}, ${String(hi)})`);
+      }
+      return from + Math.floor(nextFloat() * (to - from));
     },
     bool: (probability: number = 0.5) => nextFloat() < probability,
     pick: <T>(items: ReadonlyArray<T>) => items[Math.floor(nextFloat() * items.length)],

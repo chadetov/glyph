@@ -1450,6 +1450,10 @@ d.to_string() -> string                              // method; canonical "10.50
 d.to_number() -> number                              // method; lossy, for display only
 ```
 
+`d.div` by a zero divisor throws a `RangeError`, ``division by zero: the
+divisor is 0``, as an index read out of range throws; check `is_zero` first
+when the divisor comes from data.
+
 A `Decimal` never changes. Each method returns a new value, so keep the result
 with `mut price = price.add(tax)`; `mut price.add(tax)` throws the sum away and
 is E0241.

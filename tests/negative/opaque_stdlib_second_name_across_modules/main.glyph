@@ -1,0 +1,9 @@
+module main
+
+import names
+
+// A sibling's second name for `timers.Timer` is that type (D46), so it is
+// refused against a `string`, as the type itself is (G925).
+pub fn label(x: names.MyTimer) -> string {
+  return x
+}

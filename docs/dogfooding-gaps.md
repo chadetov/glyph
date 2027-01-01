@@ -29271,7 +29271,7 @@ and is the owner's to confirm.
   program `examples/corpus/alias_cycles.glyph` hold it for the corpus
   measurement, and the stored probe is deleted.
 
-- **G925. A second name for an opaque stdlib type declared in another
+- **G925. [FIXED] A second name for an opaque stdlib type declared in another
   module is not refused against a primitive.** With `pub type MyTimer =
   timers.Timer` in module `names` and `import names`, a `names.MyTimer`
   returned where a `string` is declared, and the reverse, pass `check
@@ -29284,6 +29284,12 @@ and is the owner's to confirm.
   *Reproduced against 0.1.302 (the published release) and the 0.1.303
   build: `al1` and `al2` exit 0 under `check --no-tsc` and 1 under full
   `check`, with TS2322 twice.*
+
+  Fixed in 0.1.306. The sibling's chain is followed one declaration at a
+  time, and each body is asked whether it is a stdlib object type before
+  the next name is looked up, since the chain ends at a stdlib type with
+  no declaration to read. `al1` and `al2` are E0204 under `check
+  --no-tsc`, as full `check` refuses them. Class (a). D46 says so.
 
 - **G926. [FIXED] A `match` whose only arm is a catch-all and binds a name is lowered
   without a block.** `let x = 0` then `let y = match n { else => { let x = 1

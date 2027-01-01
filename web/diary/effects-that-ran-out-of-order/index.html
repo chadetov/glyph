@@ -675,7 +675,7 @@ charge b</pre>
 
       <div class="code">
         <span class="cap">wrong.glyph</span>
-<pre data-check="expect-error TS2339"><span class="k">module</span> main
+<pre data-check="expect-error E0210"><span class="k">module</span> main
 
 <span class="k">import</span> std/result { <span class="t">Result</span>, <span class="t">Ok</span> }
 
@@ -815,7 +815,7 @@ glyph check: tsc --strict passed.
 
       <div class="code">
         <span class="cap">settle.glyph</span>
-<pre><span class="k">module</span> main
+<pre data-check="expect-error E0201"><span class="k">module</span> main
 
 <span class="k">import</span> std/io
 <span class="k">import</span> std/result { <span class="t">Result</span>, <span class="t">Err</span> }
@@ -845,10 +845,14 @@ order complete</pre>
       <div class="detail">
         <p>
           The declined card is lost, and the order completes. <code>tsc</code> accepts the
-          emitted code too. The fix is scheduled for the next release: a <code>?</code> will
-          need a written <code>Result</code> return, and the message will name the return type to
-          write.
+          emitted code too.
         </p>
+        <p>
+          Update: 0.1.305 refuses this program. A <code>?</code> now needs a written
+          <code>Result</code> return, and the message names the return type to write:
+        </p>
+        <pre class="wraps"><span class="e">[E0201]</span> <span class="e">Error:</span> typecheck: the <span class="q">`?`</span> operator needs a written <span class="q">`Result`</span> return, and <span class="q">`settle`</span> has no written return type
+    <span class="f">Help:</span> Without a written return, the <span class="q">`Err`</span> this <span class="q">`?`</span> hands back reaches a caller that drops it. Declare the return on <span class="q">`settle`</span>, <span class="q">`-&gt; Result&lt;void, string&gt;`</span>, or handle the <span class="e">error</span> with <span class="q">`match`</span>.</pre>
       </div>
 
       <div class="detail">

@@ -299,7 +299,7 @@ fn main(argv: Array&lt;string&gt;) -&gt; number {
 
       <div class="code">
         <span class="cap">wrong.glyph</span>
-<pre data-check="expect-error TS2339">module main
+<pre data-check="expect-error E0210">module main
 
 import std/result { Result, Ok }
 
@@ -439,7 +439,7 @@ glyph check: tsc --strict passed.
 
       <div class="code">
         <span class="cap">settle.glyph</span>
-<pre>module main
+<pre data-check="expect-error E0201">module main
 
 import std/io
 import std/result { Result, Err }
@@ -469,10 +469,14 @@ order complete</pre>
       <div class="detail">
         <p>
           The declined card is lost, and the order completes. <code>tsc</code> accepts the
-          emitted code too. The fix is scheduled for the next release: a <code>?</code> will
-          need a written <code>Result</code> return, and the message will name the return type to
-          write.
+          emitted code too.
         </p>
+        <p>
+          Update: 0.1.305 refuses this program. A <code>?</code> now needs a written
+          <code>Result</code> return, and the message names the return type to write:
+        </p>
+        <pre>[E0201] Error: typecheck: the `?` operator needs a written `Result` return, and `settle` has no written return type
+    Help: Without a written return, the `Err` this `?` hands back reaches a caller that drops it. Declare the return on `settle`, `-&gt; Result&lt;void, string&gt;`, or handle the error with `match`.</pre>
       </div>
 
       <div class="detail">

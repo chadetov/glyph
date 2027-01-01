@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 641 are fixed, 19 are partly fixed, 25 are decided, and
-142 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 642 are fixed, 19 are partly fixed, 25 are decided, and
+141 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29993,7 +29993,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 and the 0.1.304 build by suite 2's TypeScript
   test, which reads 1005.*
 
-- **G955. The `std/string` reference contradicts itself on `chars`.** It
+- **G955. [FIXED] The `std/string` reference contradicts itself on `chars`.** It
   lists `string.chars(s) -> Array<string>` and later says "There is no
   `chars`." `chars` exists (`chars("a😀b")` is `["a", "😀", "b"]`). Record 430
   §2, normal order: fix the docs. Found by suite 2. No stored probe: it is a
@@ -30001,6 +30001,9 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.304 (the dev tree) by reading
   `docs/reference/stdlib.md`.*
+
+  Fixed in 0.1.308: the sentence "There is no `chars`." is gone, so the
+  reference lists `string.chars` and describes it once.
 
 - **G956. Several standard functions throw on bad arguments with no word in
   the reference.** `intl.format_number` and the other `intl` formatters throw

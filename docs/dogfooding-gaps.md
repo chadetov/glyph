@@ -29527,7 +29527,7 @@ and is the owner's to confirm.
   build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
   with TS2300 and TS2451, and `run --no-tsc` refuses the emitted `let x`.*
 
-- **G936. A `?` in a callable with no written return drops the `Err`.**
+- **G936. [FIXED] A `?` in a callable with no written return drops the `Err`.**
   With `fn load() -> Result<int, string>` returning `Err("disk full")`,
   `fn save() { let n = load()? .. }` passes `check --no-tsc` and full
   `check`. A callable with no written return type is not held to a
@@ -29542,6 +29542,21 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe exits 0 under `check --no-tsc` and full `check`, and
   `glyph run` prints `done`.*
+
+  Fixed in 0.1.305. A `?` requires the enclosing callable's return to be a
+  written `Result`, or for a lambda one its slot declares or its tail gives
+  it. A `fn` with no written return is E0201 at the `?`, with a help that
+  names the return to write (`-> Result<void, string>` in the probe, the
+  operand's error type, and `Result<T, E>` when the body returns a value).
+  A lambda whose slot declares `void`, or with no slot a tail that returns
+  nothing, is E0201 naming the lambda, sync or async. A written return the
+  checker cannot see through (a sibling's alias, a type parameter) still
+  takes the `?`. On the published 0.1.304 the probe exits 0 under `check
+  --no-tsc` and full `check`; here it exits 1 under both. Glyph-only (class
+  (b)): `tsc` accepts the program. D18 states the rule, the explain text
+  and code tables say so, unit tests hold both sides, the case
+  `tests/negative/question_without_a_written_return.glyph` holds the
+  refusal, and the stored probe is deleted.
 
 - **G937. `timers.after(Infinity)` fires after 1 ms.** The handler of
   `timers.after(Infinity, f)` runs at once, and so does every function that

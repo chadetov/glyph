@@ -127,6 +127,10 @@ struct EnclosingReturn {
     /// return was not yet known: judged against the return its tail gives it
     /// once the body is walked (G934).
     questions: Vec<Span>,
+    /// For a `fn` with no written return, whether its body returns a value:
+    /// the return a `?` in it asks to be written is then `Result<T, E>`
+    /// rather than `Result<void, E>` (G936).
+    returns_value: bool,
 }
 
 /// Source of per-declaration `Ty` answers. The Assigner queries the resolver
@@ -2576,6 +2580,7 @@ impl Assigner<'_> {
             Decl::Fn(f) => {
                 let mut er = self.enclosing_return(f.return_ty.as_ref(), f.is_async);
                 er.owner = Some(f.name.to_string());
+                er.returns_value = f.return_ty.is_none() && !lambda_return_statements(&f.body).0.is_empty();
                 self.return_stack.push(er);
                 self.key_generics = f.generics.iter().map(|g| g.name.clone()).collect();
                 self.enclosing_owner = Some(self.lowerer.param_owner(f.span.start));
@@ -6572,8 +6577,10 @@ impl Assigner<'_> {
                     // A `?` in a sync lambda whose return is its tail is held
                     // to that return: one that is decidably not a `Result`
                     // cannot carry the `Err` the `?` hands back (G934).
-                    if let Some(er) = walked.filter(|er| !er.questions.is_empty() && !*is_async) {
-                        if self.is_a_value_but_no_result(&inferred.ty) {
+                    // One that returns nothing hands the `Err` to a caller
+                    // that drops it (G936), sync or async.
+                    if let Some(er) = walked.filter(|er| !er.questions.is_empty()) {
+                        if self.is_a_value_but_no_result(&inferred.ty) || self.is_void_return(&inferred.ty) {
                             for q in er.questions {
                                 self.errors.push(TypeError::QuestionInLambda {
                                     lambda: er.lambda.clone().unwrap_or_default(),
@@ -9514,7 +9521,17 @@ impl Assigner<'_> {
         } else {
             ReturnClass::Unknown
         };
-        EnclosingReturn { class, ty, is_async, written: None, owner: None, lambda: None, slot: None, questions: Vec::new() }
+        EnclosingReturn {
+            class,
+            ty,
+            is_async,
+            written: None,
+            owner: None,
+            lambda: None,
+            slot: None,
+            questions: Vec::new(),
+            returns_value: false,
+        }
     }
 
     fn enclosing_return(&self, return_ty: Option<&TypeExpr>, is_async: bool) -> EnclosingReturn {
@@ -9528,6 +9545,7 @@ impl Assigner<'_> {
                 lambda: None,
                 slot: None,
                 questions: Vec::new(),
+                returns_value: false,
             };
         };
         let ty = self.lowerer.lower(te);
@@ -9551,6 +9569,7 @@ impl Assigner<'_> {
             lambda: None,
             slot: None,
             questions: Vec::new(),
+            returns_value: false,
         }
     }
 
@@ -9613,6 +9632,12 @@ impl Assigner<'_> {
             && self.is_decidably_non_result(&c)
     }
 
+    /// Whether `ty` is `void`, read through second names: the return of a
+    /// callable whose result its caller drops (G936).
+    fn is_void_return(&self, ty: &Ty) -> bool {
+        matches!(self.canonicalize_aliases(ty), Ty::Prim(Primitive::Void))
+    }
+
     fn is_decidably_non_result(&self, ty: &Ty) -> bool {
         match ty {
             Ty::Unknown => false,
@@ -9652,7 +9677,9 @@ impl Assigner<'_> {
                 if self.result_args(&self.canonicalize_aliases(&ret)).is_some() {
                     er.class = ReturnClass::Result;
                     er.ty = ret;
-                } else if self.is_a_value_but_no_result(&ret) {
+                } else if self.is_a_value_but_no_result(&ret) || self.is_void_return(&ret) {
+                    // A slot declaring `void` calls the lambda for its effect
+                    // and drops what it returns, the `Err` included (G936).
                     er.class = ReturnClass::NonResult;
                     er.ty = ret;
                 }
@@ -9664,11 +9691,28 @@ impl Assigner<'_> {
         );
         match enclosing.as_ref() {
             // A lambda with no written return whose slot declares none: its
-            // return is its tail, judged once the body is walked (G934).
+            // return is its tail, judged once the body is walked (G934,
+            // G936).
             Some(EnclosingReturn { class: ReturnClass::Unknown, lambda: Some(_), written: None, slot: None, .. }) => {
                 if let Some(top) = self.return_stack.last_mut() {
                     top.questions.push(span);
                 }
+            }
+            // A `fn` with no written return: nothing holds its caller to the
+            // `Err` the `?` hands back, so a caller that expects nothing
+            // drops it (G936). The message names the return to write.
+            Some(EnclosingReturn { class: ReturnClass::Unknown, lambda: None, written: None, owner, returns_value, .. }) => {
+                let err = self
+                    .result_args(operand_ty)
+                    .map(|(_, e)| e)
+                    .filter(ty_is_decidable)
+                    .map_or_else(|| "E".to_string(), |e| ty_display(&e));
+                let ok = if *returns_value { "T" } else { "void" };
+                self.errors.push(TypeError::QuestionWithoutWrittenReturn {
+                    owner: owner.clone().unwrap_or_default(),
+                    write: format!("Result<{ok}, {err}>"),
+                    span,
+                });
             }
             // A lambda whose slot declares a return that is not a `Result`
             // is named, with the slot (G934).
@@ -28172,19 +28216,99 @@ fn run(r: Result<string, string>) -> void {
     }
 
     #[test]
-    fn question_in_unannotated_fn_is_permissive() {
-        // D4 makes the return annotation optional. Without one we can't
-        // prove the function doesn't return Result, so `?` is not flagged.
+    fn question_in_unannotated_fn_is_flagged() {
+        // G936: with no written return, nothing holds a caller to the `Err`
+        // the `?` hands back, so one that expects nothing drops it. The help
+        // names the return to write, `Result<void, E>` when the body returns
+        // nothing and `Result<T, E>` when it returns a value.
         let src = r#"module x
 fn read(r: Result<string, string>) {
   let data = r?
   return data
 }
+fn save(r: Result<number, number>) {
+  let n = r?
+  print("saved")
+}
 "#;
         let errs = ty_errors_of(src);
-        assert!(
-            errs.is_empty(),
-            "`?` in an unannotated fn must not produce a false positive; got: {errs:?}"
+        let written: Vec<(String, String)> = errs
+            .iter()
+            .filter_map(|e| match e {
+                TypeError::QuestionWithoutWrittenReturn { owner, write, .. } => Some((owner.clone(), write.clone())),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            written,
+            [
+                ("read".to_string(), "Result<T, string>".to_string()),
+                ("save".to_string(), "Result<void, number>".to_string()),
+            ],
+            "{errs:?}"
+        );
+        assert!(errs.iter().all(|e| e.code() == "E0201"), "{errs:?}");
+    }
+
+    #[test]
+    fn question_in_a_callable_returning_nothing_is_flagged() {
+        // G936: a lambda whose slot declares `void`, and one with no slot
+        // whose tail returns nothing, sync or async, drop the `Err` too. A
+        // written `Result`, a slot declaring one and a tail `Ok(..)` take
+        // the `?`.
+        let src = r#"module x
+import std/result { Result, Ok }
+fn each(f: fn(int) -> void) -> void {
+  f(1)
+}
+fn g() -> Result<int, string> {
+  return Ok(3)
+}
+fn go() -> Result<int, string> {
+  each(fn(x) {
+    let v = g()?
+    print("v")
+  })
+  let sync_nothing = fn(y: int) {
+    let v = g()?
+    print("v")
+  }
+  let async_nothing = async fn(z: int) {
+    let v = g()?
+    print("v")
+  }
+  let tail_ok = fn(w: int) {
+    let v = g()?
+    Ok(v)
+  }
+  let declared: fn(int) -> Result<int, string> = fn(u) {
+    let v = g()?
+    Ok(v)
+  }
+  sync_nothing(1)
+  return Ok(1)
+}
+fn written() -> Result<int, string> {
+  let v = g()?
+  return Ok(v)
+}
+"#;
+        let errs = ty_errors_of(src);
+        let named: Vec<(String, String)> = errs
+            .iter()
+            .filter_map(|e| match e {
+                TypeError::QuestionInLambda { lambda, returns, .. } => Some((lambda.clone(), returns.clone())),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            named,
+            [
+                ("fn(x)".to_string(), "void".to_string()),
+                ("fn(y)".to_string(), "void".to_string()),
+                ("fn(z)".to_string(), "void".to_string()),
+            ],
+            "{errs:?}"
         );
     }
 
@@ -37024,8 +37148,10 @@ fn f(a: Answer) -> number {
                 "`{decl}`: {errs:?}"
             );
         }
+        // A `fn` with no written return is held to a written `Result` since
+        // G936, so it is refused too, naming the return to write.
         let plain = errors_of(&format!("{head}fn f() {body}"));
-        assert!(plain.is_empty(), "{plain:?}");
+        assert!(matches!(plain.as_slice(), [TypeError::QuestionWithoutWrittenReturn { .. }]), "{plain:?}");
     }
 
     /// G246. `unknown` holds the props object and gives the component nothing

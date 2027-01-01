@@ -1117,6 +1117,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::ImpossibleArm { .. }
         | T::QuestionOutsideResultFn { .. }
         | T::QuestionInLambda { .. }
+        | T::QuestionWithoutWrittenReturn { .. }
         | T::QuestionOnNonResult { .. }
         | T::QuestionErrorTypeMismatch { .. }
         | T::TypeMismatch { .. }

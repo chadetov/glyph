@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ja",
-  "source_hash": "7b4cd42918ec41e2",
+  "source_hash": "6720c9d2b781553b",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "診断のエントリには、カタログの説明文、1 行の修正方法、詳しい説明、そしてコンパイラが実際に出した診断から取った help と note が入っています。"
     },
     {
-      "id": "h-d8187145",
+      "id": "h-ede91445",
       "kind": "html",
-      "en": "65 of the 110 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
-      "tr": "110 個のコードのうち 65 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 45 個には、コーパスにケースがないと書かれています。"
+      "en": "66 of the 111 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "111 個のコードのうち 66 個には、そのコードを出す誤ったプログラムも付いていて、問い合わせた時点でコンパイルされます。残りの 45 個には、コーパスにケースがないと書かれています。"
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "詳細 <span class=\"hint\">3 つのコピーを 1 つにまとめた</span>"
     },
     {
-      "id": "h-018bcf05",
+      "id": "h-999cdbe2",
       "kind": "html",
-      "en": "110 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "110 個のコードはコンパイラ内の 1 つのテーブルから出力されます。<code>docs/error-codes.md</code> とエージェント向けブートストラップのカタログ表はそこからスクリプトで書き出され、ずれがあればスクリプトが失敗します。以前あった 3 つのコピーを統合したところ、説明はあるのに一覧に載っていないコードが 1 つと、エスケープしたパイプ記号のせいで表を密かに壊していた行が 1 つ見つかりました。"
+      "en": "111 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "111 個のコードはコンパイラ内の 1 つのテーブルから出力されます。<code>docs/error-codes.md</code> とエージェント向けブートストラップのカタログ表はそこからスクリプトで書き出され、ずれがあればスクリプトが失敗します。以前あった 3 つのコピーを統合したところ、説明はあるのに一覧に載っていないコードが 1 つと、エスケープしたパイプ記号のせいで表を密かに壊していた行が 1 つ見つかりました。"
     },
     {
       "id": "h-7e62b4b3",
@@ -401,10 +401,10 @@
       "tr": "詳細"
     },
     {
-      "id": "h-453162db",
+      "id": "h-14b25275",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 110 diagnostic codes, 65 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。110 個の診断コード（うち 65 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、395 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。"
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 111 diagnostic codes, 66 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> はコンパイラから 7 つのセクションを出力します。111 個の診断コード（うち 66 個はコンパイル済みの反例付き）、32 個の予約語、25 個の prelude の名前、395 個のエクスポートを持つ 43 個の stdlib モジュール、仕様書からパースした 85 個の言語の設計判断、そして <code>glyph query</code> の動詞と完全なマニュアルを備えた 18 個のツールです。"
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "この文書には誤ったプログラムの件数が 2 つ出てくるが、数えているものが違う"
     },
     {
-      "id": "h-4a90979e",
+      "id": "h-d9f20786",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 65 of the 110 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。110 個のコードのうち 65 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 65 個のコードにわたる 172 件のケースを一覧します。"
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 66 of the 111 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "この文書には誤ったプログラムの件数が 2 つ出てきますが、数えているものが違います。111 個のコードのうち 66 個は <code>tests/negative/</code> の反例を持ち、<code>glyph llms --negative</code> は <code>catches/</code> の拒否も読むので、0.1.229 では 66 個のコードにわたる 172 件のケースを一覧します。"
     },
     {
       "id": "h-21220580",

@@ -167,6 +167,8 @@ Published 2026-12-31: "Why a regex pattern, HTML markup and a SQL query are cons
 
 Published 2027-01-01: "Why a checkout charged before it reserved" (0.1.303, 0.1.304; #412, G926, G927, G928, G936).
 
+Published 2027-01-01: "How a `number` got into an `int`" (0.1.305, 0.1.306, 0.1.307; G946, G947, D31, E0279).
+
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - A type keeps its identity through an import cycle: `a`'s own `Choice`, read back through `b`, is still `a`'s `Choice` (0.1.237; G796).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

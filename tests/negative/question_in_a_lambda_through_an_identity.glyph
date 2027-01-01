@@ -1,0 +1,20 @@
+// G934: the lambda passed through `same` stands where `fn(int) -> int` is
+// declared, through the array's element type and `same`'s return, so it
+// returns an `int`, which cannot carry the `Err` a `?` hands back. `tsc`
+// refuses it (TS2322); Glyph refuses the `?` with E0201.
+module neg
+
+import std/result { Result, Ok }
+
+fn same<T>(x: T) -> T {
+  return x
+}
+
+fn g() -> Result<int, string> {
+  return Ok(3)
+}
+
+pub fn go() -> Result<int, string> {
+  let fs: Array<fn(int) -> int> = [same(fn(x) { x + g()? })]
+  return Ok(fs[0](1))
+}

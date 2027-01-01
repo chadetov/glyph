@@ -17,7 +17,7 @@ An agent can ask Glyph's compiler what a symbol is, what an edit will break, and
   "mcpServers": {
     "glyph": {
       "command": "npx",
-      "args": ["-y", "@glyphlang/glyph@0.1.309", "mcp"]
+      "args": ["-y", "@glyphlang/glyph@0.1.310", "mcp"]
     }
   }
 }

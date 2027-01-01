@@ -1186,14 +1186,38 @@ Cross-platform filesystem paths over node's `path`; the host separator is
 respected, so the same code runs on Unix and Windows.
 
 ```
-join(parts: Array<string>) -> string             // join segments
+join(parts: Array<string>) -> string             // join segments; does not contain
 dirname(p: string) -> string
 basename(p: string) -> string
 extname(p: string) -> string
 is_absolute(p: string) -> bool
 normalize(p: string) -> string
 relative(from: string, to: string) -> string
+within(root: string, name: string) -> Result<string, PathError>   // name kept under root
+
+type PathError = { kind: PathErrorKind, message: string }
+type PathErrorKind = Absolute | Escapes | LinkOutside | Other({ code: string })
 ```
+
+`join` does not keep a name under a root: `join([root, "../secret.txt"])` is
+the file beside `root`, as node's `join` is. A name from outside the program (a
+request, an upload, an archive entry) goes through `within(root, name)`, which
+answers the joined, normalized path, or an `Err` saying why it would leave
+`root`: `Absolute` for an absolute name, `Escapes` for a `..` that climbs out,
+`LinkOutside` when a part of the path that exists is a symbolic link resolving
+outside `root`, a dangling one included, and `Other({ code })` with the errno
+when resolving fails. A root that does not exist holds no links, so only the
+first two apply to it.
+
+```
+match path.within("uploads", name) {
+  Ok(p) => fs.read_text(p),
+  Err(e) => Err(e.message),
+}
+```
+
+The check is made once, when `within` runs. A link planted after it, between
+the check and the read or write, is not caught.
 
 ## std/crypto
 

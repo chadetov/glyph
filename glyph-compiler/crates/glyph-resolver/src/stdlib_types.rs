@@ -53,6 +53,7 @@ const STDLIB_TYPE_ONLY: &[(&str, &[&str])] = &[
     ("std/net", &["Server", "ServerError", "ServerErrorKind", "Socket"]),
     ("std/nullable", &["Nullable"]),
     ("std/option", &["Option"]),
+    ("std/path", &["PathError"]),
     ("std/random", &["Rng"]),
     ("std/regex", &["Pattern", "Regex", "RegexError", "Template"]),
     ("std/result", &["Result"]),
@@ -101,6 +102,7 @@ const STDLIB_CONSTANTS: &[(&str, &[&str])] = &[
     ("std/fs", &["ErrorKind"]),
     ("std/math", &["E", "PI"]),
     ("std/option", &["None"]),
+    ("std/path", &["PathErrorKind"]),
     ("std/schema", &["MAX_DEPTH"]),
     ("std/time", &["Duration"]),
 ];

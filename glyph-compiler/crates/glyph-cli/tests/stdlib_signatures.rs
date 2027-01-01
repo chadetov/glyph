@@ -749,7 +749,9 @@ fn the_stdlib_coverage_counts_are_pinned() {
         // twin add two, modeled, and `regex.Template` has no call signature
         // (G921). `regex.replace_all_literal` and its `_with` twin are
         // removed, two modeled rows fewer (0.1.301).
-        (324, 12, 59),
+        // `path.within` adds one, modeled, and `path.PathError` and
+        // `PathErrorKind` have no call signature (G949).
+        (325, 12, 61),
         "stdlib coverage moved: {modeled} modeled, {partial} partial, {unmodeled} unmodeled \
          over {total} exports. If that is the change you made, update this pin."
     );
@@ -791,7 +793,9 @@ fn the_modeled_modules_have_exactly_the_holes_they_document() {
         ("std/math", &[], &[]),
         // The two conversions (G571), modeled all the way down.
         ("std/bigint", &[], &[]),
-        ("std/path", &[], &[]),
+        // `within`'s error type and the constant holding the payload-free
+        // `PathErrorKind` variants (G949).
+        ("std/path", &[], &["PathError", "PathErrorKind"]),
         ("std/process", &[], &[]),
         ("std/record", &[], &[]),
         // The pattern, compiled-pattern and error types (G409), and the

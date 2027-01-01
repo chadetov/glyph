@@ -451,6 +451,40 @@ pub fn builtin_unions() -> Vec<BuiltinUnion> {
                 },
             ],
         },
+        // Why `path.within` refused a name (G949). A type of its own rather
+        // than new `fs.ErrorKind` variants: programs match that one
+        // exhaustively, and a variant added there would break them. `Other`
+        // carries the raw errno of a failure while resolving, as fs's does.
+        BuiltinUnion {
+            module: "std/path",
+            name: "PathErrorKind",
+            display: "path.PathErrorKind",
+            generics: &[],
+            variants: vec![
+                BuiltinVariant {
+                    name: "Absolute",
+                    payload: None,
+                },
+                BuiltinVariant {
+                    name: "Escapes",
+                    payload: None,
+                },
+                BuiltinVariant {
+                    name: "LinkOutside",
+                    payload: None,
+                },
+                BuiltinVariant {
+                    name: "Other",
+                    payload: Some(Ty::Record {
+                        fields: vec![RecordField {
+                            name: Ident::from("code"),
+                            ty: Ty::Prim(Primitive::String),
+                            optional: false,
+                        }],
+                    }),
+                },
+            ],
+        },
     ]
 }
 

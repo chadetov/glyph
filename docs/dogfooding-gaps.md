@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 646 are fixed, 18 are partly fixed, 25 are decided, and
-138 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 647 are fixed, 18 are partly fixed, 25 are decided, and
+137 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29951,7 +29951,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_security.py` still counts it failing.*
 
-- **G949. No standard call keeps an untrusted file name inside a root.**
+- **G949. [FIXED] No standard call keeps an untrusted file name inside a root.**
   `fs.read_text(path.join([root, "../secret.txt"]))` reads the file beside
   `root`, and so do `sub/../../secret.txt` and `./../secret.txt`. Each
   program has to write the containment check itself. Record 430 §1 (b): add
@@ -29965,6 +29965,19 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_security.py` still counts it failing.*
+
+  Fixed in 0.1.309 as record 436 §3 shapes it: `path.within(root, name) ->
+  Result<string, path.PathError>` answers the joined, normalized path, since
+  paths are strings. `PathError` is `{ kind: PathErrorKind, message }`, and
+  `PathErrorKind` is `Absolute`, `Escapes`, `LinkOutside` or `Other({ code
+  })`, a stdlib union of its own the checker holds to E0200; `fs.ErrorKind`
+  is unchanged, since programs match it exhaustively. A link is read where
+  the path exists, the deepest existing part deciding, and a dangling one
+  by where it points. The reference states the time-of-check limit: a link
+  planted after the check is not caught. `path.join` is unchanged and its
+  reference says it does not contain, and the `untrusted-text` topic sends
+  file names through `within`. Suite 4's known failure is two plain tests.
+  An addition, so nothing breaks.
 
 - **G950. An `fs` write follows a symbolic link planted at its path.** With
   `shared/report.txt` a link to `secret.txt`, `fs.write_text("shared/report.txt",

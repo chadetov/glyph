@@ -23107,6 +23107,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 51 `UNDETERMINED` matches, and `Array#includes` is among them, undecided on the receiver.*
 
+  *Reproduced against 0.1.309 (the stored probe): `glyph query signatures --type 'fn(timers.Timer) -> string'` lists 51 `UNDETERMINED` matches, and `Array#includes` is among them, undecided on the receiver.*
+
 - **G767. A `sort` or `toSorted` comparator is compared in full and decided
   by nothing.** The checker compares a comparator value's arity, parameters
   and return (G505), so giving `cmp` a third parameter is E0211 at
@@ -25859,6 +25861,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
 
+  *Reproduced against 0.1.309 (the stored probe): `impact --entity main::width --change change_signature_type` answers UNDETERMINED at `Some(width)` with the G855 reason, `assignable` from `Option<fn(string) -> number>` to `Option<fn(number) -> number>` answers WILL_FAIL with E0204 at an annotated `let`, and `check --no-tsc` exits 1 with the E0204.*
+
 - **G856. A refused lambda's message names two types for its return.** With
   `type Op = "eq" | "ne"`, `return fn() { Some("zz") }` under `-> fn() ->
   Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() ->
@@ -25891,6 +25895,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.297 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
   *Reproduced against 0.1.303 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
+
+  *Reproduced against 0.1.309 (the stored probe): `return fn() { Some("zz") }` under `-> fn() -> Option<Op>` is E0204 "expected `fn() -> Option<Op>`, found `fn() -> Option<"zz">`: the return: the function returns an `Option<string>`, where the slot declares `Option<Op>`" under `check --no-tsc`.*
 
 - **G857. [FIXED] `glyph_impact` drops a function's calls inside its own
   body.** `impact` read every occurrence of the entity inside its own
@@ -26338,6 +26344,14 @@ and is the owner's to confirm.
   directories.*
 
   *Reproduced against 0.1.303 (the dev build): in a project with
+  `package.json` and `src/main.glyph` holding an error, `diagnostics` and
+  `verify` answer `"project_root": "src"`, `check --no-tsc --json` prints
+  `"project_root": "./src"`, and the `initialize` instructions say "The
+  project root is <dir>: the directory this server started in, which holds a
+  `package.json` with a `"glyph"` key", so one term still names two
+  directories.*
+
+  *Reproduced against 0.1.309 (the dev build): in a project with
   `package.json` and `src/main.glyph` holding an error, `diagnostics` and
   `verify` answer `"project_root": "src"`, `check --no-tsc --json` prints
   `"project_root": "./src"`, and the `initialize` instructions say "The
@@ -28287,6 +28301,8 @@ and is the owner's to confirm.
   E0104 alone.*
 
   *Reproduced against 0.1.303 (the stored probe): one unresolved import (E0104) gives two more errors in a two-binding `for` over a field of the type it would have named: E0265 at `col.name` and E0204 at `row[j]`.*
+
+  *Reproduced against 0.1.309 (the stored probe): one unresolved import (E0104) gives two more errors in a two-binding `for` over a field of the type it would have named: E0265 at `col.name` and E0204 at `row[j]`.*
 - **G919. `s.substring`, `s.substr` and `string.split(s, "")` still cut a
   string in code units.** Since 0.1.298 `s[i]`, `s.charAt(i)`,
   `string.slice` and `s.slice` never hand back half of a surrogate pair
@@ -29492,6 +29508,10 @@ and is the owner's to confirm.
   `glyph run`, printed `efbfbd0061` for a POST of the bytes `ff 00 61` sent
   with `curl --data-binary`.*
 
+  *Reproduced against 0.1.309 (the dev build): the handler above, under
+  `glyph run`, printed `efbfbd0061` for a POST of the bytes `ff 00 61` sent
+  with `curl --data-binary`.*
+
 - **G932. `glyph build` is slow on a large generated module.** One module of
   2000 generated functions, each a few nested `match`es, did not finish
   `glyph build --no-tsc --no-test` in 13 minutes. 500 of the same functions
@@ -29507,6 +29527,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (a build of main with #412, #417 and #418),
   timed by the run-time property test.*
+
+  *Reproduced against 0.1.309 (a release build, timed by the run-time
+  property test above on a loaded machine): 500 nested-match programs ran
+  in 125 s and 2000 in 1840 s, so the time still grows faster than the
+  count. Not profiled.*
 
 - **G933. [FIXED] An alias cycle across modules is not checked.** With `pub type
   A<T> = other.B<T>` in `main` and `pub type B<T> = main.A<T>` in `other`,
@@ -29961,6 +29986,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_security.py` still counts it failing.*
 
+  0.1.309 stopped at a fork and reported it: which `HttpErrorKind` an
+  over-limit body carries. A new kind would make every exhaustive match over
+  the four kinds non-exhaustive (resilient's and linkcheck's among them), and
+  each existing kind names it wrongly (`network` and `status` read as an
+  outage or a refusal, `argument` as a bad call).
+
+  *Reproduced against 0.1.309 (suite 4's TypeScript test): the 9 MiB body
+  is not refused, and `scripts/check_stdlib_security.py` still counts the
+  test a known failure.*
+
 - **G949. [FIXED] No standard call keeps an untrusted file name inside a root.**
   `fs.read_text(path.join([root, "../secret.txt"]))` reads the file beside
   `root`, and so do `sub/../../secret.txt` and `./../secret.txt`. Each
@@ -30027,6 +30062,17 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_security.py` still counts it failing.*
 
+  0.1.309 stopped at a fork and reported it: record 436 rules a close with
+  1001 when the handshake times out, and no close frame can be sent before
+  the opening handshake completes, since the client has no WebSocket
+  connection yet. An HTTP answer such as a 408 and closing the TCP
+  connection, with no `on_close` because no `Socket` was handed out, is the
+  alternative.
+
+  *Reproduced against 0.1.309 (suite 4's TypeScript test): the accepted
+  socket has no read timeout, and `scripts/check_stdlib_security.py` still
+  counts it a known failure.*
+
 - **G952. [FIXED] Decimal division by zero is not documented.** `d.div(decimal.zero,
   2)` throws `RangeError: Division by zero`; the reference says only that
   `div` rounds. Record 430 §1 rules it a defined run-time error, the same kind
@@ -30053,6 +30099,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
   with TS2345.*
+
+  *Reproduced against 0.1.309 (the stored probe): pushing `i.path` of an `Issue` into an `Array<Array<string | number>>` passes `check --no-tsc` and full `check` refuses it (TS2345, `readonly`).*
 
 - **G954. [FIXED] A client WebSocket close sends no code.** The server's
   `websocket.close` sends 1000, and a client's calls the host's `close()`
@@ -30144,6 +30192,10 @@ and is the owner's to confirm.
   says to keep nested quantifiers out of a pattern run on untrusted text.
   The check itself stays open for phase 4.
 
+  *Reproduced against 0.1.309 by reading
+  `glyph-compiler/runtime/std/regex.ts`: each function builds its `RegExp`
+  with `new RegExp(pattern)`, with no limit on backtracking.*
+
 - **G959. A refinement with `==` prints the emitter's helper in its error.**
   `type Zip = string where value.length == 5` and `Zip.parse("123")` give
   the message `expected Zip (string where __glyph_eq(value.length, 5))`,
@@ -30153,6 +30205,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe prints the `__glyph_eq` text.*
+
+  *Reproduced against 0.1.309 (the stored probe): a refinement with `==` prints `expected Zip (string where __glyph_eq(value.length, 5))`.*
 
 - **G960. A connection error to `localhost` reaches the program as an empty
   string.** `tls.connect("localhost", 1, 2000)` is `Err("")` on macOS, where
@@ -30165,6 +30219,10 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 5's notes) and the 0.1.304 build:
   `glyph run` printed `reason=[]` on macOS.*
+
+  *Reproduced against 0.1.309 (the dev build): `tls.connect("localhost", 1,
+  2000)` under `glyph run` on macOS is `Err("localhost: ")`, the `host: `
+  prefix G940 added and the same empty message.*
 
 - **G961. [FIXED] `glyph build` writes the runtime through a link planted at
   `<out>/.glyph-runtime`.** With that path a symbolic link to `outside`,
@@ -30227,6 +30285,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe finds both sentences.*
+
+  *Reproduced against 0.1.309 (the stored probe): `glyph check --help` says the `@example` checks do not run, and under `--no-test` that `check` runs them by default.*
 
 - **G965. [FIXED] A `mut` of a match arm's pattern binding is not refused by Glyph's
   checker.** In `match n { v => { mut v = 2  v }, }`, the write passes `check
@@ -32206,6 +32266,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the stored probe), passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
 
+  *Reproduced against 0.1.309 (the stored probe), passing `--path src/main.glyph`: `fn(Person) -> string` lists `lib::by_name`, `lib::by_name2` and `lib::rec` as `UNDETERMINED` ("no rule deciding the bound of `T` (`Person` bound where `HasName` is its bound)"; `rec`: "a `Person` where `{ name: string }` is declared"); `fn(Ord) -> Ord` lists `lib::maxof` as `UNDETERMINED` ("`Ord` bound where `Cmp<Ord>` is its bound"); a module calling `by_name(p)`, `maxof(o)` and `rec(p)` exits 0 under `check --no-tsc` and full `check`.*
+
 - **G706. A `where` type is undecided against every type, so signature search
   fills a query that names one with unrelated candidates.** With `type Pos =
   number where value > 0`, `glyph query signatures --type 'fn(Pos) -> number'`
@@ -32256,6 +32318,8 @@ and is the owner's to confirm.
   *Reproduced against 0.1.297 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 18 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
 
   *Reproduced against 0.1.303 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 18 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
+
+  *Reproduced against 0.1.309 (the stored probe): with `type Pos = number where value > 0`, `pos` and `ident`, `glyph query signatures --type 'fn(Pos) -> number' --path src/lib.glyph` exits 0 with 1 `EXACT` (`lib::pos`), 1 `ASSIGNABLE` (`number#valueOf`) and 18 `UNDETERMINED`, `main::main` ("a `Pos` where `Array<string>` is declared") and `lib::ident` ("a `Pos` where `number` is declared") among them.*
 
 - **G707. A generic candidate's signature prints without its type-parameter
   list.** Signature search prints `ident<T>(x: T) -> T` as `fn(T) -> T` in

@@ -1,0 +1,49 @@
+---
+version: 0.1.308
+month: 2027-01
+date: 2027-01-01
+tags: breaking
+headline: Issue.code reads as its five codes, an infinite timer never fires, rng.int draws whole numbers and refuses an empty range, and rng.pick returns an Option
+title: Issue.code is typed, and rng.pick returns an Option
+description: Glyph 0.1.308 types Issue.code as its five codes, keeps an infinite timer from firing, fixes rng.int on bad ranges, and makes rng.pick an Option.
+related: /releases/0.1.307/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release gives the checker the type of a parse issue's <code>message</code> and <code>code</code>, and fixes four standard-library functions whose results contradicted their types.</p>
+            <h3><code>Issue.code</code> is its five codes</h3>
+            <p>Every parser returns <code>Array&lt;Issue&gt;</code> on failure. The checker now reads <code>i.message</code> as a <code>string</code> and <code>i.code</code> as <code>"missing" | "type" | "refinement" | "unexpected" | "depth"</code>, so a match over the code is exhaustive without a catch-all:</p>
+<pre><code>module main
+
+pub fn label(i: Issue) -&gt; string {
+  return match i.code ?? "missing" {
+    "missing" =&gt; "m",
+    "type" =&gt; "t",
+    "refinement" =&gt; "r",
+    "unexpected" =&gt; "u",
+    "depth" =&gt; "d",
+  }
+}</code></pre>
+            <p>A <code>??</code> default for <code>code</code> is held to those five, as for any optional field typed with a literal set. For a fallback outside the set, read the field as an <code>Option</code>:</p>
+<pre><code>module main
+
+import std/option
+
+pub fn code_of(i: Issue) -&gt; string {
+  return match option.from_optional(i.code) {
+    Some(c) =&gt; c,
+    None =&gt; "none",
+  }
+}</code></pre>
+            <h3>Four standard-library fixes</h3>
+            <p>An infinite delay to <code>timers.after</code>, <code>every</code> or <code>sleep</code> never fires, where Node ran it after 1 ms. The timer stays pending and can be cancelled. <code>rng.int(lo, hi)</code> draws from the whole numbers in the interval, so <code>int(0.5, 3)</code> gives 1 or 2, and a range with no whole number in it throws a <code>RangeError</code> naming the bounds. <code>rng.pick</code> returns <code>Option&lt;T&gt;</code>, <code>None</code> for an empty array. <code>d.div</code> by a zero divisor throws "division by zero: the divisor is 0", and the reference says so.</p>
+<h2 id="why">Why</h2>
+            <p>The checker could not see the type of <code>i.code</code>, so a match with <code>Some</code> and <code>None</code> arms over it passed Glyph's own stages and only <code>tsc</code> refused it. An editor or agent that checks without <code>tsc</code> saw nothing wrong.</p>
+            <p>The library fixes come from the run-time test suite, which checks each function against its reference. Each one handed back a value its type said it could not hold: a fraction from <code>rng.int</code>, <code>undefined</code> typed as the element from <code>rng.pick</code>, a handler run at once for a wait meant to last forever.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D95 and D103 (G397): the prelude <code>Issue</code>'s <code>code</code> gets no exemption from D103, so <code>i.code ?? "none"</code> is E0204 and its note names the set. <code>path</code> stays undecided (G405). G937: the timer's parameter stays <code>number</code>, since an infinite wait is a legitimate request. G943: an empty range throws rather than returning an <code>Option</code>, because its bounds are the caller's precondition, like an index (D77). G944: <code>pick</code> returns an <code>Option</code>, because whether an array is empty depends on the data, as with <code>array.get</code>. G942's <code>int</code> parameters wait for a ruling on how the checker should model <code>Rng</code>'s methods.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If you wrote <code>i.code ?? "none"</code>, switch to <code>option.from_optional(i.code)</code> and a match, or use one of the five codes as the default. A match that lists some of the codes and ends in <code>else</code> keeps working. One that lists all five and still ends in <code>else</code> now draws the E0275 warning, because that <code>else</code> can never run. If you call <code>rng.pick</code>, match on its result. If a computed range can be empty, check it before calling <code>rng.int</code>.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.307 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p><code>return i.code ?? "none"</code> exits 0 on 0.1.307 and 1 here under both <code>check --no-tsc</code> and full <code>check</code>. Glyph alone refuses it: <code>tsc</code> accepts the widened union. <code>Some</code> and <code>None</code> arms on <code>i.code ?? "type"</code>, and <code>let n: number = i.message</code>, go from 0 to 1 under <code>check --no-tsc</code>; full <code>check</code> refused them on both versions. <code>let x: number = rng.pick(xs)</code> goes from 0 to 1 under full <code>check</code>, where <code>tsc</code> reads the new declaration, and still passes <code>check --no-tsc</code>. The five-code match above goes from 1 to 0. The E0275 warning on an <code>else</code> after all five codes does not fail the build.</p>
+            <p>Accepted programs that change at run time: <code>timers.after(1 / 0, f)</code> ran <code>f</code> after 1 ms and never runs it now; <code>rng.int(0.5, 3)</code> answered 0.5, 1.5 or 2.5 and answers 1 or 2; <code>rng.int(3, 3)</code> answered 3 and throws; <code>rng.pick([])</code> answered <code>undefined</code> and answers <code>None</code>; and dividing a <code>Decimal</code> by zero throws with the new message. Whole-number bounds to <code>rng.int</code> draw the same sequence as before. The 32 sample apps and the frozen benchmark application give the same output and example results.</p>

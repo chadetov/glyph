@@ -8,6 +8,13 @@
   <updated>2027-01-01T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.308 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.308/" />
+    <id>https://glyphlang.io/versions/2027-01/#0.1.308</id>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Glyph 0.1.308 types Issue.code as its five codes, keeps an infinite timer from firing, fixes rng.int on bad ranges, and makes rng.pick an Option.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.307 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.307/" />
     <id>https://glyphlang.io/versions/2027-01/#0.1.307</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.279</id>
     <updated>2026-12-28T00:00:00Z</updated>
     <summary>Glyph 0.1.279 checks match coverage at every depth: a literal under a payload, a field pattern or an array element no arm completes is refused.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.278 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.278/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.278</id>
-    <updated>2026-12-28T00:00:00Z</updated>
-    <summary>Glyph 0.1.278 fixes a match that threw at run time where a later arm or else should run, and refuses patterns that read an unknown value by shape.</summary>
   </entry>
 </feed>

@@ -1,4 +1,4 @@
-<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2027-01-01. -->
+<!-- Markdown copy of https://glyphlang.io/teams/, generated from the same source as the page. Last changed 2027-01-02. -->
 
 For teams
 
@@ -56,7 +56,7 @@ A release reaches your project only when you move the pin. If an upgrade refuses
 
 ## Release cadence and the Breaking marker
 
-The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.309, 308 in all, and 7 of them shipped between 1 Jan 2027 and 1 Jan 2027. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. From 0.1.300 on, a release that changes what an accepted program does is marked too. 160 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
+The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.309, 308 in all, and 7 of them shipped between 1 Jan 2027 and 2 Jan 2027. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. From 0.1.300 on, a release that changes what an accepted program does is marked too. 160 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 

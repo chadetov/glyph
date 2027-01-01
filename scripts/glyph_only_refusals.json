@@ -270,6 +270,15 @@
       "also": ["G921"],
       "releases": ["0.1.300"],
       "page": "A template built from a run-time value is E0239 ... tsc accepts any string as a replacement, so the template rule is Glyph's own"
+    },
+    {
+      "id": "b31",
+      "codes": ["E0201"],
+      "pattern": "has no written return type|the lambda `[^`]*` returns `void`",
+      "decision": "G936",
+      "also": ["D18", "G934"],
+      "releases": ["0.1.305"],
+      "page": "A ? in a fn with no written return, or in a lambda that returns nothing, is E0201 ... tsc accepts these programs, so the refusal is Glyph's own"
     }
   ],
   "without_matcher": [

@@ -1,0 +1,15 @@
+// G936: `save` writes no return type, so its caller expects nothing and
+// drops the `Err` the `?` hands back. `tsc` accepts the emitted function;
+// Glyph refuses the `?` with E0201 and names the return to write.
+module neg
+
+import std/result { Result, Err }
+
+fn load() -> Result<int, string> {
+  return Err("disk full")
+}
+
+pub fn save() {
+  let n = load()?
+  print("saved ${number.to_string(n)}")
+}

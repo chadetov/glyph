@@ -543,8 +543,12 @@ pub fn explain(code: &str) -> Option<&'static str> {
             tail, and the message names the lambda:\n\n\
             let f: fn(int) -> int = fn(x) { x + g()? }   // E0201: `fn(x)` returns `int`\n\
             let h: fn(int) -> Result<int, string> = fn(x) { Ok(x + g()?) }   // accepted\n\n\
-            A lambda that returns nothing is judged as a `fn` with no written \
-            return is.",
+            A `fn` with no written return is refused too (G936): nothing holds \
+            its caller to the `Err`, so a caller that expects nothing drops it. \
+            The help names the return to write:\n\n\
+            fn save() { let n = load()? }   // E0201: declare `-> Result<void, string>`\n\n\
+            A lambda whose slot declares `void`, or with no slot a tail that \
+            returns nothing, is refused the same way, sync or async.",
         "E0202" => "E0202: `?` on a non-Result\n\n\
             `?` unwraps a `Result<T, E>` to its `T`, propagating `Err`. The operand \
             here is not a `Result`, so there is nothing to unwrap.\n\n\
@@ -3316,7 +3320,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0201",
         phase: "typechecker",
-        meaning: "`?` used outside a `Result`-returning function, or in a lambda whose return is not a `Result`: the one its slot declares, or with no slot its tail (G934); the message names the lambda",
+        meaning: "`?` used outside a function whose written return is a `Result`: a `fn` with no written return (G936), or a lambda whose return is not a `Result`, the one its slot declares or with no slot its tail, `void` included (G934, G936); the message names the lambda or the return to write",
         fix: "Return `Result`, or handle with `match`",
     },
     CodeEntry {

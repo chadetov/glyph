@@ -798,6 +798,13 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// `expr?` inside a `fn` with no written return type (G936). Nothing
+    /// holds a caller to the `Err` the `?` hands back, so one that expects
+    /// nothing drops it. `write` is the return to declare,
+    /// `Result<void, E>` with the operand's error type.
+    #[error("the `?` operator needs a written `Result` return, and `{owner}` has no written return type")]
+    QuestionWithoutWrittenReturn { owner: String, write: String, span: Span },
+
     /// `expr?` whose operand is decidably not a `Result`. The `?` operator
     /// unwraps a `Result`, propagating its `Err` to the caller, so its
     /// operand must be a `Result<T, E>` (week-3 task 2, operand side).
@@ -3045,6 +3052,7 @@ impl TypeError {
             TypeError::NonExhaustiveMatch { span, .. } => *span,
             TypeError::QuestionOutsideResultFn { span } => *span,
             TypeError::QuestionInLambda { span, .. } => *span,
+            TypeError::QuestionWithoutWrittenReturn { span, .. } => *span,
             TypeError::QuestionOnNonResult { span, .. } => *span,
             TypeError::QuestionErrorTypeMismatch { span, .. } => *span,
             TypeError::TypeMismatch { span, .. } => *span,
@@ -3139,6 +3147,7 @@ impl TypeError {
             TypeError::NonExhaustiveMatch { .. } => "E0200",
             TypeError::QuestionOutsideResultFn { .. } => "E0201",
             TypeError::QuestionInLambda { .. } => "E0201",
+            TypeError::QuestionWithoutWrittenReturn { .. } => "E0201",
             TypeError::QuestionOnNonResult { .. } => "E0202",
             TypeError::QuestionErrorTypeMismatch { .. } => "E0203",
             TypeError::TypeMismatch { .. } => "E0204",
@@ -3361,6 +3370,11 @@ impl TypeError {
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
         {
             return Some(Cow::Owned(help.clone()));
+        }
+        if let TypeError::QuestionWithoutWrittenReturn { owner, write, .. } = self {
+            return Some(Cow::Owned(format!(
+                "Without a written return, the `Err` this `?` hands back reaches a caller that drops it. Declare the return on `{owner}`, `-> {write}`, or handle the error with `match`."
+            )));
         }
         if let TypeError::QuestionInLambda { lambda, returns, slot, .. } = self {
             return Some(Cow::Owned(match slot {
@@ -3627,6 +3641,7 @@ impl TypeError {
                 "Use `?` only inside a function that returns `Result<_, _>`, or handle the error with `match`."
             }
             TypeError::QuestionInLambda { .. } => unreachable!("answered above with the lambda and its return"),
+            TypeError::QuestionWithoutWrittenReturn { .. } => unreachable!("answered above with the return to write"),
             TypeError::QuestionOnNonResult { .. } => {
                 "`?` unwraps a `Result`; this operand is not one. Drop the `?`, or make the expression return a `Result`."
             }

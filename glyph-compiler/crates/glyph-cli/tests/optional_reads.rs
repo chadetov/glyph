@@ -490,13 +490,16 @@ fn component_and_react_node_fields_read_as_their_type() {
 
 /// Record 276, F3. The prelude `Issue`'s `code` is a read that may be absent
 /// under every spelling: through a second name, and in an object pattern
-/// that binds it. A default and a comparison stay clean.
+/// that binds it. A default in the code set and a comparison stay clean,
+/// and a default outside it is E0204 (G397).
 #[test]
 fn issue_code_is_absent_under_every_spelling() {
     let cases: &[(&str, &str, &[&str])] = &[
         ("is2", "type I = Issue\n\npub fn f(i: I) -> string {\n  return i.code\n}\n", &["E0235"]),
         ("is3", "pub fn f(i: Issue) -> string {\n  return match i {\n    { message: \"x\", code: c, } => c,\n    else => \"\",\n  }\n}\n", &["E0235"]),
-        ("default", "type I = Issue\n\npub fn f(i: I) -> string {\n  return i.code ?? \"none\"\n}\n", &[]),
+        ("default", "type I = Issue\n\npub fn f(i: I) -> string {\n  return i.code ?? \"type\"\n}\n", &[]),
+        // G397: a default outside the code set is held to it (D103).
+        ("default-outside", "type I = Issue\n\npub fn f(i: I) -> string {\n  return i.code ?? \"none\"\n}\n", &["E0204"]),
         ("compare", "pub fn f(i: Issue) -> bool {\n  return i.code == \"missing\"\n}\n", &[]),
         ("literal-pattern", "pub fn f(i: Issue) -> int {\n  return match i {\n    { code: \"missing\", } => 1,\n    else => 0,\n  }\n}\n", &[]),
     ];

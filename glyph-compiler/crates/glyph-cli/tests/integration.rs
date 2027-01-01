@@ -3439,6 +3439,7 @@ fn parse_reports_which_rule_the_value_broke() {
         r#"module main
 
 import std/result { Ok, Err }
+import std/option
 import std/io
 
 pub type Password = string where value.length >= 8
@@ -3453,7 +3454,10 @@ pub type Empty = {
 
 fn first_issue(issues: Array<Issue>) -> string {
   let first = issues[0]
-  let code = first.code ?? "none"
+  let code = match option.from_optional(first.code) {
+    Some(c) => c,
+    None => "none",
+  }
   return "${code}|${first.message}"
 }
 
@@ -3655,6 +3659,8 @@ fn main() -> number {
 
 const DEPTH_LIMIT_NODES: &str = r#"module nodes
 
+import std/option
+
 import std/json { parse }
 
 pub type SNode = {
@@ -3676,7 +3682,10 @@ pub fn named(text: string) -> string {
 
 fn json_text(issues: Array<Issue>) -> string {
   let first = issues[0]
-  let code = first.code ?? "none"
+  let code = match option.from_optional(first.code) {
+    Some(c) => c,
+    None => "none",
+  }
   return "${issues.length}|${code}|${first.path.length}"
 }
 "#;
@@ -3870,14 +3879,14 @@ fn depth_helpers_resolve_in_a_host_project_without_the_generated_tsconfig() {
 }
 
 #[test]
-fn a_match_on_issue_code_needs_a_catch_all_before_and_after_depth() {
-    // D50 added `"depth"` to `Issue.code` in the TypeScript prelude. Glyph's
-    // checker types `code` as `string`, so a match listing the codes was
-    // already E0218 without a catch-all and adding a fifth code refuses no
-    // program that compiled. Pinned so a change to how Glyph types `code`
-    // is a decision, not a side effect. Since D102 the field is a read that
-    // may be absent, so the match is on `i.code ?? "missing"`; a match on
-    // the bare read is E0235 alone (`a_match_on_a_bare_issue_code_is_e0235`).
+fn a_match_on_issue_code_is_exhaustive_over_its_five_codes() {
+    // D50 added `"depth"` to `Issue.code` in the TypeScript prelude. Since
+    // 0.1.308 (G397, record 435) Glyph's checker reads `code` as that
+    // declared literal set, so a match listing all five codes is exhaustive
+    // with no catch-all, as `tsc` reads it, and one that leaves out
+    // `"depth"` is E0200 naming it. Since D102 the field is a read that may
+    // be absent, so the match is on `i.code ?? "missing"`; a match on the
+    // bare read is E0235 alone (`a_match_on_a_bare_issue_code_is_e0235`).
     let root = unique_tmp("issue_code_match");
     let src = root.join("src");
     write_file(
@@ -3897,8 +3906,30 @@ fn a_match_on_issue_code_needs_a_catch_all_before_and_after_depth() {
     );
     let report = build_project_inner(&src, &root.join("dist"), false).expect("build");
     assert!(
-        report.diagnostics.iter().any(|d| d.contains("E0218")),
-        "a match on `Issue.code` with no catch-all: {:?}",
+        report.diagnostics.is_empty(),
+        "a match on all five codes of `Issue.code`: {:?}",
+        report.diagnostics
+    );
+    let root = unique_tmp("issue_code_match_short");
+    let src = root.join("src");
+    write_file(
+        &src,
+        "main.glyph",
+        "module main
+         pub fn label(i: Issue) -> string {
+         \x20 return match i.code ?? \"missing\" {
+         \x20\x20\x20 \"missing\" => \"m\",
+         \x20\x20\x20 \"type\" => \"t\",
+         \x20\x20\x20 \"refinement\" => \"r\",
+         \x20\x20\x20 \"unexpected\" => \"u\",
+         \x20 }
+         }
+",
+    );
+    let report = build_project_inner(&src, &root.join("dist"), false).expect("build");
+    assert!(
+        report.diagnostics.iter().any(|d| d.contains("E0200") && d.contains("\"depth\"")),
+        "a match on `Issue.code` without `depth`: {:?}",
         report.diagnostics
     );
 }

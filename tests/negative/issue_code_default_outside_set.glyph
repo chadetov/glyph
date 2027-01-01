@@ -1,0 +1,7 @@
+module neg
+
+// `Issue.code` is the declared literal set, so D103 holds a `??` default
+// to that set, as for any optional literal-set field (G397).
+pub fn code_of(i: Issue) -> string {
+  return i.code ?? "none"
+}

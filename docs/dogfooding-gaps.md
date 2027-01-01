@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-826 entries, 636 are fixed, 18 are partly fixed, 25 are decided, and
-147 are open. G144, the D28 boundary cast that never reached the returns a
+826 entries, 637 are fixed, 18 are partly fixed, 25 are decided, and
+146 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16915,7 +16915,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.304 (the stored probe): with `type NotA = string where value != "a"` in a named record field, `json.parse` on `{"s":"a"}` returns the issue message `expected NotA (string where !__glyph_eq(value, "a"))`, verbatim.*
 
-- **G397. [HALF FIXED] An `Option` pattern against a scrutinee that is not an `Option`
+- **G397. [FIXED] An `Option` pattern against a scrutinee that is not an `Option`
   passes Glyph's checker.** `match i.code { Some("missing") => "m", Some(c)
   => c, None => "none" }` on the ambient `Issue.code` passes `check --no-tsc`
   with no diagnostics; full `check` reports TS18048 and TS2339 (`Property
@@ -16994,6 +16994,16 @@ and is the owner's to confirm.
   `tsc` accepts and two stdlib-runtime tests write. That is a fork for a
   ruling: keep D103's refusal for `Issue.code` as for any optional
   literal-set field, or read `code` another way. Scheduled for 0.1.308.
+
+  Fixed in 0.1.308 under record 435's option (a). A read of the prelude
+  `Issue`'s `message` is a `string` and of its optional `code` the declared
+  literal set, as `glyph-prelude.d.ts` declares them, so `i.code ?? "type"`
+  is decided and its `Some` and `None` arms are E0274 without `tsc` (class
+  (a): `tsc` refuses the same program, TS2339). D103 holds `Issue.code` as it
+  holds any optional literal-set field, so `i.code ?? "none"` is E0204 naming
+  the declared set (class (b): `tsc` accepts the widened union). The two
+  stdlib-runtime tests that wrote it read the code with
+  `option.from_optional(i.code)` and a match. `path` stays undecided (G405).
 - **G398. An inline record field reports `must be an object` for any inner
   issue.** With `type A3 = { t?: { a: int, b?: string, }, }`,
   `json.parse<A3>("{\"t\":{\"a\":\"x\"}}")` reports one issue,
@@ -17477,7 +17487,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.304 (the stored probe): a bare `lookup("localhost")` from `dns/promises` draws nothing from either checker; `check --no-tsc` reports only E0107 on the unused `n` (D65 does not fire on the annotated `let`), and full `check` refuses the annotated `let` with TS2322 (`Promise<{ address: string; family: number; }>` not assignable to `number`).*
 
-- **G405. The prelude `Issue`'s fields are untyped to Glyph's checker.** A
+- **G405. [HALF FIXED] The prelude `Issue`'s fields are untyped to Glyph's checker.** A
   value read from an `Issue` (the issue type `json.parse` and `T.parse`
   return) is `Unknown` to the checker, although the runtime declares `path`
   as `ReadonlyArray<string | number>` and `message` as `string`. Every rule
@@ -17553,6 +17563,12 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.304 (the stored probe): `let p: number = i.path` and `let m: number = i.message` pass `check --no-tsc` with no diagnostics (D65 does not fire; full `check` is two TS2322), `return string.from(i.path)` passes full `check` with no E0237, and `glyph query hover` on `path` and `message` answers `null` while `i` answers `Issue`.*
 
+  Half fixed in 0.1.308 with G397: a read of `message` is a `string` and
+  of `code` the declared literal set, so `let m: number = i.message` is
+  E0204 without `tsc` and hover on `message` answers `string`. What remains
+  is `path`, a `ReadonlyArray<string | number>` that no Glyph type spells:
+  it stays undecided, so `let p: number = i.path` and `string.from(i.path)`
+  still pass without `tsc`, and its read-only `push` is G953.
 - **G406. [FIXED] An unannotated sync lambda is typed as returning `void` whatever
   its tail is.** `let f = fn() { 5 }` then `let n: number = f()` is
   ``E0204: type mismatch: expected `number`, found `void` ``, while the

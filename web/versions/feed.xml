@@ -5,13 +5,13 @@
   <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/" />
   <link rel="self" type="application/atom+xml" href="https://glyphlang.io/versions/feed.xml" />
   <id>https://glyphlang.io/versions/</id>
-  <updated>2027-01-02T00:00:00Z</updated>
+  <updated>2027-01-01T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
     <title>Glyph 0.1.305 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.305/" />
     <id>https://glyphlang.io/versions/2027-01/#0.1.305</id>
-    <updated>2027-01-02T00:00:00Z</updated>
+    <updated>2027-01-01T00:00:00Z</updated>
     <summary>Glyph 0.1.305 refuses a ? whose error a caller would drop, a let reusing a parameter name and a record passed as a Duration, and stops symlink writes.</summary>
   </entry>
   <entry>

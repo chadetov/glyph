@@ -39,6 +39,13 @@ pub enum ResolveError {
     #[error("`{name}` is already bound by a `let` in this block")]
     DuplicateLet { name: String, span: Span },
 
+    /// A `let` that binds the name of a parameter in its callable's top
+    /// block, or of a match arm's pattern binding in the arm's block (G935).
+    /// The emitter writes the two in one JavaScript scope, which `tsc`
+    /// refuses (TS2300, TS2451). `kind` says which.
+    #[error("`{name}` is already bound by this {kind}")]
+    LetRebindsBinding { name: String, kind: &'static str, span: Span },
+
     #[error("relative imports are not allowed (D15)")]
     RelativeImport { span: Span },
 
@@ -273,6 +280,7 @@ impl ResolveError {
         match self {
             ResolveError::DuplicateName { second_span, .. } => *second_span,
             ResolveError::DuplicateLet { span, .. } => *span,
+            ResolveError::LetRebindsBinding { span, .. } => *span,
             ResolveError::RelativeImport { span } => *span,
             ResolveError::ReservedModulePrefix { span, .. } => *span,
             ResolveError::BarrelFile { span } => *span,
@@ -312,6 +320,7 @@ impl ResolveError {
         match self {
             ResolveError::DuplicateName { .. } => "E0100",
             ResolveError::DuplicateLet { .. } => "E0100",
+            ResolveError::LetRebindsBinding { .. } => "E0100",
             ResolveError::RelativeImport { .. } => "E0101",
             ResolveError::BarrelFile { .. } => "E0102",
             ResolveError::UnresolvedName { .. } => "E0103",
@@ -378,6 +387,16 @@ impl ResolveError {
                 )
             }));
         }
+        if let ResolveError::LetRebindsBinding { name, kind, .. } = self {
+            let change = if *kind == "parameter" {
+                format!(" To change its value, write `mut {name} = ...`.")
+            } else {
+                String::new()
+            };
+            return Some(std::borrow::Cow::Owned(format!(
+                "A {kind} binds `{name}` in this block already, and a `let` binds a name once per block.{change} Give the `let` a new name to keep both values."
+            )));
+        }
         if let ResolveError::DuplicateLet { name, .. } = self {
             return Some(std::borrow::Cow::Owned(format!(
                 "A `let` binds a name once per block. To change its value, write `mut {name} = ...`; to keep both values, give the second binding a new name."
@@ -392,6 +411,7 @@ impl ResolveError {
                 "Rename one of them. Every top-level name must be unique (greppability)."
             }
             ResolveError::DuplicateLet { .. } => unreachable!("answered above with the name"),
+            ResolveError::LetRebindsBinding { .. } => unreachable!("answered above with the name"),
             // One copy, shared with the parser's E0101 (G223). Both stages
             // report the same rule, so improving the sentence in one place
             // cannot leave the other behind.

@@ -29507,7 +29507,7 @@ and is the owner's to confirm.
   case `tests/negative/question_in_a_lambda_returning_int.glyph` hold the
   refusals.
 
-- **G935. A `let` that binds a parameter's or a match arm binding's name in
+- **G935. [FIXED] A `let` that binds a parameter's or a match arm binding's name in
   the body's top block is accepted by Glyph's checker.** `fn param(x:
   number) -> number { let x = 5 ... }` and `match n { v => { let v = 2
   v }, }` pass `check --no-tsc`. Glyph reads each `let` as shadowing in an
@@ -29526,6 +29526,21 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
   with TS2300 and TS2451, and `run --no-tsc` refuses the emitted `let x`.*
+
+  Fixed in 0.1.305. A `let` in a callable's top block that binds one of its
+  parameters' names, a `fn`'s, a `component`'s or a lambda's, is E0100
+  naming the parameter, and one in a match arm's block that binds a name
+  the arm's pattern binds is E0100 naming the binding, whether or not the
+  `let` reads the name. A `let` in an inner block shadows either, as a loop
+  binding does. On the published 0.1.304 the probe exits 0 under `check
+  --no-tsc` and 1 under full `check`; here it exits 1 under both with two
+  E0100s. Class (a): `tsc` refuses both (TS2300, TS2451). D20 and the
+  explain text state the rule, the code tables say so and are mirrored to
+  llms.txt, a unit test holds both sides, the case
+  `tests/negative/let_of_a_parameter_name.glyph` holds the refusal, and the
+  stored probe is deleted. Found while fixing it: a `mut` of a match arm's
+  pattern binding passes `check --no-tsc` and full `check` refuses it
+  (TS2588, the arm binds a `const`); filed as G965.
 
 - **G936. [FIXED] A `?` in a callable with no written return drops the `Err`.**
   With `fn load() -> Result<int, string>` returning `Err("disk full")`,
@@ -29887,6 +29902,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe finds both sentences.*
+
+- **G965. A `mut` of a match arm's pattern binding is not refused by Glyph's
+  checker.** In `match n { v => { mut v = 2  v }, }`, the write passes `check
+  --no-tsc`, and full `check` refuses it at its `tsc` stage (TS2588, "Cannot
+  assign to 'v' because it is a constant"), since the emitter binds the arm's
+  pattern as a `const`. A missed refusal of the G930 kind: E0212 in Glyph's
+  checker, as a loop binding is. Found fixing G935.
+
+  *Reproduced against the 0.1.305 build: exits 0 under `check --no-tsc` and 1
+  under full `check`, with TS2588.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

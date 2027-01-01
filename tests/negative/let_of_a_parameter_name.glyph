@@ -1,0 +1,10 @@
+// G935: a parameter binds in its function's top block, so a `let` of its
+// name there is a second binding in one scope. The emitter would write both
+// in one JavaScript scope, which `tsc` refuses (TS2300). Glyph refuses the
+// `let` with E0100, naming the parameter.
+module neg
+
+pub fn param(x: number) -> number {
+  let x = 5
+  return x
+}

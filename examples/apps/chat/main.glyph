@@ -27,6 +27,7 @@ import std/array
 import std/fs
 import std/io
 import std/json
+import std/math
 import std/option { Option, Some, None }
 import std/path
 import std/result { Result, Ok, Err }
@@ -75,8 +76,8 @@ fn value_at(argv: Array<string>, i: number, flag: string) -> Result<string, stri
 
 fn parse_count(raw: string) -> Result<int, string> {
   return match number.parse(raw) {
-    Ok(n) => match n >= 0 {
-      true => Ok(n),
+    Ok(n) => match n >= 0 && math.trunc(n) == n {
+      true => Ok(math.trunc(n)),
       false => Err("--step wants a count of 0 or more, got ${raw}"),
     },
     Err(_) => Err("--step wants a whole number, got ${raw}"),

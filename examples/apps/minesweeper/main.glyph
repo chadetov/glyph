@@ -251,7 +251,7 @@ fn parse_index(text: string) -> Result<int, CommandError> {
     Err(_) => Err(NotANumber({ text: text })),
     Ok(n) => match n == math.floor(n) {
       false => Err(NotANumber({ text: text })),
-      true => Ok(n),
+      true => Ok(math.floor(n)),
     },
   }
 }
@@ -597,7 +597,7 @@ fn parse_whole(value: string, flag: string) -> Result<int, string> {
     Err(_) => Err("${flag} expects a whole number, got `${value}`"),
     Ok(n) => match n == math.floor(n) {
       false => Err("${flag} expects a whole number, got `${value}`"),
-      true => Ok(n),
+      true => Ok(math.floor(n)),
     },
   }
 }

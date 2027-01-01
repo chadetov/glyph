@@ -572,11 +572,16 @@ fn parse_clock(value: string) -> Result<int, string> {
     Ok(m) => m,
     Err(_) => { return Err(bad) },
   }
-  match hours < 0 || hours > 23 || minutes < 0 || minutes > 59 {
+  match hours < 0
+    || hours > 23
+    || minutes < 0
+    || minutes > 59
+    || math.trunc(hours) != hours
+    || math.trunc(minutes) != minutes {
     true => { return Err(bad) },
     false => {},
   }
-  return Ok(hours * 60 + minutes)
+  return Ok(math.trunc(hours) * 60 + math.trunc(minutes))
 }
 
 @example parse_window("09:00-17:00") == Ok({ start: 540, end: 1020 })
@@ -605,7 +610,7 @@ fn parse_count(flag: string, value: string) -> Result<int, string> {
     true => { return Err("${flag} expects a whole number of at least 1, got \"${value}\"") },
     false => {},
   }
-  return Ok(n)
+  return Ok(math.floor(n))
 }
 
 fn parse_from(value: string) -> Result<number, string> {

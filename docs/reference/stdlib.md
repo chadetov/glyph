@@ -846,7 +846,7 @@ calls `close_lines` on them first.
 ```
 process.args() -> Array<string>                 // program arguments
 process.exit(code: number) -> never             // stop now; pending work is abandoned
-process.set_exit_code(code: number) -> void     // record the code, keep running
+process.set_exit_code(code: int) -> void        // record the code, keep running
 process.exit_code() -> int                      // the code it will currently leave with
 process.env(name: string) -> Option<string>
 process.cwd() -> string

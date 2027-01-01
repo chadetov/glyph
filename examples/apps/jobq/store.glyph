@@ -15,6 +15,7 @@
 module store
 
 import std/array
+import std/math
 import std/option { Option, Some, None }
 import std/result { Result, Ok, Err }
 import std/sqlite
@@ -86,7 +87,10 @@ fn text_at(row: Row, column: string) -> Option<string> {
 fn int_at(row: Row, column: string) -> Option<int> {
   let cell = row[column]
   return match cell {
-    is number => Some(cell),
+    is number => match math.trunc(cell) == cell {
+      true => Some(math.trunc(cell)),
+      false => None,
+    },
     else => None,
   }
 }

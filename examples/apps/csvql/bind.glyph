@@ -323,7 +323,7 @@ fn item_kind(i: BoundItem) -> ColType {
   }
 }
 
-fn key_position(keys: Array<Field>, f: Field) -> Option<number> {
+fn key_position(keys: Array<Field>, f: Field) -> Option<int> {
   return array.index_of(array.map(keys, fn(k: Field) -> int { return k.slot }), f.slot)
 }
 
@@ -435,9 +435,9 @@ pub fn bind(cat: CatalogFile, q: Query) -> Result<Bound, QueryFail> {
 
   // What `Project` reads from, per output column.
   let sources: Array<int> = []
-  let agg_seen = 0
+  let agg_seen: int = 0
   for it in items {
-    let source = match it {
+    let source: int = match it {
       Direct({ f, label, at }) => match grouped {
         true => match key_position(keys, f) {
           Some(p) => p,

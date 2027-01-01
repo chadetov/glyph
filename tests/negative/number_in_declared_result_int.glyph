@@ -1,0 +1,7 @@
+module neg
+
+// A `number` as the payload of `Ok` where `Result<int, string>` is declared.
+// Glyph cannot show the value is whole, so it is a warning (G947).
+pub fn parsed(n: number) -> Result<int, string> {
+  return Ok(n)
+}

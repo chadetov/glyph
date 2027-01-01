@@ -25719,8 +25719,8 @@ fn a_variant_payload_is_compared_in_every_spelling() {
 
 /// G916: a two-binding `for` over an iterand typed in another module reads
 /// the type through the import. `rows: Rows` with `pub type Rows =
-/// Array<string>` lowers to `rows.entries()`, so its index is a `number` to
-/// both checkers and `let s: string = i` is E0204 without `tsc`; through
+/// Array<string>` lowers to `rows.entries()`, so its index is a whole number
+/// (an `int` since 0.1.307) and `let s: string = i` is E0204 without `tsc`; through
 /// 0.1.300 it took the run-time helper's `[any, any]` pair, passed full
 /// `check` and threw `TypeError` at `s.toUpperCase()`. An imported record and
 /// an imported map lower to `Object.entries`, and the program runs.
@@ -25747,7 +25747,7 @@ fn main(argv: Array<string>) -> number {
     let (code, stdout, stderr) = glyph_in(&root, &["check", "--no-tsc", "--no-test", "{src}"]);
     assert_eq!(code, 1, "{stdout}\n{stderr}");
     let all = format!("{stdout}\n{stderr}");
-    assert!(all.contains("[E0204] Error: typecheck: type mismatch: expected `string`, found `number`"), "{all}");
+    assert!(all.contains("[E0204] Error: typecheck: type mismatch: expected `string`, found `int`"), "{all}");
     let ok = r#"module main
 
 import std/io

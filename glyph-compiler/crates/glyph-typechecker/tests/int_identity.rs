@@ -67,9 +67,10 @@ fn int_and_number_are_assignable_both_ways_in_value_positions() {
                \x20 return n\n\
                }\n";
     // Accepted, with no error. A `number` the checker cannot show is whole,
-    // standing where an `int` is declared, is the warning E0279 (G947).
+    // standing where an `int` is declared, is the warning E0279 (G947), and
+    // so is an `Array<number>` where an `Array<int>` is (0.1.307).
     let at: Vec<(&str, usize)> = diags(src).iter().map(|(c, l, _)| (*c, *l)).collect();
-    assert_eq!(at, vec![("E0279", 9), ("E0279", 11), ("E0279", 14)]);
+    assert_eq!(at, vec![("E0279", 9), ("E0279", 11), ("E0279", 13), ("E0279", 14)]);
 }
 
 /// Record 254, row 8d: among a type parameter's candidates an `int` and a
@@ -768,4 +769,51 @@ fn math_max_refuses_an_argument_outside_its_bound() {
     assert_eq!(codes, vec!["E0211"], "{errs:?}");
     let note = errs[0].note().unwrap_or_default();
     assert!(note.contains("does not satisfy its bound `number`"), "{note}");
+}
+
+/// G947's remaining positions (0.1.307): a `number` inside a value where a
+/// declared `Option`, `Result` or `Array` holds an `int`, judged at the
+/// payload where it is written and by type elsewhere; the constructor
+/// imported from `std/result` or read through its namespace is the same
+/// constructor. A whole payload is not warned.
+#[test]
+fn a_number_inside_a_declared_int_container_is_warned() {
+    let src = "module m\nimport std/result { Ok }\nimport std/option\n\
+               pub fn a(n: number) -> Result<int, string> {\n  return Ok(n)\n}\n\
+               pub fn b(n: number) -> Option<int> {\n  return option.Some(n)\n}\n\
+               pub fn c(n: number) -> Result<int, string> {\n  let r = Ok(n)\n  return r\n}\n\
+               pub fn d(n: int) -> Result<int, string> {\n  return Ok(n * 2 + 1)\n}\n\
+               pub fn e(n: number) -> Option<Result<int, string>> {\n  return option.Some(match n > 0 {\n    true => Ok(n),\n    false => Ok(0),\n  })\n}\n";
+    let d = diags(src);
+    let at: Vec<(&str, usize)> = d.iter().map(|(c, l, _)| (*c, *l)).collect();
+    assert_eq!(at, vec![("E0279", 5), ("E0279", 8), ("E0279", 12), ("E0279", 19)], "{d:?}");
+    assert!(d[2].2.contains("inside a value where `Result<int, string>` declares an `int`"), "{d:?}");
+}
+
+/// A function whose parameter is `int`, given where its callers pass a
+/// `number`, is E0279; given where they pass an `int`, it is not.
+#[test]
+fn a_function_taking_int_where_number_is_passed_is_warned() {
+    let src = "module m\nimport std/array\n\
+               pub fn f(ns: Array<number>, ints: Array<int>) -> Array<int> {\n\
+               \x20 let a = array.map(ints, fn(x: int) -> int { x })\n\
+               \x20 return array.map(ns, fn(x: int) -> int { x })\n\
+               }\n";
+    let d = diags(src);
+    let at: Vec<(&str, usize)> = d.iter().map(|(c, l, _)| (*c, *l)).collect();
+    assert_eq!(at, vec![("E0279", 5)], "{d:?}");
+    assert!(d[0].2.contains("a function whose parameter is `int`"), "{d:?}");
+}
+
+/// `process.set_exit_code` takes an `int` (record 434 section 1): a
+/// `number` is E0279 there, and a whole literal is not.
+#[test]
+fn set_exit_code_takes_an_int() {
+    let src = "module m\nimport std/process\n\
+               pub fn f(n: number) -> void {\n\
+               \x20 process.set_exit_code(2)\n\
+               \x20 process.set_exit_code(n)\n\
+               }\n";
+    let at: Vec<(&str, usize)> = diags(src).iter().map(|(c, l, _)| (*c, *l)).collect();
+    assert_eq!(at, vec![("E0279", 5)]);
 }

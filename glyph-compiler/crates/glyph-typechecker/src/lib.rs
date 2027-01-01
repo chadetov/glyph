@@ -3393,6 +3393,11 @@ impl TypeError {
         if let TypeError::TypeMismatch { expected, found, .. }
         | TypeError::ArgumentTypeMismatch { expected, found, .. } = self
         {
+            // G564: an opaque stdlib type is made only through its
+            // constructors, so the help names them.
+            if let Some(make) = nominal_constructor_help(expected) {
+                return Some(Cow::Borrowed(make));
+            }
             if expected.starts_with("taint.Trusted<") && found.starts_with("taint.Tainted<") {
                 return Some(Cow::Borrowed(
                     "Pass it through `taint.sanitize(…)` first; a `Tainted` value reaches a `Trusted` slot only through it.",
@@ -4380,6 +4385,21 @@ fn case_bind_help(variant: &str, name: &str, shape: CaseBindShape) -> String {
             "Bind the payload with a pattern: `<case {variant}({name})>` for one value, `<case {variant}({{ {name} }})>` for a field of a record payload."
         ),
     }
+}
+
+/// The help for a value where a nominal opaque stdlib type is declared
+/// (G564): the constructors that make one.
+fn nominal_constructor_help(expected: &str) -> Option<&'static str> {
+    Some(match expected {
+        "time.Duration" => "A `time.Duration` is made only by `time.Duration.ms(n)`; pass one of those.",
+        "timers.Timer" => "A `timers.Timer` is made only by `timers.after` or `timers.every`; pass the handle one of them returned.",
+        "html.Html" => "An `html.Html` is made only by `html.text`, `html.markup`, `html.raw` or `html.join`; build the value with one of them.",
+        "html.Markup" => "An `html.Markup` is constant text: write the markup as a string literal.",
+        "regex.Pattern" => "A `regex.Pattern` is constant text or `regex.escape(s)`: write the pattern as a string literal.",
+        "regex.Template" => "A `regex.Template` is constant text: write the replacement as a string literal.",
+        "sqlite.Sql" => "A `sqlite.Sql` is constant text or `sqlite.from_trusted(t)`: write the query as a string literal.",
+        _ => return None,
+    })
 }
 
 #[cfg(test)]

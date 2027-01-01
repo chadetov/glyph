@@ -279,6 +279,15 @@
       "also": ["D18", "G934"],
       "releases": ["0.1.305"],
       "page": "A ? in a fn with no written return, or in a lambda that returns nothing, is E0201 ... tsc accepts these programs, so the refusal is Glyph's own"
+    },
+    {
+      "id": "b32",
+      "codes": ["E0204", "E0211"],
+      "pattern": "expected `time\\.Duration`, found",
+      "decision": "G564",
+      "also": ["D49"],
+      "releases": ["0.1.305"],
+      "page": "A record with an ms field where a time.Duration is declared is E0211 ... tsc accepts it, so that refusal is Glyph's own"
     }
   ],
   "without_matcher": [

@@ -104,6 +104,8 @@ fn compare_marker() -> bool {
 @example intl.best_locale([]) == ""
 @example intl.best_locale(["zz-ZZ"]) == ""
 @example intl.best_locale(["zz-ZZ", "pl"]) == "pl"
+@example intl.best_locale(["en_US"]) == ""
+@example intl.best_locale(["en_US", "en"]) == "en"
 @example intl.format_number("zz", 5) != ""
 @example intl.plural_category("zz", 2) == "other"
 fn best_locale_marker() -> bool {

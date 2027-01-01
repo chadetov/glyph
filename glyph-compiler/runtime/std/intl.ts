@@ -146,8 +146,19 @@ export function compare(locale: string, a: string, b: string): number {
  * resolves to `pl-PL`, to `pl`, or to nothing is what decides it.
  */
 export function best_locale(requested: ReadonlyArray<string>): string {
-  // A copy: TypeScript 4.9's lib, the documented floor, takes a mutable
-  // `string[]` here.
-  const supported = Intl.NumberFormat.supportedLocalesOf([...requested]);
+  // A tag that is not well formed (`en_US`, the shape a POSIX `LANG` value
+  // has) is supported by no host, so it is skipped rather than passed on:
+  // `supportedLocalesOf` throws a RangeError for the whole list when one
+  // entry is malformed, which made `["en_US", "en"]` unable to fall back
+  // (G941).
+  const wellFormed = requested.filter((tag) => {
+    try {
+      Intl.NumberFormat.supportedLocalesOf([tag]);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  const supported = Intl.NumberFormat.supportedLocalesOf(wellFormed);
   return supported.length > 0 ? supported[0] : "";
 }

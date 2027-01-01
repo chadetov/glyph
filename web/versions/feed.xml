@@ -8,6 +8,13 @@
   <updated>2027-01-02T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.310 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.310/" />
+    <id>https://glyphlang.io/versions/2027-01/#0.1.310</id>
+    <updated>2027-01-02T00:00:00Z</updated>
+    <summary>Glyph 0.1.310 caps fetch response bodies at 8 MiB, times out stalled WebSocket handshakes, checks namespaced generics, and refuses unknown HTML tags.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.309 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.309/" />
     <id>https://glyphlang.io/versions/2027-01/#0.1.309</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.281</id>
     <updated>2026-12-28T00:00:00Z</updated>
     <summary>Glyph 0.1.281 refuses a match arm one earlier arm already covers, naming both arms, and checks more standard-library arguments without tsc.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.280</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.280/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.280</id>
-    <updated>2026-12-28T00:00:00Z</updated>
-    <summary>Glyph 0.1.280 warns about a match arm no value can reach, naming the arm above it that takes its values, and compiles array patterns under a variant.</summary>
   </entry>
 </feed>

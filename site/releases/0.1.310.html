@@ -1,0 +1,45 @@
+---
+version: 0.1.310
+month: 2027-01
+date: 2027-01-02
+tags: breaking
+headline: fetch stops a response body at 8 MiB, a WebSocket server times out a stalled handshake, and four checker gaps close
+title: Limit HTTP response size and WebSocket handshake time
+description: Glyph 0.1.310 caps fetch response bodies at 8 MiB, times out stalled WebSocket handshakes, checks namespaced generics, and refuses unknown HTML tags.
+related: /releases/0.1.309/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release puts limits on two network paths that had none, and closes four places where the checker and the emitted code disagreed.</p>
+            <h3>A fetch reads at most 8 MiB of a response</h3>
+            <p>Every <code>std/fetch</code> call reads the response body up to <code>max_body_bytes</code>, 8 MiB when the request leaves it out. A longer body stops the read and the call is an <code>Err</code> with the new kind <code>"body_limit"</code>, the response's own status, and a message that names the URL and the limit. A server that streams without end can no longer make the program hold all of it. Raise the limit on the request for a larger download:</p>
+<pre><code>module download
+
+import std/fetch
+
+pub async fn fetch_dump(url: string) -&gt; string {
+  let req = fetch.fetch_of(url, "GET")
+  mut req.max_body_bytes = 64 * 1024 * 1024
+  return match await fetch.send(req) {
+    Ok(r) =&gt; r.raw,
+    Err(e) =&gt; e.message,
+  }
+}</code></pre>
+            <p>The limit must be a whole number of at least 1. Anything else is an <code>Err</code> with kind <code>"argument"</code>, and nothing is sent.</p>
+            <h3>A WebSocket server times out a stalled handshake</h3>
+            <p><code>websocket.listen</code> gives each connection 10 seconds to finish its handshake. A client that sends nothing, half a request, or a request one byte at a time is answered <code>HTTP/1.1 408 Request Timeout</code> and disconnected. No <code>Socket</code> was handed out, so no <code>on_close</code> runs. Two options set the limits: <code>handshake_timeout_ms</code>, and <code>idle_timeout_ms</code>, which is off unless you set it. An idle connection is closed with code 1000 and the reason <code>idle for &lt;n&gt; ms</code>, and its <code>on_close</code> reports both.</p>
+            <h3>Checker fixes</h3>
+            <p><code>json.parse&lt;m.Box&lt;int&gt;&gt;</code>, with <code>Box</code> a generic record reached through <code>import model as m</code>, is checked by <code>model</code>'s own descriptor. It was refused unless <code>Box</code> was also imported by name. <code>Page.is&lt;User&gt;(v)</code> gets a checker for <code>User</code>, as <code>Page.parse&lt;User&gt;(v)</code> does; it was emitted without one, which <code>tsc</code> refused. A <code>dom.HtmlElement</code> tag outside <code>HTMLElementTagNameMap</code>, such as <code>"inptu"</code>, is E0251. <code>s.substring</code> cuts only between whole characters, as <code>s.slice</code> does, and <code>string.split(s, "")</code> splits into whole characters, so an emoji stays one piece.</p>
+<h2 id="why">Why</h2>
+            <p>The security suite for the standard library had two known failures left. The HTTP client read any response in full, while the server side already stopped request bodies at 8 MiB. The WebSocket server held a connection open for as long as a client liked before the handshake, which is a slow-loris opening for anyone who can reach the port.</p>
+            <p>The checker fixes come from the queue of places where Glyph's own check and <code>tsc</code> gave different answers. An editor or agent that checks without <code>tsc</code> saw nothing wrong with the HTML tag or the <code>is</code> call, and the namespaced <code>json.parse</code> was refused for a program that was fine.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>G948: the over-limit body gets a kind of its own. Each existing kind would send the caller to the wrong response: <code>"network"</code> reads as an outage worth retrying, <code>"status"</code> as a refused request though the status may be 200, and <code>"argument"</code> as a bad call. There is no setting for no limit; raise it to the largest body you expect. The two sample apps that match every kind were updated in the same change: resilient treats the new kind as fatal, since a retry fetches the same body, and linkcheck judges the link by the status that arrived, as it judges every response.</p>
+            <p>G951: a server cannot send a WebSocket close code before the handshake completes, since no WebSocket connection exists yet, so a stalled handshake gets the HTTP answer an HTTP server gives, a 408 with <code>Connection: close</code>. The idle timeout counts what the peer sends; the server's own messages do not keep a connection alive. Each timeout is a whole number of milliseconds up to 2 147 483 647, the most a timer holds, and any other value throws a <code>RangeError</code> before the port is bound, as <code>max_message_bytes</code> does.</p>
+            <p>G354 follows a namespaced generic to the module that declares it, as the checker already did for a generic applied inside another module's alias. G355 gives <code>is</code> the checkers <code>parse</code> takes. G599 uses E0251, the code for a type argument outside its parameter's bound. G919 follows the rule record 419 set for <code>slice</code>: a bound that falls inside a surrogate pair throws a <code>RangeError</code> naming it.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If you download files larger than 8 MiB with <code>std/fetch</code>, set <code>max_body_bytes</code> on the request. If you match on <code>HttpError.kind</code> without an <code>else</code>, add an arm for <code>"body_limit"</code>. If your WebSocket clients take longer than 10 seconds to connect, raise <code>handshake_timeout_ms</code>. If you want idle connections dropped, set <code>idle_timeout_ms</code>.</p>
+            <p>Still open: taking <code>Page.parse</code> as a value and calling it with a type argument passes <code>check --no-tsc</code> and fails <code>tsc</code>, and <code>s.substr</code> is still only a warning. Both are recorded against their gaps.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.309 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p>A <code>match</code> over <code>HttpErrorKind</code> that names the four earlier kinds and has no <code>else</code> exits 0 on 0.1.309 and 1 here under both <code>check --no-tsc</code> and full <code>check</code>, with E0200 naming <code>"body_limit"</code>. Glyph alone refuses it. <code>dom.HtmlElement&lt;"inptu"&gt;</code> and <code>Box.is&lt;Doc&gt;(v)</code> inside <code>fn h&lt;Doc&gt;</code> go from 0 to 1 under <code>check --no-tsc</code>; full <code>check</code> refused both on 0.1.309 as well. <code>json.parse&lt;m.Box&lt;int&gt;&gt;</code> and <code>Page.is&lt;User&gt;(v)</code> go from 1 to 0, since they are accepted and checked now.</p>
+            <p>Accepted programs that change at run time: a response body over 8 MiB is an <code>Err</code> where it was read in full; a WebSocket client that has not finished its handshake after 10 seconds is answered 408 and disconnected; <code>s.substring</code> with a bound inside a surrogate pair throws a <code>RangeError</code> where it returned half a character; and <code>string.split(s, "")</code> keeps a character outside the Basic Multilingual Plane whole. The sample apps give the same output apart from one new example in resilient, and the frozen benchmark application gives the same output and example results.</p>

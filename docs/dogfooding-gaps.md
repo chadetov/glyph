@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 650 are fixed, 18 are partly fixed, 25 are decided, and
-134 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 651 are fixed, 18 are partly fixed, 25 are decided, and
+133 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29976,7 +29976,7 @@ and is the owner's to confirm.
   in `app-v1.1`, which keeps them as warnings (20 in all). The warning
   stays a warning; the owner's question above is unchanged.
 
-- **G948. A `fetch` response body has no size limit.** `fetch.get` and every
+- **G948. [FIXED] A `fetch` response body has no size limit.** `fetch.get` and every
   verb read the whole body into a string, so a server answering 9 MiB, or
   streaming forever, makes the program buffer without end. The server side
   stops request bodies at 8 MiB. Record 430 §1 (a): a default limit of 8 MiB,
@@ -29997,6 +29997,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.309 (suite 4's TypeScript test): the 9 MiB body
   is not refused, and `scripts/check_stdlib_security.py` still counts the
   test a known failure.*
+
+  Fixed in 0.1.310 as record 437 §4 rules: `Fetch` takes `max_body_bytes?:
+  int`, 8 MiB (8 388 608 bytes) when absent. A body longer than it stops the
+  read, a `content-length` over it before a byte arrives and a body without
+  one as soon as it passes the limit, and the call is an `Err` with the new
+  `HttpErrorKind` `"body_limit"`, the response's own `status`, and a message
+  naming the URL and the limit and saying `max_body_bytes` raises it. A value
+  that is not a whole number of at least 1 is an `Err` with `"argument"` and
+  nothing is sent. There is no setting for no limit. resilient's `classify`
+  maps `"body_limit"` to `Fatal`, since a retry fetches the same body, and
+  linkcheck judges such a link by the status that arrived, as it judges every
+  response. Suite 4's known failure is a plain test, with a second one for a
+  body that never ends. Breaking: a `match` over `HttpErrorKind` with no
+  `else` needs a fifth arm (E0200).
 
 - **G949. [FIXED] No standard call keeps an untrusted file name inside a root.**
   `fs.read_text(path.join([root, "../secret.txt"]))` reads the file beside

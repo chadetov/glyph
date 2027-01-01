@@ -2009,11 +2009,12 @@ bundle.
 
 ```
 type Response = { status: number, headers: Record<string, string>, body: unknown, raw: string, url: string }
-type HttpErrorKind = "timeout" | "network" | "status" | "argument"
+type HttpErrorKind = "timeout" | "network" | "status" | "argument" | "body_limit"
 type HttpError = { status: number, message: string, kind: HttpErrorKind }
 type RedirectPolicy = "follow" | "manual" | "error"
-type Fetch = { url: string, method: string, body: Option<unknown>, timeout_ms: number, redirect: RedirectPolicy }
+type Fetch = { url: string, method: string, body: Option<unknown>, timeout_ms: number, redirect: RedirectPolicy, max_body_bytes?: int }
                                                                  // timeout_ms defaults to 30000; 0 means no timeout
+                                                                 // max_body_bytes defaults to 8388608 (8 MiB)
 ```
 
 The calls (async; `await` them):
@@ -2045,11 +2046,13 @@ it instead of parsing a message. `timeout` is a request this client aborted for
 outliving its budget, `network` is one that never got an answer (DNS, refused
 connection), `status` is a response that arrived and was not ok, and `argument`
 is a request that was never issued because one of its arguments was invalid (a
-deadline `setTimeout` cannot hold). Before `kind` existed a slow site and a dead
-one both arrived as `status: 0`. The checker models the field, so `match e.kind`
-is held to D30 exhaustiveness: drop an arm and you get `E0200` naming the kind
-you missed. `argument` arrived in 0.1.118, so a `match` written against the
-three earlier kinds without an `else` arm is E0200 on upgrade until it names it.
+deadline `setTimeout` cannot hold), and `body_limit` is a response whose body
+was longer than the request's `max_body_bytes`. Before `kind` existed a slow
+site and a dead one both arrived as `status: 0`. The checker models the field,
+so `match e.kind` is held to D30 exhaustiveness: drop an arm and you get `E0200`
+naming the kind you missed. `argument` arrived in 0.1.118 and `body_limit` in
+0.1.310, so a `match` written against the earlier kinds without an `else` arm is
+E0200 on upgrade until it names the new one.
 
 The same holds wherever these types are written as annotations. A parameter
 typed `fetch.RedirectPolicy` or `fetch.HttpErrorKind` (or `http.RedirectPolicy`,
@@ -2146,6 +2149,25 @@ deadline above 2 147 483 647 ms (2^31-1, the most `setTimeout` can hold) is
 refused with an `Err` of `kind: "argument"` naming the limit, because the
 alternative was a request aborted after one millisecond claiming the deadline
 you asked for had elapsed.
+
+A response body is read up to `max_body_bytes`, 8 MiB (8 388 608 bytes) when
+the request leaves it out, the limit `std/http` puts on a request body. A longer
+body stops the read: a `content-length` over the limit is refused before the
+body arrives, and a body without one stops as soon as it passes the limit, so a
+server that streams without end cannot make the program hold all of it. The
+call is an `Err` with `kind: "body_limit"`, the response's own `status`, and a
+message naming the URL and the limit and saying `max_body_bytes` raises it.
+Fetching it again fetches the same body, so it is not an outage to retry. Set
+the field on the request for a larger download:
+
+```
+let req = fetch.fetch_of(url, "GET")
+mut req.max_body_bytes = 64 * 1024 * 1024
+```
+
+It must be a whole number of at least 1; anything else is an `Err` with
+`kind: "argument"` and nothing is sent. There is no setting for no limit: raise
+it to the largest body you expect.
 
 Building a `Fetch` by hand needs the annotation (`let req: fetch.Fetch = ...`),
 because an unannotated `"manual"` infers as `string`. `fetch_of` avoids that:

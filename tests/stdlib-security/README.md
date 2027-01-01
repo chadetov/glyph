@@ -18,8 +18,8 @@ against the runtime. The run cache tests run the compiler.
 `known-failures.json`, is empty at the bar. An item that cannot be made safe by
 default is ruled in writing, and its test then checks the ruled behaviour.
 
-Today two tests are known failures, each naming its gap (G948 and G951): the `std/fetch` client reads a response
-body of any size, and the WebSocket server has no read timeout.
+Today one test is a known failure, naming its gap (G951): the WebSocket server
+has no read timeout.
 
 ```sh
 python3 scripts/check_stdlib_security.py

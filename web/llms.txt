@@ -1989,9 +1989,10 @@ Property tests are deterministic (sampled by index, no RNG). Run them with
 
 ```
 type Response = { status: number, headers: Record<string, string>, body: unknown, raw: string, url: string }
-type HttpError = { status: number, message: string, kind: "timeout" | "network" | "status" | "argument" }
-type Fetch = { url: string, method: string, body: Option<unknown>, timeout_ms: number, redirect: "follow" | "manual" | "error" }
+type HttpError = { status: number, message: string, kind: "timeout" | "network" | "status" | "argument" | "body_limit" }
+type Fetch = { url: string, method: string, body: Option<unknown>, timeout_ms: number, redirect: "follow" | "manual" | "error", max_body_bytes?: int }
                                                       // timeout_ms defaults to 30000; 0 means no timeout
+                                                      // max_body_bytes defaults to 8 MiB (8388608)
 
 fetch.get(url) -> Result<Response, HttpError>         // async, await it; 30 000 ms deadline
 fetch.post(url, body) -> Result<Response, HttpError>  // async; put/patch/del/head likewise
@@ -2011,8 +2012,11 @@ and never answers is an `Err`, not a hang. To change the bound, build the
 request with `fetch.fetch_of(url, "GET")`, set `timeout_ms` on it (0 means no
 timeout, written at the call site so it is greppable), and `await
 fetch.send(req)`. A deadline above 2147483647 ms is refused with an `Err` of
-`kind: "argument"` naming the limit. `match e.kind` is exhaustive over all four
-kinds. A client call reports the response headers it received, with the names
+`kind: "argument"` naming the limit. A response body longer than
+`max_body_bytes` (8 MiB when left out, a whole number of at least 1) stops the
+read and is an `Err` of `kind: "body_limit"` carrying the response's status;
+raise it on the request for a larger download. `match e.kind` is exhaustive over
+all five kinds. A client call reports the response headers it received, with the names
 lowercased. In a browser a CORS refusal or an offline host is
 `kind: "network"`, and a `manual` redirect is an `Err` of `kind: "status"`,
 because a page cannot see the redirect's status or `location`.

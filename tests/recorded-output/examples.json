@@ -19,7 +19,7 @@
   "apps/minesweeper": 1,
   "apps/minilang": 0,
   "apps/pulse": 0,
-  "apps/resilient": 52,
+  "apps/resilient": 53,
   "apps/schedule": 27,
   "apps/settle": 25,
   "apps/sheet": 46,
@@ -31,5 +31,5 @@
   "apps/webhook_ingress": 6,
   "apps/workflow": 0,
   "apps/zipper": 0,
-  "examples": 520
+  "examples": 521
 }

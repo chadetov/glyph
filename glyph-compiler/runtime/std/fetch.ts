@@ -50,8 +50,11 @@ export type Response = {
 /// offline host); `status` is a response that arrived and was not ok. `argument`
 /// is a request that was never issued because one of its arguments was invalid
 /// (a deadline `setTimeout` cannot hold); it is the caller's bug, not the
-/// network's.
-export type HttpErrorKind = "timeout" | "network" | "status" | "argument";
+/// network's. `body_limit` is a response whose body was longer than the
+/// request's `max_body_bytes`: the read stopped there, and `status` is the
+/// response's own. Fetching it again fetches the same body, so it is not an
+/// outage to retry.
+export type HttpErrorKind = "timeout" | "network" | "status" | "argument" | "body_limit";
 
 export type HttpError = { status: number; message: string; kind: HttpErrorKind };
 
@@ -74,12 +77,20 @@ export type RedirectPolicy = "follow" | "manual" | "error";
 /// opt-out is one greppable literal. A deadline above 2 147 483 647 (2^31-1,
 /// the most `setTimeout` can hold) is refused with an `Err` of
 /// `kind: "argument"` naming the limit.
+///
+/// `max_body_bytes` is the longest response body the call reads, 8 MiB
+/// (8 388 608 bytes) when left out. A longer body stops the read and is an
+/// `Err` of `kind: "body_limit"`, so a server that answers with more than that,
+/// or streams without end, cannot make the program hold all of it. It must be a
+/// whole number of at least 1; anything else is an `Err` of `kind: "argument"`.
+/// There is no setting for no limit: raise it to the largest body you expect.
 export type Fetch = {
   url: string;
   method: string;
   body: Option<unknown>;
   timeout_ms: number;
   redirect: RedirectPolicy;
+  max_body_bytes?: number;
 };
 
 /// The deadline a request carries when nobody set one: thirty seconds. G127's
@@ -90,6 +101,10 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 /// The largest delay `setTimeout` holds without clamping: 2^31-1 milliseconds,
 /// a little under 25 days. The same guard `std/tls` carries.
 const MAX_TIMEOUT_MS = 2_147_483_647;
+
+/// The longest response body a request reads when nobody set one: the same
+/// 8 MiB `std/http` allows a request body (G948).
+const DEFAULT_MAX_BODY_BYTES = 8 * 1024 * 1024;
 
 /// What a browser's `manual` redirect turns into. The page sees status 0 and
 /// no `location`, so there is nothing to hand back that a caller could act on.
@@ -110,6 +125,7 @@ export async function send(f: Fetch): Promise<Result<Response, HttpError>> {
   return request(f.url, f.method, f.body.tag === "Some" ? f.body.value : undefined, {
     timeout_ms: f.timeout_ms,
     redirect: f.redirect,
+    max_body_bytes: f.max_body_bytes ?? DEFAULT_MAX_BODY_BYTES,
   });
 }
 
@@ -161,7 +177,7 @@ async function request(
   url: string,
   method: string,
   body: unknown,
-  bounds: { timeout_ms: number; redirect: RedirectPolicy },
+  bounds: { timeout_ms: number; redirect: RedirectPolicy; max_body_bytes: number },
 ): Promise<Result<Response, HttpError>> {
   // A deadline the host's timer cannot hold. `setTimeout` clamps anything past
   // 2^31-1 to one millisecond instead of refusing it, so without this check a
@@ -171,6 +187,14 @@ async function request(
     return Err({
       status: 0,
       message: `a request deadline must be at most ${String(MAX_TIMEOUT_MS)}ms, got ${String(bounds.timeout_ms)}`,
+      kind: "argument",
+    });
+  }
+  const limit = bounds.max_body_bytes;
+  if (!Number.isSafeInteger(limit) || limit < 1) {
+    return Err({
+      status: 0,
+      message: `max_body_bytes must be a whole number of at least 1, got ${String(limit)}`,
       kind: "argument",
     });
   }
@@ -200,7 +224,16 @@ async function request(
     if (res.type === "opaqueredirect") {
       return Err({ status: 0, message: OPAQUE_REDIRECT_MESSAGE, kind: "status" });
     }
-    const text = method === "HEAD" ? "" : await res.text();
+    const text = method === "HEAD" ? "" : await read_body(res, limit);
+    if (text === null) {
+      // Stopped at the limit, whatever the status: the caller sees the
+      // response's own status and why the body is not here.
+      return Err({
+        status: res.status,
+        message: `the response body from ${url} is longer than ${String(limit)} bytes; raise max_body_bytes to read it`,
+        kind: "body_limit",
+      });
+    }
     const parsed: unknown = text === "" ? null : parse_body(text);
     const raw = text;
     const headers: Record<string, string> = {};
@@ -231,6 +264,43 @@ async function request(
       clearTimeout(timer);
     }
   }
+}
+
+/// The body as text, or `null` once it is longer than `limit` bytes. A
+/// `content-length` over the limit stops the read before a byte arrives, and a
+/// body without one, or one that lies, stops as soon as the bytes read pass the
+/// limit, so nothing past it is held. The bytes are decoded as UTF-8 the way
+/// the host's `text()` decodes them.
+async function read_body(res: globalThis.Response, limit: number): Promise<string | null> {
+  const declared = Number(res.headers.get("content-length") ?? "");
+  const stream = res.body;
+  if (Number.isFinite(declared) && declared > limit) {
+    await stream?.cancel().catch(() => {});
+    return null;
+  }
+  if (stream === null) {
+    return "";
+  }
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder("utf-8").decode(all);
 }
 
 function parse_body(text: string): unknown {

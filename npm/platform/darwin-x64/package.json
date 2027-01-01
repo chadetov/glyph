@@ -1,6 +1,6 @@
 {
   "name": "@glyphlang/darwin-x64",
-  "version": "0.1.306",
+  "version": "0.1.307",
   "description": "Prebuilt glyph compiler binary for macOS (Intel).",
   "os": [
     "darwin"

@@ -30,7 +30,19 @@ declare module "fs" {
   // `std/fs.open_lines` holds one descriptor per reader; these take it and
   // give it back. Only the two-argument open the runtime makes.
   export function openSync(path: string, flags: string): number;
+  // `std/fs`'s writes with options open with numeric flags (G950), to ask
+  // for `O_EXCL` and `O_NOFOLLOW`, and write through the descriptor.
+  export function openSync(path: string, flags: number, mode: number): number;
+  export function writeSync(fd: number, data: string | Uint8Array): number;
   export function closeSync(fd: number): void;
+  export const constants: {
+    readonly O_WRONLY: number;
+    readonly O_CREAT: number;
+    readonly O_TRUNC: number;
+    readonly O_APPEND: number;
+    readonly O_EXCL: number;
+    readonly O_NOFOLLOW?: number;
+  };
   export function writeFileSync(path: string, data: string, encoding: "utf8"): void;
   export function writeFileSync(path: string, data: Uint8Array): void;
   export function appendFileSync(path: string, data: string, encoding: "utf8"): void;

@@ -5,6 +5,9 @@
 //! a stdlib tagged union of its own, so a `match` over it is held to E0200 as
 //! one over `fs.ErrorKind` is. It is a new type rather than new variants of
 //! `fs.ErrorKind`, which programs match exhaustively.
+//!
+//! The options the `fs` writes take (G950) are typed here too, since the
+//! reference pairs them with `within`.
 
 mod support;
 
@@ -111,4 +114,25 @@ fn the_result_and_the_error_are_typed() {
     assert_eq!(found.len(), 1, "{found:#?}");
     assert_eq!(found[0].0, "E0210");
     assert!(found[0].2.contains("path.PathError"), "{}", found[0].2);
+}
+
+/// G950: the options a write takes are typed, so a `create` outside its two
+/// values is E0211, and the pairing the reference recommends is accepted.
+#[test]
+fn the_write_options_are_typed() {
+    let body = "  return match path.within(\"root\", name) {\n\
+                \x20   Ok(p) => match fs.write_text(p, \"x\", { create: \"exclusive\", follow_links: false, }) {\n\
+                \x20     Ok(_) => \"saved\",\n\
+                \x20     Err(e) => e.message,\n\
+                \x20   },\n\
+                \x20   Err(e) => e.message,\n\
+                \x20 }";
+    let src = program(body).replace("import std/path\n", "import std/fs\nimport std/path\n");
+    assert_eq!(diagnostics(&src), Vec::new());
+    let bad = program("  let r = fs.append_bytes(name, bytes.from_text(\"x\"), { create: \"sometimes\", })\n  return name")
+        .replace("import std/path\n", "import std/bytes\nimport std/fs\nimport std/path\n");
+    let found = diagnostics(&bad);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(found[0].0, "E0211");
+    assert!(found[0].2.contains("\"always\" | \"exclusive\""), "{}", found[0].2);
 }

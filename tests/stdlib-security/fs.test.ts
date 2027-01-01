@@ -8,7 +8,6 @@ import * as path from "../../glyph-compiler/runtime/std/path";
 import * as node_fs from "node:fs";
 import * as os from "node:os";
 import * as p from "node:path";
-import { known } from "../stdlib-runtime/ts/harness";
 
 function sandbox(): { root: string; secret: string } {
   const top = node_fs.mkdtempSync(p.join(os.tmpdir(), "glyph-sec-fs-"));
@@ -125,13 +124,29 @@ test("symlinks: stat and is_dir follow a link, as documented, so a link to a dir
 });
 
 // A program that writes a file in a directory another user can write to (a
-// shared temp dir, an upload folder) follows a symlink planted at that name and
-// overwrites the link's target. std/fs has no way to ask for the write to
-// refuse a link (O_NOFOLLOW) or to create the file only if it is new (O_EXCL),
-// and the docs do not say the write follows links.
-known("fs-write-follows-planted-symlink", "symlinks: a write to a planted link does not overwrite the link's target", () => {
+// shared temp dir, an upload folder) would follow a symlink planted at that
+// name and overwrite the link's target. Record 436 rules the default stays
+// (a configuration file reached through a link is legitimate), and every write
+// takes `{ create: "exclusive", follow_links: false }` to refuse it (G950).
+test("symlinks: a write told not to follow links, or to create only, leaves a planted link's target alone", () => {
   const { root, secret } = sandbox();
-  node_fs.symlinkSync(secret, p.join(root, "report.txt"));
-  fs.write_text(p.join(root, "report.txt"), "overwritten");
+  const planted = p.join(root, "report.txt");
+  node_fs.symlinkSync(secret, planted);
+  const kinds: string[] = [];
+  for (const r of [
+    fs.write_text(planted, "overwritten", { follow_links: false }),
+    fs.write_bytes(planted, new Uint8Array([1]), { follow_links: false }),
+    fs.append_text(planted, "more", { follow_links: false }),
+    fs.append_bytes(planted, new Uint8Array([1]), { follow_links: false }),
+    fs.write_text(planted, "overwritten", { create: "exclusive" }),
+    fs.append_text(planted, "more", { create: "exclusive" }),
+  ]) {
+    assert.equal(r.tag, "Err");
+    const k = (r as { value: fs.FsError }).value.kind;
+    kinds.push(k.tag === "Other" ? `Other:${k.code}` : k.tag);
+  }
+  assert.deepEqual(kinds, ["Other:ELOOP", "Other:ELOOP", "Other:ELOOP", "Other:ELOOP", "AlreadyExists", "AlreadyExists"]);
   assert.equal(node_fs.readFileSync(secret, "utf8"), "secret");
+  assert.equal(fs.write_text(planted, "followed").tag, "Ok", "the default follows the link, as documented");
+  assert.equal(node_fs.readFileSync(secret, "utf8"), "followed");
 });

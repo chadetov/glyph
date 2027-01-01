@@ -696,8 +696,9 @@ type ErrorKind =
 type FsError = { kind: ErrorKind, message: string }
 type FileInfo = { is_dir: bool, is_file: bool, size: int, modified: int }  // size in bytes, modified in epoch ms
 fs.read_text(path: string) -> Result<string, FsError>
-fs.write_text(path: string, contents: string) -> Result<void, FsError>
-fs.append_text(path: string, contents: string) -> Result<void, FsError>   // append, creating the file; the primitive for an append-only log
+type WriteOptions = { create?: "always" | "exclusive", follow_links?: bool }   // written inline; both optional
+fs.write_text(path: string, contents: string, options?: WriteOptions) -> Result<void, FsError>
+fs.append_text(path: string, contents: string, options?: WriteOptions) -> Result<void, FsError>   // append, creating the file; the primitive for an append-only log
 fs.make_dir(path: string) -> Result<void, FsError>                        // create the dir and any parents; idempotent (`mkdir -p`)
 fs.exists(path: string) -> bool
 fs.remove(path: string) -> Result<void, FsError>
@@ -705,8 +706,8 @@ fs.read_dir(path: string) -> Result<Array<string>, FsError>               // ent
 fs.is_dir(path: string) -> bool                                           // false for a missing or unreadable path
 fs.stat(path: string) -> Result<FileInfo, FsError>                        // follows symlinks
 fs.read_bytes(path: string) -> Result<Bytes, FsError>                     // the octets, undecoded
-fs.write_bytes(path: string, contents: Bytes) -> Result<void, FsError>
-fs.append_bytes(path: string, contents: Bytes) -> Result<void, FsError>
+fs.write_bytes(path: string, contents: Bytes, options?: WriteOptions) -> Result<void, FsError>
+fs.append_bytes(path: string, contents: Bytes, options?: WriteOptions) -> Result<void, FsError>
 type LineReader                                                           // a file open for reading line by line; opaque
 fs.open_lines(path: string) -> Result<LineReader, FsError>                // a directory opens and fails on the first next_line
 fs.next_line(r: LineReader) -> Result<Option<string>, FsError>            // the next line without its `\n` (and a `\r` before it); Ok(None) at the end
@@ -736,6 +737,28 @@ fn reason(e: fs.FsError) -> string {
     fs.ErrorKind.NotADirectory => "not a directory",
     fs.ErrorKind.AlreadyExists => "already exists",
     fs.ErrorKind.Other({ code }) => "unrecognized error ${code}",
+  }
+}
+```
+
+The four writes take an options record last. Left out, a write creates the
+file or replaces it, and follows a symbolic link at the path to its target,
+which is right for a configuration file reached through a link. `create:
+"exclusive"` creates the file only when nothing is at the path, else `Err`
+with `AlreadyExists`. `follow_links: false` refuses a link at the path, `Err`
+with `Other` and the host's code (`ELOOP`). A link in a folder above the path
+is followed either way; `path.within` is the check for those. Where the path
+or its folder is not trusted (a shared temporary folder, an upload folder),
+write with both:
+
+```
+fn save(name: string, body: string) -> string {
+  return match path.within("uploads", name) {
+    Ok(p) => match fs.write_text(p, body, { create: "exclusive", follow_links: false, }) {
+      Ok(_) => "saved",
+      Err(e) => e.message,
+    },
+    Err(e) => e.message,
   }
 }
 ```
@@ -1210,14 +1233,21 @@ when resolving fails. A root that does not exist holds no links, so only the
 first two apply to it.
 
 ```
-match path.within("uploads", name) {
-  Ok(p) => fs.read_text(p),
-  Err(e) => Err(e.message),
+fn load(name: string) -> string {
+  return match path.within("uploads", name) {
+    Ok(p) => match fs.read_text(p) {
+      Ok(text) => text,
+      Err(e) => e.message,
+    },
+    Err(e) => e.message,
+  }
 }
 ```
 
 The check is made once, when `within` runs. A link planted after it, between
-the check and the read or write, is not caught.
+the check and the read or write, is not caught. For a write, `{ follow_links:
+false }` refuses a link at the path itself when the write runs (see
+[`std/fs`](#stdfs)).
 
 ## std/crypto
 

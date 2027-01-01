@@ -191,3 +191,40 @@ test("open_lines on a missing file is Err NotFound; on a directory it opens and 
     assert.equal(kind(r), "IsADirectory");
   }
 });
+
+// G950: the options every write takes. Left out, a write creates or replaces
+// the file and follows a link at the path.
+test("a write with create: \"exclusive\" makes a new file and is AlreadyExists for one that is there", () => {
+  const d = tmp();
+  const f = p.join(d, "new.txt");
+  v(fs.write_text(f, "one", { create: "exclusive" }));
+  assert.equal(kind(fs.write_text(f, "two", { create: "exclusive" })), "AlreadyExists");
+  assert.equal(kind(fs.append_text(f, "two", { create: "exclusive" })), "AlreadyExists");
+  assert.equal(kind(fs.write_bytes(f, new Uint8Array([1]), { create: "exclusive" })), "AlreadyExists");
+  assert.equal(node_fs.readFileSync(f, "utf8"), "one");
+  v(fs.append_text(f, "+", { create: "always" }));
+  v(fs.append_bytes(f, new Uint8Array([0x21]), {}));
+  assert.equal(node_fs.readFileSync(f, "utf8"), "one+!");
+  v(fs.write_bytes(f, new Uint8Array([0x61]), { create: "always", follow_links: false }));
+  assert.equal(node_fs.readFileSync(f, "utf8"), "a");
+});
+
+test("a write with follow_links: false refuses a link at the path with ELOOP, and writes a plain file", () => {
+  const d = tmp();
+  const target = p.join(d, "target.txt");
+  node_fs.writeFileSync(target, "kept");
+  const link = p.join(d, "link");
+  node_fs.symlinkSync(target, link);
+  assert.equal(kind(fs.write_text(link, "x", { follow_links: false })), "Other:ELOOP");
+  assert.equal(kind(fs.append_bytes(link, new Uint8Array([1]), { follow_links: false })), "Other:ELOOP");
+  assert.equal(node_fs.readFileSync(target, "utf8"), "kept");
+  v(fs.write_text(target, "plain", { follow_links: false }));
+  assert.equal(node_fs.readFileSync(target, "utf8"), "plain");
+});
+
+test("a create value outside the two is an Err, not a throw", () => {
+  const d = tmp();
+  const r = fs.write_text(p.join(d, "f"), "x", { create: "sometimes" as "always" });
+  assert.equal(kind(r), "Other:EINVAL");
+  assert.equal(node_fs.existsSync(p.join(d, "f")), false);
+});

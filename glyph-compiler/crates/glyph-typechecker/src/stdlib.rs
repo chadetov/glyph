@@ -2252,14 +2252,32 @@ pub(crate) fn fs_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Opti
             type_params: None,
         })
     };
+    // G950: how a write opens its file, left out for the old behaviour.
+    // `create` is `"always"` or `"exclusive"`, `follow_links` a `bool`.
+    let options = || {
+        optional(Ty::Record {
+            fields: vec![
+                RecordField {
+                    name: Ident::from("create"),
+                    ty: Ty::StringLiteralUnion(vec!["always".to_string(), "exclusive".to_string()]),
+                    optional: true,
+                },
+                RecordField {
+                    name: Ident::from("follow_links"),
+                    ty: Ty::Prim(Primitive::Bool),
+                    optional: true,
+                },
+            ],
+        })
+    };
     match field {
         "read_text" => fallible(vec![required(path())], text()),
         "write_text" | "append_text" => {
-            fallible(vec![required(path()), required(text())], nothing())
+            fallible(vec![required(path()), required(text()), options()], nothing())
         }
         "read_bytes" => fallible(vec![required(path())], raw()),
         "write_bytes" | "append_bytes" => {
-            fallible(vec![required(path()), required(raw())], nothing())
+            fallible(vec![required(path()), required(raw()), options()], nothing())
         }
         "make_dir" | "remove" => fallible(vec![required(path())], nothing()),
         "read_dir" => fallible(

@@ -28,7 +28,9 @@ import { type Bytes } from "./bytes";
 import {
   appendFileSync,
   closeSync,
+  constants,
   existsSync,
+  lstatSync,
   mkdirSync,
   openSync,
   readFileSync,
@@ -37,6 +39,7 @@ import {
   rmSync,
   statSync,
   writeFileSync,
+  writeSync,
 } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 
@@ -110,24 +113,89 @@ export function read_text(path: string): Result<string, FsError> {
   }
 }
 
-export function write_text(path: string, contents: string): Result<void, FsError> {
-  try {
-    writeFileSync(path, contents, "utf8");
-    return Ok(undefined);
-  } catch (e: unknown) {
-    return Err(to_fs_error(e));
+/**
+ * How a write opens its file (G950). `create: "always"` (the default) creates
+ * the file or replaces an existing one; `"exclusive"` creates it only if
+ * nothing is at the path, else `Err` with `AlreadyExists`. `follow_links:
+ * true` (the default) writes through a symbolic link at the path to its
+ * target; `false` refuses one, `Err` with `Other` and the host's code
+ * (`ELOOP`). A link in a folder above the path is followed either way:
+ * `path.within` is the check for those.
+ */
+type WriteOptions = { create?: "always" | "exclusive"; follow_links?: boolean };
+
+export function write_text(path: string, contents: string, options?: WriteOptions): Result<void, FsError> {
+  if (options === undefined) {
+    try {
+      writeFileSync(path, contents, "utf8");
+      return Ok(undefined);
+    } catch (e: unknown) {
+      return Err(to_fs_error(e));
+    }
   }
+  return write_with(path, contents, false, options);
 }
 
 // Append to a file, creating it if absent. Unlike read-then-write_text, this is
 // O(1) per call and does not lose a concurrent writer's line, so it is the right
 // primitive for an append-only log.
-export function append_text(path: string, contents: string): Result<void, FsError> {
+export function append_text(path: string, contents: string, options?: WriteOptions): Result<void, FsError> {
+  if (options === undefined) {
+    try {
+      appendFileSync(path, contents, "utf8");
+      return Ok(undefined);
+    } catch (e: unknown) {
+      return Err(to_fs_error(e));
+    }
+  }
+  return write_with(path, contents, true, options);
+}
+
+// A write under `options`: the file opened with the flags they ask for, the
+// contents written through the descriptor. `O_EXCL` refuses anything at the
+// path, a link included, and `O_NOFOLLOW` refuses a link as the last part.
+// A host with no `O_NOFOLLOW` checks the path with `lstat` first.
+function write_with(
+  path: string,
+  contents: string | Uint8Array,
+  append: boolean,
+  options: WriteOptions,
+): Result<void, FsError> {
+  const create = options.create ?? "always";
+  if (create !== "always" && create !== "exclusive") {
+    return Err({
+      kind: { tag: "Other", code: "EINVAL" },
+      message: `create must be "always" or "exclusive", got ${JSON.stringify(create)}`,
+    });
+  }
+  const follow = options.follow_links ?? true;
+  let flags = constants.O_WRONLY | constants.O_CREAT | (append ? constants.O_APPEND : constants.O_TRUNC);
+  if (create === "exclusive") flags |= constants.O_EXCL;
+  if (!follow) {
+    if (constants.O_NOFOLLOW !== undefined) {
+      flags |= constants.O_NOFOLLOW;
+    } else {
+      try {
+        if (lstatSync(path).isSymbolicLink()) {
+          return Err({ kind: { tag: "Other", code: "ELOOP" }, message: `${path} is a symbolic link` });
+        }
+      } catch {
+        // Nothing at the path: the open below creates it.
+      }
+    }
+  }
+  let fd = -1;
   try {
-    appendFileSync(path, contents, "utf8");
+    fd = openSync(path, flags, 0o666);
+    // Two calls rather than one over the union: `@types/node` declares
+    // `writeSync` for text and for octets as separate overloads.
+    if (typeof contents === "string") writeSync(fd, contents);
+    else writeSync(fd, contents);
     return Ok(undefined);
   } catch (e: unknown) {
     return Err(to_fs_error(e));
+  } finally {
+    if (fd >= 0) closeSync(fd);
   }
 }
 
@@ -150,22 +218,28 @@ export function read_bytes(path: string): Result<Bytes, FsError> {
   }
 }
 
-export function write_bytes(path: string, contents: Bytes): Result<void, FsError> {
-  try {
-    writeFileSync(path, contents);
-    return Ok(undefined);
-  } catch (e: unknown) {
-    return Err(to_fs_error(e));
+export function write_bytes(path: string, contents: Bytes, options?: WriteOptions): Result<void, FsError> {
+  if (options === undefined) {
+    try {
+      writeFileSync(path, contents);
+      return Ok(undefined);
+    } catch (e: unknown) {
+      return Err(to_fs_error(e));
+    }
   }
+  return write_with(path, contents, false, options);
 }
 
-export function append_bytes(path: string, contents: Bytes): Result<void, FsError> {
-  try {
-    appendFileSync(path, contents);
-    return Ok(undefined);
-  } catch (e: unknown) {
-    return Err(to_fs_error(e));
+export function append_bytes(path: string, contents: Bytes, options?: WriteOptions): Result<void, FsError> {
+  if (options === undefined) {
+    try {
+      appendFileSync(path, contents);
+      return Ok(undefined);
+    } catch (e: unknown) {
+      return Err(to_fs_error(e));
+    }
   }
+  return write_with(path, contents, true, options);
 }
 
 // Create a directory and any missing parents. Idempotent: an existing directory

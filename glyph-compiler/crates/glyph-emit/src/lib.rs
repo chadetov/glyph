@@ -10511,7 +10511,10 @@ impl<'a> Emitter<'a> {
         let Expr::Member { object, field, optional: false, .. } = callee else {
             return Ok(None);
         };
-        if field.as_ref() != "parse" {
+        // `is` takes the same checkers as `parse` (G355): `Page.is<U>(v)`
+        // passed Glyph's checker and was emitted with none, which `tsc`
+        // refused (TS2554) and `run --no-tsc` answered with no check of `U`.
+        if !matches!(field.as_ref(), "parse" | "is") {
             return Ok(None);
         }
         // Resolve the descriptor receiver and its arity. A bare `Box` resolves
@@ -10559,7 +10562,7 @@ impl<'a> Emitter<'a> {
         for ta in type_args {
             call_args.push(self.checker_lambda(ta));
         }
-        Ok(Some(format!("{receiver}.parse{targs}({})", call_args.join(", "))))
+        Ok(Some(format!("{receiver}.{field}{targs}({})", call_args.join(", "))))
     }
 
     /// The E0304 an application `receiver<type_args>` of the generic record

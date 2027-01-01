@@ -8,6 +8,14 @@
   <updated>2027-01-01T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>How a number got into an int</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/how-a-number-got-into-an-int/" />
+    <id>https://glyphlang.io/diary/how-a-number-got-into-an-int/</id>
+    <published>2027-01-01T00:00:00Z</published>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>TypeScript has one number type. How a Glyph function declared int came to return 1.5, the refusal we measured and turned down, and the warning we chose. Covers 0.1.305, 0.1.306 and 0.1.307.</summary>
+  </entry>
+  <entry>
     <title>Why a checkout charged before it reserved</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/diary/effects-that-ran-out-of-order/" />
     <id>https://glyphlang.io/diary/effects-that-ran-out-of-order/</id>

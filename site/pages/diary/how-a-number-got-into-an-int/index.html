@@ -1,0 +1,417 @@
+---
+title: How a number got into an int · Glyph
+description: TypeScript has one number type. How a Glyph function declared int came to return 1.5, the refusal we measured and turned down, and the warning we chose.
+layout: article
+nav: diary
+date: 2027-01-01
+covers: 0.1.305, 0.1.306, 0.1.307
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.306/ | file | The 0.1.306 release notes | Standard functions return int, the E0279 warning and the repaired sample apps.
+  /releases/0.1.307/ | file | The 0.1.307 release notes | math.max keeps an int, and the warning reaches Ok payloads and callbacks.
+  /diary/int-map-keys-and-written-literals/ | file | Why int is its own type only for map keys and literals | Where int first became its own type in the checker.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">How a <code>number</code> got into an <code>int</code></h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. It
+        has an <code>int</code> type for whole numbers. Until 0.1.306, a function declared
+        <code>-&gt; int</code> could return a <code>number</code> holding 1.5, and no check said
+        a word. This post covers what TypeScript does, the refusal we measured and turned down,
+        the three steps we took instead, what they cost and what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">What TypeScript does</h2>
+        <p>
+          TypeScript has one number type. A count, an index and a price are all
+          <code>number</code>. Whether a value is whole is a question for run time, and the
+          first code to ask it is often far from where the fraction came in.
+          <code>BigInt</code> is one such place:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">units.ts</span>
+<pre>function units(n: number): number {
+  return n
+}
+
+const u = units(1.5)
+console.log(u)
+console.log(BigInt(u))</pre>
+      </div>
+      <div class="code">
+        <span class="cap">tsc --strict, then node (first two lines)</span>
+<pre>1.5
+RangeError: The number 1.5 cannot be converted to a BigInt because it is not an integer</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          Glyph has <code>number</code> and <code>int</code>. Both compile to TypeScript's
+          <code>number</code>. The checker keeps <code>int</code> apart in some places, such as
+          map keys and written literals. A <code>return</code> was not one of them. There a
+          <code>number</code> was allowed where an <code>int</code> was declared:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+import std/decimal
+
+fn units(n: number) -&gt; int {
+  return n
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let u = units(1.5)
+  print(number.to_string(u))
+  print(decimal.from_int(u, 2).to_string())
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.305, glyph check, then glyph run (first two lines)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+1.5
+RangeError: The number 1.5 cannot be converted to a BigInt because it is not an integer</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>decimal.from_int</code> builds an exact decimal from an <code>int</code>, and its
+          runtime treats every <code>int</code> as whole. A run-time test of the standard library
+          found it throwing on an <code>int</code> that held 1.5. The bug sat at the source: the
+          <code>return n</code> that let 1.5 become an <code>int</code> in the first place.
+        </p>
+
+        <h2 class="block-label">The option we turned down</h2>
+        <p>
+          The direct fix is a new rule: every position where an <code>int</code> is declared
+          accepts only a value the checker can show is whole. Anything else is an error. Before
+          adding it, we measured it. We built the compiler with the rule as an error and checked
+          each of our 32 sample apps with their examples on, without committing the rule.
+        </p>
+        <p>
+          It refused 160 places in 21 of the 32 apps. Many of them were correct. An app passed
+          <code>array.len(xs)</code> or <code>time.now()</code> where an <code>int</code> was
+          declared. Those values are always whole, but the standard library declared
+          them <code>number</code>, so the new rule saw a <code>number</code>. Other sites were
+          <code>math.max</code> of two <code>int</code>s, and counters written
+          <code>let i = 0</code>, which Glyph types as a <code>number</code>.
+        </p>
+        <p>
+          Shipping that error would have turned 21 green builds red at once. The fix it asks for
+          at most of those sites is a <code>math.trunc</code> around a value that is already
+          whole. That teaches people to round by reflex, and a reflex round hides the sites
+          where a fraction can come in. So we took three steps instead.
+        </p>
+
+        <h2 class="block-label">Step one: exact standard signatures</h2>
+        <p>
+          In 0.1.306, every standard function whose runtime always answers a whole number
+          returns <code>int</code>. That covers the lengths and sizes, the indices from
+          <code>index_of</code>, <code>array.range</code>, <code>time.now</code>,
+          <code>time.parse_iso</code>, <code>math.imul</code>, the socket ports and
+          <code>Db.run()</code>. An array's or a string's <code>.length</code> is an
+          <code>int</code> too. A run-time test calls each of these and checks that the value it
+          returns is whole. The rounding functions and <code>time.year</code>,
+          <code>month</code> and <code>day</code> stay <code>number</code>, because
+          <code>NaN</code> and the infinities pass through them.
+        </p>
+        <p>
+          An <code>int</code> goes wherever a <code>number</code> went, so this step changed no
+          verdict. Measured again with the rule as an error, 112 sites remained, in 18 of the 32
+          apps. Most were a local or a parameter typed <code>number</code>, and most of those a
+          <code>let i = 0</code>.
+        </p>
+
+        <h2 class="block-label">Step two: a warning, with the fix in the help</h2>
+        <p>
+          The rule that remains is the warning E0279. The build still passes. Here is
+          <code>main.glyph</code> from above:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">0.1.306, glyph check (exit 0)</span>
+<pre>[E0279] Warning: typecheck: a `number` where an `int` is declared: Glyph cannot show the value is whole
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return n
+   │          ┬
+   │          ╰── a `number` where an `int` is declared: Glyph cannot show the value is whole
+   │
+   │ Help: Write `math.trunc(n)` or `math.round(n)`, or declare the source `int`.
+   │
+   │ Note: An `int` holds whole numbers only (D31), and a value Glyph cannot show to be whole needs an explicit rounding. `tsc` has no `int`, so the warning is Glyph's own.
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0279 (or run `glyph --explain E0279`)
+───╯
+
+glyph check: 1 module(s) checked, 1 warning(s).
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          With <code>return math.trunc(n)</code>, the check is clean and the program prints
+          <code>1</code> and <code>0.01</code>. The checker counts an <code>int</code>, a whole
+          literal, <code>+</code>, <code>-</code> and <code>*</code> of those, the four roundings,
+          and a <code>match</code> whose every value is one of these as whole. A length is now
+          whole because of step one. A counter needs its type written:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">count.glyph</span>
+<pre>module main
+
+import std/array
+
+pub fn count(xs: Array&lt;string&gt;) -&gt; int {
+  return array.len(xs)
+}
+
+pub fn last(xs: Array&lt;string&gt;) -&gt; int {
+  let i = 0
+  for x in xs {
+    mut i = i + 1
+  }
+  return i
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.306, glyph check (exit 0)</span>
+<pre>[E0279] Warning: typecheck: a `number` where an `int` is declared: Glyph cannot show the value is whole
+    ╭─[ main:14:10 ]
+    │
+ 14 │   return i
+    │          ┬
+    │          ╰── a `number` where an `int` is declared: Glyph cannot show the value is whole
+    │
+    │ Help: Write `math.trunc(i)` or `math.round(i)`, or declare the source `int`.
+    │
+    │ Note: An `int` holds whole numbers only (D31), and a value Glyph cannot show to be whole needs an explicit rounding. `tsc` has no `int`, so the warning is Glyph's own.
+    │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0279 (or run `glyph --explain E0279`)
+────╯
+
+glyph check: 1 module(s) checked, 1 warning(s).
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          <code>count</code> draws nothing. <code>last</code> draws the warning at
+          <code>return i</code>. Written <code>let i: int = 0</code>, it checks clean.
+        </p>
+
+        <h2 class="block-label">Step three: repair the sample apps</h2>
+        <p>
+          We read each remaining site in the sample apps. Where the value was whole, we declared
+          its source <code>int</code>. Where it came from text, we looked at what a fraction
+          should do there. Several apps now refuse one. csvql takes a <code>--limit</code> flag.
+          We ran it from each release's source with <code>--limit 2.5</code>:
+        </p>
+      </div>
+
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">csvql on 0.1.306, glyph run, stdout (exit 0)</span>
+<pre>departments.name | count(*) | avg(employees.salary)
+-----------------+----------+----------------------
+Engineering      |        3 |    152666.66666666666
+Research         |        1 |                141500
+
+(2 rows)</pre>
+      </div>
+      <div class="code">
+        <span class="cap">csvql on 0.1.307, glyph run, stderr (exit 2)</span>
+<pre>error: --limit expects a whole number, got 2.5
+usage: csvql [--dir DIR] [--query FILE] [--limit N] [--explain]</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          A limit of 2.5 printed two rows. Now it is refused with the app's usage line. Six apps
+          were repaired in 0.1.306 and eleven in 0.1.307. The release notes list each one that
+          now treats a fraction differently.
+        </p>
+
+        <h2 class="block-label">Then: <code>math.max</code> keeps an <code>int</code></h2>
+        <p>
+          After step three, six warnings were left in three apps. Each was a
+          <code>math.max</code> or <code>math.min</code> over two <code>int</code>s:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">widest.glyph</span>
+<pre>module main
+
+import std/math
+
+pub fn widest(a: int, b: int) -&gt; int {
+  return math.max(a, b)
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.306, glyph check (exit 0)</span>
+<pre>[E0279] Warning: typecheck: a `number` where an `int` is declared: Glyph cannot show the value is whole
+   ╭─[ main:6:10 ]
+   │
+ 6 │   return math.max(a, b)
+   │          ───────┬──────
+   │                 ╰──────── a `number` where an `int` is declared: Glyph cannot show the value is whole
+   │
+   │ Help: Write `math.trunc(math.max(a, b))` or `math.round(math.max(a, b))`, or declare the source `int`.
+   │
+   │ Note: An `int` holds whole numbers only (D31), and a value Glyph cannot show to be whole needs an explicit rounding. `tsc` has no `int`, so the warning is Glyph's own.
+   │       docs: https://github.com/chadetov/glyph/blob/main/docs/error-codes.md#e0279 (or run `glyph --explain E0279`)
+───╯
+
+glyph check: 1 module(s) checked, 1 warning(s).
+glyph check: tsc --strict passed.</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.307, glyph check (exit 0)</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The help here asks for the reflex round we wanted to avoid. The value is already whole,
+          so the fix belongs in the signature. In 0.1.307, <code>math.max</code>,
+          <code>min</code> and <code>abs</code> take a type parameter bounded by
+          <code>number</code>. Two <code>int</code> arguments give an <code>int</code>, and a mix
+          gives a <code>number</code>. The bound is written in the standard library's signature
+          table, and only there. Programs keep the syntax they had. The six warnings
+          cleared with no app edit. The emitted TypeScript is the same byte for byte on both
+          versions, because an <code>int</code> is a <code>number</code> at run time:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.ts, emitted by 0.1.306 and by 0.1.307 (excerpt)</span>
+<pre>export function widest(a: number, b: number): number {
+  return math.max(a, b);
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          0.1.307 also takes the warning into places 0.1.306 did not look. A <code>number</code>
+          inside a value whose declared type holds an <code>int</code> is judged where it is
+          written, so <code>return Ok(n)</code> from a <code>number</code> where
+          <code>Result&lt;int, string&gt;</code> is declared now warns at <code>n</code>. So does
+          a callback written <code>fn(x: int)</code> over an <code>Array&lt;number&gt;</code>.
+          Measured before it landed, this found 16 sites in 11 of the 32 apps, most a count, an
+          index or a port parsed from text.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran each program under the published packages. Every <code>glyph check</code> in
+          this table is the full check, with <code>tsc</code>:
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.305</th><th>0.1.306</th><th>0.1.307</th></tr></thead>
+            <tbody>
+              <tr><td><code>main.glyph</code></td><td>check 0, clean</td><td>check 0, E0279</td><td>check 0, E0279</td></tr>
+              <tr><td><code>count.glyph</code></td><td>check 0, clean</td><td>check 0, E0279 on <code>last</code></td><td>check 0, E0279 on <code>last</code></td></tr>
+              <tr><td><code>widest.glyph</code></td><td>check 0, clean</td><td>check 0, E0279</td><td>check 0, clean</td></tr>
+              <tr><td><code>return Ok(n)</code></td><td>check 0, clean</td><td>check 0, clean</td><td>check 0, E0279</td></tr>
+              <tr><td><code>top.glyph</code> below</td><td>check 0</td><td>check 0</td><td>check 1, E0204</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <code>main.glyph</code> still throws the <code>RangeError</code> when it runs, on every
+          version. The warning points at the line, and the program runs as before.
+        </p>
+        <p>
+          The warning alone breaks no build, so on its own it is not a breaking change. 0.1.306 is
+          marked Breaking for a different refusal in the same release. 0.1.307 is breaking
+          because a value that is now an <code>int</code> cannot take a fractional literal:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">top.glyph</span>
+<pre data-check="expect-error E0204">module main
+
+import std/math
+
+pub fn top() -&gt; number {
+  let m = math.max(1, 2)
+  mut m = 0.5
+  return m
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.307, glyph check (exit 1), error line</span>
+<pre>[E0204] Error: typecheck: type mismatch: expected `int`, found `number`</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          It exits 0 on 0.1.306 and 1 on 0.1.307, with or without <code>tsc</code>. The same
+          goes for <code>process.set_exit_code(1.5)</code> and for a fraction assigned to a copy
+          of a loop index. <code>tsc</code> accepts all three, because it sees a
+          <code>number</code>. The 32 sample apps give the same output and example results across
+          the three releases, apart from their warnings and the fraction handling above.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          Whether E0279 becomes an error is a decision left for later. An error would break every
+          existing program with such a flow.
+        </p>
+        <p>
+          The four roundings count as whole by name. <code>NaN</code> passes through
+          <code>math.trunc</code>, so it still gets into an <code>int</code> with no warning:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">nan.glyph</span>
+<pre>module main
+
+import std/math
+
+fn whole(n: number) -&gt; int {
+  return math.trunc(n)
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  print(number.to_string(whole(math.sqrt(-1))))
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.307, glyph check, then glyph run</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+NaN</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The release notes for <a href="/releases/0.1.305/">0.1.305</a>,
+          <a href="/releases/0.1.306/">0.1.306</a> and <a href="/releases/0.1.307/">0.1.307</a>
+          have the full measurements, under G946 and G947. <code>glyph --explain E0279</code>
+          prints the warning's rule with examples. Every Glyph output above came from the
+          published package of the version named, <code>@glyphlang/glyph</code>, installed from
+          npm, on Node 22. The TypeScript example ran on <code>tsc</code> 6.0.3.
+        </p>
+      </div>

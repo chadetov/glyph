@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-825 entries, 620 are fixed, 20 are partly fixed, 25 are decided, and
-160 are open. G144, the D28 boundary cast that never reached the returns a
+826 entries, 627 are fixed, 18 are partly fixed, 25 are decided, and
+156 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14072,6 +14072,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.299 (the dev build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
 
+  *Reproduced against 0.1.305 (the dev build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
+
 - **G343. [HALF FIXED] `glyph fmt` starts a statement with `(` around a lambda call.**
   `let a = 1` then `fn() { return 1 }()` is printed with the second line as
   `(fn() { return 1 })()`, and a second `glyph fmt` reads that line as a call
@@ -21310,6 +21312,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.299 (the dev build) by driving `glyph lsp` over stdio on the same two-file project: `textDocument/references` on `dbl` lists the declaration and the call in `main` and not the example call on line 2, and `textDocument/rename` edits the same two sites, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`.*
 
+  *Reproduced against 0.1.305 (the dev build) by driving `glyph lsp` over stdio on a two-file project whose `pub fn dbl` carries `@example dbl(2) == 4`: `textDocument/references` on the declaration lists the declaration, the import and the call in `main` and not the example call on line 2, and `textDocument/rename` edits the same three sites, while `glyph query references --path src/lib.glyph --name dbl` lists the example call with `context` `example`.*
+
 - **G547. A field access or a `match` inside a test is in no relation.** A
   member read inside an `@example` or a `@doc` `glyph @run` fence is not in
   `FIELD_ACCESS`, and a `match` there is not in `MATCH_SITES`, because both
@@ -25952,6 +25956,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.299 (the dev build): the references call above, piped through `jq -c '[.sites[] | {access, line: .range.start.line}]'`, prints `[{"access":"declaration","line":3},{"access":"read","line":21}]`; the pattern is on line 15 (0-based).*
 
+  *Reproduced against 0.1.305 (the dev build): the references call above, piped through `jq -c '[.sites[] | {access, line: .range.start.line}]'`, prints `[{"access":"declaration","line":3},{"access":"read","line":21}]`; the pattern is on line 15 (0-based).*
+
 - **G861. [FIXED] `glyph_symbol`'s range stops one character short of a union
   whose last variant carries a payload.** The parser ends a variant's span
   before its payload's closing paren, and `glyph_symbol` answered that span
@@ -29067,6 +29073,8 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.299 (the dev build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded` call on `glyph run` with a 30-second budget and no separate build step; the full suite passed on this build.*
 
+  *Reproduced against 0.1.305 (the dev build) by reading the test: `a_tls_dial_against_a_silent_peer_is_bounded` still makes a single `spawn_glyph_bounded` call on `glyph run` with a 30-second budget and no separate build step; the full suite passed on this build.*
+
 - **G660. [FIXED] A generic call's declared type does not reach a lambda's
   returned literal.** With `fn ap<T>(f: fn() -> T) -> T` and `type Mode =
   "a" | "b"`, `let t: Mode = ap(fn() { "a" })` is E0204 "expected `Mode`,
@@ -29924,7 +29932,7 @@ and is the owner's to confirm.
   pattern as a `const`. A missed refusal of the G930 kind: E0212 in Glyph's
   checker, as a loop binding is. Found fixing G935.
 
-  *Reproduced against the 0.1.305 build: exits 0 under `check --no-tsc` and 1
+  *Reproduced against 0.1.305 (the dev build): exits 0 under `check --no-tsc` and 1
   under full `check`, with TS2588.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`

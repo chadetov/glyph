@@ -29660,7 +29660,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
 
-- **G941. `intl.best_locale(["en_US"])` throws.** A structurally invalid tag,
+- **G941. [FIXED] `intl.best_locale(["en_US"])` throws.** A structurally invalid tag,
   the shape a POSIX `LANG` value has, throws `RangeError: Incorrect locale
   information provided`, and one bad entry throws for the whole list, so
   `["en_US", "en"]` cannot fall back. The reference promises `""` when the
@@ -29669,6 +29669,12 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example throws the RangeError.*
+
+  Fixed in 0.1.307. A tag that is not well formed is skipped, since no
+  host supports it, so `best_locale(["en_US"])` is `""` and `["en_US",
+  "en"]` falls back to `"en"`. Suite 2's known failure
+  `intl-best-locale-malformed-tag` is gone, and its case is in the main
+  suite.
 
 - **G942. `rng.int(0.5, 3)` answers numbers that are not whole.** The runtime
   computes `lo + Math.floor(next() * (hi - lo))`, so a fractional `lo` gives

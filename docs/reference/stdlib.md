@@ -1507,7 +1507,7 @@ intl.relative_time(locale: string, value: number, unit: string) -> string
 intl.format_date(locale: string, epoch_ms: number) -> string
 intl.format_datetime(locale: string, epoch_ms: number) -> string
 intl.compare(locale: string, a: string, b: string) -> number   // for array.sort
-intl.best_locale(requested: Array<string>) -> string            // "" if none
+intl.best_locale(requested: Array<string>) -> string            // "" if none; a malformed tag is skipped
 ```
 
 `plural_category` answers a **string-literal union**, not a `string`, so a match

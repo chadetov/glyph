@@ -31631,7 +31631,7 @@ and is the owner's to confirm.
   `.glyph-runtime/std/array.ts(46,22)`. The counts moved with the apps
   since 0.1.296; none compiles clean under the flag.*
 
-- **G578. An index after `?.` passes `--no-tsc`, and its emission breaks
+- **G578. [FIXED] An index after `?.` passes `--no-tsc`, and its emission breaks
   the optional chain.** With `type Outer = { inner: Nullable<Inner> }` and
   `type Inner = { xs: Array<number> }`, `return o.inner?.xs[0] ?? 0`
   passes `check --no-tsc` (exit 0). The emitted read is `((__glyph$held =
@@ -31683,6 +31683,12 @@ and is the owner's to confirm.
   *Reproduced against 0.1.298 (the stored probe): `return o.inner?.xs[0] ?? 0` with `inner: Nullable<Inner>` passes `check --no-tsc` (exit 0), and full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10.*
 
   *Reproduced against 0.1.304 (the stored probe): `return o.inner?.xs[0] ?? 0` with `inner: Nullable<Inner>` passes `check --no-tsc` (exit 0), and full `check` exits 1 with `[TS2532] Object is possibly 'undefined'` at main:12:10.*
+
+  Fixed in 0.1.306. When the container's own chain has a `?.` link, the
+  emitted read is `(__glyph$held = o.inner?.xs)?.[__glyph_key(...)]`, so
+  the chain short-circuits as the written one does. The probe passes full
+  `check` and prints `1`, and with `inner` null the read gives the `??`
+  default. The emitter alone changed.
 
 - **G579. [FIXED] An emission change opened a D5 bypass that no gate
   measured.** 0.1.200 changed how an index read is emitted (G576), and

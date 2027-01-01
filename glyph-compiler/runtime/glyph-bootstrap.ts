@@ -222,6 +222,27 @@ function __glyph_str_slice(s: string, start: number, end?: number): string {
   return out;
 }
 
+// `s.substring(start, end)` on a string, cutting only between characters as
+// `__glyph_str_slice` does (G919). `substring` reads its bounds its own way
+// (negative and `NaN` as 0, past the end as the length, swapped when the
+// start is the larger), and a bound that lands between the two halves of a
+// pair throws a `RangeError` naming it.
+function __glyph_str_substring(s: string, start: number, end?: number): string {
+  const out = s.substring(start, end);
+  if (out.length === 0) return out;
+  const bound = (x: number): number => Math.min(Math.max(Math.trunc(Number(x)) || 0, 0), s.length);
+  const a = bound(start);
+  const b = end === undefined ? s.length : bound(end);
+  for (const i of [Math.min(a, b), Math.max(a, b)]) {
+    if (__glyph_inside_pair(s, i)) {
+      throw new RangeError(
+        `substring: bound ${i} falls between the two halves of a character that takes two UTF-16 code units; cut at ${i - 1} or ${i + 1}`,
+      );
+    }
+  }
+  return out;
+}
+
 // The key/value pairs of `for k, v in it`, chosen by what `it` actually is.
 //
 // An array's pairs are `it.entries()`, whose index is a NUMBER; a record's are
@@ -259,3 +280,4 @@ g.__glyph_pairs = __glyph_pairs;
 g.__glyph_str_index = __glyph_str_index;
 g.__glyph_str_char_at = __glyph_str_char_at;
 g.__glyph_str_slice = __glyph_str_slice;
+g.__glyph_str_substring = __glyph_str_substring;

@@ -280,7 +280,7 @@ string.code_point_at(s: string, i: number) -> Option<int>    // its code point
 string.chars(s: string) -> Array<string>                     // each whole character
 ```
 
-Indices are UTF-16 code units, the same space `len` and `split` use, and
+Indices are UTF-16 code units, the same space `len` uses, and
 negative `slice` indices count back from the end exactly as `array.slice` does.
 No function here hands back half of a surrogate pair, because the half reads as
 a character right up to the point where it is written out. `char_at` and
@@ -294,7 +294,11 @@ are the `Option` forms of `s.at(i)` and `s.codePointAt(i)`, which E0242 refuses
 cut only between characters, and `s[i]` and `s.charAt(i)` give the whole
 character that starts at `i` (G428). On `"a😀"`, `slice(s, 1, 3)` and `s[1]`
 are `"😀"`; `slice(s, 2, 3)`, `slice(s, 0, 2)`, `s[2]` and `s.charAt(2)` throw a
-`RangeError` that names the index, as an array read past the end does. To
+`RangeError` that names the index, as an array read past the end does.
+`s.substring(a, b)` cuts the same way, with `substring`'s own reading of its
+bounds (a negative bound is 0, and the two are swapped when the first is the
+larger), and `split(s, "")` splits into whole characters:
+`split("a😀b", "")` is `["a", "😀", "b"]` (G919). To
 step through a string by character, write `for c in s`, or call `chars(s)`,
 which gives the characters in order (`chars("a😀b")` is `["a", "😀", "b"]`);
 neither ever stops on the half of a pair. A program that has to walk

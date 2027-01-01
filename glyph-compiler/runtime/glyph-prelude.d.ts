@@ -51,6 +51,7 @@ declare function __glyph_pairs(it: unknown): Iterable<[any, any]>;
 declare function __glyph_str_index(s: string, i: number): string;
 declare function __glyph_str_char_at(s: string, i: number): string;
 declare function __glyph_str_slice(s: string, start: number, end?: number): string;
+declare function __glyph_str_substring(s: string, start: number, end?: number): string;
 
 /// Assert a condition (D26 `@doc @run` blocks). A false condition throws,
 /// failing the build that runs the doc example.

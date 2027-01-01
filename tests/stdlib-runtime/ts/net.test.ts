@@ -21,6 +21,7 @@ function stop(server: net.Server): Promise<void> {
 test("listen resolves when bound; port reports the picked port; stop twice is safe; on_stop fires", async () => {
   const server = await listen(() => {});
   assert.ok(net.port(server) > 0);
+  assert.ok(Number.isInteger(net.port(server)), "port is declared int (G947)");
   let stops = 0;
   net.on_stop(server, () => stops++);
   net.stop(server);
@@ -153,6 +154,7 @@ test("peer_address and peer_port are Some while connected", async () => {
   assert.match((addr as { value: string }).value, /127\.0\.0\.1/);
   const port = net.peer_port(client);
   assert.deepEqual({ ...port }, { tag: "Some", value: net.port(server) });
+  assert.ok(Number.isInteger((port as { value: number }).value), "peer_port is declared Option<int> (G947)");
   net.destroy(client);
   await stop(server);
 });

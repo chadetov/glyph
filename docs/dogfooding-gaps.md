@@ -29729,6 +29729,21 @@ and is the owner's to confirm.
   4), since it would break the frozen application and every program with
   such a flow. G946 closes with step 3.
 
+  Step 1 landed in 0.1.306. Every standard function whose runtime always
+  answers a whole number returns `int` (D31 as amended for 0.1.306): the
+  lengths and sizes, the indices of `array`, `string` and `bytes`,
+  `array.range` and `range_from`, `bytes.to_array` and `get`, `time.now`
+  and `parse_iso`, `math.imul`, `process.exit_code`, the socket ports,
+  `Db.run()`, `Db.last_insert_id()` and `Decimal.cmp()`. Each passes the
+  signature gate, and `tests/stdlib-runtime/glyph/src/whole.glyph` checks
+  each value is whole at run time (the ports in the TypeScript tests). The
+  rounding functions, `math.sign` and the calendar fields stay `number`,
+  as D31 already says, since `NaN` and the infinities reach them. Measured
+  against the published 0.1.305, no verdict moves anywhere. `math.max`,
+  `min` and `abs` are not done: a signature generic over `int` and
+  `number` needs a type parameter bounded by `number`, which the stdlib
+  signature table cannot express, and that is reported for a ruling.
+
 - **G948. A `fetch` response body has no size limit.** `fetch.get` and every
   verb read the whole body into a string, so a server answering 9 MiB, or
   streaming forever, makes the program buffer without end. The server side

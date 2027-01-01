@@ -340,18 +340,17 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
         return Some(sig);
     }
 
-    // `range(count)` / `range_from(start, end) -> Array<number>`: the
-    // counted loop. Modeled so `for i in array.range(n)` binds `i` as a
-    // `number` instead of falling back to `Unknown` — a hand-rolled `upto(n)
-    // -> Array<int>` is typed today, so without this the stdlib replacement
-    // would be a typing regression. `int` lowers to `Primitive::Number`, so
-    // `Array<number>` also satisfies an `Array<int>` annotation.
+    // `range(count)` / `range_from(start, end) -> Array<int>`: the counted
+    // loop. Modeled so `for i in array.range(n)` binds `i` instead of falling
+    // back to `Unknown`. The runtime truncates both bounds, so every element
+    // is whole and the element type is `int` (G947, record 433); the
+    // parameters stay `number`.
     if let Some(arity) = match (module_key, field) {
         ("std/array", "range") => Some(1),
         ("std/array", "range_from") => Some(2),
         _ => None,
     } {
-        let return_ty = array_ty(prelude, Ty::Prim(Primitive::Number))?;
+        let return_ty = array_ty(prelude, Ty::Prim(Primitive::Int))?;
         let params = (0..arity)
             .map(|_| FnParam {
                 name: None,
@@ -684,6 +683,10 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
     }
     let string = || Ty::Prim(Primitive::String);
     let count = || Ty::Prim(Primitive::Number);
+    // A length, an index or a code point: `s.length`, `indexOf` and
+    // `codePointAt` answer whole numbers only, so the returns are `int`
+    // (G947, record 433). A parameter stays `number`, as the runtime takes it.
+    let whole = || Ty::Prim(Primitive::Int);
     let (params, ret): (Vec<FnParam>, Ty) = match field {
         // The one parameter in this module that is `unknown`:
         // `runtime/std/string.ts` declares it `(value: unknown)`. The row
@@ -704,7 +707,7 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
         ),
         // Each whole character, as `for c in s` steps (0.1.298).
         "chars" => (vec![required(string())], array_ty(prelude, string())?),
-        "len" => (vec![required(string())], count()),
+        "len" => (vec![required(string())], whole()),
         "trim" | "trim_start" | "trim_end" | "lower" | "upper" => {
             (vec![required(string())], string())
         }
@@ -723,7 +726,7 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
         // missing `None` arm threw at run time on a clean build.
         "index_of" => (
             vec![required(string()), required(string()), optional(count())],
-            option_ty(prelude, count())?,
+            option_ty(prelude, whole())?,
         ),
         "slice" => (
             vec![required(string()), required(count()), optional(count())],
@@ -738,7 +741,7 @@ pub(crate) fn string_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
         ),
         "code_point_at" => (
             vec![required(string()), required(count())],
-            option_ty(prelude, count())?,
+            option_ty(prelude, whole())?,
         ),
         // The pad is a string and the width is a number, which is the pair a
         // caller gets backwards: `string.pad_start(s, "0", 4)` was two
@@ -780,6 +783,11 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
         return None;
     }
     let n = || Ty::Prim(Primitive::Number);
+    // Epoch milliseconds from the clock or a parsed date are whole, so they
+    // are `int` (G947, record 433). The calendar fields stay `number`, as
+    // the roundings do (D31): an instant outside `Date`'s range gives `NaN`.
+    // `add_days` and `add_hours` take a `number` of days or hours.
+    let whole = || Ty::Prim(Primitive::Int);
     let duration = || stdlib_named("time", "Duration");
     match field {
         "Duration" => Some(Ty::Record {
@@ -796,7 +804,7 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
         }),
         "now" => Some(Ty::Fn {
             params: Vec::new(),
-            return_ty: Arc::new(n()),
+            return_ty: Arc::new(whole()),
             is_async: false,
             type_params: None,
         }),
@@ -816,7 +824,7 @@ pub(crate) fn time_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Op
         }),
         "parse_iso" => Some(Ty::Fn {
             params: vec![required(Ty::Prim(Primitive::String))],
-            return_ty: Arc::new(option_ty(prelude, n())?),
+            return_ty: Arc::new(option_ty(prelude, whole())?),
             is_async: false,
             type_params: None,
         }),
@@ -984,7 +992,9 @@ pub(crate) fn process_fn_ty(prelude: &Prelude, module_key: &str, field: &str) ->
         // `void` would make that arm disagree with a value-producing one.
         "exit" => (vec![required(n())], Ty::Never),
         "set_exit_code" => (vec![required(n())], Ty::Prim(Primitive::Void)),
-        "exit_code" => (Vec::new(), n()),
+        // Node refuses an exit code that is not an integer, so the code it
+        // holds is whole (G947).
+        "exit_code" => (Vec::new(), Ty::Prim(Primitive::Int)),
         "env" => (
             vec![required(string())],
             option_ty(prelude, string())?,
@@ -1086,16 +1096,18 @@ pub(crate) fn codec_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
     let number = || Ty::Prim(Primitive::Number);
     let boolean = || Ty::Prim(Primitive::Bool);
     let bytes = || stdlib_named("bytes", "Bytes");
+    // A length, an index and an octet are whole, so they are `int` (G947).
+    let whole = || Ty::Prim(Primitive::Int);
     let (params, ret): (Vec<FnParam>, Ty) = match (module_key, field) {
         ("std/bytes", "from_text") => (vec![required(string())], bytes()),
-        ("std/bytes", "len") => (vec![required(bytes())], number()),
-        ("std/bytes", "get") => (vec![required(bytes()), required(number())], option_ty(prelude, number())?),
+        ("std/bytes", "len") => (vec![required(bytes())], whole()),
+        ("std/bytes", "get") => (vec![required(bytes()), required(number())], option_ty(prelude, whole())?),
         ("std/bytes", "slice") => (vec![required(bytes()), required(number()), optional(number())], bytes()),
         ("std/bytes", "concat") => (vec![required(bytes()), required(bytes())], bytes()),
         ("std/bytes", "join") => (vec![required(array_ty(prelude, bytes())?)], bytes()),
         ("std/bytes", "equals" | "starts_with") => (vec![required(bytes()), required(bytes())], boolean()),
-        ("std/bytes", "index_of") => (vec![required(bytes()), required(bytes())], option_ty(prelude, number())?),
-        ("std/bytes", "to_array") => (vec![required(bytes())], array_ty(prelude, number())?),
+        ("std/bytes", "index_of") => (vec![required(bytes()), required(bytes())], option_ty(prelude, whole())?),
+        ("std/bytes", "to_array") => (vec![required(bytes())], array_ty(prelude, whole())?),
         ("std/bytes", "to_hex" | "to_base64" | "to_base64url" | "to_base32") => (vec![required(bytes())], string()),
         ("std/crypto", "sha1" | "sha256" | "sha512") => (vec![required(string())], string()),
         ("std/crypto", "sha1_bytes" | "sha256_bytes" | "sha512_bytes") => (vec![required(bytes())], bytes()),
@@ -1475,9 +1487,10 @@ pub(crate) fn socket_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
                 "close" | "destroy" => (vec![socket()], void()),
                 "no_delay" => (vec![socket(), bool_()], void()),
                 "peer_address" => (vec![socket()], option_ty(prelude, string())?),
-                "peer_port" => (vec![socket()], option_ty(prelude, number())?),
+                // A port is whole (G947).
+                "peer_port" => (vec![socket()], option_ty(prelude, Ty::Prim(Primitive::Int))?),
                 "stop" => (vec![server()], void()),
-                "port" => (vec![server()], number()),
+                "port" => (vec![server()], Ty::Prim(Primitive::Int)),
                 _ => return None,
             }
         }
@@ -1493,7 +1506,7 @@ pub(crate) fn socket_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
                 "close" => (vec![socket()], void()),
                 "is_open" => (vec![socket()], bool_()),
                 "stop" => (vec![server()], void()),
-                "port" => (vec![server()], number()),
+                "port" => (vec![server()], Ty::Prim(Primitive::Int)),
                 _ => return None,
             }
         }
@@ -1736,9 +1749,16 @@ pub(crate) fn math_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
         "clamp" => 3,
         _ => return None,
     };
+    // `imul` answers a 32-bit integer for any argument, `NaN` included, so it
+    // is `int` (G947, record 433). The roundings and `sign` stay `number`
+    // (D31): a `NaN` or an infinite argument comes back unchanged.
+    let ret = match field {
+        "imul" => Ty::Prim(Primitive::Int),
+        _ => n(),
+    };
     Some(Ty::Fn {
         params: (0..arity).map(|_| required(n())).collect(),
-        return_ty: Arc::new(n()),
+        return_ty: Arc::new(ret),
         is_async: false,
         type_params: None,
     })
@@ -1904,7 +1924,8 @@ pub(crate) fn array_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
     };
     let ys = array_ty(prelude, out())?;
     let (params, ret): (Vec<FnParam>, Ty) = match field {
-        "len" => (vec![of(xs)], Ty::Prim(Primitive::Number)),
+        // A length and an index are whole, so both are `int` (G947).
+        "len" => (vec![of(xs)], Ty::Prim(Primitive::Int)),
         // The three the comment above has described as modeled since before
         // 0.1.72 while none of them was. An `async fn` callback is now
         // rejected at the argument instead of producing an `Array<Promise<U>>`
@@ -1922,7 +1943,7 @@ pub(crate) fn array_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
         "contains" => (vec![of(xs), of(elem())], Ty::Prim(Primitive::Bool)),
         "index_of" => (
             vec![of(xs), of(elem())],
-            option_ty(prelude, Ty::Prim(Primitive::Number))?,
+            option_ty(prelude, Ty::Prim(Primitive::Int))?,
         ),
         "reverse" => (vec![of(xs.clone())], xs),
         // `push` appends one element, so its second parameter is the element
@@ -2573,7 +2594,7 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
         type_params: Some(Vec::new()),
     };
     let void = || Ty::Prim(Primitive::Void);
-    let number = || Ty::Prim(Primitive::Number);
+    let whole = || Ty::Prim(Primitive::Int);
     let bool_ = || Ty::Prim(Primitive::Bool);
     let fields: Vec<(&str, Ty)> = match stdlib_type_path(base)? {
         // G423. The three state holders, read off `runtime/std/set.ts`,
@@ -2587,7 +2608,7 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
             ("add", method(vec![elem()], void())),
             ("has", method(vec![elem()], bool_())),
             ("remove", method(vec![elem()], bool_())),
-            ("size", method(vec![], number())),
+            ("size", method(vec![], whole())),
             ("values", method(vec![], array_ty(prelude, elem())?)),
         ],
         // `update`'s callback is a `fn(T) -> T`, so a lambda written there
@@ -2607,7 +2628,7 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
             ("pop_front", method(vec![], option_ty(prelude, elem())?)),
             ("peek_front", method(vec![], option_ty(prelude, elem())?)),
             ("peek_back", method(vec![], option_ty(prelude, elem())?)),
-            ("len", method(vec![], number())),
+            ("len", method(vec![], whole())),
             ("values", method(vec![], array_ty(prelude, elem())?)),
         ],
         ("fs", "FsError") => vec![
@@ -2683,12 +2704,13 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
                 is_async: false,
                 type_params: None,
             };
-            let number = || Ty::Prim(Primitive::Number);
             let void = || Ty::Prim(Primitive::Void);
             vec![
                 ("exec", method(vec![sql()], void())),
-                ("run", method(vec![sql(), params()], number())),
-                ("last_insert_id", method(Vec::new(), number())),
+                // The count of changed rows and the last row id are whole
+                // (G947).
+                ("run", method(vec![sql(), params()], whole())),
+                ("last_insert_id", method(Vec::new(), whole())),
                 ("query", method(vec![sql(), params()], array_ty(prelude, Ty::Unknown)?)),
                 (
                     "query_one",
@@ -2747,7 +2769,8 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
                 ("round", method(vec![n()], d())),
                 ("neg", method(vec![], d())),
                 ("abs", method(vec![], d())),
-                ("cmp", method(vec![d()], n())),
+                // -1, 0 or 1 (G947).
+                ("cmp", method(vec![d()], Ty::Prim(Primitive::Int))),
                 ("eq", method(vec![d()], Ty::Prim(Primitive::Bool))),
                 ("is_zero", method(vec![], Ty::Prim(Primitive::Bool))),
                 ("is_negative", method(vec![], Ty::Prim(Primitive::Bool))),

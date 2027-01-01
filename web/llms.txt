@@ -1091,7 +1091,7 @@ array.find_last<T>(xs, predicate) -> Option<T>   // the last match
 array.filter<T>(xs, predicate) -> Array<T>
 array.map<T, U>(xs, f) -> Array<U>
 array.zip<A, B, C>(a, b, f) -> Array<C>
-array.len<T>(xs) -> number
+array.len<T>(xs) -> int
 array.push<T>(xs, x) -> Array<T>            // returns a new array
 array.concat<T>(a, b) -> Array<T>
 array.reverse<T>(xs) -> Array<T>
@@ -1108,10 +1108,10 @@ array.min(xs: Array<number>) -> Option<number>          // None on []
 array.sum(xs: Array<number>) -> number                  // 0 on []
 array.max_by<T>(xs, key: fn(T) -> number) -> Option<T>  // ties: first element wins
 array.min_by<T>(xs, key: fn(T) -> number) -> Option<T>  // ties: first element wins
-array.index_of<T>(xs, value) -> Option<number>
+array.index_of<T>(xs, value) -> Option<int>
 array.flat_map<T, U>(xs, f) -> Array<U>     // flattens one level
-array.range(count) -> Array<number>            // [0, 1, ..., count-1]
-array.range_from(start, end) -> Array<number>  // [start, ..., end-1]
+array.range(count) -> Array<int>               // [0, 1, ..., count-1]
+array.range_from(start, end) -> Array<int>     // [start, ..., end-1]
 ```
 
 `fold_while` is the early exit `fold` lacks: `done(acc)` is checked before each
@@ -1157,7 +1157,7 @@ pub fn main() -> void {
 string.from(value) -> string
 string.join(parts, separator) -> string
 string.split(s, separator) -> Array<string>
-string.len(s) -> number
+string.len(s) -> int
 string.trim(s) -> string
 string.lower(s) -> string
 string.upper(s) -> string
@@ -1168,12 +1168,12 @@ string.repeat(s, count) -> string           // a negative count yields "" (TS th
 string.pad_start(s, width, pad?) -> string  // pad defaults to a space
 string.pad_end(s, width, pad?) -> string
 string.slice(s, start, end?) -> string
-string.index_of(s, needle, from?) -> Option<number>   // None, not -1
+string.index_of(s, needle, from?) -> Option<int>      // None, not -1
 string.replace_all(s, from, to) -> string   // every occurrence
 string.trim_start(s) -> string
 string.trim_end(s) -> string
 string.char_at(s, i) -> Option<string>       // the whole character starting at index i
-string.code_point_at(s, i) -> Option<number> // its code point
+string.code_point_at(s, i) -> Option<int>    // its code point
 string.chars(s) -> Array<string>             // each whole character, as `for c in s` steps
 ```
 
@@ -1594,7 +1594,7 @@ arrives before there is anything to write. No TLS server; terminate in front.
 process.args() -> Array<string>
 process.exit(code) -> never
 process.set_exit_code(code) -> void         // record the code, keep running
-process.exit_code() -> number               // what it will currently leave with
+process.exit_code() -> int                  // what it will currently leave with
 process.env(name) -> Option<string>
 process.cwd() -> string
 ```
@@ -1694,7 +1694,7 @@ create<T>(initial?: Array<T>) -> Set<T>          // an empty or seeded set
 set.add(value: T) -> void                         // method: insert
 set.has(value: T) -> bool                         // method: membership
 set.remove(value: T) -> bool                      // method: delete (was it present)
-set.size() -> number                              // method: cardinality
+set.size() -> int                                 // method: cardinality
 set.values() -> Array<T>                          // method: members as an array
 unique<T>(values: Array<T>) -> Array<T>           // de-duplicate, order-preserving
 ```
@@ -1763,7 +1763,7 @@ math.sign(x: number) -> number                   // -1, 0, or 1
 math.min(a: number, b: number) -> number
 math.max(a: number, b: number) -> number
 math.pow(base: number, exponent: number) -> number
-math.imul(a: number, b: number) -> number        // 32-bit integer multiply
+math.imul(a: number, b: number) -> int           // 32-bit integer multiply
 math.clamp(x: number, lo: number, hi: number) -> number
 ```
 
@@ -1815,7 +1815,7 @@ dq.pop_back() -> Option<T>                        // method
 dq.pop_front() -> Option<T>                        // method
 dq.peek_front() -> Option<T>                       // method
 dq.peek_back() -> Option<T>                        // method
-dq.len() -> number                                // method
+dq.len() -> int                                   // method
 dq.values() -> Array<T>                           // method
 ```
 
@@ -1938,11 +1938,11 @@ import std/time { Duration }
 
 ```
 type Duration                                 // Duration.ms(n), or time.Duration.ms(n)
-time.now() -> number                          // epoch milliseconds
+time.now() -> int                             // epoch milliseconds
 time.sleep(duration) -> void                  // async; await it
 time.debounce<F>(wait, f: F) -> F with return void  // the result takes f's arguments and returns nothing; f runs at most once per wait, with the latest arguments
 time.format_iso(epoch_ms) -> string           // ISO-8601 UTC string (no need for a Date via extern_ts)
-time.parse_iso(iso) -> Option<number>          // epoch ms; strict ISO-8601 only (see below)
+time.parse_iso(iso) -> Option<int>             // epoch ms; strict ISO-8601 only (see below)
 time.add_days(epoch_ms, days) -> number
 time.add_hours(epoch_ms, hours) -> number
 time.year(epoch_ms) / month(epoch_ms) / day(epoch_ms) -> number   // UTC; month is 1-12
@@ -2057,8 +2057,8 @@ type Sql                                       // a query's text: a constant (D5
 open(path) -> Db                               // ":memory:" or a file path (persists)
 from_trusted(t: taint.Trusted<string>) -> Sql  // text built at run time; greppable
 db.exec(sql) -> void                           // DDL / statements with no params or result
-db.run(sql, params) -> number                  // INSERT/UPDATE/DELETE; returns rows affected
-db.last_insert_id() -> number                  // last AUTOINCREMENT rowid on this connection
+db.run(sql, params) -> int                     // INSERT/UPDATE/DELETE; returns rows affected
+db.last_insert_id() -> int                     // last AUTOINCREMENT rowid on this connection
 db.query(sql, params) -> Array<Row>            // rows come back as Record<string, unknown>
 db.query_one(sql, params) -> Option<Row>       // first row, or None
 db.close() -> void

@@ -69,6 +69,13 @@ when a broken `package.json` is the point of the probe.
 ```
 
 - `gap` is the folder name.
+- `kind` at the top says which kind of gap the probe shows, for
+  `scripts/check_no_tsc_agreement.py`: `"missed-refusal"` (`check --no-tsc`
+  passes where full `check` fails with a `tsc` code), `"false-refusal"` (a
+  Glyph code on a program `tsc` accepts) or `"other"` (anything else: a wrong
+  result at run time, a message, the docs). It may be left out when the
+  commands settle it. Any other word fails `scripts/check_probe_kinds.py`,
+  which the release gates run.
 - `npm` is optional. It maps a probe folder to exact package versions. Each set
   is installed once into a cache outside the repository and linked into that
   folder as `node_modules`.

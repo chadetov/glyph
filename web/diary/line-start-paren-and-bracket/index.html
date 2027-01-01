@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d1424" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/css/site.css" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why a line that starts with ( or [ starts a new expression","item":"https://glyphlang.io/diary/line-start-paren-and-bracket/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#article","headline":"Why a line that starts with ( or [ starts a new expression","description":"TypeScript joins a line that starts with ( or [ onto the line above, so xs then [0] is xs[0]. Why Glyph reads a new expression there, and what that refused.","url":"https://glyphlang.io/diary/line-start-paren-and-bracket/","inLanguage":"en","dateModified":"2026-12-29","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#breadcrumb"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Glyph","item":"https://glyphlang.io/"},{"@type":"ListItem","position":2,"name":"Diary","item":"https://glyphlang.io/diary/"},{"@type":"ListItem","position":3,"name":"Why a line that starts with ( or [ starts a new expression","item":"https://glyphlang.io/diary/line-start-paren-and-bracket/"}]},{"@type":"TechArticle","@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#article","headline":"Why a line that starts with ( or [ starts a new expression","description":"TypeScript joins a line that starts with ( or [ onto the line above, so xs then [0] is xs[0]. Why Glyph reads a new expression there, and what that refused.","url":"https://glyphlang.io/diary/line-start-paren-and-bracket/","inLanguage":"en","dateModified":"2027-01-01","image":"https://glyphlang.io/og.png","isPartOf":{"@type":"WebSite","@id":"https://glyphlang.io/#website","name":"Glyph","url":"https://glyphlang.io/"},"about":{"@type":"ComputerLanguage","@id":"https://glyphlang.io/#language","name":"Glyph","url":"https://glyphlang.io/"},"author":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"publisher":{"@type":"Organization","@id":"https://glyphlang.io/#project","name":"The Glyph project","url":"https://glyphlang.io/"},"breadcrumb":{"@id":"https://glyphlang.io/diary/line-start-paren-and-bracket/#breadcrumb"}}]}</script>
 
   </head>
   <body>
@@ -914,7 +914,7 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
 
       <div class="code">
         <span class="cap">lambda.glyph</span>
-<pre data-check="expect-error TS1005 G343"><span class="k">module</span> lambda
+<pre><span class="k">module</span> lambda
 
 <span class="k">import</span> std/io
 
@@ -952,6 +952,16 @@ glyph check: 2 <span class="e">error</span>(s) across 1 module(s)</pre>
           D104 made it a statement of its own. Wrapping the function in parentheses in the output
           is the remaining fix.
         </p>
+        <p>
+          Update: 0.1.306 wraps it. The same program now passes <code>glyph check</code> and runs:
+        </p>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.306, glyph check, then glyph run</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+start
+inside</pre>
       </div>
 
       <div class="detail">

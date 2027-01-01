@@ -16154,7 +16154,10 @@ impl Assigner<'_> {
             interface_reason: None,
             fn_cause: None,
             non_whole: None,
-            expected_shown: None,
+            // A nominal opaque stdlib type is printed with its module
+            // (`time.Duration`), however it was spelled, so the help that
+            // names its constructors is found by it (G564).
+            expected_shown: nominal_stdlib_type(expected).map(|(m, n)| format!("{m}.{n}")),
             span,
         }
     }
@@ -18437,6 +18440,21 @@ impl Assigner<'_> {
         }
         if self.const_text_of(found).is_some() {
             return self.assign_incompatible_at(&string, expected, position);
+        }
+        // G564 (record 424 section 4). An opaque stdlib type is nominal: only a
+        // value its own constructors made fits, so a structural record or a
+        // value of another type is refused, under any second name for either
+        // side (D46), though `tsc` reads `time.Duration` as `{ readonly ms:
+        // number }`. An undecided value stays permissive.
+        if let Some(declared) = nominal_stdlib_type(&self.canonicalize_aliases(expected)) {
+            let value = self.canonicalize_aliases(found);
+            if nominal_stdlib_type(&value) != Some(declared)
+                && ty_is_decidable(&value)
+                && !ty_mentions_unknown(&value)
+                && !matches!(value, Ty::Never)
+            {
+                return true;
+            }
         }
         // `taint.Trusted<T>` and `taint.Tainted<T>` are branded objects, never
         // a bare string or number, so a primitive where one is declared is
@@ -21327,6 +21345,25 @@ fn prelude_type_construction(kind: PreludeKind) -> Option<&'static str> {
 /// the diagnostic (`ty_display` joins it with `.`) and distinguishes one
 /// stdlib type from another under `Ty` equality (two names with the same
 /// sentinel symbol are unequal when their paths differ).
+/// The opaque stdlib types that are nominal (G564, record 424 section 4): a
+/// value fits one only when its own constructors made it. `html.Markup`,
+/// `regex.Pattern`, `regex.Template` and `sqlite.Sql` are constant text
+/// (D52), compared as `string` before this is read, so a record or a number
+/// is refused there and a string is judged by E0239.
+pub(crate) const NOMINAL_STDLIB_TYPES: &[(&str, &str)] = &[("time", "Duration"), ("timers", "Timer"), ("html", "Html")];
+
+/// `ty`'s entry in [`NOMINAL_STDLIB_TYPES`], in either form one reaches the
+/// relation in: a stdlib signature's `stdlib_named`, or the `Ty::Imported` a
+/// written `time.Duration` lowers to.
+fn nominal_stdlib_type(ty: &Ty) -> Option<(&'static str, &'static str)> {
+    let (module, name) = match split_type_app(ty).0 {
+        Ty::Imported { module, name } => (module.as_str().strip_prefix("std/")?, name.as_ref()),
+        other => stdlib_type_path(other)?,
+    };
+    let declaring = crate::ty::stdlib_declaring_module(module, name);
+    NOMINAL_STDLIB_TYPES.iter().copied().find(|(m, n)| *m == declaring && *n == name)
+}
+
 pub(crate) fn stdlib_named(module: &str, name: &str) -> Ty {
     // `http.Response` is `fetch.Response` (D96): one declaration, one path.
     let module = crate::ty::stdlib_declaring_module(module, name);
@@ -25122,6 +25159,40 @@ mod tests {
         );
         let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
         assert_eq!(codes, ["E0204", "E0204", "E0211", "E0204", "E0204", "E0204"], "{errs:?}");
+    }
+
+    /// G564: `time.Duration`, `timers.Timer` and `html.Html` are nominal. A
+    /// structural record or another type's value is refused with a help that
+    /// names the constructors; a value a constructor made is accepted under
+    /// any spelling or second name.
+    #[test]
+    fn an_opaque_stdlib_type_takes_only_what_its_constructors_make() {
+        let errs = ty_errors_of(
+            "import std/time\nimport std/timers\nimport std/html\n\
+             type Ms = { ms: number, }\ntype Wait = time.Duration\n\
+             fn wait(d: time.Duration) -> number {\n  return d.ms\n}\n\
+             fn stop(t: timers.Timer) -> void {\n}\n\
+             fn page(h: html.Html) -> void {\n}\n\
+             fn go(m: Ms) -> number {\n\
+             \x20 let w: Wait = time.Duration.ms(5)\n\
+             \x20 stop(timers.after(1, fn() { }))\n\
+             \x20 page(html.text(\"a\"))\n\
+             \x20 let bad: Wait = m\n\
+             \x20 stop(m)\n\
+             \x20 page(m)\n\
+             \x20 return wait(w) + wait(m)\n}\n",
+        );
+        let shown: Vec<(&str, String)> = errs
+            .iter()
+            .map(|e| (e.code(), e.help().map(|h| h.to_string()).unwrap_or_default()))
+            .collect();
+        assert_eq!(shown.len(), 4, "{errs:?}");
+        assert_eq!(shown.iter().map(|(c, _)| *c).collect::<Vec<_>>(), ["E0204", "E0211", "E0211", "E0211"], "{errs:?}");
+        // The second name is printed as written (D46); the type's own name
+        // carries the help.
+        assert!(shown[1].1.contains("timers.after"), "{shown:?}");
+        assert!(shown[2].1.contains("html.text"), "{shown:?}");
+        assert!(shown[3].1.contains("time.Duration.ms(n)"), "{shown:?}");
     }
 
     /// G769: a second name for an opaque stdlib type is that type (D46), so

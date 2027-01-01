@@ -1,0 +1,17 @@
+// G564: an opaque stdlib type is made only by its constructors. A record
+// with an `ms` field fits `time.Duration`'s runtime shape, and `tsc` accepts
+// it; Glyph refuses it with E0211 and names `time.Duration.ms(n)`.
+module neg
+
+import std/time
+
+type Ms = { ms: number, }
+
+fn wait_for(d: time.Duration) -> number {
+  return d.ms
+}
+
+pub fn go() -> number {
+  let m: Ms = { ms: 5, }
+  return wait_for(m)
+}

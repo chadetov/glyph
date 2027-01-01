@@ -31724,7 +31724,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.231 (the release build): `let s: string = t` with `t: timers.Timer` passes `check --no-tsc` (exit 0); full `check` reports TS2322 (`Type 'Timer' is not assignable to type 'string'`); `glyph query signatures --type 'fn(string) -> string'` lists `std/timers::unref` as `UNDETERMINED`.*
 
-- **G564. [HALF FIXED] A record or a container where a function type is declared, and a
+- **G564. [FIXED] A record or a container where a function type is declared, and a
   record where an opaque stdlib type is declared, pass.** The primitive half
   closed in 0.1.234 with G563: `takes_timer(s)` on a `string` is E0211 now.
   What remains is a record or a container against a function type, and a
@@ -31780,6 +31780,24 @@ and is the owner's to confirm.
   D49's identity, which already keeps two declared records apart, would
   refuse `Ms` there, a refusal only Glyph makes. Not built until that is
   decided.
+
+  Record 424 section 4 ruled: an opaque stdlib type is nominal. Fixed in
+  0.1.305. `time.Duration`, `timers.Timer` and `html.Html` are made only by
+  their constructors, so a structural record or a value of another type
+  where one is declared is E0204, or E0211 at an argument, with a help
+  naming the constructors (`time.Duration.ms(n)`, `timers.after` or
+  `timers.every`, `html.text`, `html.markup`, `html.raw` or `html.join`),
+  under any spelling or second name of either side. The probe's
+  `takes_timer(d)` is E0211, as `tsc` refuses it (TS2345); `takes_dur(m)`
+  with `type Ms = { ms: number }` is E0211 too, which `tsc` accepts, so that
+  refusal is Glyph's own. `html.Markup`, `regex.Pattern`, `regex.Template`
+  and `sqlite.Sql` are constant text (D52) and were already compared as
+  `string`; their refusals now carry the same kind of help. The 32 apps and
+  `app-v1.1` pass no structural value where one of these is declared and
+  are unchanged. On the published 0.1.304 the probe exits 0 under `check
+  --no-tsc`; here it exits 1. D49 states the rule, a unit test holds both
+  sides, the case `tests/negative/record_where_a_duration_is_declared.glyph`
+  holds the refusal, and the stored probe is deleted.
 
 - **G705. Signature search leaves undecided a bound or a structural pairing
   the call accepts.** With `by_name<T: HasName>(x: T)` (`interface HasName {

@@ -199,7 +199,7 @@ fn random_code() -> string {
   return array.fold(
     [0, 1, 2, 3, 4, 5, 6],
     "",
-    fn(out: string, _i: int) -> string {
+    fn(out: string, _i: number) -> string {
       let pick = rng.int(0, 62)
       return "${out}${string.slice(ALPHABET, pick, pick + 1)}"
     },

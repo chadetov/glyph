@@ -2244,16 +2244,29 @@ pub fn explain(code: &str) -> Option<&'static str> {
             An `int` holds whole numbers only (D31). A `number` the checker \
             cannot show is whole, standing where an `int` is declared, is this \
             warning (G947): a `return`, a `let` or `const` annotation, an \
-            argument, a `mut` target, a field and an element.\n\n\
+            argument, a `mut` target, a field and an element. So is a \
+            `number` inside a value where the declared `Array`, `Option`, \
+            `Result` or `Nullable` holds an `int` (the payload of `Some`, \
+            `Ok` or `Err` is judged where it is written), and a function \
+            whose parameter is `int` given where its callers pass a \
+            `number`.\n\n\
             fn units(n: number) -> int {\n\
             \x20 return n             // E0279\n\
             }\n\
             fn half(n: int) -> int {\n\
             \x20 return n / 2         // E0279: `/` gives a `number`\n\
+            }\n\
+            fn parsed(n: number) -> Result<int, string> {\n\
+            \x20 return Ok(n)         // E0279, at `n`\n\
+            }\n\
+            fn each(xs: Array<number>) -> Array<int> {\n\
+            \x20 return array.map(xs, fn(x: int) -> int { x })   // E0279\n\
             }\n\n\
             Accepted with no warning: an `int`, which every standard function \
             that always answers a whole number returns (`array.len`, \
-            `string.len`, `time.now`, an index); an integer literal; `+`, `-` \
+            `string.len`, `time.now`, an index, the index of `for i, x in \
+            xs` over an array, `math.max`, `min` and `abs` of `int`s); an \
+            integer literal; `+`, `-` \
             and `*` of such values and a unary `-` of one; `math.floor`, \
             `math.ceil`, `math.trunc` and `math.round`; and a `match` each of \
             whose values is one of these. Write `math.trunc(n)` or \
@@ -3736,7 +3749,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0279",
         phase: "typechecker",
-        meaning: "A `number` where an `int` is declared that the checker cannot show is whole (warning, G947, D31): a `return`, a `let` or `const` annotation, an argument, a `mut` target, a field or an element. Accepted with no warning: an `int` (every standard function that always answers a whole number returns one), an integer literal, `+`, `-` and `*` of such values, a unary `-` of one, `math.floor`, `math.ceil`, `math.trunc` and `math.round`, and a `match` each of whose values is one of these. `tsc` has no `int`, so the warning is Glyph's own",
+        meaning: "A `number` where an `int` is declared that the checker cannot show is whole (warning, G947, D31): a `return`, a `let` or `const` annotation, an argument, a `mut` target, a field or an element; a `number` inside a value where the declared `Array`, `Option`, `Result` or `Nullable` holds an `int`, the payload of `Some`, `Ok` or `Err` judged where it is written; and a function whose parameter is `int` given where its callers pass a `number`. Accepted with no warning: an `int` (every standard function that always answers a whole number returns one), an integer literal, `+`, `-` and `*` of such values, a unary `-` of one, `math.floor`, `math.ceil`, `math.trunc` and `math.round`, and a `match` each of whose values is one of these. `tsc` has no `int`, so the warning is Glyph's own",
         fix: "Write `math.trunc(n)` or `math.round(n)`, or declare the source `int`",
     },
     CodeEntry {

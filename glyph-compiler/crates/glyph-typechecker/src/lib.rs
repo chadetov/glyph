@@ -2108,9 +2108,11 @@ pub enum TypeError {
     /// E0279, a warning (G947, D31 as amended for 0.1.306): a `number`
     /// where an `int` is declared that the checker cannot show is whole.
     /// `value` is the expression as written, quoted back in the help.
-    /// Whether it becomes an error is decided after v2.
-    #[error("a `number` where an `int` is declared: Glyph cannot show the value is whole")]
-    NotProvablyWhole { value: String, span: Span },
+    /// `site` says where the `int` is: the value's own type, a position
+    /// inside it, or a function's parameter (0.1.307). Whether it becomes an
+    /// error is decided after v2.
+    #[error("{}", not_provably_whole_message(site))]
+    NotProvablyWhole { value: String, site: WholeSite, span: Span },
 
     /// E0305: a `match` arm that one earlier arm, other than a catch-all,
     /// already matches entirely (D9): the same head with a binding or `_`
@@ -2923,6 +2925,33 @@ fn bound_reason(arg: &str, bound: &str, missing: &[String]) -> String {
 
 /// Why an argument is refused by the bound of the type parameter it binds
 /// (G264, D72), for E0211's note: the parameter, the type this argument
+/// Where the `int` an E0279 warning is about is declared (G947).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WholeSite {
+    /// The value's own type is `int`: a return, a `let`, an argument, a
+    /// field, or the payload of `Some`, `Ok` or `Err` written where the
+    /// container's `int` is declared.
+    Value,
+    /// A value whose type holds a `number` where the declared type, shown
+    /// here, holds an `int`: `r` returned where `Result<int, E>` is
+    /// declared and `r` is a `Result<number, E>`.
+    Inside { declared: String },
+    /// A function whose parameter is `int`, standing where the function is
+    /// called with a `number` there: `fn(x: int)` given to a `fn(number)`
+    /// slot.
+    FnParam,
+}
+
+fn not_provably_whole_message(site: &WholeSite) -> String {
+    match site {
+        WholeSite::Value => "a `number` where an `int` is declared: Glyph cannot show the value is whole".to_string(),
+        WholeSite::Inside { declared } => format!(
+            "a `number` inside a value where `{declared}` declares an `int`: Glyph cannot show the value is whole"
+        ),
+        WholeSite::FnParam => "a function whose parameter is `int`, called with a `number`: Glyph cannot show the value it is passed is whole".to_string(),
+    }
+}
+
 /// gave it, the bound as declared, and the bound's required members that
 /// type lacks when the checker can list them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -3254,14 +3283,20 @@ impl TypeError {
 
     /// A one-line, actionable fix (the Elm-quality bar): what to change.
     pub fn help(&self) -> Option<Cow<'static, str>> {
-        if let TypeError::NotProvablyWhole { value, .. } = self {
+        if let TypeError::NotProvablyWhole { value, site, .. } = self {
             let n = match value.len() <= 40 && !value.contains("...") {
                 true => value.as_str(),
                 false => "n",
             };
-            return Some(Cow::Owned(format!(
-                "Write `math.trunc({n})` or `math.round({n})`, or declare the source `int`."
-            )));
+            return Some(Cow::Owned(match site {
+                WholeSite::Value => {
+                    format!("Write `math.trunc({n})` or `math.round({n})`, or declare the source `int`.")
+                }
+                WholeSite::Inside { declared } => format!(
+                    "Declare the source `{declared}`, or round each value with `math.trunc` or `math.round` before it goes in."
+                ),
+                WholeSite::FnParam => "Declare the parameter `number` and round it inside with `math.trunc` or `math.round`, or pass the function where its callers give an `int`.".to_string(),
+            }));
         }
         if let TypeError::TypeNameAsValue { split_call: Some(call), .. } = self {
             return Some(Cow::Owned(format!(

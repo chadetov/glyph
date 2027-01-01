@@ -991,7 +991,9 @@ pub(crate) fn process_fn_ty(prelude: &Prelude, module_key: &str, field: &str) ->
         // beside it decides the match's type, which is what `tsc` reads too.
         // `void` would make that arm disagree with a value-producing one.
         "exit" => (vec![required(n())], Ty::Never),
-        "set_exit_code" => (vec![required(n())], Ty::Prim(Primitive::Void)),
+        // Node takes only an integer here and throws on anything else, so
+        // the parameter is `int` (G947, record 434 section 1).
+        "set_exit_code" => (vec![required(Ty::Prim(Primitive::Int))], Ty::Prim(Primitive::Void)),
         // Node refuses an exit code that is not an integer, so the code it
         // holds is whole (G947).
         "exit_code" => (Vec::new(), Ty::Prim(Primitive::Int)),

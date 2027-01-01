@@ -29810,6 +29810,17 @@ and is the owner's to confirm.
   `tests/negative/math_max_outside_its_bound.glyph`). The six warnings left
   in bracket, linkcheck and resilient clear with no edit to the apps.
 
+  The remaining positions landed in 0.1.307 as E0279 warnings: a `number`
+  inside a value where the declared `Array`, `Option`, `Result` or
+  `Nullable` holds an `int` (the payload of `Some`, `Ok` or `Err` judged
+  where it is written, any other value by its type), a function whose
+  parameter is `int` given where its callers pass a `number`, and
+  `process.set_exit_code`'s parameter, which is `int` now. The index of
+  `for i, x in xs` over an array is an `int`. Measured first: 16 new sites
+  in 11 of the 32 apps, repaired in the release with each site read, and 9
+  in `app-v1.1`, which keeps them as warnings (20 in all). The warning
+  stays a warning; the owner's question above is unchanged.
+
 - **G948. A `fetch` response body has no size limit.** `fetch.get` and every
   verb read the whole body into a string, so a server answering 9 MiB, or
   streaming forever, makes the program buffer without end. The server side

@@ -25,6 +25,7 @@ import std/array
 import std/fs
 import std/io
 import std/json
+import std/math
 import std/option { Option, Some, None }
 import std/path
 import std/record
@@ -157,7 +158,11 @@ fn parse_args(argv: Array<string>) -> Result<Args, string> {
           true => {},
           false => { return Err("--limit cannot be negative") },
         }
-        mut limit = Some(n)
+        match math.trunc(n) == n {
+          true => {},
+          false => { return Err("--limit expects a whole number, got ${text}") },
+        }
+        mut limit = Some(math.trunc(n))
         mut i = i + 2
       },
       else => { return Err("unknown argument ${arg}") },

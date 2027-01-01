@@ -26,6 +26,7 @@ import std/array
 import std/fs
 import std/io
 import std/json
+import std/math
 import std/option { Option, Some, None }
 import std/path
 import std/record
@@ -80,9 +81,10 @@ fn is_digits(text: string) -> bool {
   return true
 }
 
-fn digits_value(text: string) -> number {
+// Called only on text `is_digits` accepted, so the value is whole.
+fn digits_value(text: string) -> int {
   return match number.parse(text) {
-    Ok(n) => n,
+    Ok(n) => math.trunc(n),
     Err(_) => 0,
   }
 }

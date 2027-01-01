@@ -87,7 +87,7 @@ fn parse_money(text: string) -> Result<Cents, string> {
     Err(_) => Err("not an amount: \"${text}\""),
     Ok(d) => match d.round(2).eq(d) {
       false => Err("more than two decimal places: \"${text}\""),
-      true => Ok(d.mul(HUNDRED).round(0).to_number()),
+      true => Ok(math.trunc(d.mul(HUNDRED).round(0).to_number())),
     },
   }
 }
@@ -442,7 +442,7 @@ fn net_balances(expenses: Array<Expense>) -> Array<Portion> {
 // Index of the person owed the most, or None when nobody is owed anything.
 // Ties go to the earlier name, so the plan is stable.
 fn largest_creditor(ledger: Array<Portion>) -> Option<int> {
-  let best = 0 - 1
+  let best: int = 0 - 1
   for i, p in ledger {
     let better = match best < 0 {
       true => p.cents > 0,
@@ -460,7 +460,7 @@ fn largest_creditor(ledger: Array<Portion>) -> Option<int> {
 }
 
 fn largest_debtor(ledger: Array<Portion>) -> Option<int> {
-  let best = 0 - 1
+  let best: int = 0 - 1
   for i, p in ledger {
     let better = match best < 0 {
       true => p.cents < 0,

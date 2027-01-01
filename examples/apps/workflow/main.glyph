@@ -27,6 +27,7 @@ import std/array
 import std/fs
 import std/io
 import std/json
+import std/math
 import std/option
 import std/path
 import std/result
@@ -60,8 +61,8 @@ type Args = { dir: string, machine: string, events: string, mode: Mode }
 
 fn parse_index(raw: string) -> result.Result<int, string> {
   return match number.parse(raw) {
-    result.Ok(n) => match n >= 0 {
-      true => result.Ok(n),
+    result.Ok(n) => match n >= 0 && math.trunc(n) == n {
+      true => result.Ok(math.trunc(n)),
       false => result.Err("--step wants an event index of 0 or more, got ${raw}"),
     },
     result.Err(_) => result.Err("--step wants a whole number, got ${raw}"),

@@ -59,7 +59,7 @@ use crate::builtin_members::{MethodParam, MethodSig, MethodTy};
 use crate::type_map::{DeclaredName, FnSlotKind, FnValueSlot, IdentPattern, PairShape, TypeMap, ValueSlot, Written};
 use crate::{
     MutPlaceOrigin, NotSpreadable, Accepted, AlternativesKind, BuiltinReceiver, CaseBindShape, DestructureRefusal, DiagnosticDecl, MemberlessParam, MutationSite,
-    PropsRefusal, TypeError,
+    PropsRefusal, TypeError, WholeSite,
 };
 
 /// How the innermost enclosing callable's declared return type relates to
@@ -4435,13 +4435,15 @@ impl Assigner<'_> {
                     };
                     if let Some(elem) = array_elem_ty(&iter_ty) {
                         self.local_tys.insert(v.span.start, elem);
-                        // The index of `for i, x in xs` over an array is a
-                        // `number`, the type the emitted `xs.entries()` gives
-                        // it, so `let c: string = i` is refused here as `tsc`
-                        // refuses it (G451). It was left untyped, and every
-                        // judgement of it passed.
+                        // The index of `for i, x in xs` over an array is an
+                        // `int`: the emitted `xs.entries()` gives it a whole
+                        // `number` (G451, and G947 for 0.1.307), so `let c:
+                        // string = i` is refused here as `tsc` refuses it,
+                        // and `i` stands where an `int` is declared with no
+                        // E0279. It was left untyped, and every judgement of
+                        // it passed.
                         if let [i, _] = f.bindings.as_slice() {
-                            self.local_tys.insert(i.span.start, Ty::Prim(Primitive::Number));
+                            self.local_tys.insert(i.span.start, Ty::Prim(Primitive::Int));
                         }
                     }
                 }
@@ -14881,17 +14883,7 @@ impl Assigner<'_> {
         // G947 (D31 as amended for 0.1.306, records 432 and 433). A `number`
         // where an `int` is declared is accepted, as before, and warned
         // about unless the checker can show the value is whole.
-        if matches!(self.canonicalize_aliases(expected), Ty::Prim(Primitive::Int))
-            && matches!(self.canonicalize_aliases(found), Ty::Prim(Primitive::Number))
-            && !self.provably_whole(value)
-        {
-            self.whole_warnings.borrow_mut().entry(value.span()).or_insert_with(|| {
-                TypeError::NotProvablyWhole {
-                    value: crate::pending::expr_source(value),
-                    span: value.span(),
-                }
-            });
-        }
+        self.warn_not_provably_whole(value, found, expected);
         let refusal = self.value_refusal_by_type(value, found, expected);
         // G387, D52. A `sqlite.Sql` slot takes a string only when its text is
         // fixed when the program is written. Judged once the type is accepted,
@@ -14902,6 +14894,139 @@ impl Assigner<'_> {
             }
         }
         refusal
+    }
+
+    /// G947 (D31 as amended for 0.1.306 and 0.1.307, records 432 to 434). A
+    /// `number` where an `int` is declared is accepted, as before, and warned
+    /// about (E0279) unless the checker can show the value is whole. The
+    /// positions, each read on the value as written:
+    ///
+    /// - the value's own type is `int` (`WholeSite::Value`);
+    /// - the value is `Some`, `Ok` or `Err` where a prelude `Option` or
+    ///   `Result` is declared, or a written array or object, and the payload
+    ///   stands where the container declares an `int`: judged as the payload,
+    ///   at the payload;
+    /// - any other value whose type holds a `number` where the declared
+    ///   `Array`, `Option`, `Result` or `Nullable` holds an `int`, at the same
+    ///   position (`WholeSite::Inside`);
+    /// - a function whose parameter is `int` where the declared function type
+    ///   passes a `number` there (`WholeSite::FnParam`).
+    fn warn_not_provably_whole(&self, value: &Expr, found: &Ty, expected: &Ty) {
+        let expected_c = self.canonicalize_aliases(expected);
+        let found_c = self.canonicalize_aliases(found);
+        let warn = |site: WholeSite, at: &Expr| {
+            self.whole_warnings.borrow_mut().entry(at.span()).or_insert_with(|| TypeError::NotProvablyWhole {
+                value: crate::pending::expr_source(at),
+                site,
+                span: at.span(),
+            });
+        };
+        // A literal that is not whole is refused (G752), never warned.
+        if non_whole_literal(value).is_some() {
+            return;
+        }
+        // A `match` is judged arm by arm, where each arm's value meets the
+        // declared type (`declared_position_values`).
+        if matches!(value, Expr::Match { .. }) {
+            let mut produced = Vec::new();
+            declared_position_values(value, &mut produced);
+            for v in produced {
+                self.warn_not_provably_whole(v, &self.tm.get(v.span()).clone(), expected);
+            }
+            return;
+        }
+        if matches!(expected_c, Ty::Prim(Primitive::Int)) {
+            if matches!(found_c, Ty::Prim(Primitive::Number)) && !self.provably_whole(value) {
+                warn(WholeSite::Value, value);
+            }
+            return;
+        }
+        // A `Nullable<int>` holds its `int` at the top: `null` is not a
+        // number, so the value is judged as it would be against `int`.
+        if let Some(("Nullable", [inner])) = self.prelude_container(&expected_c) {
+            if matches!(self.canonicalize_aliases(inner), Ty::Prim(Primitive::Int)) {
+                if matches!(found_c, Ty::Prim(Primitive::Number)) && !self.provably_whole(value) {
+                    warn(WholeSite::Value, value);
+                }
+                if matches!(found_c, Ty::Prim(_)) {
+                    return;
+                }
+            }
+        }
+        // A payload written in place is judged where it is written.
+        if let Expr::Call { callee, args, .. } = value {
+            if let (Some(kind), Some((container, slots)), [payload]) =
+                (self.option_or_result_constructor(callee), self.prelude_container(&expected_c), args.as_slice())
+            {
+                let slot = match (kind, container) {
+                    (PreludeKind::Some, "Option") | (PreludeKind::Ok, "Result") => slots.first(),
+                    (PreludeKind::Err, "Result") => slots.get(1),
+                    _ => None,
+                };
+                if let Some(slot) = slot {
+                    self.warn_not_provably_whole(payload, &self.tm.get(payload.span()).clone(), slot);
+                    return;
+                }
+            }
+        }
+        match value {
+            Expr::Array { elements, .. } => {
+                if let Some(("Array", [elem])) = self.prelude_container(&expected_c) {
+                    for el in elements {
+                        if let ArrayElem::Expr(e) = el {
+                            self.warn_not_provably_whole(e, &self.tm.get(e.span()).clone(), elem);
+                        }
+                    }
+                    return;
+                }
+            }
+            Expr::Object { fields, .. } => {
+                if let Some(declared) = self.record_fields_of(&expected_c) {
+                    for f in fields {
+                        if let ObjectField::KeyValue { key, value: v, .. } = f {
+                            if let Some(d) = declared.iter().find(|d| d.name == *key) {
+                                self.warn_not_provably_whole(v, &self.tm.get(v.span()).clone(), &d.ty);
+                            }
+                        }
+                    }
+                    return;
+                }
+            }
+            _ => {}
+        }
+        if let (Ty::Fn { params: fp, .. }, Ty::Fn { params: ep, .. }) = (self.fn_shape(&found_c), self.fn_shape(&expected_c)) {
+            let takes_int_given_number = fp.iter().zip(ep.iter()).any(|(f, e)| {
+                matches!(self.canonicalize_aliases(&f.ty), Ty::Prim(Primitive::Int))
+                    && matches!(self.canonicalize_aliases(&e.ty), Ty::Prim(Primitive::Number))
+            });
+            if takes_int_given_number {
+                warn(WholeSite::FnParam, value);
+            }
+            return;
+        }
+        if self.holds_number_where_int(&found_c, &expected_c, 0) {
+            warn(WholeSite::Inside { declared: ty_display(&self.named_params(expected)) }, value);
+        }
+    }
+
+    /// Whether `found` holds a `number` at a position where `expected` holds
+    /// an `int`, read through the prelude's `Array`, `Option`, `Result` and
+    /// `Nullable` in step, the same container on both sides.
+    fn holds_number_where_int(&self, found: &Ty, expected: &Ty, depth: usize) -> bool {
+        if depth > 8 {
+            return false;
+        }
+        let found = self.canonicalize_aliases(found);
+        let expected = self.canonicalize_aliases(expected);
+        if matches!(expected, Ty::Prim(Primitive::Int)) {
+            return matches!(found, Ty::Prim(Primitive::Number));
+        }
+        match (self.prelude_container(&found), self.prelude_container(&expected)) {
+            (Some((fc, fa)), Some((ec, ea))) if fc == ec && matches!(ec, "Array" | "Option" | "Result" | "Nullable") => {
+                fa.iter().zip(ea.iter()).any(|(f, e)| self.holds_number_where_int(f, e, depth + 1))
+            }
+            _ => false,
+        }
     }
 
     /// Whether the checker can show `value` is a whole number (G947, D31):
@@ -16863,6 +16988,41 @@ impl Assigner<'_> {
             SymbolKind::Prelude {
                 kind: kind @ (PreludeKind::Some | PreludeKind::Ok | PreludeKind::Err),
             } => Some(kind),
+            _ => None,
+        }
+    }
+
+    /// `Some`, `Ok` or `Err` however the program reaches it: the prelude's
+    /// name, a named import from `std/option` or `std/result`, or a member
+    /// read through a namespace import of one (`result.Ok`).
+    fn option_or_result_constructor(&self, callee: &Expr) -> Option<PreludeKind> {
+        if let Some(kind) = self.prelude_constructor(callee) {
+            return Some(kind);
+        }
+        let (module, name) = match callee {
+            Expr::Ident { span, .. } => {
+                let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else { return None };
+                let SymbolKind::ImportNamed { path, original } = &self.resolved.symbols.table.get(id)?.kind else {
+                    return None;
+                };
+                (crate::lower::module_key(path), original.clone())
+            }
+            Expr::Member { object, field, optional: false, .. } => {
+                let Expr::Ident { span, .. } = object.as_ref() else { return None };
+                let Some(ResolvedRef::Module(id)) = self.resolved.resolutions.get(*span) else { return None };
+                match &self.resolved.symbols.table.get(id)?.kind {
+                    SymbolKind::ImportNamespace { path } | SymbolKind::ImportAlias { path, .. } => {
+                        (crate::lower::module_key(path), field.clone())
+                    }
+                    _ => return None,
+                }
+            }
+            _ => return None,
+        };
+        match (module.as_str(), name.as_ref()) {
+            ("std/option", "Some") => Some(PreludeKind::Some),
+            ("std/result", "Ok") => Some(PreludeKind::Ok),
+            ("std/result", "Err") => Some(PreludeKind::Err),
             _ => None,
         }
     }
@@ -29500,12 +29660,14 @@ fn outer() -> string {
         );
     }
 
-    /// G451. The index of a two-binding `for` over an array is a `number`,
-    /// the type `xs.entries()` gives it, so `let c: string = i` is E0204 as
-    /// `tsc` refuses it (TS2322), and a `number` slot takes it. On 0.1.300 it
-    /// was untyped and both passed `check --no-tsc`.
+    /// G451. The index of a two-binding `for` over an array is a whole
+    /// number, as `xs.entries()` gives it, so `let c: string = i` is E0204
+    /// as `tsc` refuses it (TS2322), and a `number` slot takes it. On
+    /// 0.1.300 it was untyped and both passed `check --no-tsc`. Since
+    /// 0.1.307 it is an `int` (G947), so an `int` slot takes it with no
+    /// E0279.
     #[test]
-    fn the_index_of_a_two_binding_for_over_an_array_is_a_number() {
+    fn the_index_of_a_two_binding_for_over_an_array_is_an_int() {
         let src = "module x\n\
                    pub fn f(seen: string, xs: Array<int>) -> number {\n\
                    \x20 for i, x in [seen] {\n\
@@ -29514,17 +29676,18 @@ fn outer() -> string {
                    \x20 mut total = 0\n\
                    \x20 for j, y in xs {\n\
                    \x20   let n: number = j\n\
-                   \x20   mut total = total + n + y\n\
+                   \x20   let k: int = j\n\
+                   \x20   mut total = total + n + y + k\n\
                    \x20 }\n\
                    \x20 return total\n\
                    }\n";
         let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
         assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), vec!["E0204"], "{errs:?}");
-        assert!(errs[0].to_string().contains("expected `string`, found `number`"), "{errs:?}");
+        assert!(errs[0].to_string().contains("expected `string`, found `int`"), "{errs:?}");
     }
 
     /// G916. A two-binding loop reads its iterand through second names: over
-    /// `rows: Rows` with `type Rows = Array<string>` the index is a `number`
+    /// `rows: Rows` with `type Rows = Array<string>` the index is an `int`
     /// and the element a `string`, and over a `type Raw = extern_ts(..)`
     /// iterand both bindings are the declared `unknown`. Each was untyped on
     /// 0.1.300.
@@ -29546,7 +29709,7 @@ fn outer() -> string {
         let errs: Vec<_> = errors_of(src).into_iter().filter(|e| !matches!(e.code(), "E0107" | "E0112")).collect();
         let msgs: Vec<String> = errs.iter().map(|e| e.to_string()).collect();
         assert_eq!(errs.iter().map(|e| e.code()).collect::<Vec<_>>(), vec!["E0204", "E0204", "E0204"], "{msgs:?}");
-        assert!(msgs[0].contains("expected `string`, found `number`"), "{msgs:?}");
+        assert!(msgs[0].contains("expected `string`, found `int`"), "{msgs:?}");
         assert!(msgs[1].contains("expected `number`, found `string`"), "{msgs:?}");
         assert!(msgs[2].contains("found `unknown`"), "{msgs:?}");
     }
@@ -30187,7 +30350,10 @@ fn outer() -> string {
             "let a: Array<task.Settled<int>> = await task.all_settled([one, two])",
             "let a: Array<task.Settled<int>> = await task.pool_settled(2, [two])",
         ] {
-            let errs = errors_of(&body(stmt));
+            // A lambda's unannotated `return 1` is a `number`, so the joined
+            // `Array<number>` in an `Array<int>` is the warning E0279 (G947),
+            // never an error.
+            let errs: Vec<_> = errors_of(&body(stmt)).into_iter().filter(|e| e.code() != "E0279").collect();
             assert!(errs.is_empty(), "{stmt}: {errs:?}");
         }
         for (stmt, code, named) in [

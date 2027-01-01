@@ -19,6 +19,7 @@ module main
 
 import std/array
 import std/http
+import std/math
 import std/net
 import std/io
 import std/json
@@ -100,8 +101,8 @@ fn parse_args(argv: Array<string>) -> Result<Args, string> {
 
 fn parse_port(raw: string) -> Result<int, string> {
   return match number.parse(raw) {
-    Ok(n) => match n > 0 && n < 65536 {
-      true => Ok(n),
+    Ok(n) => match n > 0 && n < 65536 && math.trunc(n) == n {
+      true => Ok(math.trunc(n)),
       false => Err("--port wants 1..65535, got ${raw}"),
     },
     Err(_) => Err("--port wants a number, got ${raw}"),

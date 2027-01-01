@@ -1,5 +1,4 @@
 {
   "fetch-response-body-unbounded": { "finding": "std/fetch reads a response body of any size into memory; the server side stops at 8 MiB (missing limit)", "gap": "G948" },
-  "fs-write-follows-planted-symlink": { "finding": "fs.write_text follows a symlink planted at its path and overwrites the target; no O_NOFOLLOW or O_EXCL form (unsafe default, needs a ruling)", "gap": "G950" },
   "websocket-no-handshake-timeout": { "finding": "the WebSocket server reads the handshake and frames with no idle timeout; a silent client holds a socket forever (missing limit)", "gap": "G951" }
 }

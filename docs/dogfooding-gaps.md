@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 647 are fixed, 18 are partly fixed, 25 are decided, and
-137 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 648 are fixed, 18 are partly fixed, 25 are decided, and
+136 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29979,7 +29979,7 @@ and is the owner's to confirm.
   file names through `within`. Suite 4's known failure is two plain tests.
   An addition, so nothing breaks.
 
-- **G950. An `fs` write follows a symbolic link planted at its path.** With
+- **G950. [FIXED] An `fs` write follows a symbolic link planted at its path.** With
   `shared/report.txt` a link to `secret.txt`, `fs.write_text("shared/report.txt",
   "overwritten")` replaces `secret.txt`'s content, and nothing in `std/fs`
   creates only a new file or refuses a link. Record 430 §1 (c): add the
@@ -29992,6 +29992,19 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_security.py` still counts it failing.*
+
+  Fixed in 0.1.309 as record 436 §3 shapes it: `fs.write_text`,
+  `write_bytes`, `append_text` and `append_bytes` take a trailing
+  `options?: { create?: "always" | "exclusive", follow_links?: bool }`,
+  defaulting to `"always"` and `true`, so a call without it behaves as
+  before. `"exclusive"` on anything at the path is `Err` with
+  `AlreadyExists`; `follow_links: false` on a link at the path is `Err`
+  with `Other` and the host's code (`ELOOP`), through `O_EXCL` and
+  `O_NOFOLLOW`. A link in a folder above the path is followed either way,
+  and the reference says `path.within` checks those. The reference and the
+  `untrusted-text` topic pair `within` with both options. Suite 4's known
+  failure checks the ruled behaviour and passes. An addition, so nothing
+  breaks.
 
 - **G951. A WebSocket server never times out a stalled client.** A client
   that sends `GET / HTTP/1.1\r\n` and nothing else holds its socket, with up

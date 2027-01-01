@@ -1437,8 +1437,8 @@ type ErrorKind = NotFound | IsADirectory | NotADirectory | PermissionDenied | Al
 type FsError = { kind: ErrorKind, message: string }
 type FileInfo = { is_dir: bool, is_file: bool, size: int, modified: int }   // size bytes, modified epoch ms
 fs.read_text(path) -> Result<string, FsError>
-fs.write_text(path, contents) -> Result<void, FsError>
-fs.append_text(path, contents) -> Result<void, FsError>   // append, creating the file (append-only logs)
+fs.write_text(path, contents, options?) -> Result<void, FsError>   // options: { create?: "always" | "exclusive", follow_links?: bool }
+fs.append_text(path, contents, options?) -> Result<void, FsError>   // append, creating the file (append-only logs)
 fs.make_dir(path) -> Result<void, FsError>                // create dir + parents, idempotent (mkdir -p)
 fs.exists(path) -> bool
 fs.remove(path) -> Result<void, FsError>     // ErrorKind.NotFound for a missing file
@@ -1446,8 +1446,8 @@ fs.read_dir(path) -> Result<Array<string>, FsError>       // entry names, not fu
 fs.is_dir(path) -> bool                                   // false for a missing or unreadable path
 fs.stat(path) -> Result<FileInfo, FsError>                // follows symlinks
 fs.read_bytes(path) -> Result<Bytes, FsError>             // the octets, undecoded (std/bytes)
-fs.write_bytes(path, contents) -> Result<void, FsError>
-fs.append_bytes(path, contents) -> Result<void, FsError>
+fs.write_bytes(path, contents, options?) -> Result<void, FsError>
+fs.append_bytes(path, contents, options?) -> Result<void, FsError>
 type LineReader                                           // a file open for reading line by line; opaque
 fs.open_lines(path) -> Result<LineReader, FsError>        // a directory opens, then fails on the first next_line
 fs.next_line(r) -> Result<Option<string>, FsError>        // next line without its `\n` (and a `\r` before it); Ok(None) at the end
@@ -1456,7 +1456,10 @@ fs.close_lines(r) -> void                                 // for stopping early;
 
 `match e.kind` is checked for exhaustiveness like any union you declared: cover
 all six kinds (including `fs.ErrorKind.Other({ code })`) and you need no `else`
-arm; omit one and the build fails with E0200. Walk a tree with `read_dir` +
+arm; omit one and the build fails with E0200. A write follows a link at its path
+and replaces an existing file unless told otherwise: `{ create: "exclusive" }`
+is `AlreadyExists` for anything there, and `{ follow_links: false }` is `Other`
+with `ELOOP` for a link. Walk a tree with `read_dir` +
 `is_dir` + `path.join`; there is no `walk` helper.
 
 `read_text` holds the whole file; `open_lines` holds one 64 KiB chunk per reader
@@ -2223,7 +2226,9 @@ pub fn greeting(name: string) -> http.Response {
   run time only through a `taint.Trusted<string>`.
 - A file name from outside the program goes through `path.within(root, name)`,
   which refuses an absolute name, a `..` that leaves `root` and a link that
-  resolves outside it. `path.join` does not contain.
+  resolves outside it. `path.join` does not contain. Write the file with
+  `{ create: "exclusive", follow_links: false }`, which refuses a link planted
+  at the path after the check.
 
 `std/taint` makes the rule a type when a sink should only take checked text:
 give the sink a `Trusted<string>` parameter and reach it through `sanitize`.

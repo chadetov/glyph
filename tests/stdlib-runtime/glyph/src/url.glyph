@@ -95,3 +95,19 @@ fn to_query_marker() -> bool {
 fn component_marker() -> bool {
   return true
 }
+
+// A username and a password are dropped: `Url` has no field for them, so a
+// parsed URL that is logged or printed cannot leak them (G957).
+fn round_trip(text: string) -> string {
+  return match url.parse(text) {
+    Ok(u) => url.format(u),
+    Err(e) => e,
+  }
+}
+
+@example round_trip("https://u:p@x.test/") == "https://x.test/"
+@example round_trip("https://user@x.test/a?b=1#c") == "https://x.test/a?b=1#c"
+@example host_of(url.parse("https://u:p@x.test:8080/")) == "x.test"
+fn credentials_marker() -> bool {
+  return true
+}

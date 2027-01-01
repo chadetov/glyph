@@ -1119,8 +1119,10 @@ pub(crate) fn codec_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> O
         ("std/crypto", "hmac_sha1_bytes" | "hmac_sha256_bytes" | "hmac_sha512_bytes") => {
             (vec![required(bytes()), required(bytes())], bytes())
         }
-        ("std/crypto", "random_bytes") => (vec![required(number())], bytes()),
-        ("std/crypto", "random_hex") => (vec![required(number())], string()),
+        // A count of octets is whole (G956): a fractional one is refused here,
+        // and a negative one throws a `RangeError` at run time.
+        ("std/crypto", "random_bytes") => (vec![required(Ty::Prim(Primitive::Int))], bytes()),
+        ("std/crypto", "random_hex") => (vec![required(Ty::Prim(Primitive::Int))], string()),
         ("std/crypto", "random_uuid") => (Vec::new(), string()),
         ("std/crypto", "timing_safe_equal") => (vec![required(bytes()), required(bytes())], boolean()),
         (

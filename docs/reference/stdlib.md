@@ -433,6 +433,12 @@ into `https://x:443/`.
 has host `example.com`, and a hand-rolled parser that looks for the first `.` or
 the text before the first `/` gets that wrong in the direction that matters.
 
+`Url` has no field for a username or a password, so `parse` drops them and
+`format` never writes them: `url.format(url.parse("https://u:p@x.test/")?)` is
+`https://x.test/`. A parsed URL is a value programs log, print and put in
+error messages, and credentials carried along with it would leak through all
+three. A program that needs them reads them before parsing.
+
 `query_params` answers an array rather than a `Record` because `?tag=a&tag=b` is
 legal and a map would silently drop one. Values are percent-decoded and `+`
 counts as a space, which is what a form post sends. A malformed escape there
@@ -944,7 +950,7 @@ type Duration                                   // Duration.ms(n) or time.Durati
 time.now() -> int                               // epoch milliseconds
 time.sleep(duration: Duration) -> void          // async; await it
 time.debounce<F>(wait: Duration, f: F) -> F with return void
-time.format_iso(epoch_ms: number) -> string     // ISO-8601 UTC string
+time.format_iso(epoch_ms: number) -> string     // ISO-8601 UTC string; throws outside the Date range
 time.parse_iso(iso: string) -> Option<int>      // epoch ms; strict ISO-8601 only
 time.add_days(epoch_ms: number, days: number) -> number
 time.add_hours(epoch_ms: number, hours: number) -> number
@@ -959,6 +965,11 @@ and be `async`; the result has `f`'s parameters, returns `void` and is never
 `async`. Any other value is E0211.
 
 All calendar work is in UTC, so results don't shift with the host timezone.
+
+`format_iso` answers for the range a `Date` holds, ±8.64e15 ms (about
+±273,790 years) around 1970. An epoch outside it, or one that is not a number,
+throws a `RangeError` (`Invalid time value`), as an index read out of range
+does.
 
 `parse_iso` accepts two shapes and returns `None` for everything else: a bare
 date `YYYY-MM-DD`, read as UTC midnight, or `YYYY-MM-DDTHH:MM(:SS)?(.sss)?`
@@ -1274,10 +1285,16 @@ hmac_sha1_bytes(key: Bytes, input: Bytes) -> Bytes
 hmac_sha256_bytes(key: Bytes, input: Bytes) -> Bytes
 hmac_sha512_bytes(key: Bytes, input: Bytes) -> Bytes
 random_uuid() -> string                           // a v4 UUID
-random_hex(count: number) -> string               // count random bytes, hex (length count * 2)
-random_bytes(count: number) -> Bytes              // count random octets, for a key or a nonce
+random_hex(count: int) -> string                  // count random bytes, hex (length count * 2)
+random_bytes(count: int) -> Bytes                 // count random octets, for a key or a nonce
 timing_safe_equal(a: Bytes, b: Bytes) -> bool     // compare a secret without leaking where it differs
 ```
+
+`random_hex` and `random_bytes` take a whole count. A count with a fraction is
+refused when checking (E0211 for a literal, the E0279 warning for a `number`),
+and a negative or fractional count that reaches them throws a `RangeError`,
+``crypto.random_hex: the count must be a whole number of at least 0, got
+1.5``, where `random_hex(1.5)` used to answer one byte.
 
 Which form you pick changes the answer. A key with a byte that is not valid
 UTF-8 loses that byte on the way through a string, so the text form of a real
@@ -1616,6 +1633,14 @@ missing variants "zero"`. That is the whole reason to wrap `Intl` rather than
 expose it: as a bare `string` the same match would be told to add an `else`, and
 an `else` over a plural category is how a locale's `few` silently renders as
 `other`.
+
+Every function here that takes a `locale` throws a `RangeError` for a tag
+that is not well formed, such as `"en_US"`, the shape a POSIX `LANG` value
+has. A tag in the program is the author's to write correctly, as an index
+bound is. A tag from outside the program (a request header, an environment
+variable) goes through `intl.best_locale`, which skips a malformed tag and
+never throws. `format_fixed` takes 0 to 100 digits and throws a `RangeError`
+for a count outside that range.
 
 `format_currency` is for display. For money *arithmetic* use `std/decimal`,
 which is exact; a `number` has already lost cents by the time you format it.

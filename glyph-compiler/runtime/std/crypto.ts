@@ -90,12 +90,23 @@ export function random_uuid(): string {
 
 // `count` random bytes as a hex string (its length is `count * 2`).
 export function random_hex(count: number): string {
-  return node_random_bytes(count).toString("hex");
+  return node_random_bytes(random_count("random_hex", count)).toString("hex");
 }
 
 // `count` cryptographically random octets, for a key, a nonce, or a salt.
 export function random_bytes(count: number): Bytes {
-  return to_bytes(node_random_bytes(count));
+  return to_bytes(node_random_bytes(random_count("random_bytes", count)));
+}
+
+// The count is whole and not negative (G956): the caller's precondition, as
+// an index bound is. Node threw for `-1` and answered one byte for `1.5`, a
+// value that contradicts the count it was asked for, so both forms refuse
+// either the same way.
+function random_count(name: string, count: number): number {
+  if (!Number.isInteger(count) || count < 0) {
+    throw new RangeError(`crypto.${name}: the count must be a whole number of at least 0, got ${String(count)}`);
+  }
+  return count;
 }
 
 // Compare two secrets without leaking where they first differ.

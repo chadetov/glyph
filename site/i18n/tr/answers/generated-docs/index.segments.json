@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "tr",
-  "source_hash": "6720c9d2b781553b",
+  "source_hash": "53dc7e6ea6f5256d",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Bir diagnostic kaydı katalog cümlesini, tek satırlık düzeltmeyi, uzun açıklamayı ve derleyicinin ürettiği bir diagnostic'ten alınan help ve note'u taşır."
     },
     {
-      "id": "h-ede91445",
+      "id": "h-4ade4522",
       "kind": "html",
-      "en": "66 of the 111 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
-      "tr": "111 kodun 66'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 45'sı derlemde onun için bir durum olmadığını söyler."
+      "en": "67 of the 112 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "112 kodun 67'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 45'sı derlemde onun için bir durum olmadığını söyler."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">üç kopya tek bir kopyada birleşti</span>"
     },
     {
-      "id": "h-999cdbe2",
+      "id": "h-2bd73cb5",
       "kind": "html",
-      "en": "111 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "111 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı."
+      "en": "112 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "112 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı."
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +203,10 @@
       "tr": "Prelude, stdlib ve kararlar"
     },
     {
-      "id": "h-430bde3e",
+      "id": "h-5a0b0e53",
       "kind": "html",
-      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 395 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "Prelude, resolver'ın çözümleme yaptığı 25 isimden ve her birinin ne olduğundan oluşur. Stdlib 43 modül ve 395 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir."
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 398 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "Prelude, resolver'ın çözümleme yaptığı 25 isimden ve her birinin ne olduğundan oluşur. Stdlib 43 modül ve 398 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "Ayrıntılar <span class=\"hint\">export'ların nasıl ayrıldığı</span>"
     },
     {
-      "id": "h-d6b7b838",
+      "id": "h-dd1e77ac",
       "kind": "html",
-      "en": "The exports split three ways: 324 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Export'lar üçe ayrılır: 324 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 59'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
+      "en": "The exports split three ways: 325 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 61 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Export'lar üçe ayrılır: 325 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 61'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz."
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "Ayrıntılar"
     },
     {
-      "id": "h-14b25275",
+      "id": "h-cc2676c9",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 111 diagnostic codes, 66 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 66'ı derlenmiş bir karşı örnekle gelen 111 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 395 export'lu 43 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 112 diagnostic codes, 67 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 398 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 67'ı derlenmiş bir karşı örnekle gelen 112 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 398 export'lu 43 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar"
     },
     {
-      "id": "h-d9f20786",
+      "id": "h-7af7f509",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 66 of the 111 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 111 kodun 66'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 66 kod üzerinde 172 durum listeler."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 67 of the 112 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 112 kodun 67'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 66 kod üzerinde 172 durum listeler."
     },
     {
       "id": "h-21220580",
@@ -467,22 +467,22 @@
       "tr": "0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt onları adıyla söyler."
     },
     {
-      "id": "h-653d62fd",
+      "id": "h-4d9ffc87",
       "kind": "html",
-      "en": "59 of the 395 stdlib exports come back with no signature",
-      "tr": "395 stdlib export'unun 59'i imzasız gelir"
+      "en": "61 of the 398 stdlib exports come back with no signature",
+      "tr": "398 stdlib export'unun 61'i imzasız gelir"
     },
     {
-      "id": "h-aa50ca75",
+      "id": "h-edbbad62",
       "kind": "html",
-      "en": "59 of the 395 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
-      "tr": "395 stdlib export'unun 59'ü imzasız döner. Çoğu <code>std/schema::MAX_DEPTH</code> gibi tipler ve sabitlerdir, ve bunlardan biri üzerinde <code>glyph_symbol</code> bu gerekçeyle <code>kind: null</code> bildirir. <code>std/schema::schema</code> de bunlardan biri: checker ona yapılan her çağrıyı reddeder, <code>glyph_symbol</code> de nedenini söyler ve <code>T.schema</code> adresini gösterir."
+      "en": "61 of the 398 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "398 stdlib export'unun 61'ü imzasız döner. Çoğu <code>std/schema::MAX_DEPTH</code> gibi tipler ve sabitlerdir, ve bunlardan biri üzerinde <code>glyph_symbol</code> bu gerekçeyle <code>kind: null</code> bildirir. <code>std/schema::schema</code> de bunlardan biri: checker ona yapılan her çağrıyı reddeder, <code>glyph_symbol</code> de nedenini söyler ve <code>T.schema</code> adresini gösterir."
     },
     {
-      "id": "h-3a399c07",
+      "id": "h-2cde1bc3",
       "kind": "html",
-      "en": "Of the 336 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "İmzası olan 336 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır."
+      "en": "Of the 337 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "İmzası olan 337 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır."
     },
     {
       "id": "h-8ba5c2ac",

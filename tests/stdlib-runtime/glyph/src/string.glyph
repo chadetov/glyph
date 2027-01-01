@@ -12,6 +12,7 @@ import std/option { Some, None }
 @example string.join(["solo"], ", ") == "solo"
 @example string.split("a,b,,c", ",") == ["a", "b", "", "c"]
 @example string.split("abc", "") == ["a", "b", "c"]
+@example string.split("a😀b", "") == ["a", "😀", "b"]
 @example string.split("", ",") == [""]
 @example string.split("abc", "x") == ["abc"]
 pub fn conversion() -> bool {

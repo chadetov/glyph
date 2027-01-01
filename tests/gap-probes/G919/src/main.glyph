@@ -1,14 +1,10 @@
 module main
 
-import std/array
 import std/io
-import std/string
 
 fn main(argv: Array<string>) -> number {
   let s = "a😀"
-  let a = s.substring(2, 3)
   let b = s.substr(2, 1)
-  let parts = string.split(s, "")
-  io.println("${a.charCodeAt(0)} ${b.charCodeAt(0)} ${array.len(parts)}")
+  io.println("${b.charCodeAt(0)}")
   return 0
 }

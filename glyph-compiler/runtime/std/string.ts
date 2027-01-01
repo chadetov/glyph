@@ -28,8 +28,11 @@ export function join(parts: ReadonlyArray<string>, separator: string): string {
   return parts.join(separator);
 }
 
+// An empty separator splits into characters, whole code points, as `for c in
+// s` steps (G919): `s.split("")` cut a character outside the Basic
+// Multilingual Plane into its two halves.
 export function split(s: string, separator: string): Array<string> {
-  return s.split(separator);
+  return separator === "" ? Array.from(s) : s.split(separator);
 }
 
 export function len(s: string): number {

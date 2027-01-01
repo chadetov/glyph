@@ -1190,7 +1190,8 @@ that starts at a code-unit index, or `None` when the index is out of range
 (negative included) or falls on the second half of a pair or a lone surrogate:
 on `"a😀"`, `char_at` at 1 is `Some("😀")` and at 2 is `None`. There is no
 `chars`. `s[i]` and `s.charAt(i)` give the whole character that starts at
-`i`, and `string.slice` (and `s.slice`) cuts only between characters: on
+`i`, and `string.slice` (and `s.slice` and `s.substring`) cuts only between
+characters, and `string.split(s, "")` splits into whole characters: on
 `"a😀"`, `s[1]` is `"😀"`, while `s[2]`, `s.charAt(2)` and
 `string.slice(s, 2, 3)` throw a `RangeError` naming the index. To step by
 character, write `for c in s` or use `string.chars(s)` (`["a", "😀"]`).

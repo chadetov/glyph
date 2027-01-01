@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 655 are fixed, 19 are partly fixed, 25 are decided, and
-128 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 655 are fixed, 20 are partly fixed, 25 are decided, and
+127 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -28329,7 +28329,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the stored probe): one unresolved import (E0104) gives two more errors in a two-binding `for` over a field of the type it would have named: E0265 at `col.name` and E0204 at `row[j]`.*
 
   *Reproduced against 0.1.309 (the stored probe): one unresolved import (E0104) gives two more errors in a two-binding `for` over a field of the type it would have named: E0265 at `col.name` and E0204 at `row[j]`.*
-- **G919. `s.substring`, `s.substr` and `string.split(s, "")` still cut a
+- **G919. [HALF FIXED] `s.substring`, `s.substr` and `string.split(s, "")` still cut a
   string in code units.** Since 0.1.298 `s[i]`, `s.charAt(i)`,
   `string.slice` and `s.slice` never hand back half of a surrogate pair
   (G428), but three other spellings do: on `s = "a😀"`, `s.substring(2, 3)`
@@ -28354,6 +28354,21 @@ and is the owner's to confirm.
   `check`.*
 
   *Reproduced against 0.1.304 (the stored probe): with `s = "a😀"`, `s.substring(2, 3)` and `s.substr(2, 1)` each give the lone low surrogate `0xDE00` (56832), `s.substr` draws only warning E0244, and `string.split(s, "")` gives three parts, two of them halves of the emoji; the program passes full `check`.*
+
+  Half fixed in 0.1.310 as record 419 §3 rules for two of the three:
+  `s.substring(a, b)` is written through `__glyph_str_substring`, which
+  reads its bounds as `substring` does (negative and `NaN` as 0, past the
+  end as the length, swapped when the first is the larger) and throws a
+  `RangeError` naming a bound that falls between the halves of a pair, as
+  `slice` does; `string.split(s, "")` splits into whole characters. On
+  `"a😀b"`, `s.substring(1, 3)` is `"😀"`, `s.substring(2, 3)` throws, and
+  `split(s, "")` is `["a", "😀", "b"]`. What remains is `s.substr`, which
+  the record refuses "with E0242's family" and which still draws only
+  warning E0244: whether that is E0242 itself, whose text is about a
+  missing value, or a new code of its own is a decision, and the stored
+  probe covers it. No app, corpus unit or `app-v1.1` module uses
+  `substring`, and the three callers of `split(s, "")` pass text inside
+  the Basic Multilingual Plane, where the result is unchanged.
 
 - **G920. [FIXED] Static markup reaches a page only through `html.raw` and a trust.**
   Since 0.1.299 `http.html` takes an `html.Html`, and `std/html` builds one

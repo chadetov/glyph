@@ -3589,8 +3589,9 @@ impl<'a> Emitter<'a> {
     }
 
     /// The runtime helper a string method call is written through, so it
-    /// reads by code point (G428): `s.charAt(i)` and `s.slice(a)` or
-    /// `s.slice(a, b)` on a receiver the checker typed as a string.
+    /// reads by code point (G428): `s.charAt(i)`, `s.slice(a)` or
+    /// `s.slice(a, b)`, and `s.substring(a)` or `s.substring(a, b)` (G919),
+    /// on a receiver the checker typed as a string.
     fn string_code_point_method(
         &self,
         callee: &Expr,
@@ -3608,6 +3609,7 @@ impl<'a> Emitter<'a> {
         match (field.as_ref(), args.len()) {
             ("charAt", 1) => Some("__glyph_str_char_at"),
             ("slice", 1 | 2) => Some("__glyph_str_slice"),
+            ("substring", 1 | 2) => Some("__glyph_str_substring"),
             _ => None,
         }
     }

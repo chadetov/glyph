@@ -357,6 +357,41 @@ fn the_string_reads_go_by_code_point() {
     );
 }
 
+/// G919: `s.substring` cuts only between characters, as `slice` does, with
+/// `substring`'s own reading of its bounds (swapped when the start is the
+/// larger, negative as 0), and `string.split(s, "")` splits into whole
+/// characters.
+#[test]
+fn substring_and_split_on_nothing_go_by_code_point() {
+    let src = "module main\n\
+        \n\
+        import std/io\n\
+        import std/string\n\
+        \n\
+        fn attempt(f: fn() -> string) -> string {\n\
+        \x20 let r: string = extern_ts(\"(() => { try { return f(); } catch (e) { return (e as Error).name; } })()\")\n\
+        \x20 return r\n\
+        }\n\
+        \n\
+        fn main(argv: Array<string>) -> number {\n\
+        \x20 let s = \"a😀b\"\n\
+        \x20 io.println(\"${s.substring(1, 3)} ${s.substring(3, 1)} ${s.substring(-5, 1)} ${s.substring(3)} [${s.substring(2, 2)}]\")\n\
+        \x20 io.println(\"${attempt(fn() -> string { return s.substring(2, 3) })} ${attempt(fn() -> string { return s.substring(0, 2) })} ${attempt(fn() -> string { return s.substring(2) })}\")\n\
+        \x20 io.println(string.join(string.split(s, \"\"), \"|\"))\n\
+        \x20 return 0\n\
+        }\n";
+    let dir = project("substring", src);
+    let v = check(&dir, false);
+    assert!(v["ok"] == true && errors(&v).is_empty(), "{v:#}");
+    let out = glyph(&dir, &["run", "src/main.glyph"]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("😀 😀 a b []\nRangeError RangeError RangeError\na|😀|b"),
+        "unexpected output:\n{stdout}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
 /// `string.chars` and `for c in s` step a string by whole character, the way
 /// around the throw on an index inside a pair (G428). Each `@example` runs, a
 /// wrong answer fails, and a number is refused where the string goes.

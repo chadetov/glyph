@@ -4,7 +4,11 @@
 // reproducible series of indices rather than random values, so a build that
 // runs `@example test.property(...)` is deterministic (no RNG, no flaky tests).
 
-export type Stream<T> = { sample: (i: number) => T };
+//
+// `size` is how many samples the stream has, when that is finite. Only an
+// empty stream sets it: `from([])` has no value to give, and a consumer stops
+// at `size` rather than draw `undefined` typed as `T` (G945).
+export type Stream<T> = { sample: (i: number) => T; size?: number };
 
 /// Integers covering zero and both signs: 0, -1, 1, -2, 2, ...
 export function ints(): Stream<number> {
@@ -16,7 +20,11 @@ export function bools(): Stream<boolean> {
   return { sample: (i) => i % 2 === 0 };
 }
 
-/// Draw from a fixed list, cycling by index.
+/// Draw from a fixed list, cycling by index. An empty list is an empty
+/// stream: it yields nothing.
 export function from<T>(values: ReadonlyArray<T>): Stream<T> {
+  if (values.length === 0) {
+    return { sample: () => { throw new RangeError("stream.from([]) has no values to sample"); }, size: 0 };
+  }
   return { sample: (i) => values[i % values.length] };
 }

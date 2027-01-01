@@ -44,6 +44,7 @@ fn first_from(values: Array<string>, n: number) -> Array<string> {
   return seen
 }
 
+@example first_from([], 3) == []
 @example first_ints(7) == [0, 0 - 1, 1, 0 - 2, 2, 0 - 3, 3]
 @example first_ints(0) == []
 @example first_ints(3) == first_ints(3)

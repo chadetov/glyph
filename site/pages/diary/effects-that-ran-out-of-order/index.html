@@ -1,0 +1,488 @@
+---
+title: Why a checkout charged before it reserved · Glyph
+description: A Glyph program passed every check and ran its effects out of order. How Glyph now runs them in source order, what that cost, and the test that checks it.
+layout: article
+nav: diary
+date: 2027-01-01
+covers: 0.1.303, 0.1.304
+next_steps: |
+  Where to go next
+  Recommended | /start/ | start | Install Glyph and run a program | Install, scaffold, run, break it on purpose, read the error. About ten minutes. | Start here
+  /diary/ | file | More from the diary | One post per design decision, newest first.
+  /releases/0.1.303/ | file | The 0.1.303 release notes | Effects around a question mark run in source order, and the breaking-change measurement.
+  /releases/0.1.304/ | file | The 0.1.304 release notes | The three wrong results the run-time test found, and their fixes.
+  /diary/a-match-that-passed-the-checker-and-threw/ | file | Why a match that passed the checker could still throw | Another program the checker passed that failed at run time.
+---
+      <p class="q-eyebrow">Diary &middot; {{diary:dateline}}</p>
+      <h1 class="q-title">Why a checkout charged before it reserved</h1>
+
+      <p class="short-answer">
+        Glyph compiles to TypeScript and checks your program before <code>tsc</code> does. Until
+        0.1.303, a <code>?</code> inside a larger expression ran before the code written to its
+        left. A checkout charged the card before it reserved the stock. A cancel ran a refund
+        when <code>refundable</code> was false. Both programs passed every check. This post
+        covers what TypeScript does, the fix, what it cost, the test that came out of it and
+        what is still open.
+      </p>
+
+      <div class="detail">
+        <h2 class="block-label">What TypeScript does</h2>
+        <p>
+          JavaScript evaluates operands left to right. In an array literal the first element runs
+          first. <code>a &amp;&amp; b</code> runs <code>b</code> only when <code>a</code> is
+          true. TypeScript keeps that order, because it emits your expressions as you wrote them.
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">checkout.ts</span>
+<pre>function refund(id: string): boolean {
+  console.log(`refund ran for ${id}`)
+  return true
+}
+
+function reserve(id: string): number {
+  console.log(`reserve ${id}`)
+  return 1
+}
+
+function charge(id: string): number {
+  console.log(`charge ${id}`)
+  return 2
+}
+
+function cancel(refundable: boolean): boolean {
+  return refundable &amp;&amp; refund("a")
+}
+
+function checkout(): number {
+  const steps = [reserve("b"), charge("b")]
+  return steps.length
+}
+
+cancel(false)
+checkout()</pre>
+      </div>
+      <div class="code">
+        <span class="cap">tsc --strict, then node (exit 0)</span>
+<pre>reserve b
+charge b</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">What Glyph did</h2>
+        <p>
+          In Glyph, a function that can fail returns a <code>Result</code>, and a
+          <code>?</code> after a call unwraps it. On an
+          <code>Ok</code> it gives the value. On an <code>Err</code> it returns the error to the
+          caller at once. Here is the same checkout, with <code>refund</code> and
+          <code>charge</code> returning a <code>Result</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.glyph</span>
+<pre>module main
+
+import std/io
+import std/result { Result, Ok }
+
+fn refund(id: string) -&gt; Result&lt;bool, string&gt; {
+  io.println("refund ran for ${id}")
+  return Ok(true)
+}
+
+fn reserve(id: string) -&gt; int {
+  io.println("reserve ${id}")
+  return 1
+}
+
+fn charge(id: string) -&gt; Result&lt;int, string&gt; {
+  io.println("charge ${id}")
+  return Ok(2)
+}
+
+fn cancel(refundable: bool) -&gt; Result&lt;bool, string&gt; {
+  let r = refundable &amp;&amp; refund("a")?
+  return Ok(r)
+}
+
+fn checkout() -&gt; Result&lt;int, string&gt; {
+  let steps = [reserve("b"), charge("b")?]
+  return Ok(steps.length)
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let _ = cancel(false)
+  let _ = checkout()
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.302, glyph check, then glyph run</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+refund ran for a
+charge b
+reserve b</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.303, glyph run</span>
+<pre>reserve b
+charge b</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          An outside contributor reported this with a checkout of the same shape. The emitted
+          TypeScript shows the cause. To return early from the middle of an expression, the
+          emitter moved each <code>?</code> call into a statement of its own, above the line it
+          came from. Everything to the left of it stayed on that line and ran later:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.ts, emitted by 0.1.302</span>
+<pre>function cancel(refundable: boolean): Result&lt;boolean, string&gt; {
+  const __r0 = refund("a");
+  if (__r0.tag === "Err") { return __glyph_err(__r0.value); }
+  let r = (refundable &amp;&amp; __r0.value);
+  return Ok(r);
+}
+
+function checkout(): Result&lt;number, string&gt; {
+  const __r1 = charge("b");
+  if (__r1.tag === "Err") { return __glyph_err(__r1.value); }
+  let steps = [reserve("b"), __r1.value];
+  return Ok(steps.length);
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Each statement here is well typed, so <code>tsc</code> passed it. The checker typed
+          the Glyph source, where the order is right. Nothing compared the two orders.
+        </p>
+
+        <h2 class="block-label">The fix</h2>
+        <p>
+          Boban Karišik (<a href="https://github.com/Kajme">@Kajme</a>) sent the fix in
+          <a href="https://github.com/chadetov/glyph/pull/412">pull request #412</a>. Each
+          operand written before a <code>?</code> is held in a temporary, in source order. A
+          <code>?</code> on the right of <code>&amp;&amp;</code>, <code>||</code>,
+          <code>??</code> or <code>?.</code> runs only when that side would run:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.ts, emitted by 0.1.303</span>
+<pre>function cancel(refundable: boolean): Result&lt;boolean, string&gt; {
+  let __t0 = false;
+  if (refundable) {
+    const __r1 = refund("a");
+    if (__r1.tag === "Err") { return __glyph_err(__r1.value); }
+    __t0 = __r1.value;
+  }
+  let r = __t0;
+  return Ok(r);
+}
+
+function checkout(): Result&lt;number, string&gt; {
+  const __t2 = reserve("b");
+  const __r3 = charge("b");
+  if (__r3.tag === "Err") { return __glyph_err(__r3.value); }
+  let steps = [__t2, __r3.value];
+  return Ok(steps.length);
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A test added beside the fix generates 400 expressions whose leaves print when they
+          run, mixing <code>?</code> with calls, arrays, records and the short-circuit operators.
+          On the emitter before #412, 182 of the 400 printed their effects out of order.
+        </p>
+
+        <h2 class="block-label">What holding an operand cost</h2>
+        <p>
+          A lambda in TypeScript often has no written parameter types. It takes them from its
+          place: the parameter it is passed to says what <code>x</code> is. In a temporary, the
+          lambda has no place. Here <code>same</code> is a generic function that returns its
+          argument, and <code>apply</code> wants a <code>fn(int) -&gt; int</code>:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">held.glyph</span>
+<pre>module main
+
+import std/result { Result, Ok }
+
+fn same&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+fn apply(f: fn(int) -&gt; int, n: int) -&gt; int {
+  return f(n)
+}
+
+fn g() -&gt; Result&lt;int, string&gt; {
+  return Ok(3)
+}
+
+fn go() -&gt; Result&lt;int, string&gt; {
+  return Ok(apply(same(fn(x) { x + 1 }), g()?))
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let _ = go()
+  return 0
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          Held as <code>const __t0 = same((x) =&gt; x + 1)</code>, nothing tells
+          <code>tsc</code> what <code>x</code> is, and <code>--strict</code> refuses an implicit
+          <code>any</code>. The first version of the fix refused five valid programs this way:
+          a lambda in a generic call, a record field, an array element, a <code>match</code>
+          arm, and generic calls nested inside each other.
+        </p>
+
+        <h2 class="block-label">The options</h2>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Option</th><th>What it does</th><th>What it costs</th></tr></thead>
+            <tbody>
+              <tr><td>Write the checker's types into the held copy</td><td>Render each parameter's type, as the checker knows it, as TypeScript</td><td>A renderer from checker types to TypeScript, and some types cannot be written out, so those programs still fail</td></tr>
+              <tr><td>Type the held copy's parameters as <code>any</code></td><td>Keep an untouched copy of the expression in its place, where <code>tsc</code> types it, and run the held one</td><td>One <code>any</code> in emitted code, and a test that it hides nothing</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          We turned down the renderer. It is a second description of every type, which has to
+          agree with the checker everywhere, and it still leaves a set of programs it cannot
+          emit.
+        </p>
+        <p>
+          The held copy is the one that runs. The copy in place sits in a branch that never
+          runs, <code>0 ? ... : __t0</code>, so <code>tsc</code> checks it with every type its
+          place gives it. Since 0.1.303, <code>go</code> compiles to this:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">main.ts, emitted by 0.1.303</span>
+<pre>function go(): Result&lt;number, string&gt; {
+  const __t0 = same((x: any) =&gt; {
+    return (x + 1);
+  });
+  const __r1 = g();
+  if (__r1.tag === "Err") { return __glyph_err(__r1.value); }
+  return Ok(apply((0 ? same((x) =&gt; {
+    return (x + 1);
+  }) : __t0 as never), __r1.value));
+}</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          A test holds the rule in two parts. Over the conformance corpus and the five shapes,
+          every <code>any</code> in emitted code has to sit in a held copy whose twin in place
+          reads it. Then each shape is written with the lambda misused, and <code>tsc</code> has
+          to refuse every one on the copy in place. Reading <code>length</code> off an
+          <code>int</code> is still refused:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">wrong.glyph</span>
+<pre data-check="expect-error TS2339">module main
+
+import std/result { Result, Ok }
+
+fn same&lt;T&gt;(x: T) -&gt; T {
+  return x
+}
+
+fn apply(f: fn(int) -&gt; int, n: int) -&gt; int {
+  return f(n)
+}
+
+fn g() -&gt; Result&lt;int, string&gt; {
+  return Ok(3)
+}
+
+fn go() -&gt; Result&lt;int, string&gt; {
+  return Ok(apply(same(fn(x) { x.length }), g()?))
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  let _ = go()
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.303, glyph check (exit 1)</span>
+<pre>[TS2339] Error: tsc: Property 'length' does not exist on type 'number'.
+    ╭─[ main:18:19 ]
+    │
+ 18 │   return Ok(apply(same(fn(x) { x.length }), g()?))
+    │                   ────────────┬───────────
+    │                               ╰───────────── Property 'length' does not exist on type 'number'.
+    │
+    │ Help: TypeScript's checker rejected the code this expression compiles to. The caret is on the Glyph expression that produced it.
+────╯
+glyph check: 1 error(s) across 1 module(s)</pre>
+      </div>
+
+      <div class="detail">
+        <h2 class="block-label">A test that runs the programs</h2>
+        <p>
+          The checkout passed the checker and <code>tsc</code>, because both read types. So
+          0.1.303 added a test that reads output. It generates 2000 programs in each of five
+          categories: effect order around <code>?</code>, short circuits, nested matches, loop
+          counts and captured values. Each program is compiled and run on Node. A small
+          reference evaluator in the test runs the same program from the Glyph source, and the
+          two outputs have to agree.
+        </p>
+        <p>
+          On the compiler before these fixes, it found 1,499 mismatches in 10,000 programs. It
+          also found three bugs nobody had reported. 0.1.304 fixes all three. The one that
+          changed a value is a lambda written before an inner <code>let</code> of the same name:
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">shadow.glyph</span>
+<pre>module main
+
+fn closure_before(x: number) -&gt; number {
+  let out = 0
+  for k in [1] {
+    let g = fn() {
+      x
+    }
+    let x = 100
+    mut out = g() + x + k
+  }
+  return out
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  print(number.to_string(closure_before(7)))
+  return 0
+}</pre>
+      </div>
+      <div class="two-up">
+      <div class="code">
+        <span class="cap">0.1.303, glyph check, then glyph run</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+201</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.304, glyph run</span>
+<pre>108</pre>
+      </div>
+      </div>
+
+      <div class="detail">
+        <p>
+          In Glyph, the <code>x</code> inside <code>g</code> is the parameter, because the inner
+          <code>let</code> comes after it. The checker typed it that way, so the answer is
+          7 + 100 + 1, which is 108. JavaScript hoists a <code>let</code> to the top of its block,
+          so in the emitted code <code>g</code> read the inner <code>x</code> when it ran, and
+          printed 100 + 100 + 1. 0.1.304 gives the inner binding a name of its own in the
+          emitted code. The other two bugs were programs that crashed before they ran, and now
+          run.
+        </p>
+
+        <h2 class="block-label">What it cost</h2>
+        <p>
+          We ran each program under the published packages:
+        </p>
+        <div class="table-scroll">
+          <table class="ref-table">
+            <thead><tr><th>Program</th><th>0.1.302</th><th>0.1.303</th><th>0.1.304</th></tr></thead>
+            <tbody>
+              <tr><td><code>main.glyph</code></td><td>check 0, refund, charge, reserve</td><td>check 0, reserve, charge</td><td>check 0, reserve, charge</td></tr>
+              <tr><td><code>held.glyph</code></td><td>check 0</td><td>check 0</td><td>check 0</td></tr>
+              <tr><td><code>wrong.glyph</code></td><td>check 1, TS2339</td><td>check 1, TS2339</td><td>check 1, TS2339</td></tr>
+              <tr><td><code>shadow.glyph</code></td><td>check 0, prints 201</td><td>check 0, prints 201</td><td>check 0, prints 108</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          0.1.303 and 0.1.304 are both marked Breaking. No program here changes its exit code.
+          Two change what they print, and a release that changes what an accepted program does
+          is breaking too. A program with an effect to the left of a
+          <code>?</code> now runs its effects in the order written. A lambda written before an
+          inner <code>let</code> now reads the binding the checker typed. Our 32 sample apps and
+          a larger frozen application give the same diagnostics and example results across both
+          releases.
+        </p>
+        <p>
+          The run-time test runs in CI at 2000 programs per category. Since 0.1.304 it has no
+          known failures.
+        </p>
+
+        <h2 class="block-label">What is still open</h2>
+        <p>
+          A <code>?</code> hands its error to the caller, so the function it sits in has to
+          return a <code>Result</code>. When the function has no written return type, the error
+          goes back to a caller that drops it (G936):
+        </p>
+      </div>
+
+      <div class="code">
+        <span class="cap">settle.glyph</span>
+<pre>module main
+
+import std/io
+import std/result { Result, Err }
+
+fn charge(id: string) -&gt; Result&lt;int, string&gt; {
+  return Err("card declined for ${id}")
+}
+
+fn settle(id: string) {
+  let paid = charge(id)?
+  io.println("paid ${paid}")
+}
+
+fn main(argv: Array&lt;string&gt;) -&gt; number {
+  settle("b")
+  io.println("order complete")
+  return 0
+}</pre>
+      </div>
+      <div class="code">
+        <span class="cap">0.1.304, glyph check, then glyph run</span>
+<pre>glyph check: 1 module(s) checked, no diagnostics.
+glyph check: tsc --strict passed.
+order complete</pre>
+      </div>
+
+      <div class="detail">
+        <p>
+          The declined card is lost, and the order completes. <code>tsc</code> accepts the
+          emitted code too. The fix is scheduled for the next release: a <code>?</code> will
+          need a written <code>Result</code> return, and the message will name the return type to
+          write.
+        </p>
+      </div>
+
+      <div class="detail">
+        <p>
+          Thanks to Boban Karišik (<a href="https://github.com/Kajme">@Kajme</a>) for
+          <a href="https://github.com/chadetov/glyph/pull/412">#412</a>. The release
+          notes for <a href="/releases/0.1.303/">0.1.303</a> and
+          <a href="/releases/0.1.304/">0.1.304</a> have the full measurements. Every Glyph output
+          above came from the published package of the version named,
+          <code>@glyphlang/glyph</code>, installed from npm, on Node 22. The TypeScript example
+          ran on <code>tsc</code> 6.0.3.
+        </p>
+      </div>

@@ -22135,6 +22135,46 @@ fn a_namespaced_generic_is_never_checked_with_a_local_generic_of_the_same_name()
     assert_eq!(run_main_lines(&src), vec!["Ok", "Err"]);
 }
 
+/// G355: a generic descriptor's `is` takes one checker per type argument,
+/// as its `parse` does, so `Page.is<User>(v)` checks `User` (it was emitted
+/// with none, TS2554 under full `check` and a `TypeError` under `run
+/// --no-tsc`), through a bare name and through a namespace. A type
+/// parameter as the argument is E0304, the rule `Page.parse<Doc>` has.
+#[test]
+fn a_generic_descriptor_is_gets_its_checkers() {
+    let types = "module types\npub type User = { id: string, age: int, }\npub type Page<T> = { items: Array<T>, total: int, }\n";
+    let root = unique_tmp("g355-is");
+    let src = root.join("src");
+    write_file(&src, "types.glyph", types);
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\nimport std/console\nimport types { User, Page }\nimport types as t\n\
+         fn yes(b: bool) -> string { return match b { true => \"T\", false => \"F\", } }\n\
+         pub fn main() -> void {\n\
+         \x20 let good: unknown = { items: [{ id: \"a\", age: 1, }], total: 1, }\n\
+         \x20 let bad: unknown = { items: [{ id: \"a\", age: 1.5, }], total: 1, }\n\
+         \x20 console.log(yes(Page.is<User>(good)))\n\
+         \x20 console.log(yes(Page.is<User>(bad)))\n\
+         \x20 console.log(yes(t.Page.is<t.User>(good)))\n\
+         \x20 console.log(yes(t.Page.is<t.User>(bad)))\n\
+         }\n",
+    );
+    assert_eq!(run_main_lines(&src), vec!["T", "F", "T", "F"]);
+
+    let root = unique_tmp("g355-is-param");
+    let src = root.join("src");
+    write_file(&src, "types.glyph", types);
+    write_file(
+        &src,
+        "main.glyph",
+        "module main\nimport types { Page }\npub fn h<Doc>(v: unknown) -> bool {\n  return Page.is<Doc>(v)\n}\n",
+    );
+    let (code, stderr) = check_no_tsc(&src);
+    assert_eq!(code, 1, "{stderr}");
+    assert!(stderr.contains("[E0304]") && stderr.contains("`Doc` is a type parameter of `h`"), "{stderr}");
+}
+
 /// G366 with its bare name in scope: a namespaced generic application is
 /// checked when its bare name resolves to the same declaration, so
 /// `json.parse<m.Page<m.User>>` beside `import model { Page, User }`

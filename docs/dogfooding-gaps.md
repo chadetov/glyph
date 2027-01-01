@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 654 are fixed, 18 are partly fixed, 25 are decided, and
-130 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 654 are fixed, 19 are partly fixed, 25 are decided, and
+129 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14533,7 +14533,7 @@ and is the owner's to confirm.
   accepts is checked (a good document `Ok`, a bad one `Err`). The probe is
   replaced by the G366 tests, which run both documents.
 
-- **G355. `Page.is<U>(v)` passes Glyph's checker and fails `tsc`.** A type
+- **G355. [HALF FIXED] `Page.is<U>(v)` passes Glyph's checker and fails `tsc`.** A type
   argument on a generic descriptor's `is` is accepted by the checker, and the
   emitted call is refused by `tsc` with TS2554 (wrong number of arguments).
   Either the checker refuses the spelling or the emitter threads the checker
@@ -14609,6 +14609,16 @@ and is the owner's to confirm.
   *Reproduced against 0.1.298 (the stored probe): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
 
   *Reproduced against 0.1.304 (the stored probe): unchanged, `Page.is<User>(v)` and `p<User>(v)` through `let p = Page.parse` pass `--no-tsc` and are `TS2554: Expected 2 arguments, but got 1` under full `check`; under `run --no-tsc` both throw `TypeError: check is not a function` in `every_at`.*
+
+  Half fixed in 0.1.310: a generic descriptor's `is` takes one checker per
+  type argument, as its `parse` does, so `Page.is<User>(v)` checks `User`
+  through a bare name or a namespace, and `Box.is<Doc>(v)` inside `fn
+  h<Doc>` is E0304, the type-parameter rule `parse` has. What remains is
+  the function value: `let p = Page.parse` then `p<User>(v)` still passes
+  `check --no-tsc` and is TS2554 under full `check`, since the checkers
+  cannot be threaded into a value. Whether taking a generic descriptor's
+  `parse` or `is` as a value is refused, or how else it gets its
+  checkers, is a decision; the stored probe covers this half.
 
 - **G351. [FIXED] An expression followed by `{` on the same line is split into a
   value and an unreachable block.** `return h() { k: 2 }` parses as `return

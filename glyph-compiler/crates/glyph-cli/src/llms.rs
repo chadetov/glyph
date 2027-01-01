@@ -1068,6 +1068,7 @@ mod tests {
             ("std/string", "pad_start"),
             ("std/string", "slice"),
             ("std/test", "property"),
+            ("std/websocket", "close"),
             ("std/websocket", "listen"),
         ]
         .iter()

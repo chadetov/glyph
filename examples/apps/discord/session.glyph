@@ -60,17 +60,25 @@ pub type Action =
   | Send({ frame: string })
   | StartHeartbeat({ interval: int })
   | StopHeartbeat
-  // Hang up the current socket. A connection this bot has given up on is still
-  // open at the TCP level until someone closes it, and its listeners are still
-  // armed: a late frame from a socket we have written off would otherwise be
-  // applied to the connection that replaced it.
-  | CloseSocket
+  // Hang up the current socket with this close code. A connection this bot has
+  // given up on is still open at the TCP level until someone closes it, and its
+  // listeners are still armed: a late frame from a socket we have written off
+  // would otherwise be applied to the connection that replaced it.
+  | CloseSocket({ code: int })
   | Reconnect({ resume: bool })
   | Stop({ reason: string })
   | Note({ line: string })
   | Reply({ channel: string, text: string })
 
 pub type Step = { session: Session, actions: Array<Action> }
+
+// The close code for a socket hung up before a reconnect. Discord invalidates
+// the session on a close with 1000 or 1001, so a resume after one fails; any
+// other code keeps it resumable. 4000 is in the range left to applications.
+pub const RECONNECTING: int = 4000
+
+// The close code for a socket hung up for good: the normal closure.
+pub const FINISHED: int = 1000
 
 pub fn start(token: string) -> Session {
   return {
@@ -155,7 +163,7 @@ pub fn receive(current: Session, incoming: Incoming) -> Step {
     // still valid, so the new connection resumes rather than starting over.
     protocol.Reconnect => step(
       with_reconnecting(current),
-      [StopHeartbeat, CloseSocket, Reconnect({ resume: true })],
+      [StopHeartbeat, CloseSocket({ code: RECONNECTING }), Reconnect({ resume: true })],
     ),
 
     protocol.InvalidSession({ resumable }) => step(
@@ -165,7 +173,7 @@ pub fn receive(current: Session, incoming: Incoming) -> Step {
           false => forget_session(current),
         },
       ),
-      [StopHeartbeat, CloseSocket, Reconnect({ resume: resumable })],
+      [StopHeartbeat, CloseSocket({ code: RECONNECTING }), Reconnect({ resume: resumable })],
     ),
 
     protocol.Malformed({ reason }) => step(
@@ -234,7 +242,7 @@ pub fn tick(current: Session) -> Step {
       [
         Note({ line: "no acknowledgement for the last heartbeat, reconnecting" }),
         StopHeartbeat,
-        CloseSocket,
+        CloseSocket({ code: RECONNECTING }),
         Reconnect({ resume: true }),
       ],
     ),
@@ -274,7 +282,7 @@ pub fn disconnected(current: Session, code: int, reason: string) -> Step {
       },
       [
         StopHeartbeat,
-        CloseSocket,
+        CloseSocket({ code: FINISHED }),
         Stop({ reason: "gateway closed with ${number.to_string(code)}: ${reason}" }),
       ],
     ),
@@ -285,7 +293,7 @@ pub fn disconnected(current: Session, code: int, reason: string) -> Step {
         [
           Note({ line: "disconnected (${number.to_string(code)}): ${reason}" }),
           StopHeartbeat,
-          CloseSocket,
+          CloseSocket({ code: RECONNECTING }),
           Reconnect({ resume: has_session(current) }),
         ],
       ),

@@ -1514,8 +1514,15 @@ pub(crate) fn socket_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> 
         }
         _ => return None,
     };
+    let mut params: Vec<FnParam> = params.into_iter().map(required).collect();
+    // `websocket.close(socket, code?, reason?)` (G954): the code is whole,
+    // 1000 when left out, and the reason is text.
+    if (module_key, field) == ("std/websocket", "close") {
+        params.push(optional(Ty::Prim(Primitive::Int)));
+        params.push(optional(string()));
+    }
     Some(Ty::Fn {
-        params: params.into_iter().map(required).collect(),
+        params,
         return_ty: Arc::new(ret),
         is_async: false,
         type_params: None,

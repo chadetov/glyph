@@ -1646,7 +1646,7 @@ websocket.on_error(socket: Socket, handler: fn()) -> void
 
 websocket.send(socket: Socket, text: string) -> bool        // false if not open
 websocket.send_bytes(socket: Socket, data: Bytes) -> bool   // false if not open
-websocket.close(socket: Socket) -> void                     // safe to repeat
+websocket.close(socket: Socket, code?: int, reason?: string) -> void   // 1000 by default; safe to repeat
 websocket.is_open(socket: Socket) -> bool
 ```
 
@@ -1707,6 +1707,13 @@ listener; terminate TLS in front.
 first and write in `on_open`. `send` into a socket that is not open reports
 `false` rather than throwing, so a frame racing a disconnect is a value you can
 act on instead of an exception on a callback stack you do not control.
+
+`close` sends the code and reason it is given, and 1000 ("normal closure")
+when given no code, from either end. The code must be 1000 or an application
+code from 3000 to 4999, the host's own rule for a client close, and the reason
+at most 123 bytes of UTF-8, which is what fits a close frame. Anything else
+throws a `RangeError` before a frame is sent. Until 0.1.309 a client's close
+sent no code, so the server's `on_close` read 1005.
 
 `on_close` is handed the code because that is what separates an outage worth
 retrying from a rejection that will be rejected identically forever. Both ends

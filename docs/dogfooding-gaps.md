@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 645 are fixed, 18 are partly fixed, 25 are decided, and
-139 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 646 are fixed, 18 are partly fixed, 25 are decided, and
+138 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -30018,7 +30018,7 @@ and is the owner's to confirm.
   build: the probe exits 0 under `check --no-tsc` and 1 under full `check`,
   with TS2345.*
 
-- **G954. A client WebSocket close sends no code.** The server's
+- **G954. [FIXED] A client WebSocket close sends no code.** The server's
   `websocket.close` sends 1000, and a client's calls the host's `close()`
   with no code, so the server's `on_close` gets 1005. The reference allows
   1005, but one `close` call behaves differently at the two ends. Record 430
@@ -30027,6 +30027,17 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 and the 0.1.304 build by suite 2's TypeScript
   test, which reads 1005.*
+
+  Fixed in 0.1.309 as record 436 §5 rules: `websocket.close(socket,
+  code?, reason?)` sends 1000 when given no code, from either end, so the
+  server's `on_close` reads 1000 for a client's plain close. The code must
+  be 1000 or from 3000 to 4999 and the reason at most 123 bytes, else a
+  `RangeError` before a frame is sent. discord hangs up before a reconnect
+  with 4000, since Discord invalidates a session closed with 1000 or 1001,
+  and keeps 1000 for the final shutdown before a terminal stop: its
+  session's `CloseSocket` carries the code and `close_socket` takes it.
+  Its transcript is unchanged. A run-time change: a client's plain close
+  is seen as 1000 where it was 1005.
 
 - **G955. [FIXED] The `std/string` reference contradicts itself on `chars`.** It
   lists `string.chars(s) -> Array<string>` and later says "There is no

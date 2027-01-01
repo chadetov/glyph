@@ -84,14 +84,58 @@ test("a deliberate close carries 1000 and its reason to the other end; is_open a
   await stop(server);
 });
 
-test("a client close carries no code, so the server's on_close gets 1005", async () => {
+// G954: one `close` call means the same at both ends. A client's close sent
+// no code until 0.1.309, and the server's on_close read 1005.
+test("a client close carries 1000 when given no code, as a server close does", async () => {
   let seen: number | null = null;
   const server = await listen((peer) => ws.on_close(peer, (code) => (seen = code)));
   const client = await open(ws.port(server));
   ws.close(client);
   ws.close(client);
   await until(() => seen !== null);
-  assert.equal(seen, 1005);
+  assert.equal(seen, 1000);
+  await stop(server);
+});
+
+test("close sends the code and reason it is given, from either end", async () => {
+  let server_side: ws.Socket | null = null;
+  let seen: [number, string] | null = null;
+  const server = await listen((peer) => {
+    server_side = peer;
+    ws.on_close(peer, (code, reason) => (seen = [code, reason]));
+  });
+  const client = await open(ws.port(server));
+  ws.close(client, 4000, "reconnecting");
+  await until(() => seen !== null);
+  assert.deepEqual(seen, [4000, "reconnecting"]);
+  const second = await open(ws.port(server));
+  let client_closed: [number, string] | null = null;
+  ws.on_close(second, (c, r) => (client_closed = [c, r]));
+  await until(() => server_side !== null);
+  ws.close(server_side as unknown as ws.Socket, 3001, "bye");
+  await until(() => client_closed !== null);
+  assert.deepEqual(client_closed, [3001, "bye"]);
+  await stop(server);
+});
+
+test("close refuses a code outside 1000 and 3000 to 4999, and a reason over 123 bytes, before sending", async () => {
+  let seen: number | null = null;
+  const server = await listen((peer) => ws.on_close(peer, (code) => (seen = code)));
+  const client = await open(ws.port(server));
+  for (const code of [1001, 1005, 2999, 5000, 4000.5, Number.NaN]) {
+    assert.throws(() => ws.close(client, code), {
+      name: "RangeError",
+      message: `websocket.close: the code must be 1000 or from 3000 to 4999, got ${String(code)}`,
+    });
+  }
+  assert.throws(() => ws.close(client, 1000, "é".repeat(62)), {
+    name: "RangeError",
+    message: "websocket.close: the reason must be at most 123 bytes, got 124",
+  });
+  assert.equal(ws.is_open(client), true);
+  ws.close(client, 1000, "a".repeat(123));
+  await until(() => seen !== null);
+  assert.equal(seen, 1000);
   await stop(server);
 });
 

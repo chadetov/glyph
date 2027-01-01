@@ -101,7 +101,8 @@ fn connect(conn: Conn) {
   // session asks for a close before every reconnect it schedules, so normally
   // there is nothing here; doing it anyway means a second socket cannot come
   // into existence while the first one is still held, whatever route got here.
-  close_socket(conn)
+  // It is a reconnect, so the close keeps the session resumable.
+  close_socket(conn, session.RECONNECTING)
 
   mut conn.generation = conn.generation + 1
   let mine = conn.generation
@@ -186,9 +187,11 @@ fn take_socket(conn: Conn) -> Option<Wire> {
   return held
 }
 
-// Hang up.
-fn hang_up(owned sock: Wire) {
-  websocket.close(sock)
+// Hang up with `code`. A close with 1000 or 1001 invalidates the Discord
+// session, so a socket hung up before a reconnect sends an application code
+// (`session.RECONNECTING`), and only a final shutdown sends 1000.
+fn hang_up(owned sock: Wire, code: int) {
+  websocket.close(sock, code)
 }
 
 // Whether the socket a handler belongs to is still the one in use.
@@ -227,7 +230,7 @@ fn perform(conn: Conn, action: Action) {
       say(conn, "heartbeat every ${number.to_string(interval)}ms")
     },
     session.StopHeartbeat => stop_heartbeat(conn),
-    session.CloseSocket => close_socket(conn),
+    session.CloseSocket({ code }) => close_socket(conn, code),
     session.Reconnect({ resume }) => schedule_reconnect(conn, resume),
     // A failure retrying cannot fix. Reporting it and exiting non-zero is the
     // only useful thing left: `main` returned long ago, so nothing else would.
@@ -268,12 +271,12 @@ fn send(conn: Conn, frame: string) {
 // The `let owned` is where the handle becomes this function's responsibility
 // again. Adding a `return` above the `hang_up` line, or losing that line in a
 // refactor, is E0206 rather than a socket left open until the process dies.
-fn close_socket(conn: Conn) {
+fn close_socket(conn: Conn, code: int) {
   match take_socket(conn) {
     Some(held) => {
       mut conn.generation = conn.generation + 1
       let owned sock: Wire = held
-      hang_up(sock)
+      hang_up(sock, code)
     },
     None => {},
   }

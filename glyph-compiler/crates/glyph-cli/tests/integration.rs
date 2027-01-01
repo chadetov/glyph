@@ -16539,9 +16539,10 @@ fn index_size(i: int) -> int {{
         );
     }
     // The server hears how each peer left, and by then the connection is not
-    // open. Two closes carry nothing (the host client's `close()` and one of
-    // the peers), one a code with a reason, and one peer sends no close at all.
-    for (close, times) in [("1005:", 2), ("5001:later", 1), ("1006:", 1)] {
+    // open. `websocket.close` on the client sends 1000 (G954), one peer's
+    // close carries nothing, one a code with a reason, and one peer sends no
+    // close at all.
+    for (close, times) in [("1000:", 1), ("1005:", 1), ("5001:later", 1), ("1006:", 1)] {
         assert_eq!(
             stdout
                 .matches(&format!("server_close={close}:false"))

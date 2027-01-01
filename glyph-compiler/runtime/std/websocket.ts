@@ -238,19 +238,44 @@ export function send_bytes(socket: Socket, data: Bytes): boolean {
 }
 
 /**
- * Close the connection.
+ * Close the connection, sending `code` and `reason` to the other end.
+ *
+ * `code` is 1000 ("normal closure") when left out, so one `close` call means
+ * the same at either end (G954): a client's close used to send no code, and
+ * the server's `on_close` read 1005. It must be 1000 or an application code
+ * from 3000 to 4999, the host's own rule for a client close, and `reason` at
+ * most 123 bytes of UTF-8, which is what fits a close frame. Anything else
+ * throws a `RangeError` before a frame is sent, as `listen` refuses a bad
+ * option before it binds.
  *
  * `on_close` still fires. Closing an already-closed socket does nothing, so
  * teardown paths are safe to run more than once.
  */
-export function close(socket: Socket): void {
+export function close(socket: Socket, code?: number, reason?: string): void {
+  const status = code ?? 1000;
+  const text = reason ?? "";
+  if (!Number.isInteger(status) || !(status === 1000 || (status >= 3000 && status <= 4999))) {
+    throw new RangeError(`websocket.close: the code must be 1000 or from 3000 to 4999, got ${String(status)}`);
+  }
+  const size = encode_utf8(text).length;
+  if (size > MAX_CLOSE_REASON_BYTES) {
+    throw new RangeError(
+      `websocket.close: the reason must be at most ${String(MAX_CLOSE_REASON_BYTES)} bytes, got ${String(size)}`,
+    );
+  }
   const s = raw(socket);
   // 2 is CLOSING, 3 is CLOSED.
   if (s.readyState === 2 || s.readyState === 3) {
     return;
   }
-  s.close();
+  s.close(status, text);
 }
+
+/**
+ * The longest close reason, in bytes: a close frame's payload is at most 125
+ * bytes (RFC 6455 §5.5), and the code takes two of them.
+ */
+const MAX_CLOSE_REASON_BYTES = 123;
 
 /** Whether the connection is open and can carry a frame right now. */
 export function is_open(socket: Socket): boolean {
@@ -528,14 +553,15 @@ function accept(
         write_frame(conn, OPCODE_BINARY, data);
       }
     },
-    close(): void {
+    close(code: number, reason: string): void {
       if (closing) return;
       closing = true;
       // A close frame with no payload makes the peer report 1005, "no status
       // received", which is the code for a connection that ended without
-      // saying why. This one has a reason: it was closed deliberately, so it
-      // carries 1000 and the peer's `on_close` can tell the two apart.
-      write_frame(conn, OPCODE_CLOSE, close_payload(1000));
+      // saying why. This one was closed deliberately, so it carries the code
+      // `close` was given (1000 when none was) and the peer's `on_close` can
+      // tell the two apart.
+      write_frame(conn, OPCODE_CLOSE, close_payload(code, reason));
       net.close(conn);
     },
     addEventListener(type: string, listener: Listener): void {
@@ -627,8 +653,13 @@ function write_frame(conn: net.Socket, opcode: number, payload: Uint8Array): voi
 // --- small helpers ---------------------------------------------------------
 
 // A close frame's status is two octets, big-endian, ahead of any reason text.
-function close_payload(code: number): Uint8Array {
-  return new Uint8Array([(code >> 8) & 0xff, code & 0xff]);
+function close_payload(code: number, reason: string = ""): Uint8Array {
+  const text = encode_utf8(reason);
+  const out = new Uint8Array(2 + text.length);
+  out[0] = (code >> 8) & 0xff;
+  out[1] = code & 0xff;
+  out.set(text, 2);
+  return out;
 }
 
 type ByteQueue = {

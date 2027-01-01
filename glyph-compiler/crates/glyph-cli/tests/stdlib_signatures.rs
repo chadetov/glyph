@@ -394,6 +394,8 @@ fn sockets(port: int) -> void {
   let sent = websocket.send(ws, "x") && websocket.send_bytes(ws, bytes.from_text("x"))
   io.println(match sent && websocket.is_open(ws) { true => "open", false => "closed", })
   websocket.close(websocket.connect("ws://127.0.0.1:1"))
+  websocket.close(ws, 4000)
+  websocket.close(ws, 1000, "done")
 }
 
 fn urls() -> string {

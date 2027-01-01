@@ -112,7 +112,7 @@ fn describe(action: session.Action) -> string {
     session.Note({ line }) => "  note ${line}",
     session.StartHeartbeat({ interval }) => "  start heartbeat every ${number.to_string(interval)}ms",
     session.StopHeartbeat => "  stop heartbeat",
-    session.CloseSocket => "  close socket",
+    session.CloseSocket(_) => "  close socket",
     session.Reconnect({ resume }) => "  reconnect (resume=${yes_no(resume)})",
     session.Stop({ reason }) => "  stop: ${reason}",
     session.Reply({ channel, text }) => "  reply to ${channel}: ${text}",

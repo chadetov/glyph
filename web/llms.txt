@@ -1911,7 +1911,7 @@ websocket.on_error(socket: Socket, handler: fn()) -> void
 
 websocket.send(socket: Socket, text: string) -> bool        // false if not open
 websocket.send_bytes(socket: Socket, data: Bytes) -> bool   // false if not open
-websocket.close(socket: Socket) -> void                     // safe to repeat
+websocket.close(socket: Socket, code?: int, reason?: string) -> void   // 1000 by default; safe to repeat
 websocket.is_open(socket: Socket) -> bool
 ```
 
@@ -1924,7 +1924,9 @@ decoded as UTF-8 and delivered to `on_message`, which silently corrupts
 anything that is not a JSON protocol. The server implements RFC 6455
 (handshake, masked client frames, fragmented messages reassembled before
 delivery, ping answered with pong); compression and a TLS (`wss://`)
-listener are not implemented, so terminate TLS in front.
+listener are not implemented, so terminate TLS in front. `close` sends 1000
+unless given a code, which must be 1000 or from 3000 to 4999, with a reason of
+at most 123 bytes; anything else throws a `RangeError` before a frame is sent.
 
 ### std/time
 

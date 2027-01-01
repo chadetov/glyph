@@ -45,6 +45,16 @@ fn frac_ints_ok(seed: number, n: number) -> bool {
   return members && array.contains(xs, 1) && array.contains(xs, 2)
 }
 
+// An empty array has no element to pick, so the answer is None (G944).
+fn pick_empty(seed: number) -> bool {
+  let rng = random.seeded(seed)
+  let empty: Array<number> = []
+  return match rng.pick(empty) {
+    Some(_) => false,
+    None => true,
+  }
+}
+
 fn bools(seed: number, p: number, n: number) -> Array<bool> {
   let rng = random.seeded(seed)
   let out: Array<bool> = []
@@ -67,7 +77,10 @@ fn picks_ok(seed: number, items: Array<string>, n: number) -> bool {
   let rng = random.seeded(seed)
   let out: Array<string> = []
   for _i in array.range(n) {
-    mut out.push(rng.pick(items))
+    match rng.pick(items) {
+      Some(x) => mut out.push(x),
+      None => {},
+    }
   }
   let all_members = array.all(out, fn(x: string) -> bool { array.contains(items, x) })
   let all_seen = array.all(items, fn(x: string) -> bool { array.contains(out, x) })
@@ -89,6 +102,7 @@ fn picks_ok(seed: number, items: Array<string>, n: number) -> bool {
 @example default_bools_mixed(5, 200) == true
 @example picks_ok(8, ["a", "b", "c"], 300) == true
 @example picks_ok(8, ["only"], 10) == true
+@example pick_empty(1) == true
 pub fn rng() -> bool {
   true
 }

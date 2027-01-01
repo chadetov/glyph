@@ -1275,7 +1275,7 @@ seeded(seed: number) -> Rng                       // a generator fixed by the se
 rng.next() -> number                              // method: next float in [0, 1)
 rng.int(lo: number, hi: number) -> number         // method: whole number in [lo, hi)
 rng.bool(probability?: number) -> bool            // method: true with this probability (default 0.5)
-rng.pick<T>(items: Array<T>) -> T                 // method: a uniform element
+rng.pick<T>(items: Array<T>) -> Option<T>         // method: a uniform element, None when empty
 ```
 
 `rng.int` draws uniformly from the whole numbers in the real interval
@@ -1283,6 +1283,8 @@ rng.pick<T>(items: Array<T>) -> T                 // method: a uniform element
 range holding no whole number (`int(3, 3)`, `int(5, 1)`, `int(0.2, 0.8)`)
 throws a `RangeError`, ``rng.int: no whole number in [lo, hi)`` with the
 bounds written in, as an index read out of range throws.
+`rng.pick` answers `None` for an empty array, as `array.get` does, since
+whether the array is empty depends on the data.
 
 ## std/encoding
 
@@ -1584,9 +1586,9 @@ A wait may be longer than the 2 147 483 647 ms (about 24.8 days) the host's own
 timers can hold, so "every 30 days" is `timers.every(2592000000, ...)`. The same
 holds for `time.sleep` and `time.debounce`.
 
-A delay of `Infinity` never fires: the timer stays pending and holds the
-process like any other, and `cancel` and `unref` work on it, so
-`timers.sleep(Infinity)` waits forever. A `NaN` or negative delay runs on the
+An infinite delay (`1 / 0`) never fires: the timer stays pending and holds
+the process like any other, and `cancel` and `unref` work on it, so
+`timers.sleep(1 / 0)` waits forever. A `NaN` or negative delay runs on the
 next turn, as a delay of 0.
 
 A handler is a sync `fn()`. The timer calls it and waits for nothing, so an

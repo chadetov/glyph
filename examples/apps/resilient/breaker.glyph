@@ -14,6 +14,8 @@
 // machine is covered by `@example` with no network and no waiting.
 module breaker
 
+import std/math
+
 pub type Config = {
   // Consecutive failures that trip it.
   threshold: int,
@@ -130,7 +132,7 @@ pub fn label(state: State) -> string {
 pub fn replay(config: Config, outcomes: Array<bool>, step_ms: int) -> State {
   let state = initial()
   for i, ok in outcomes {
-    let now = (i + 1) * step_ms
+    let now: int = (math.trunc(i) + 1) * step_ms
     mut state = match ok {
       true => on_success(state),
       false => on_failure(config, state, now),

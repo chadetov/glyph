@@ -10,14 +10,14 @@ import std/time
 
 // Zero means "not frozen", which is safe: the epoch is not a time this program
 // will ever legitimately run at.
-const frozen = store.create<number>(0)
+const frozen = store.create<int>(0)
 
-pub fn freeze(at: number) -> void {
+pub fn freeze(at: int) -> void {
   mut frozen.set(at)
 }
 
-pub fn advance(ms: number) -> void {
-  mut frozen.update(fn(t: number) { t + ms })
+pub fn advance(ms: int) -> void {
+  mut frozen.update(fn(t: int) { t + ms })
 }
 
 pub fn release() -> void {

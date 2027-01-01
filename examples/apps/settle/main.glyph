@@ -237,7 +237,7 @@ fn allocate(total: Cents, weights: Array<int>) -> Array<Cents> {
 fn by_largest_remainder(remainders: Array<int>) -> Array<int> {
   let indices: Array<int> = []
   for i, _r in remainders {
-    mut indices.push(i)
+    mut indices.push(math.trunc(i))
   }
   return array.sort(
     indices,
@@ -428,7 +428,7 @@ fn net_balances(expenses: Array<Expense>) -> Array<Portion> {
   let names = array.sort(record.keys(acc), compare_names)
   let out: Array<Portion> = []
   for who in names {
-    let cents = match record.get(acc, who) {
+    let cents: int = match record.get(acc, who) {
       Some(v) => v,
       None => 0,
     }
@@ -868,7 +868,7 @@ fn weights_from_raw(raw: string) -> Result<Split, Fail> {
 }
 
 fn count_present(values: Array<Option<string>>) -> int {
-  let n = 0
+  let n: int = 0
   for v in values {
     mut n = match v {
       Some(_) => n + 1,

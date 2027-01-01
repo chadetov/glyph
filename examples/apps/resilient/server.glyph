@@ -12,11 +12,11 @@ import std/http
 import std/store
 import std/timers
 
-const HITS = store.create(0)
+const HITS = store.create<int>(0)
 
-const IN_FLIGHT = store.create(0)
+const IN_FLIGHT = store.create<int>(0)
 
-const PEAK_IN_FLIGHT = store.create(0)
+const PEAK_IN_FLIGHT = store.create<int>(0)
 
 pub fn peak_in_flight() -> int {
   return PEAK_IN_FLIGHT.get()

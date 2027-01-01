@@ -116,7 +116,7 @@ fn renamed_to(events: Array<Event>, current: string) -> Option<string> {
 pub async fn serve(port: int) {
   let state = server.empty()
   let conns: Array<Conn> = []
-  let next_id = 1
+  let next_id: int = 1
 
   let started = await net.listen(
     "0.0.0.0",

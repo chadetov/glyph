@@ -18,6 +18,7 @@ module main
 
 import std/array
 import std/io
+import std/math
 import std/option { Option, Some, None }
 import std/result { Ok, Err }
 import checker
@@ -42,7 +43,7 @@ fn parse_args(argv: Array<string>) -> Option<Args> {
           timeout_ms: match array.get(argv, 2) {
             None => DEFAULT_TIMEOUT_MS,
             Some(raw) => match number.parse(raw) {
-              Ok(n) => n,
+              Ok(n) => math.trunc(n),
               Err(_) => DEFAULT_TIMEOUT_MS,
             },
           },
@@ -53,7 +54,7 @@ fn parse_args(argv: Array<string>) -> Option<Args> {
 }
 
 async fn run_all(targets: Array<Target>, args: Args) -> int {
-  let failures = 0
+  let failures: int = 0
   for t in targets {
     let outcome = await checker.check(t, args.timeout_ms)
     report.print_row(t, outcome)

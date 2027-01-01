@@ -13,6 +13,7 @@ import std/array
 import std/http
 import std/http { Request, Response }
 import std/json
+import std/math
 import std/option { Some, None }
 import std/result { Ok, Err }
 import std/sqlite { Db }
@@ -120,7 +121,10 @@ fn route_of(method: string, parts: Array<string>) -> Route {
         },
         false => match count == 2 && parts[0] == "jobs" && method == "GET" {
           true => match number.parse(parts[1]) {
-            Ok(id) => Show({ id: id }),
+            Ok(id) => match math.trunc(id) == id {
+              true => Show({ id: math.trunc(id) }),
+              false => NotFound,
+            },
             Err(_) => NotFound,
           },
           false => NotFound,

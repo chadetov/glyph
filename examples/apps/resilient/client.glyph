@@ -81,8 +81,8 @@ pub fn why(f: Failure) -> string {
 
 pub async fn get(c: Client, url: string) -> Result<http.Response, Failure> {
   let started = time.now()
-  let retry = 0
-  let sent = 0
+  let retry: int = 0
+  let sent: int = 0
   loop {
     let gate = breaker.admit(c.breaker_config, c.state.get(), time.now())
     match gate {

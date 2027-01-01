@@ -1187,6 +1187,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::OwnedAliased { .. }
         | T::UnreachableMatchArm { .. }
         | T::UselessMatchArm { .. }
+        | T::NotProvablyWhole { .. }
         | T::ShadowedMatchArm { .. }
         | T::UnusedResult { .. }
         | T::AwaitOutsideAsyncFn { .. }

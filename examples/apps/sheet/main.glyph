@@ -157,8 +157,8 @@ fn parse_ref(text: string) -> Result<Addr, RefError> {
     false => {},
   }
 
-  let col = 0
-  let i = 0
+  let col: int = 0
+  let i: int = 0
   loop {
     match i >= n {
       true => { break },
@@ -190,8 +190,8 @@ fn parse_ref(text: string) -> Result<Addr, RefError> {
     }
   }
 
-  let row = match number.parse(digits) {
-    Ok(v) => v,
+  let row: int = match number.parse(digits) {
+    Ok(v) => math.trunc(v),
     Err(_) => { return Err(BadCharacter({ text: text, at: i })) },
   }
   match row == 0 {
@@ -260,7 +260,7 @@ fn is_symbol(c: string) -> bool {
 fn tokenize(src: string, offset: int) -> Result<Array<Token>, ParseError> {
   let out: Array<Token> = []
   let n = string.len(src)
-  let i = 0
+  let i: int = 0
 
   loop {
     match i >= n {
@@ -599,7 +599,7 @@ fn parse_call(ts: Array<Token>, i: int, name: string, at: int) -> Result<Parsed,
 @example show_expr(parse_formula("=1 2")) == "Err(3: unexpected trailing input)"
 @example show_expr(parse_formula("=A0+1")) == "Err(1: \"A0\" uses row 0; rows start at 1)"
 fn parse_formula(source: string) -> Result<Expr, ParseError> {
-  let leading = match string.starts_with(source, "=") {
+  let leading: int = match string.starts_with(source, "=") {
     true => 1,
     false => 0,
   }
@@ -1195,13 +1195,14 @@ type CommandError = { index: int, message: string }
 fn apply_batch(s: Sheet, commands: Array<CommandSpec>) -> Result<Sheet, CommandError> {
   let cells = s.cells
   for i, bound in commands {
+    let at: int = math.trunc(i)
     let cmd = bound
     let addr = match parse_ref(cmd.ref) {
       Ok(a) => a,
-      Err(e) => { return Err({ index: i, message: describe_ref_error(e) }) },
+      Err(e) => { return Err({ index: at, message: describe_ref_error(e) }) },
     }
     match in_bounds(s.grid, addr) {
-      false => { return Err({ index: i, message: "${format_ref(addr)} is outside the sheet" }) },
+      false => { return Err({ index: at, message: "${format_ref(addr)} is outside the sheet" }) },
       true => {},
     }
     let key = format_ref(addr)
@@ -1269,7 +1270,7 @@ fn column_widths(s: Sheet, values: Record<string, Value>) -> Array<number> {
 fn render_row(cells: Array<string>, widths: Array<number>, rights: Array<bool>, gutter: string) -> string {
   let parts: Array<string> = [gutter]
   for i, text in cells {
-    mut parts.push(pad_cell(text, widths[i], rights[i]))
+    mut parts.push(pad_cell(text, math.trunc(widths[i]), rights[i]))
   }
   return string.join(parts, " | ")
 }

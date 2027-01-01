@@ -484,6 +484,8 @@ pub fn assign_types_with_relations(
             assigner.report_unhandled_null_chains();
             let sql = std::mem::take(&mut *assigner.sql_refusals.borrow_mut());
             assigner.errors.extend(sql);
+            let whole = std::mem::take(&mut *assigner.whole_warnings.borrow_mut());
+            assigner.errors.extend(whole.into_values());
             let slots = std::mem::take(&mut *assigner.fn_value_slots.borrow_mut());
             for (span, slot) in slots {
                 assigner.tm.record_fn_value_slot(span, slot);
@@ -1895,6 +1897,9 @@ struct Assigner<'a> {
     /// E0239s found by `value_refusal`, which reads `&self`; moved into
     /// `errors` after each declaration's walk.
     sql_refusals: RefCell<Vec<TypeError>>,
+    /// E0279 warnings found by `value_refusal` (G947), one per span, moved
+    /// into `errors` after each declaration's walk.
+    whole_warnings: RefCell<IndexMap<Span, TypeError>>,
     /// G531: the kind of slot and the code of the position whose value is
     /// about to be compared, set by the `let`, `const`, `return`, `mut`,
     /// argument and attribute sites and narrowed to a field or an element by
@@ -2094,6 +2099,7 @@ impl<'a> Assigner<'a> {
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
             sql_refusals: RefCell::new(Vec::new()),
+            whole_warnings: RefCell::new(IndexMap::new()),
             fn_slot_context: RefCell::new(None),
             fn_slot_target: RefCell::new(None),
             fn_value_slots: RefCell::new(Vec::new()),
@@ -5114,7 +5120,8 @@ impl Assigner<'_> {
                                     Some(BuiltinReceiver::Array | BuiltinReceiver::String)
                                 ) =>
                             {
-                                Ty::Prim(Primitive::Number)
+                                // A length is whole, so it is an `int` (G947).
+                                Ty::Prim(Primitive::Int)
                             }
                             Some(receiver) => {
                                 let members = receiver.members().iter().copied();
@@ -14844,6 +14851,20 @@ impl Assigner<'_> {
                 return Some(r);
             }
         }
+        // G947 (D31 as amended for 0.1.306, records 432 and 433). A `number`
+        // where an `int` is declared is accepted, as before, and warned
+        // about unless the checker can show the value is whole.
+        if matches!(self.canonicalize_aliases(expected), Ty::Prim(Primitive::Int))
+            && matches!(self.canonicalize_aliases(found), Ty::Prim(Primitive::Number))
+            && !self.provably_whole(value)
+        {
+            self.whole_warnings.borrow_mut().entry(value.span()).or_insert_with(|| {
+                TypeError::NotProvablyWhole {
+                    value: crate::pending::expr_source(value),
+                    span: value.span(),
+                }
+            });
+        }
         let refusal = self.value_refusal_by_type(value, found, expected);
         // G387, D52. A `sqlite.Sql` slot takes a string only when its text is
         // fixed when the program is written. Judged once the type is accepted,
@@ -14854,6 +14875,40 @@ impl Assigner<'_> {
             }
         }
         refusal
+    }
+
+    /// Whether the checker can show `value` is a whole number (G947, D31):
+    /// an `int`, which covers every standard function declared to return
+    /// one and every operator D31 types `int`; a literal whose value is whole; `+`, `-`
+    /// and `*` of such values; a unary `-` of one; and a call of
+    /// `math.floor`, `math.ceil`, `math.trunc` or `math.round`, which answer
+    /// a whole number for every finite argument; and a `match` each of whose
+    /// values is one of these.
+    fn provably_whole(&self, value: &Expr) -> bool {
+        if matches!(self.canonicalize_aliases(self.tm.get(value.span())), Ty::Prim(Primitive::Int)) {
+            return true;
+        }
+        match value {
+            // A literal whose value is whole (`3`, `3.0`, `1e3`), as D31 reads it.
+            Expr::Number { raw, .. } => !raw.ends_with('n') && non_whole_literal(value).is_none(),
+            Expr::Unary { op: glyph_ast::UnaryOp::Neg, operand, .. } => self.provably_whole(operand),
+            Expr::Binary { op: glyph_ast::BinOp::Add | glyph_ast::BinOp::Sub | glyph_ast::BinOp::Mul, left, right, .. } => {
+                self.provably_whole(left) && self.provably_whole(right)
+            }
+            Expr::Call { callee, .. } => matches!(
+                self.stdlib_callee(callee),
+                Some((path, name)) if path == "std/math" && matches!(name.as_str(), "floor" | "ceil" | "trunc" | "round")
+            ),
+            // A `match` is whole when every value it ends in is, read arm by
+            // arm as a declared position reads it; an arm that diverges adds
+            // nothing.
+            Expr::Match { .. } => {
+                let mut produced = Vec::new();
+                declared_position_values(value, &mut produced);
+                !produced.is_empty() && produced.iter().all(|v| self.provably_whole(v))
+            }
+            _ => false,
+        }
     }
 
     fn value_refusal_by_type(&self, value: &Expr, found: &Ty, expected: &Ty) -> Option<Refusal> {
@@ -27272,13 +27327,13 @@ pub fn f(xs: Array<number>) -> number {
     }
 
     /// `length` is the one data property an array and a string have (every
-    /// other member is a method), and it is a `number`. It used to read as
+    /// other member is a method), and it is an `int` (G947). It used to read as
     /// `Unknown`, so `let a: string = xs.length` passed `--no-tsc` and was
     /// left to `tsc` (TS2322). The receiver is reached the way the member
     /// check reaches it: an array, a string, a string-literal union, and an
     /// alias of each.
     #[test]
-    fn length_on_an_array_or_a_string_is_a_number() {
+    fn length_on_an_array_or_a_string_is_an_int() {
         let src = r#"module m
 type Mode = "read" | "write"
 type Rows = Array<string>
@@ -27294,17 +27349,17 @@ pub fn f(xs: Array<string>, s: string, m: Mode, r: Rows) -> number {
         assert_eq!(
             g289_mismatches(&errs),
             vec![
-                ("string".to_string(), "number".to_string()),
-                ("string".to_string(), "number".to_string()),
-                ("bool".to_string(), "number".to_string()),
-                ("string".to_string(), "number".to_string()),
+                ("string".to_string(), "int".to_string()),
+                ("string".to_string(), "int".to_string()),
+                ("bool".to_string(), "int".to_string()),
+                ("string".to_string(), "int".to_string()),
             ],
             "{errs:?}"
         );
     }
 
-    /// A `number` is what `length` is, so it goes wherever a `number` or an
-    /// `int` (D31) is wanted. A method read without a call, which this test
+    /// An `int` is what `length` is (G947), so it goes wherever a `number`
+    /// or an `int` (D31) is wanted, with no E0279. A method read without a call, which this test
     /// once held `Unknown`, is E0234 since G312; called, it has its type.
     #[test]
     fn length_goes_where_a_number_or_an_int_goes() {
@@ -31495,6 +31550,47 @@ fn array_len<T>(xs: Array<T>) -> int {
         assert_eq!(errs.len(), 3, "{errs:?}");
     }
 
+    // ----- G947: a `number` where an `int` is declared -----
+
+    #[test]
+    fn a_number_the_checker_cannot_show_whole_is_a_warning_where_int_is_declared() {
+        // Warned: a `number` parameter, a division, a `number` local. Not
+        // warned: an `int`, a whole literal, `+ - *` of those, the roundings,
+        // a `.length`, a standard length, and a `match` of whole values.
+        let src = r#"module x
+import std/array
+import std/math
+fn take(i: int) -> int {
+  return i
+}
+pub fn f(n: number, a: int, xs: Array<string>, t: bool) -> int {
+  let w1: int = n
+  let w2 = take(a / 2)
+  let i = 0
+  let w3: int = i
+  let ok1: int = 3.0
+  let ok2: int = a * 2 - 1
+  let ok3 = take(math.trunc(n))
+  let ok4: int = xs.length + array.len(xs)
+  let ok5: int = match t {
+    true => math.round(n),
+    false => 0,
+  }
+  return -a
+}
+"#;
+        let errs = ty_errors_of(src);
+        let lines: Vec<usize> = errs
+            .iter()
+            .filter(|e| e.code() == "E0279")
+            .map(|e| src[..e.span().start as usize].matches('\n').count() + 1)
+            .collect();
+        assert_eq!(lines, [8, 9, 11], "{errs:?}");
+        assert!(errs.iter().all(|e| e.severity() == crate::Severity::Warning), "{errs:?}");
+        let help = errs[0].help().unwrap_or_default().to_string();
+        assert_eq!(help, "Write `math.trunc(n)` or `math.round(n)`, or declare the source `int`.");
+    }
+
     // ----- G930: mut on a loop binding -----
 
     #[test]
@@ -33147,6 +33243,7 @@ component View(props: { s: Status }) -> Component {
             sql_sink: RefCell::new(None),
             sql_call: RefCell::new(None),
             sql_refusals: RefCell::new(Vec::new()),
+            whole_warnings: RefCell::new(IndexMap::new()),
             fn_slot_context: RefCell::new(None),
             fn_slot_target: RefCell::new(None),
             fn_value_slots: RefCell::new(Vec::new()),
@@ -40417,7 +40514,7 @@ pub fn f() -> number {
     fn g814_errors(src: &str) -> Vec<(&'static str, String)> {
         errors_of(src)
             .into_iter()
-            .filter(|e| e.code() != "E0107")
+            .filter(|e| e.severity() == crate::Severity::Error)
             .map(|e| (e.code(), e.to_string()))
             .collect()
     }

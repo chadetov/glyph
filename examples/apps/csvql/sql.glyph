@@ -18,6 +18,7 @@
 module sql
 
 import std/array
+import std/math
 import std/option { Option, Some, None }
 import std/result { Result, Ok, Err }
 import std/store
@@ -224,7 +225,7 @@ const ONE_CHAR_OPS = ["=", "<", ">", "*", ",", "(", ")", "."]
 
 pub fn scan(text: string) -> Result<Array<Tok>, QueryFail> {
   let out: Array<Tok> = []
-  let i = 0
+  let i: int = 0
   let n = string.len(text)
   loop {
     match i >= n {
@@ -628,7 +629,7 @@ fn parse_limit() -> Result<{ n: int, at: int }, QueryFail> {
     TNumber({ n, at }) => {
       mut cursor.set(cursor.get() + 1)
       match n >= 0 && n == math_trunc(n) {
-        true => Ok({ n: n, at: at }),
+        true => Ok({ n: math.trunc(n), at: at }),
         false => Err(BadLimit({ offset: at, text: number.to_string(n) })),
       }
     },
@@ -691,7 +692,7 @@ pub fn parse(text: string) -> Result<Query, QueryFail> {
     Some(l) => Some(l.n),
     None => None,
   }
-  let limit_at = match limited {
+  let limit_at: int = match limited {
     Some(l) => l.at,
     None => 0,
   }

@@ -127,7 +127,7 @@ fn parse_args(argv: Array<string>) -> Result<Args, string> {
   let query_file: Option<string> = None
   let limit: Option<int> = None
   let explain = false
-  let i = 0
+  let i: int = 0
   loop {
     match i >= array.len(argv) {
       true => { break },

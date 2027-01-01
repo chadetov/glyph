@@ -1035,7 +1035,7 @@ fn play(world: World) -> int {
   }
 
   let current = world
-  let exit_code = 0
+  let exit_code: int = 0
   loop {
     io.println("")
     match io.read_line() {

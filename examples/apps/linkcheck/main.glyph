@@ -247,7 +247,7 @@ type NumberedLine = { lineno: int, text: string }
 fn prose_lines(text: string) -> Array<NumberedLine> {
   let out: Array<NumberedLine> = []
   let in_fence = false
-  let lineno = 0
+  let lineno: int = 0
   for raw in string.split(text, NEWLINE) {
     mut lineno = lineno + 1
     let fence = is_fence(string.trim(raw))
@@ -503,7 +503,7 @@ async fn check_external(url: string) -> Outcome {
     Err(e) => match e.kind {
       "timeout" => TimedOut,
       "network" => NetworkFail({ message: first_line(e.message) }),
-      "status" => from_status(e.status),
+      "status" => from_status(math.trunc(e.status)),
       // The request was never issued: an argument of ours was invalid, so it
       // is a bad link check rather than a bad link.
       "argument" => Bad({ reason: first_line(e.message) }),
@@ -904,7 +904,7 @@ const DEFAULT_CONCURRENCY = 8
 fn parse_args(argv: Array<string>) -> Result<Args, ArgError> {
   let paths: Array<string> = []
   let offline = false
-  let limit = DEFAULT_CONCURRENCY
+  let limit: int = DEFAULT_CONCURRENCY
   let failure: Option<ArgError> = None
   let i = 0
   let n = array.len(argv)
@@ -934,7 +934,7 @@ fn parse_args(argv: Array<string>) -> Result<Args, ArgError> {
               true => { mut failure = Some(MissingValue({ flag: name })) },
               false => {
                 match number.parse(value) {
-                  Ok(v) => { mut limit = math.max(1, v) },
+                  Ok(v) => { mut limit = math.trunc(math.max(1, v)) },
                   Err(_) => { mut failure = Some(BadNumber({ flag: name, value: value })) },
                 }
                 mut i = match uses_inline {

@@ -152,7 +152,7 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 @example weekday_index(0) == 4
 @example weekday_index(1767571200000) == 1
 fn weekday_index(ms: number) -> int {
-  let days = math.floor(ms / MS_PER_DAY)
+  let days: int = math.floor(ms / MS_PER_DAY)
   return ((days + 4) % 7 + 7) % 7
 }
 
@@ -174,15 +174,15 @@ fn midnight_of(ms: number) -> number {
 @example clock_label(0) == "00:00"
 @example clock_label(45296000) == "12:34"
 fn clock_label(ms: number) -> string {
-  let minute_of_day = math.floor(ms % MS_PER_DAY / MS_PER_MINUTE)
-  let h = math.floor(minute_of_day / 60)
+  let minute_of_day: int = math.floor(ms % MS_PER_DAY / MS_PER_MINUTE)
+  let h: int = math.floor(minute_of_day / 60)
   let m = minute_of_day % 60
   return "${two_digits(h)}:${two_digits(m)}"
 }
 
 fn date_label(ms: number) -> string {
   let y = number.to_string(time.year(ms))
-  return "${y}-${two_digits(time.month(ms))}-${two_digits(time.day(ms))}"
+  return "${y}-${two_digits(math.trunc(time.month(ms)))}-${two_digits(math.trunc(time.day(ms)))}"
 }
 
 fn stamp_label(ms: number) -> string {
@@ -617,15 +617,15 @@ fn parse_from(value: string) -> Result<number, string> {
 
 fn parse_args(argv: Array<string>) -> Result<Args, string> {
   let path = ""
-  let duration_minutes = 30
+  let duration_minutes: int = 30
   let from_ms = midnight_of(time.now())
-  let days = 5
-  let window_start = 540
-  let window_end = 1020
+  let days: int = 5
+  let window_start: int = 540
+  let window_end: int = 1020
   let who: Array<string> = []
   let weekends = false
 
-  let i = 0
+  let i: int = 0
   loop {
     match i < array.len(argv) {
       false => { break },
@@ -656,8 +656,8 @@ fn parse_args(argv: Array<string>) -> Result<Args, string> {
                   "--from" => { mut from_ms = parse_from(value)? },
                   "--hours" => {
                     let w = parse_window(value)?
-                    mut window_start = w.start
-                    mut window_end = w.end
+                    mut window_start = math.trunc(w.start)
+                    mut window_end = math.trunc(w.end)
                   },
                   "--who" => {
                     mut who = array.map(

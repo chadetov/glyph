@@ -686,7 +686,7 @@ fn play(cfg: Config) -> int {
   io.println(help_text())
   io.println(render(game))
 
-  let exit_code = 0
+  let exit_code: int = 0
   loop {
     match io.read_line() {
       None => { break },

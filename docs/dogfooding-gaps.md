@@ -30038,6 +30038,11 @@ and is the owner's to confirm.
   by reading `glyph-compiler/runtime/std/regex.ts`, which builds each
   `RegExp` with no limit.*
 
+  The reference note record 430 §2 asks for is in 0.1.308: the `std/regex`
+  section says a match has no limit on backtracking, names `(a+)+$`, and
+  says to keep nested quantifiers out of a pattern run on untrusted text.
+  The check itself stays open for phase 4.
+
 - **G959. A refinement with `==` prints the emitter's helper in its error.**
   `type Zip = string where value.length == 5` and `Zip.parse("123")` give
   the message `expected Zip (string where __glyph_eq(value.length, 5))`,

@@ -3398,6 +3398,14 @@ impl TypeError {
         if let TypeError::TypeArgumentBound { record_key: true, .. } = self {
             return Some(Cow::Borrowed(RECORD_KEY_HELP));
         }
+        // `dom.HtmlElement<Tag>`'s tag (G599): a bound no Glyph type spells.
+        if let TypeError::TypeArgumentBound { bound, .. } = self {
+            if bound == "keyof HTMLElementTagNameMap" {
+                return Some(Cow::Borrowed(
+                    "Write an HTML tag name TypeScript's `HTMLElementTagNameMap` lists, such as `\"input\"` or `\"div\"`, or a union of them.",
+                ));
+            }
+        }
         if let TypeError::TypeArgumentBound { param, bound, owner, application, .. } = self {
             return Some(Cow::Owned(match application {
                 false => format!(

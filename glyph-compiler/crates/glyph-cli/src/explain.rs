@@ -2420,6 +2420,10 @@ pub fn explain(code: &str) -> Option<&'static str> {
             those, or a type parameter bounded by one of those:\n\n\
             fn f(r: Record<bool, int>)       // E0251: `bool` is not a key\n\
             fn g<K>(r: Record<K, int>)       // E0251: bound `K`, as `<K: string>`\n\n\
+            So is `std/dom`'s `HtmlElement<Tag>`: its tag is one of the names \
+            TypeScript's `HTMLElementTagNameMap` lists, or a union of them. \
+            `dom.HtmlElement<\"inptu\">` and `dom.HtmlElement<string>` are this \
+            error.\n\n\
             Pass or write a type that has every member the bound requires. On a \
             call you can leave the type argument out and let the arguments \
             decide it; on a type, the other fix is to loosen the declaration's \
@@ -3646,7 +3650,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0251",
         phase: "typechecker",
-        meaning: "A written type argument does not satisfy the bound of the type parameter it fills (D72): `label<Other>(o)` on `fn label<T: HasName>`, or `Box<Other>` on `type Box<T: HasName>` in any type position (a parameter, a return, a field, an annotation, an alias body, a bound, nested). A bound naming the declaration's own parameters is checked with the arguments put in (`Ranked<Ord>` under `T: Cmp<T>` checks `Ord` against `Cmp<Ord>`). Inside a generic declaration, its own `U` is read through its bound, so `Box<U>` is accepted with `U: HasName` and refused with an unbounded `U`. A binding the arguments infer is E0211 at the argument instead. Not judged: an `extern_ts` or `typeof` bound and a stdlib function's type parameters. A sibling module's `interface` bound is judged by its members, as a local one is (G541). `Record`'s `K` is bounded by the key shape (D30, G372): `Record<bool, int>`, `Record<Doc, int>`, `Record<Nullable<Tier>, int>` and `Record<K, int>` with an unbounded `K` are E0251; a `string`, `int`, `number`, literal-set or refined key passes, and a type parameter bounded by `A | B` is left to `tsc` (G799). TypeScript's TS2344",
+        meaning: "A written type argument does not satisfy the bound of the type parameter it fills (D72): `label<Other>(o)` on `fn label<T: HasName>`, or `Box<Other>` on `type Box<T: HasName>` in any type position (a parameter, a return, a field, an annotation, an alias body, a bound, nested). A bound naming the declaration's own parameters is checked with the arguments put in (`Ranked<Ord>` under `T: Cmp<T>` checks `Ord` against `Cmp<Ord>`). Inside a generic declaration, its own `U` is read through its bound, so `Box<U>` is accepted with `U: HasName` and refused with an unbounded `U`. A binding the arguments infer is E0211 at the argument instead. Not judged: an `extern_ts` or `typeof` bound and a stdlib function's type parameters. A sibling module's `interface` bound is judged by its members, as a local one is (G541). `Record`'s `K` is bounded by the key shape (D30, G372): `Record<bool, int>`, `Record<Doc, int>`, `Record<Nullable<Tier>, int>` and `Record<K, int>` with an unbounded `K` are E0251; a `string`, `int`, `number`, literal-set or refined key passes, and a type parameter bounded by `A | B` is left to `tsc` (G799). `std/dom`'s `HtmlElement<Tag>` takes a tag `HTMLElementTagNameMap` lists, or a union of them, so `dom.HtmlElement<\"inptu\">` and `dom.HtmlElement<string>` are E0251 (G599). TypeScript's TS2344",
         fix: "Write a type that has every member the bound requires; on a call, or leave the type argument out so the arguments decide it; on a type, or loosen the declaration's bound",
     },
     CodeEntry {

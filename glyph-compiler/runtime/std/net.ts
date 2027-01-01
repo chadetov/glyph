@@ -359,12 +359,16 @@ export function no_delay(socket: Socket, enabled: boolean): void {
 
 /** The peer's address, or `None` once the socket has closed. */
 export function peer_address(socket: Socket): Option<string> {
-  const a = raw(socket).remoteAddress;
+  // Node caches the peer's name the first time it is read, so a socket read
+  // once while connected kept answering it after it closed (G938).
+  const s = raw(socket);
+  const a = s.destroyed ? undefined : s.remoteAddress;
   return a === undefined ? None : Some(a);
 }
 
 /** The peer's port, or `None` once the socket has closed. */
 export function peer_port(socket: Socket): Option<number> {
-  const p = raw(socket).remotePort;
+  const s = raw(socket);
+  const p = s.destroyed ? undefined : s.remotePort;
   return p === undefined ? None : Some(p);
 }

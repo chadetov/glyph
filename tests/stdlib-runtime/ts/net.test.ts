@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as net from "../../../glyph-compiler/runtime/std/net";
 import * as net_node from "node:net";
-import { until, delay, known } from "./harness";
+import { until, delay } from "./harness";
 
 async function listen(on: (s: net.Socket) => void): Promise<net.Server> {
   const r = await net.listen("127.0.0.1", 0, on);
@@ -161,7 +161,7 @@ test("peer_address and peer_port are Some while connected", async () => {
 
 // Documented: "The peer's address, or `None` once the socket has closed."
 // Node keeps the address it read on a destroyed socket.
-known("net-peer-address-after-close", "peer_address and peer_port are None once the socket has closed", async () => {
+test("peer_address and peer_port are None once the socket has closed", async () => {
   const server = await listen(() => {});
   try {
     const client = net.connect("127.0.0.1", net.port(server));

@@ -284,6 +284,9 @@ declare module "net" {
     setKeepAlive(enable: boolean, initialDelay?: number): Socket;
     readonly remoteAddress: string | undefined;
     readonly remotePort: number | undefined;
+    // True once the socket is closed or destroyed: `std/net` answers `None`
+    // for the peer then, whatever node cached (G938).
+    readonly destroyed: boolean;
   }
 
   export interface Server {

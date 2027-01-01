@@ -29625,7 +29625,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
 
-- **G938. A `net` peer's address and port stay `Some` after close.** After
+- **G938. [FIXED] A `net` peer's address and port stay `Some` after close.** After
   `net.peer_port(s)` is read once while connected, `net.destroy(s)` and then
   `on_close` read `Some("127.0.0.1")` and `Some(51314)`. The reference says
   "or `None` once the socket has closed". Node caches the peer name the first
@@ -29635,6 +29635,10 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+  Fixed in 0.1.307. `peer_address` and `peer_port` answer `None` once the
+  socket is destroyed, whatever Node cached. Suite 2's known failure
+  `net-peer-address-after-close` is a plain test now.
 
 - **G939. A WebSocket dial that fails before opening never fires close
   1006.** `websocket.connect("ws://127.0.0.1:1")` with `on_error` and

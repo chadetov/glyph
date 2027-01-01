@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-826 entries, 632 are fixed, 18 are partly fixed, 25 are decided, and
-151 are open. G144, the D28 boundary cast that never reached the returns a
+826 entries, 636 are fixed, 18 are partly fixed, 25 are decided, and
+147 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -16986,6 +16986,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.272 (the dev build): the `issue` program is no
   diagnostics under `--no-tsc` and TS2339 under full `check`; the `strings`
   program gives four E0274 and one E0235.*
+
+  Tried in 0.1.307 and not landed. Reading the prelude `Issue`'s `message`
+  as a `string` and its `code` as the declared literal set decides `i.code
+  ?? "type"`, and its `Some` and `None` arms become E0274. It also makes
+  D103 refuse a default outside the code set, `i.code ?? "none"`, which
+  `tsc` accepts and two stdlib-runtime tests write. That is a fork for a
+  ruling: keep D103's refusal for `Issue.code` as for any optional
+  literal-set field, or read `code` another way. Scheduled for 0.1.308.
 - **G398. An inline record field reports `must be an object` for any inner
   issue.** With `type A3 = { t?: { a: int, b?: string, }, }`,
   `json.parse<A3>("{\"t\":{\"a\":\"x\"}}")` reports one issue,

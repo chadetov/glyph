@@ -345,6 +345,13 @@ pub struct StdlibExport {
     /// number, string) -> string"]`. Absent for every other export.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub call_forms: Option<Vec<String>>,
+    /// The bound each bounded type parameter of the signature carries, by
+    /// name: `{"N": "number"}` for `math.max`, whose signature is `fn(N, N)
+    /// -> N`. A call binds `N` from its arguments, so two `int`s give an
+    /// `int`, and holds it to the bound. Only the stdlib table writes a
+    /// bound on a row (record 434). Absent for every other export.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub type_param_bounds: Option<BTreeMap<String, String>>,
     /// For a type whose members the checker models (`set.Set`, `sqlite.Db`,
     /// `fs.FsError`), the member table it checks a member access against, each
     /// rendered by `display_ty`. `None` for every other export. The table is
@@ -495,6 +502,12 @@ fn stdlib() -> Stdlib {
                         })
                         .collect(),
                 });
+            let type_param_bounds = glyph_typechecker::stdlib::stdlib_bounds(path, &name).map(|b| {
+                b.bounds
+                    .into_iter()
+                    .filter_map(|(p, bound)| Some((p.to_string(), display_ty(&bound?))))
+                    .collect()
+            });
             out.push(StdlibExport {
                 kind,
                 name,
@@ -502,6 +515,7 @@ fn stdlib() -> Stdlib {
                 signature_absent: absent,
                 signature_partial: partial,
                 call_forms,
+                type_param_bounds,
                 members,
             });
         }

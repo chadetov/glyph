@@ -29800,6 +29800,16 @@ and is the owner's to confirm.
   type whose parameter is `int`. Record 432 named the four top-level
   positions; these are the next ones to measure.
 
+  Record 434 section 4 ruled the `math.max` fork: a type parameter bounded
+  by `number`, in the stdlib signature table only. Landed in 0.1.307:
+  `math.max`, `math.min` and `math.abs` are `fn<N: number>`, so two `int`
+  arguments give an `int` and a call mixing `int` and `number` gives a
+  `number`. The runtime's TypeScript stays `(a: number, b: number) =>
+  number`, and the signature gate compares the row at its bound. The bound
+  refuses `math.max("a", "b")` under `--no-tsc` (E0211,
+  `tests/negative/math_max_outside_its_bound.glyph`). The six warnings left
+  in bracket, linkcheck and resilient clear with no edit to the apps.
+
 - **G948. A `fetch` response body has no size limit.** `fetch.get` and every
   verb read the whole body into a string, so a server answering 9 MiB, or
   streaming forever, makes the program buffer without end. The server side

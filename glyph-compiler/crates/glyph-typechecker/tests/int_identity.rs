@@ -731,3 +731,41 @@ fn a_const_holding_a_declared_int_keeps_it_inside_a_literal() {
     let d = diags(src);
     assert_eq!(d.iter().map(|(c, l, _)| (*c, *l)).collect::<Vec<_>>(), vec![("E0211", 14)], "{d:?}");
 }
+
+/// Record 434 section 4: `math.max`, `math.min` and `math.abs` are `fn<N:
+/// number>`. Two `int`s give an `int`, so the result stands where an `int`
+/// is declared with no E0279; a call mixing `int` and `number` binds `N` to
+/// `number`, whose result is warned there as any `number` is.
+#[test]
+fn math_max_min_abs_keep_an_int() {
+    let src = "module m\nimport std/math\n\
+               pub fn f(a: int, b: int, x: number) -> int {\n\
+               \x20 let hi: int = math.max(a, b)\n\
+               \x20 let lo: int = math.min(a, 3)\n\
+               \x20 let d: int = math.abs(a - b)\n\
+               \x20 let m: int = math.max(a, x)\n\
+               \x20 return hi + lo + d + m\n\
+               }\n";
+    assert_eq!(ty_at(src, "math.max(a, b)"), INT);
+    assert_eq!(ty_at(src, "math.min(a, 3)"), INT);
+    assert_eq!(ty_at(src, "math.abs(a - b)"), INT);
+    assert_eq!(ty_at(src, "math.max(a, x)"), NUMBER);
+    let at: Vec<(&str, usize)> = diags(src).iter().map(|(c, l, _)| (*c, *l)).collect();
+    assert_eq!(at, vec![("E0279", 7)]);
+}
+
+/// The bound is held without `tsc`: `math.max("a", "b")` binds `N` to
+/// `string`, which is not a `number`, so the call is E0211 at the argument
+/// with the bound's note.
+#[test]
+fn math_max_refuses_an_argument_outside_its_bound() {
+    let src = "module m\nimport std/math\n\
+               pub fn f() -> number {\n\
+               \x20 return math.max(\"a\", \"b\")\n\
+               }\n";
+    let errs = check(src).1;
+    let codes: Vec<&str> = errs.iter().map(|e| e.code()).collect();
+    assert_eq!(codes, vec!["E0211"], "{errs:?}");
+    let note = errs[0].note().unwrap_or_default();
+    assert!(note.contains("does not satisfy its bound `number`"), "{note}");
+}

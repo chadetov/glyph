@@ -63,6 +63,10 @@ it is assigned to `object`, and each of the eight pairings with a primitive
 carries `@ts-expect-error`, which `tsc` reports as unused the moment one of
 them is accepted.
 
+A row whose type parameter carries a bound (`type_param_bounds` in the llms
+document: `math.max` is `fn(N, N) -> N` with `N: number`) is compared with each
+such parameter replaced by its bound, where the runtime's plain function sits.
+
 Every other `std` function is held to the runtime too, by position (G895).
 The pinned TypeScript reads each runtime export's parameters, and a function
 fails when the checker holds an argument to less than the runtime declares: a
@@ -214,6 +218,12 @@ def complete_rows(doc: dict) -> list[tuple[str, str, str, int | None]]:
             if sig.endswith(VOID_RETURN):
                 sig = sig[: -len(VOID_RETURN)]
                 void_return_rows.add((module["path"], e["name"]))
+            # A bounded stdlib parameter (`math.max`'s `N: number`, record 434)
+            # is compared at its bound: the runtime is the plain function
+            # there, and `int` lowers to `number`, so the emitted code is the
+            # same however a call binds it.
+            for param, bound in (e.get("type_param_bounds") or {}).items():
+                sig = re.sub(rf"\b{re.escape(param)}\b", bound, sig)
             if has_hole(sig):
                 # `signature_partial` is what says a row has holes; a `?` it
                 # did not mention means the two disagree, and a row with a hole

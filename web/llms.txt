@@ -1753,15 +1753,15 @@ Numeric helpers over JavaScript's `Math`:
 
 ```
 math.PI, math.E                                  // constants
-math.abs(x: number) -> number
+math.abs(x: N) -> N                              // N is int or number: int in, int out
 math.floor(x: number) -> number
 math.ceil(x: number) -> number
 math.round(x: number) -> number
 math.trunc(x: number) -> number
 math.sqrt(x: number) -> number
 math.sign(x: number) -> number                   // -1, 0, or 1
-math.min(a: number, b: number) -> number
-math.max(a: number, b: number) -> number
+math.min(a: N, b: N) -> N                        // two ints give an int; an int and a number, a number
+math.max(a: N, b: N) -> N
 math.pow(base: number, exponent: number) -> number
 math.imul(a: number, b: number) -> int           // 32-bit integer multiply
 math.clamp(x: number, lo: number, hi: number) -> number

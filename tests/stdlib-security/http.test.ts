@@ -8,7 +8,7 @@ import * as http from "../../glyph-compiler/runtime/std/http";
 import * as net from "../../glyph-compiler/runtime/std/net";
 import * as fetch_ from "../../glyph-compiler/runtime/std/fetch";
 import { Ok } from "../../glyph-compiler/runtime/std/result";
-import { known, node_server, raw_exchange } from "../stdlib-runtime/ts/harness";
+import { node_server, raw_exchange } from "../stdlib-runtime/ts/harness";
 import type * as node_http from "node:http";
 
 type Handler = Parameters<typeof http.listen>[2];
@@ -200,10 +200,9 @@ test("read timeout: a client request is bounded at 30 s by default and times out
   }
 });
 
-// A server that streams a body forever makes the client hold all of it in
-// memory: `fetch` reads the whole body with no limit. The server's own request
-// limit is 8 MiB; the client has none.
-known("fetch-response-body-unbounded", "body limit: a client refuses a response body over 8 MiB", async () => {
+// The client stops a response body at 8 MiB, the server's own limit on a
+// request body, unless the request raises it with `max_body_bytes` (G948).
+test("body limit: a client refuses a response body over 8 MiB", async () => {
   const srv = await node_server((_req, res) => {
     res.writeHead(200, { "content-type": "application/octet-stream" });
     res.end(Buffer.alloc(9 * 1024 * 1024, 0x61));
@@ -211,7 +210,34 @@ known("fetch-response-body-unbounded", "body limit: a client refuses a response 
   try {
     const r = await fetch_.get(srv.url);
     assert.equal(r.tag, "Err");
+    const e = (r as { value: fetch_.HttpError }).value;
+    assert.equal(e.kind, "body_limit");
+    assert.equal(e.status, 200);
   } finally {
+    await srv.close();
+  }
+});
+
+// A body with no length that never ends: the read stops past the limit
+// rather than collecting until the process runs out of memory.
+test("body limit: a client stops reading a body that never ends", async () => {
+  let stop = false;
+  const srv = await node_server((_req, res) => {
+    res.writeHead(200, { "content-type": "application/octet-stream" });
+    const chunk = Buffer.alloc(64 * 1024, 0x61);
+    const pump = (): void => {
+      while (!stop && res.write(chunk)) {}
+      if (!stop) res.once("drain", pump);
+    };
+    res.on("close", () => (stop = true));
+    pump();
+  });
+  try {
+    const r = await fetch_.send({ ...fetch_.fetch_of(srv.url, "GET"), max_body_bytes: 1024 * 1024 });
+    assert.equal(r.tag, "Err");
+    assert.equal((r as { value: fetch_.HttpError }).value.kind, "body_limit");
+  } finally {
+    stop = true;
     await srv.close();
   }
 });

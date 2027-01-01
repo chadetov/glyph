@@ -507,6 +507,10 @@ async fn check_external(url: string) -> Outcome {
       // The request was never issued: an argument of ours was invalid, so it
       // is a bad link check rather than a bad link.
       "argument" => Bad({ reason: first_line(e.message) }),
+      // The page answered and its body was longer than the client reads. A
+      // link is judged by its status alone, which arrived, so it goes where
+      // that status does. A redirect cannot be seen on this path.
+      "body_limit" => from_status(math.trunc(e.status)),
     },
   }
 }

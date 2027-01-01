@@ -16756,6 +16756,61 @@ fn drive(server: Server) -> void {{
     );
 }
 
+/// G948: a response body longer than the request's `max_body_bytes` stops
+/// the read and is an `Err` of `kind: "body_limit"` carrying the response's
+/// status, a body at the limit is read whole, and a limit below 1 is an `Err`
+/// of `kind: "argument"`. The field is set on a `fetch_of` request the way the
+/// reference shows, and the program passes full `check` and runs.
+#[test]
+fn a_fetch_body_past_max_body_bytes_is_a_body_limit_err() {
+    let program = r#"module main
+
+import std/fetch
+import std/http
+import std/io
+import std/net
+import std/result { Result, Ok, Err }
+import std/string
+
+fn big(req: http.Request) -> Result<http.Response, string> {
+  return Ok(http.text(200, string.repeat("a", 2000)))
+}
+
+async fn get(url: string, limit: int) -> string {
+  let req = fetch.fetch_of(url, "GET")
+  mut req.max_body_bytes = limit
+  return match await fetch.send(req) {
+    Ok(r) => "ok ${number.to_string(string.len(r.raw))}",
+    Err(e) => "${e.kind} ${number.to_string(e.status)}",
+  }
+}
+
+pub async fn main() -> void {
+  match await http.listen("127.0.0.1", 0, big) {
+    Err(e) => io.eprintln(e.message),
+    Ok(server) => {
+      let url = "http://127.0.0.1:${number.to_string(net.port(server))}/"
+      io.println(await get(url, 2000))
+      io.println(await get(url, 1999))
+      io.println(await get(url, 0))
+      net.stop(server)
+    },
+  }
+}
+"#;
+    let root = unique_tmp("fetchlimit");
+    let src = root.join("src");
+    write_file(&src, "main.glyph", program);
+    let entry = src.join("main.glyph");
+    let (code, stdout, stderr, _) = spawn_glyph(&[std::ffi::OsStr::new("run"), entry.as_os_str()]);
+    assert_eq!(code, 0, "the program should check and run: {stdout}\n{stderr}");
+    assert_eq!(
+        stdout.lines().collect::<Vec<_>>(),
+        ["ok 2000", "body_limit 200", "argument 0"],
+        "{stdout}\n{stderr}"
+    );
+}
+
 /// A record payload's field matched against a nested pattern, two levels deep:
 /// the Okasaki red-black `balance` rotation, which is the shape D8 forces on
 /// any multi-field variant payload. The arm names a variant tag in one field

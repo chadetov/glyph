@@ -522,7 +522,7 @@ pub const BUILTIN_STRING_LITERAL_UNIONS: &[(&str, &str, &[&str])] = &[
     (
         "std/fetch",
         "HttpErrorKind",
-        &["timeout", "network", "status", "argument"],
+        &["timeout", "network", "status", "argument", "body_limit"],
     ),
     ("std/fetch", "RedirectPolicy", &["follow", "manual", "error"]),
     ("std/log", "Level", &["debug", "info", "warn", "error"]),

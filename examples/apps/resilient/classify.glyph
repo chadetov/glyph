@@ -58,6 +58,7 @@ pub fn of_status(status: int) -> Decision {
 @example of_error({ status: 503, message: "unavailable", kind: "status" }) == Retry
 @example of_error({ status: 401, message: "unauthorized", kind: "status" }) == Fatal
 @example of_error({ status: 0, message: "deadline too large", kind: "argument" }) == Fatal
+@example of_error({ status: 200, message: "longer than 8388608 bytes", kind: "body_limit" }) == Fatal
 pub fn of_error(e: http.HttpError) -> Decision {
   return match e.kind {
     "timeout" => Retry,
@@ -65,6 +66,9 @@ pub fn of_error(e: http.HttpError) -> Decision {
     "status" => of_status(math.trunc(e.status)),
     // Our own argument was invalid; sending it again will not make it valid.
     "argument" => Fatal,
+    // The body was longer than the request allows. Retrying fetches the same
+    // body and stops at the same limit.
+    "body_limit" => Fatal,
   }
 }
 

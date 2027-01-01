@@ -156,6 +156,90 @@ test("a deadline above 2^31-1 ms is Err with kind argument naming the limit, and
   }
 });
 
+test("max_body_bytes: a body of exactly the limit is read, one byte more is Err body_limit naming the url and the limit", async () => {
+  const srv = await node_server((req, res) => {
+    const n = Number(new URL(req.url ?? "/", "http://x").searchParams.get("n"));
+    res.end("a".repeat(n));
+  });
+  try {
+    const at = ok(await fetch_.send({ ...fetch_.fetch_of(`${srv.url}/?n=16`, "GET"), max_body_bytes: 16 }));
+    assert.equal(at.raw, "a".repeat(16));
+    const url = `${srv.url}/?n=17`;
+    const e = err(await fetch_.send({ ...fetch_.fetch_of(url, "GET"), max_body_bytes: 16 }));
+    assert.deepEqual(e, {
+      status: 200,
+      message: `the response body from ${url} is longer than 16 bytes; raise max_body_bytes to read it`,
+      kind: "body_limit",
+    });
+  } finally {
+    await srv.close();
+  }
+});
+
+test("max_body_bytes: a body with no content-length stops past the limit, and a declared length over it is refused unread", async () => {
+  let declared_sent = 0;
+  const srv = await node_server((req, res) => {
+    if (req.url === "/chunked") {
+      // No content-length: node sends it chunked.
+      res.write("a".repeat(10));
+      res.write("a".repeat(10));
+      res.end();
+      return;
+    }
+    res.setHeader("content-length", "100000");
+    res.flushHeaders();
+    // The headers go first; the client should stop on the declared length.
+    setTimeout(() => {
+      declared_sent++;
+      res.end("a".repeat(100000));
+    }, 300);
+  });
+  try {
+    const chunked = err(await fetch_.send({ ...fetch_.fetch_of(`${srv.url}/chunked`, "GET"), max_body_bytes: 15 }));
+    assert.equal(chunked.kind, "body_limit");
+    const started = Date.now();
+    const declared = err(await fetch_.send({ ...fetch_.fetch_of(`${srv.url}/declared`, "GET"), max_body_bytes: 1000 }));
+    assert.equal(declared.kind, "body_limit");
+    assert.ok(Date.now() - started < 250, "the declared length is refused before the body arrives");
+    assert.equal(declared_sent, 0);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("max_body_bytes: a status that is not ok keeps its status when its body is over the limit", async () => {
+  const srv = await node_server((_req, res) => {
+    res.statusCode = 503;
+    res.end("x".repeat(64));
+  });
+  try {
+    const e = err(await fetch_.send({ ...fetch_.fetch_of(srv.url, "GET"), max_body_bytes: 8 }));
+    assert.equal(e.kind, "body_limit");
+    assert.equal(e.status, 503);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("max_body_bytes must be a whole number of at least 1, else Err argument and nothing is sent", async () => {
+  let hits = 0;
+  const srv = await node_server((_req, res) => {
+    hits++;
+    res.end();
+  });
+  try {
+    for (const bad of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const e = err(await fetch_.send({ ...fetch_.fetch_of(srv.url, "GET"), max_body_bytes: bad }));
+      assert.equal(e.kind, "argument");
+      assert.equal(e.status, 0);
+      assert.match(e.message, /max_body_bytes must be a whole number of at least 1/);
+    }
+    assert.equal(hits, 0);
+  } finally {
+    await srv.close();
+  }
+});
+
 test("redirects: follow lands and reports the final url, manual returns the 3xx, error fails", async () => {
   const srv = await node_server((req, res) => {
     if (req.url === "/from") {

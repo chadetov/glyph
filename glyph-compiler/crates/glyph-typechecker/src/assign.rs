@@ -30249,6 +30249,28 @@ fn outer() -> string {
         assert_eq!(codes_of(other), ["E0204"], "{other}");
     }
 
+    /// G948: `body_limit` is the fifth `HttpErrorKind`, so a `match` naming
+    /// the four earlier kinds and no `else` is E0200 naming it, and one naming
+    /// all five needs no `else`.
+    #[test]
+    fn body_limit_is_an_http_error_kind() {
+        let arms = "    \"timeout\" => 1,\n    \"network\" => 2,\n    \"status\" => 3,\n    \"argument\" => 4,\n";
+        let src = |extra: &str| {
+            format!(
+                "module app\nimport std/fetch\n\
+                 pub fn rank(e: fetch.HttpError) -> int {{\n  return match e.kind {{\n{arms}{extra}  }}\n}}\n"
+            )
+        };
+        let four = src("");
+        match &errors_of(&four)[..] {
+            [TypeError::NonExhaustiveMatch {
+                missing_variants, ..
+            }] => assert_eq!(missing_variants, &["body_limit".to_string()]),
+            other => panic!("expected one E0200 naming \"body_limit\": {other:?}\n{four}"),
+        }
+        assert_eq!(codes_of(&src("    \"body_limit\" => 5,\n")), Vec::<&str>::new());
+    }
+
     /// D96: `fetch.get` and its siblings carry the rows `http.get` had, so the
     /// `Result` they return is decided: a `match` missing its `Err` arm is
     /// E0200, and `?` into a `Result<_, string>` is E0203 naming the error type.

@@ -1070,6 +1070,13 @@ match regex.from_trusted(taint.trust_unchecked(rule)) {
 }
 ```
 
+A match runs with no limit on backtracking. A pattern with a nested
+quantifier, such as `(a+)+$`, can take time exponential in the length of the
+text it is matched against, so a long crafted input hangs the process. E0276
+checks a constant pattern's syntax only. Keep nested quantifiers out of any
+pattern that runs on untrusted text, and trust a run-time pattern only when
+its source is yours.
+
 `replace_all` inserts its replacement as written, however it is called:
 `regex.replace_all("o", "foo", "[$&]")` is `"f[$&][$&]"`. A replacement that
 uses JavaScript's template goes through `replace_all_template`, where `$&` is

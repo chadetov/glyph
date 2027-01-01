@@ -37,6 +37,7 @@ import std/array
 import std/decimal { Decimal, decimal, from_int, zero }
 import std/fs
 import std/io
+import std/math
 import std/option { Option, Some, None }
 import std/record
 import std/result { Result, Ok, Err }
@@ -136,7 +137,7 @@ fn parse_ledger(text: string) -> Ledger {
   let lines = array.slice(string.split(text, "\n"), 1)
 
   for i, raw in lines {
-    let line = i + 2
+    let line: int = math.trunc(i) + 2
     match string.len(string.trim(raw)) == 0 {
       true => {},
       false => match parse_row(line, raw) {
@@ -342,12 +343,18 @@ fn parse_month(value: string) -> Result<MonthFilter, string> {
     false => { return Err("--month expects YYYY-MM, got \"${value}\"") },
     true => {},
   }
-  let year = match number.parse(parts[0]) {
-    Ok(y) => y,
+  let year: int = match number.parse(parts[0]) {
+    Ok(y) => match math.trunc(y) == y {
+      true => math.trunc(y),
+      false => { return Err("--month expects YYYY-MM, got \"${value}\"") },
+    },
     Err(_) => { return Err("--month expects YYYY-MM, got \"${value}\"") },
   }
-  let month = match number.parse(parts[1]) {
-    Ok(m) => m,
+  let month: int = match number.parse(parts[1]) {
+    Ok(m) => match math.trunc(m) == m {
+      true => math.trunc(m),
+      false => { return Err("--month expects YYYY-MM, got \"${value}\"") },
+    },
     Err(_) => { return Err("--month expects YYYY-MM, got \"${value}\"") },
   }
   match month < 1 || month > 12 {

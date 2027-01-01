@@ -53,6 +53,7 @@ import std/array
 import std/fs
 import std/io
 import std/json
+import std/math
 import std/option { Option, Some, None }
 import std/result { Result, Ok, Err }
 import std/string
@@ -265,7 +266,7 @@ fn score_cmp(a: Score, b: Score) -> int {
 fn build_tree(subs: Array<Submission>) -> Tree<Score, Entry> {
   let t: Tree<Score, Entry> = Leaf
   for i, s in subs {
-    let value: Entry = { player: s.player, seq: i }
+    let value: Entry = { player: s.player, seq: math.trunc(i) }
     mut t = insert(t, s.score, value, entry_less)
   }
   return t
@@ -279,17 +280,18 @@ fn build_tree(subs: Array<Submission>) -> Tree<Score, Entry> {
 fn player_best(subs: Array<Submission>, player: string) -> Option<Entry> {
   let best: Option<{ score: Score, seq: int }> = None
   for i, s in subs {
+    let seq: int = math.trunc(i)
     match s.player == player {
       false => {},
       true => match best {
-        None => { mut best = Some({ score: s.score, seq: i }) },
+        None => { mut best = Some({ score: s.score, seq: seq }) },
         Some(b) => match entry_less(
           b.score,
           { player: player, seq: b.seq },
           s.score,
-          { player: player, seq: i },
+          { player: player, seq: seq },
         ) {
-          true => { mut best = Some({ score: s.score, seq: i }) },
+          true => { mut best = Some({ score: s.score, seq: seq }) },
           false => {},
         },
       },

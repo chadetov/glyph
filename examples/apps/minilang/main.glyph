@@ -27,6 +27,7 @@ import std/array
 import std/fs
 import std/io
 import std/json
+import std/math
 import std/option { Option, Some, None }
 import std/path
 import std/record
@@ -1949,7 +1950,7 @@ fn run_session(lines: Array<string>, config: Config) -> void {
   for i, line in lines {
     match string.trim(line) == "" {
       true => {},
-      false => { run_repl_line(all, i + 1, line, globals, m, config.echo_results) },
+      false => { run_repl_line(all, math.trunc(i) + 1, line, globals, m, config.echo_results) },
     }
   }
 }
@@ -1959,7 +1960,7 @@ fn run_repl(config: Config) -> void {
   let globals = new_env(None)
   install_builtins(globals)
   let m = new_machine(config)
-  let index = 0
+  let index: int = 0
   loop {
     match io.read_line() {
       None => { break },

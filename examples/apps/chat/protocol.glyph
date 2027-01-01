@@ -7,6 +7,7 @@
 module protocol
 
 import std/option { Option, Some, None }
+import std/math
 import std/result { Result, Ok, Err }
 import std/string
 
@@ -147,10 +148,13 @@ fn parse_who(rest: string) -> Result<Command, ProtocolError> {
 fn parse_history(rest: string) -> Result<Command, ProtocolError> {
   let cut = optional_room(rest)
   let raw = split_first(cut.rest).first
-  let count = match string.len(raw) == 0 {
+  let count: Result<int, ProtocolError> = match string.len(raw) == 0 {
     true => Ok(DEFAULT_HISTORY),
     false => match number.parse(raw) {
-      Ok(n) => Ok(n),
+      Ok(n) => match math.trunc(n) == n {
+        true => Ok(math.trunc(n)),
+        false => Err(BadCount({ command: "history", raw: raw })),
+      },
       Err(_) => Err(BadCount({ command: "history", raw: raw })),
     },
   }

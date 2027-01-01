@@ -29691,7 +29691,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example throws the TypeError.*
 
-- **G946. `decimal.from_int` throws on an `int` holding 1.5.** It throws
+- **G946. [FIXED] `decimal.from_int` throws on an `int` holding 1.5.** It throws
   `RangeError: The number 1.5 cannot be converted to a BigInt`, from a
   function the runtime calls total. The value reaches it through G947: a
   `number` returned where `int` is declared is not checked. Record 430 §2:
@@ -29702,7 +29702,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example throws the RangeError.*
 
-- **G947. A `number` holding 1.5 reaches an `int` with no check.** `fn
+  Fixed in 0.1.306 with G947's step 3, as record 433 set: the path is
+  visible. The probe's `return n` is the warning E0279 at the `number`
+  returned where `int` is declared, with the help to write `math.trunc(n)`
+  or `math.round(n)`. `from_int` stays total over the `int` values the
+  checker can show are whole. Its known failure in suite 2 is gone, and so
+  is the probe.
+
+- **G947. [HALF FIXED] A `number` holding 1.5 reaches an `int` with no check.** `fn
   units(n: number) -> int { return n }` passes both checkers, and `units(1.5)`
   is an `int` that prints `1.5`. D31 says this on purpose: `int` emits as
   `number`, is assignable from `number`, and is enforced only by a
@@ -29743,6 +29750,36 @@ and is the owner's to confirm.
   `min` and `abs` are not done: a signature generic over `int` and
   `number` needs a type parameter bounded by `number`, which the stdlib
   signature table cannot express, and that is reported for a ruling.
+
+  Step 2, measured on the step 1 build with the amended rule as a refusal
+  and not committed: 123 sites remain, 112 in 18 of the 32 apps and 11 in
+  `app-v1.1`, plus 8 other corpus units. By kind: 83 are a local or a
+  parameter typed `number` (most a `let i = 0`, which D31 types `number`,
+  or a `for` loop's index), 22 arithmetic over a `number`, 3 a division, 6
+  `math.max` or `math.min` over `int` arguments, 2 a field, 1 an element,
+  2 a `Store<number>`'s `get()`, 2 `time.month` and `time.day`, 1 a `?`
+  and 1 a `match` over `number.parse`.
+
+  Step 3 landed in 0.1.306. The rule reports as a warning, E0279, with an
+  `--explain` entry and the help from record 432: write `math.trunc(n)` or
+  `math.round(n)`, or declare the source `int`. A `match` is whole when
+  every value it ends in is, and so is a literal whose value is whole, as
+  D31 reads `3.0`. An array's or a string's `.length` is an `int`, as the
+  standard lengths are since step 1. The warning is Glyph's own (class (b)), since
+  `tsc` has no `int`. The apps are repaired in the release, each site read
+  to choose between declaring the source `int` and rounding it, and a
+  number parsed from text that must be whole is refused when it is not.
+  Six warnings remain in three apps, each a `math.max` or `math.min` over
+  `int` arguments, and wait on that ruling. `app-v1.1` is frozen and keeps
+  its 11 sites as warnings. Whether the warning becomes an error is the
+  owner's call after v2 (phase 4): it would break the frozen application
+  and every program with such a flow. G946 closes with this step.
+
+  Not yet warned: a `number` inside a container where the container's
+  `int` is declared, such as `Ok(n)` where `Result<int, E>` is declared or
+  `Some(n)` where `Option<int>` is, and a `number` passed to a function
+  type whose parameter is `int`. Record 432 named the four top-level
+  positions; these are the next ones to measure.
 
 - **G948. A `fetch` response body has no size limit.** `fetch.get` and every
   verb read the whole body into a string, so a server answering 9 MiB, or

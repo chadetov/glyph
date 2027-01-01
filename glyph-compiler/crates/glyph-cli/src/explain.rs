@@ -2235,6 +2235,28 @@ pub fn explain(code: &str) -> Option<&'static str> {
             other.B<T>` beside `pub type B<T> = main.A<T>` in `other` is \
             E0278 at `A` in `main` and at `B` in `other`, under any import \
             spelling.",
+        "E0279" => "E0279: a `number` where an `int` is declared (warning)\n\n\
+            An `int` holds whole numbers only (D31). A `number` the checker \
+            cannot show is whole, standing where an `int` is declared, is this \
+            warning (G947): a `return`, a `let` or `const` annotation, an \
+            argument, a `mut` target, a field and an element.\n\n\
+            fn units(n: number) -> int {\n\
+            \x20 return n             // E0279\n\
+            }\n\
+            fn half(n: int) -> int {\n\
+            \x20 return n / 2         // E0279: `/` gives a `number`\n\
+            }\n\n\
+            Accepted with no warning: an `int`, which every standard function \
+            that always answers a whole number returns (`array.len`, \
+            `string.len`, `time.now`, an index); an integer literal; `+`, `-` \
+            and `*` of such values and a unary `-` of one; `math.floor`, \
+            `math.ceil`, `math.trunc` and `math.round`; and a `match` each of \
+            whose values is one of these. Write `math.trunc(n)` or \
+            `math.round(n)` where the value may have a fraction, or declare \
+            the source `int` where it is whole (`let i: int = 0`, since \
+            `let i = 0` is a `number`).\n\n\
+            `tsc` has no `int`, so the warning is Glyph's own. It does not \
+            fail the build. Whether it becomes an error is decided after v2.",
         "E0277" => "E0277: an arithmetic operand that is not a number\n\n\
             `-`, `*`, `/`, `%`, the bitwise operators and the shifts take two \
             numbers: a `number`, an `int` or a `bigint`, read through second \
@@ -3705,6 +3727,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A type declaration whose body reaches it again through second names and generic aliases alone (G924): two aliases that only name each other (`type A<T> = B<T>` beside `type B<T> = A<T>`), an alias of itself, or an alias applied to itself (`type F = Option<F>`, `Result<F, E>`, `Record<string, F>`, or a declared generic type such as `Box<F>`). It is reported at the declaration, as `tsc` refuses it there (TS2456): resolving the body needs the alias first. Recursion through a constructor is accepted, since `tsc` defers it: an array's element (`type T = Array<T>`, `Option<Array<T>>`), a record's field, a tagged union's payload and a function type. The path back may go through another module (G933), and each module's declaration is reported in that module; a recursive `Nullable` argument is E0227",
         fix: "Put a constructor on the path back: a record (`{ kids: Array<T> }`), a tagged union's variant, a function type or an `Array`",
+    },
+    CodeEntry {
+        code: "E0279",
+        phase: "typechecker",
+        meaning: "A `number` where an `int` is declared that the checker cannot show is whole (warning, G947, D31): a `return`, a `let` or `const` annotation, an argument, a `mut` target, a field or an element. Accepted with no warning: an `int` (every standard function that always answers a whole number returns one), an integer literal, `+`, `-` and `*` of such values, a unary `-` of one, `math.floor`, `math.ceil`, `math.trunc` and `math.round`, and a `match` each of whose values is one of these. `tsc` has no `int`, so the warning is Glyph's own",
+        fix: "Write `math.trunc(n)` or `math.round(n)`, or declare the source `int`",
     },
     CodeEntry {
         code: "E0277",

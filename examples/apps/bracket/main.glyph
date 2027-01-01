@@ -133,8 +133,8 @@ const SPACE = " "
 @example pow2(0) == 1
 @example pow2(4) == 16
 fn pow2(k: int) -> int {
-  let out = 1
-  let i = 0
+  let out: int = 1
+  let i: int = 0
   loop {
     match i < k {
       false => { break },
@@ -153,7 +153,7 @@ fn pow2(k: int) -> int {
 @example bracket_size(6) == 8
 @example bracket_size(8) == 8
 fn bracket_size(n: int) -> int {
-  let size = 2
+  let size: int = 2
   loop {
     match size >= n {
       true => { break },
@@ -165,8 +165,8 @@ fn bracket_size(n: int) -> int {
 
 @example log2_exact(8) == 3
 fn log2_exact(n: int) -> int {
-  let k = 0
-  let v = 1
+  let k: int = 0
+  let v: int = 1
   loop {
     match v >= n {
       true => { break },
@@ -242,7 +242,7 @@ fn take_id(c: Counter) -> int {
 // Build the match over `slots[start .. start + count]`. `count` is a power of
 // two of at least 2, so the two halves are always well formed.
 fn build_match(slots: Array<Slot>, start: int, count: int, ids: Counter) -> Match {
-  let half = count / 2
+  let half: int = math.trunc(count / 2)
   return {
     id: take_id(ids),
     round: log2_exact(count),
@@ -360,7 +360,7 @@ fn round_name(matches_in_round: int) -> string {
 
 // A match at round `r` in a field of `size` is one of `size / 2^r` matches.
 fn match_round_name(b: Bracket, m: Match) -> string {
-  return round_name(b.size / pow2(m.round))
+  return round_name(math.trunc(b.size / pow2(m.round)))
 }
 
 // ---------------------------------------------------------------------------
@@ -544,7 +544,7 @@ fn layout_of(b: Bracket) -> Layout {
   // The header names sit above their column, so a long round name widens it.
   mut widths[0] = math.max(widths[0], string.len("Seeds"))
   for r in array.range_from(1, rounds + 1) {
-    mut widths[r] = math.max(widths[r], string.len(round_name(b.size / pow2(r))))
+    mut widths[r] = math.max(widths[r], string.len(round_name(math.trunc(b.size / pow2(r)))))
   }
 
   let starts: Array<int> = [0]
@@ -587,7 +587,7 @@ fn node_row(start: int, count: int) -> int {
 
 fn draw_match(grid: Array<Array<string>>, lay: Layout, m: Match, start: int) -> void {
   let count = pow2(m.round)
-  let half = count / 2
+  let half: int = math.trunc(count / 2)
   let row = node_row(start, count)
   put(grid, row, lay.starts[m.round], match_label(m))
 
@@ -633,7 +633,7 @@ fn render(b: Bracket) -> string {
   let header = blank_grid(1, lay.width + 4)
   put(header, 0, lay.starts[0], "Seeds")
   for r in array.range_from(1, lay.rounds + 1) {
-    put(header, 0, lay.starts[r], round_name(b.size / pow2(r)))
+    put(header, 0, lay.starts[r], round_name(math.trunc(b.size / pow2(r))))
   }
 
   let lines = array.map(array.concat(header, array.concat([divider(lay.width)], grid)), join_row)

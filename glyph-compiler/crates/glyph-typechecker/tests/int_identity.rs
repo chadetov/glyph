@@ -66,7 +66,10 @@ fn int_and_number_are_assignable_both_ways_in_value_positions() {
                \x20 let q: Array<int> = ys\n\
                \x20 return n\n\
                }\n";
-    assert_eq!(diags(src), vec![]);
+    // Accepted, with no error. A `number` the checker cannot show is whole,
+    // standing where an `int` is declared, is the warning E0279 (G947).
+    let at: Vec<(&str, usize)> = diags(src).iter().map(|(c, l, _)| (*c, *l)).collect();
+    assert_eq!(at, vec![("E0279", 9), ("E0279", 11), ("E0279", 14)]);
 }
 
 /// Record 254, row 8d: among a type parameter's candidates an `int` and a
@@ -277,7 +280,9 @@ fn int_and_number_are_two_key_domains() {
                     \x20 mut m[n] = 8\n\
                     \x20 return r\n\
                     }\n";
-    assert_eq!(diags(accepted), vec![]);
+    // The `number` key is accepted; it is the warning E0279 (G947).
+    let codes: Vec<&str> = diags(accepted).iter().map(|(c, _, _)| *c).collect();
+    assert_eq!(codes, vec!["E0279"]);
 }
 
 /// The note names both keys, and the help says what to write.

@@ -1,0 +1,7 @@
+module neg
+
+// A `number` parameter returned where `int` is declared. Glyph cannot show
+// the value is whole, so the return is a warning (G947).
+pub fn units(n: number) -> int {
+  return n
+}

@@ -127,8 +127,9 @@ fn a_push_into_a_narrowed_array_is_checked() {
 }
 
 /// D31 makes `int` and `number` assignable both ways, so pushing a `number`
-/// onto an `Array<int>` is not a refusal. A written `1.5` is, since 0.1.232
-/// (G752): no `int` holds a literal that is provably not whole.
+/// onto an `Array<int>` is not a refusal; it is the warning E0279 (G947). A
+/// written `1.5` is, since 0.1.232 (G752): no `int` holds a literal that is
+/// provably not whole.
 #[test]
 fn a_number_pushed_onto_an_int_array_is_accepted() {
     let src = "module m\n\
@@ -137,7 +138,8 @@ fn a_number_pushed_onto_an_int_array_is_accepted() {
                \x20 mut w.push(1.5)\n\
                \x20 return 0\n\
                }\n";
-    assert_eq!(diags(src), vec![("E0211", 4, mismatch("int", "number"))]);
+    let at: Vec<(&str, usize)> = diags(src).iter().map(|(c, l, _)| (*c, *l)).collect();
+    assert_eq!(at, vec![("E0211", 4), ("E0279", 3)]);
 }
 
 /// G492: a rest parameter checks every argument past the fixed ones, in value

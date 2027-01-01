@@ -17,6 +17,7 @@ module checker
 
 import std/array
 import std/dns
+import std/math
 import std/net
 import std/option { Option, Some, None }
 import std/string
@@ -138,7 +139,10 @@ fn outcome_of(status_line: string, started: int) -> CheckOutcome {
     None => TlsFailed({ reason: "malformed status line: ${status_line}" }),
     Some(code_text) => match number.parse(code_text) {
       Err(_) => TlsFailed({ reason: "malformed status line: ${status_line}" }),
-      Ok(code) => Responded({ status: code, latency_ms: time.now() - started }),
+      Ok(code) => match math.trunc(code) == code {
+        true => Responded({ status: math.trunc(code), latency_ms: time.now() - started }),
+        false => TlsFailed({ reason: "malformed status line: ${status_line}" }),
+      },
     },
   }
 }

@@ -1,6 +1,5 @@
 {
   "decimal-div-zero": { "finding": "Decimal.div by zero throws a RangeError; the docs give no limit and no Result form (missing limit)", "gap": "G952" },
-  "decimal-from-int-fraction": { "finding": "decimal.from_int throws a RangeError on an int holding 1.5, though documented as total (unsafe default)", "gap": "G946" },
   "intl-best-locale-malformed-tag": { "finding": "intl.best_locale throws on a malformed tag instead of answering \"\" (wrong result)", "gap": "G941" },
   "net-peer-address-after-close": { "finding": "net.peer_address and net.peer_port stay Some after the socket closed; documented None (wrong result)", "gap": "G938" },
   "random-int-empty-range": { "finding": "Rng.int(3, 3) and an inverted range answer a value outside [lo, hi) (missing limit)", "gap": "G943" },

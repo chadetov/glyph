@@ -60,7 +60,7 @@ pub fn charge(p: Pricer, n: int) -> int {
 }
 
 pub fn half(n: int) -> int {
-  return n / 2
+  return n >> 1
 }
 
 pub const HALVE: Rule = half

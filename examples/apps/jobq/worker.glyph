@@ -76,11 +76,11 @@ pub async fn tick(db: Db, now_ms: int, policy: job.Policy, lease_ms: int) -> Opt
 }
 
 fn tally(settled: Job) -> Report {
-  let done = match job.is_done(settled) {
+  let done: int = match job.is_done(settled) {
     true => 1,
     false => 0,
   }
-  let dead = match job.is_dead(settled) {
+  let dead: int = match job.is_dead(settled) {
     true => 1,
     false => 0,
   }

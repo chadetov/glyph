@@ -273,7 +273,7 @@ pub fn run(m: Machine, ix: Index, events: Array<EventSpec>, stop_after: Option<i
   let config = configuration(ix, m.root)
   let ctx = m.context
   let stopped: Option<ReplayError> = None
-  let at = 0
+  let at: int = 0
   loop {
     match at >= array.len(events) || at > last {
       true => { break },

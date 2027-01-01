@@ -36,6 +36,7 @@
 module gateway
 
 import std/io
+import std/math
 import std/option { Option, Some, None }
 import std/process
 import std/string
@@ -143,7 +144,10 @@ fn connect(conn: Conn) {
     fn(code, reason) {
       match current(conn, mine) {
         false => {},
-        true => advance(conn, session.disconnected(conn.state, code, close_reason(reason))),
+        true => advance(
+          conn,
+          session.disconnected(conn.state, math.trunc(code), close_reason(reason)),
+        ),
       }
     },
   )

@@ -201,11 +201,14 @@ fn written_results_widen_where_a_literal_does() {
     let mutfresh = "module main\n\nconst N = 3\n\npub fn f(a: int) -> number {\n  let r = 1 + 2\n  mut r = 0.5\n  let q = -(3)\n  mut q = 1.5\n  let ys = [1 * 2]\n  mut ys.push(0.5)\n  let k = N + 1\n  mut k = 0.5\n  let o = { n: 2 * 3, }\n  mut o.n = 0.5\n  let m = a / 2\n  mut m = 0.5\n  return r + q + k + m\n}\n";
     assert_eq!(diags(mutfresh), vec![], "{mutfresh}");
     let boundop = "module main\n\nfn g<T: number>(x: T) -> T {\n  return x\n}\n\npub fn f() -> number {\n  let j = g(1 + 2)\n  mut j = 0.5\n  let k: int = g(1 + 2)\n  return j + k\n}\n";
-    assert_eq!(diags(boundop), vec![], "{boundop}");
+    // `g(1 + 2)` binds `T` to `number`, so the `int` annotation is the
+    // warning E0279 (G947), not an error.
+    assert_eq!(codes(boundop), vec!["E0279"], "{boundop}");
     let bound = "module main\n\nfn g<T: number>(x: T) -> T {\n  return x\n}\n\npub fn f() -> number {\n  let j = g(3)\n  mut j = 0.5\n  return j\n}\n";
     assert_eq!(codes(bound), vec!["E0204"]);
     let intdiv = "module main\n\npub fn f(a: int, b: int) -> int {\n  let x: int = a / b\n  let y: int = 3 / 2\n  let z: int = a * 0.5\n  return x + y + z\n}\n";
-    assert_eq!(diags(intdiv), vec![], "{intdiv}");
+    // Accepted, each a warning: `/` and `* 0.5` give a `number` (G947).
+    assert_eq!(codes(intdiv), vec!["E0279", "E0279", "E0279"], "{intdiv}");
     let at_const = "module main\n\nconst C = 60 * 60\n\npub fn f() -> string {\n  let s: string = C\n  return s\n}\n";
     let d = diags(at_const);
     assert!(d.len() == 1 && d[0].2.contains("found `int`"), "{d:?}");

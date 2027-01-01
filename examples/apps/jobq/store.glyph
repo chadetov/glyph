@@ -266,7 +266,7 @@ pub fn counts(db: Db) -> Counts {
       Some(v) => v,
       None => "",
     }
-    let n = match int_at(row, "n") {
+    let n: int = match int_at(row, "n") {
       Some(v) => v,
       None => 0,
     }

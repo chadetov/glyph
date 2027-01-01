@@ -73,7 +73,7 @@ fn duplicate_errors(states: Array<StateSpec>) -> Array<MachineError> {
   }
   let out: Array<MachineError> = []
   for id in array.sort(record.keys(counts), text.cmp) {
-    let n = match record.get(counts, id) {
+    let n: int = match record.get(counts, id) {
       Some(c) => c,
       None => 0,
     }

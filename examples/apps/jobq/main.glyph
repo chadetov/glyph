@@ -62,7 +62,7 @@ fn parse_args(argv: Array<string>) -> Result<Args, string> {
   }
   let verb = argv[0]
   let db = DEFAULT_DB
-  let port = 8080
+  let port: int = 8080
   let kind = "noop"
   let i = 1
   loop {
@@ -185,7 +185,7 @@ fn stats(db: Db) -> number {
 async fn selftest() -> number {
   let db = store.open(":memory:")
   let policy = job.default_policy()
-  let t0 = 1000000
+  let t0: int = 1000000
   let failures = 0
 
   let a = store.enqueue(db, "noop", "{}", t0)

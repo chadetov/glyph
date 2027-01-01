@@ -2098,6 +2098,13 @@ pub enum TypeError {
     #[error("{}", useless_arm_message(arm, by.as_deref()))]
     UselessMatchArm { arm: String, by: Option<String>, span: Span },
 
+    /// E0279, a warning (G947, D31 as amended for 0.1.306): a `number`
+    /// where an `int` is declared that the checker cannot show is whole.
+    /// `value` is the expression as written, quoted back in the help.
+    /// Whether it becomes an error is decided after v2.
+    #[error("a `number` where an `int` is declared: Glyph cannot show the value is whole")]
+    NotProvablyWhole { value: String, span: Span },
+
     /// E0305: a `match` arm that one earlier arm, other than a catch-all,
     /// already matches entirely (D9): the same head with a binding or `_`
     /// payload (`Err(e)` then `Err(other)`), or a pattern that takes every
@@ -3040,7 +3047,8 @@ impl TypeError {
         match self {
             TypeError::UnusedResult { .. }
             | TypeError::DeprecatedBuiltinMember { .. }
-            | TypeError::UselessMatchArm { .. } => Severity::Warning,
+            | TypeError::UselessMatchArm { .. }
+            | TypeError::NotProvablyWhole { .. } => Severity::Warning,
             _ => Severity::Error,
         }
     }
@@ -3125,6 +3133,7 @@ impl TypeError {
             TypeError::UnreachableMatchArm { span } => *span,
             TypeError::UnusedResult { span } => *span,
             TypeError::UselessMatchArm { span, .. } => *span,
+            TypeError::NotProvablyWhole { span, .. } => *span,
             TypeError::ShadowedMatchArm { span, .. } => *span,
             TypeError::UnknownVariantPattern { span, .. } => *span,
             TypeError::UnknownLiteralPattern { span, .. } => *span,
@@ -3218,6 +3227,7 @@ impl TypeError {
             TypeError::UnreachableMatchArm { .. } => "E0216",
             TypeError::UnusedResult { .. } => "E0217",
             TypeError::UselessMatchArm { .. } => "E0275",
+            TypeError::NotProvablyWhole { .. } => "E0279",
             TypeError::ShadowedMatchArm { .. } => "E0305",
             TypeError::UnknownVariantPattern { .. } => "E0220",
             TypeError::UnknownLiteralPattern { .. } => "E0220",
@@ -3235,6 +3245,15 @@ impl TypeError {
 
     /// A one-line, actionable fix (the Elm-quality bar): what to change.
     pub fn help(&self) -> Option<Cow<'static, str>> {
+        if let TypeError::NotProvablyWhole { value, .. } = self {
+            let n = match value.len() <= 40 && !value.contains("...") {
+                true => value.as_str(),
+                false => "n",
+            };
+            return Some(Cow::Owned(format!(
+                "Write `math.trunc({n})` or `math.round({n})`, or declare the source `int`."
+            )));
+        }
         if let TypeError::TypeNameAsValue { split_call: Some(call), .. } = self {
             return Some(Cow::Owned(format!(
                 "{} If this is the call `{call}`, put its `(` on the line of the `>`: a `(` that begins a line starts a new expression (D104).",
@@ -3823,6 +3842,8 @@ impl TypeError {
             TypeError::UselessMatchArm { .. } => {
                 "Delete the arm. If it was meant to run, move it above the arm that takes its values."
             }
+            // Answered above, with the value quoted back.
+            TypeError::NotProvablyWhole { .. } => "Write `math.trunc(n)` or `math.round(n)`, or declare the source `int`.",
             TypeError::ShadowedMatchArm { .. } => {
                 "Delete the arm, or give the two arms patterns that test different values. If this arm was meant to run first, move it above the arm that takes its values."
             }
@@ -3975,6 +3996,9 @@ impl TypeError {
             ),
             TypeError::UselessMatchArm { .. } => Some(
                 "`match` takes the first arm in source order that matches (D9), so nothing this arm says ever happens.",
+            ),
+            TypeError::NotProvablyWhole { .. } => Some(
+                "An `int` holds whole numbers only (D31), and a value Glyph cannot show to be whole needs an explicit rounding. `tsc` has no `int`, so the warning is Glyph's own.",
             ),
             TypeError::ShadowedMatchArm { .. } => Some(
                 "`match` takes the first arm in source order that matches (D9). An arm one earlier arm already matches is refused; one that only several earlier arms cover together is the warning E0275.",
@@ -4181,6 +4205,7 @@ impl TypeError {
             TypeError::TypeMismatch { expected, .. }
             | TypeError::ArgumentTypeMismatch { expected, .. }
             | TypeError::IndexKeyMismatch { expected, .. } => Some(expected),
+            TypeError::NotProvablyWhole { .. } => Some("int"),
             // `Record`'s key bound has no Glyph spelling (G372), so no type
             // is claimed as the expected one.
             TypeError::TypeArgumentBound { record_key: true, .. } => None,
@@ -4207,6 +4232,7 @@ impl TypeError {
             | TypeError::QuestionErrorTypeMismatch { found, .. }
             | TypeError::QuestionOnNonResult { found, .. } => Some(found),
             TypeError::TypeArgumentBound { arg, .. } => Some(arg),
+            TypeError::NotProvablyWhole { .. } => Some("number"),
             TypeError::JsxSpreadCarriesKey { spread, .. } => Some(spread),
             // "a resource type" is a rule, not a type, so there is no
             // `expected` to pair with; the type in hand is still reported.

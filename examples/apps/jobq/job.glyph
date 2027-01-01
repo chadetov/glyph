@@ -121,7 +121,7 @@ pub fn settle(current: Job, outcome: Outcome, now_ms: int, policy: Policy) -> Jo
 @example backoff_ms(3, default_policy()) == 4000
 @example backoff_ms(30, default_policy()) == 60000
 pub fn backoff_ms(attempts: int, policy: Policy) -> int {
-  let steps = match attempts <= 1 {
+  let steps: int = match attempts <= 1 {
     true => 0,
     false => attempts - 1,
   }

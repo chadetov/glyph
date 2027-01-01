@@ -9,6 +9,7 @@
 module csv
 
 import std/array
+import std/math
 import std/result { Result, Ok, Err }
 import std/string
 import fail { QueryFail, RaggedRow, UnterminatedQuote, EmptyFile }
@@ -175,7 +176,11 @@ pub fn read(name: string, text: string) -> Result<Sheet, QueryFail> {
     match array.len(line) == width {
       true => {},
       false => {
-        return Err(RaggedRow({ table: name, row: i + 1, expected: width, found: array.len(line) }))
+        return Err(
+          RaggedRow(
+            { table: name, row: math.trunc(i) + 1, expected: width, found: array.len(line) },
+          ),
+        )
       },
     }
     mut rows = array.push(rows, line)

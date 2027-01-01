@@ -52,7 +52,7 @@ below.
 
 | Code | Meaning |
 |------|---------|
-| `E0100` | Duplicate top-level name, or a second `let` of a name in one block (G929), which `tsc` refuses as TS2451 |
+| `E0100` | Duplicate top-level name, or a second `let` of a name in one block (G929), or a `let` of a parameter's name in its callable's top block or of a match arm's binding in the arm's block (G935), which `tsc` refuses as TS2451 or TS2300 |
 | `E0101` | Relative import (`./`, `../`; D15). A module is named from the source root, with no package prefix: `std/io` for the stdlib, `helper` for a sibling file, `queries/report` for a file in a subdirectory. Two stages raise it: the parser, at a leading `./` or `../`, under the `parse` stage tag, and the resolver, at a `.` or `..` segment deeper in a path, under `collect`. Both carry the same help |
 | `E0102` | Barrel file: only imports, no declarations (D15) |
 | `E0103` | Unresolved name, a generic bound included |

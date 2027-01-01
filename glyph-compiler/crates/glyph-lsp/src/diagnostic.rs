@@ -1075,6 +1075,7 @@ fn resolve_subject(err: &ResolveError) -> Option<String> {
         }
         R::DuplicateName { .. }
         | R::DuplicateLet { .. }
+        | R::LetRebindsBinding { .. }
         | R::RelativeImport { .. }
         | R::ReservedModulePrefix { .. }
         | R::BarrelFile { .. }
@@ -1277,6 +1278,7 @@ pub fn stage_label_for(err: &ResolveError) -> &'static str {
     match err {
         ResolveError::DuplicateName { .. } => "collect",
         ResolveError::DuplicateLet { .. } => "resolve",
+        ResolveError::LetRebindsBinding { .. } => "resolve",
         ResolveError::RelativeImport { .. } => "collect",
         ResolveError::BarrelFile { .. } => "collect",
         ResolveError::ReservedModulePrefix { .. } => "collect",

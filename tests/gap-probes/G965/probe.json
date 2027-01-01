@@ -1,0 +1,34 @@
+{
+  "gap": "G965",
+  "kind": "missed-refusal",
+  "commands": [
+    {
+      "args": [
+        "check",
+        "--no-tsc",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 0,
+        "contains": [
+          "1 module(s) checked, no diagnostics"
+        ]
+      }
+    },
+    {
+      "args": [
+        "check",
+        "--no-test",
+        "."
+      ],
+      "expect": {
+        "exit": 1,
+        "contains": [
+          "TS2588"
+        ]
+      }
+    }
+  ],
+  "stamp": "Reproduced against {version} (the stored probe): `mut v = 2` on a match arm's pattern binding exits 0 under `check --no-tsc` and 1 under full `check`, with TS2588."
+}

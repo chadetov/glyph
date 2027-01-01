@@ -166,6 +166,8 @@ pub fn resolve_module(
         pattern_paths: Vec::new(),
         prelude_type_spellings: Vec::new(),
         let_defs: IndexSet::new(),
+        param_defs: IndexSet::new(),
+        body_scopes: Vec::new(),
     };
 
     for item in &module.items {
@@ -250,6 +252,13 @@ struct Resolver<'a> {
     /// `let` of a name is told apart from a `let` beside a match arm's
     /// pattern binding, which shares the arm's scope (G929).
     let_defs: IndexSet<u32>,
+    /// The definition-site key of every parameter of a `fn`, a `component`
+    /// or a lambda (G935).
+    param_defs: IndexSet<u32>,
+    /// For each callable being walked, innermost last, the index in `scopes`
+    /// its body's top block takes: a `let` there that binds a parameter's
+    /// name is E0100 (G935).
+    body_scopes: Vec<usize>,
 }
 
 impl Resolver<'_> {
@@ -309,20 +318,47 @@ impl Resolver<'_> {
         }
     }
 
-    /// E0100 when a `let` in this block already binds `name` (G929). Only an
-    /// earlier `let` counts: parameters and loop bindings bind in scopes of
-    /// their own, and a match arm's pattern binding, which shares the arm
-    /// block's scope, is not a `let`. `_` discards and binds nothing.
+    /// E0100 when a `let` in this block already binds `name` (G929), or
+    /// binds the name of a match arm's pattern binding in the arm's block or
+    /// of a parameter in its callable's top block (G935). The emitter writes
+    /// each pair in one JavaScript scope, which `tsc` refuses (TS2451,
+    /// TS2300). A loop binding binds in a scope of its own, and a `let` in an
+    /// inner block shadows. `_` discards and binds nothing.
     fn refuse_second_let(&mut self, name: &Ident, span: Span) {
         if name.as_ref() == "_" {
             return;
         }
         let earlier = self.scopes.last().and_then(|top| top.get(name).copied());
-        if earlier.is_some_and(|d| self.let_defs.contains(&d)) {
-            self.errors.push(ResolveError::DuplicateLet {
-                name: name.to_string(),
-                span,
-            });
+        match earlier {
+            Some(d) if self.let_defs.contains(&d) => {
+                self.errors.push(ResolveError::DuplicateLet {
+                    name: name.to_string(),
+                    span,
+                });
+                return;
+            }
+            // The only other names a block's own scope holds are a match
+            // arm's pattern bindings, which share the arm block's scope.
+            Some(_) => {
+                self.errors.push(ResolveError::LetRebindsBinding {
+                    name: name.to_string(),
+                    kind: "match arm's pattern",
+                    span,
+                });
+                return;
+            }
+            None => {}
+        }
+        let top = self.scopes.len().wrapping_sub(1);
+        if self.body_scopes.last() == Some(&top) && top > 0 {
+            let param = self.scopes[top - 1].get(name).copied();
+            if param.is_some_and(|d| self.param_defs.contains(&d)) {
+                self.errors.push(ResolveError::LetRebindsBinding {
+                    name: name.to_string(),
+                    kind: "parameter",
+                    span,
+                });
+            }
         }
     }
 
@@ -473,12 +509,15 @@ impl Resolver<'_> {
         self.bind_generics(generics);
         for p in params {
             self.bind_local(p.name.clone(), p.span);
+            self.param_defs.insert(p.span.start);
             self.walk_type_expr(&p.ty);
         }
         if let Some(rt) = return_ty {
             self.walk_type_expr(rt);
         }
+        self.body_scopes.push(self.scopes.len());
         self.walk_block(body);
+        self.body_scopes.pop();
         self.pop_scope();
     }
 
@@ -770,6 +809,7 @@ impl Resolver<'_> {
                 self.push_scope();
                 for p in params {
                     self.bind_local(p.name.clone(), p.span);
+                    self.param_defs.insert(p.span.start);
                     if let Some(te) = &p.ty {
                         self.walk_type_expr(te);
                     }
@@ -778,7 +818,9 @@ impl Resolver<'_> {
                     self.walk_type_expr(rt);
                 }
                 self.fn_depth += 1;
+                self.body_scopes.push(self.scopes.len());
                 self.walk_block(body);
+                self.body_scopes.pop();
                 self.fn_depth -= 1;
                 self.pop_scope();
             }
@@ -1178,6 +1220,27 @@ mod tests {
             })
             .collect();
         assert_eq!(names, ["p", "y", "x"], "errors were: {errs:?}");
+    }
+
+    #[test]
+    fn a_let_of_a_parameter_or_arm_binding_is_refused() {
+        // G935: a parameter binds in its callable's top block, and a match
+        // arm's pattern binding in the arm's block. A `let` in an inner block
+        // shadows either, and a loop binding binds in a scope of its own.
+        let src = "module x\nfn f(a: number, b: number) -> number {\n  let a = 5\n  let g = fn(c: number) {\n    let c = 1\n    c\n  }\n  let inner = match b {\n    v => {\n      let v = 2\n      v\n    },\n  }\n  let outer = match b {\n    w => {\n      let k = fn() {\n        let w = 3\n        w\n      }\n      k()\n    },\n  }\n  for i in [1] {\n    let b = i\n    let i = 2\n  }\n  return a + g(1) + inner + outer\n}\n";
+        let (_, errs) = resolve(src);
+        let names: Vec<(&str, &str)> = errs
+            .iter()
+            .filter_map(|e| match e {
+                ResolveError::LetRebindsBinding { name, kind, .. } => Some((name.as_str(), *kind)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            names,
+            [("a", "parameter"), ("c", "parameter"), ("v", "match arm's pattern")],
+            "errors were: {errs:?}"
+        );
     }
 
     #[test]

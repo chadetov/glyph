@@ -274,7 +274,12 @@ pub fn explain(code: &str) -> Option<&'static str> {
             Before:  let x = 1\n\
             \x20        let x = 2\n\
             After:   let x = 1\n\
-            \x20        mut x = 2",
+            \x20        mut x = 2\n\n\
+            A `let` that binds a parameter's name in its callable's top \
+            block, or a match arm's pattern binding in the arm's block, is \
+            the same mistake (G935): the emitter writes the two in one \
+            scope, which `tsc` refuses (TS2300, TS2451). Give the `let` a \
+            new name.",
         "E0101" => "E0101: relative import\n\n\
             A module is named from the source root, never from the importing file's \
             own directory. Relative paths (`./`, `../`) are not allowed (D15): they \
@@ -3211,7 +3216,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0100",
         phase: "resolver",
-        meaning: "Duplicate top-level name, or a second `let` of a name in one block (G929), which `tsc` refuses as TS2451",
+        meaning: "Duplicate top-level name, or a second `let` of a name in one block (G929), or a `let` of a parameter's name in its callable's top block or of a match arm's binding in the arm's block (G935), which `tsc` refuses as TS2451 or TS2300",
         fix: "Rename one; names are unique. In a block, reassign with `mut` or give the second binding a new name",
     },
     CodeEntry {

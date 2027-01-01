@@ -1279,7 +1279,10 @@ rng.pick<T>(items: Array<T>) -> T                 // method: a uniform element
 ```
 
 `rng.int` draws uniformly from the whole numbers in the real interval
-`[lo, hi)`, from `ceil(lo)` to `ceil(hi) - 1`, so `int(0.5, 3)` gives 1 or 2.
+`[lo, hi)`, from `ceil(lo)` to `ceil(hi) - 1`, so `int(0.5, 3)` gives 1 or 2. A
+range holding no whole number (`int(3, 3)`, `int(5, 1)`, `int(0.2, 0.8)`)
+throws a `RangeError`, ``rng.int: no whole number in [lo, hi)`` with the
+bounds written in, as an index read out of range throws.
 
 ## std/encoding
 

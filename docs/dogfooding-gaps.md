@@ -62,7 +62,7 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-826 entries, 638 are fixed, 19 are partly fixed, 25 are decided, and
+827 entries, 639 are fixed, 19 are partly fixed, 25 are decided, and
 144 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
@@ -29741,7 +29741,7 @@ and is the owner's to confirm.
   written without `mut`, and `Outside` is defined for state outside the
   program's data. The stored probe reproduces the open half.
 
-- **G943. `rng.int` on an empty or inverted range answers a value.**
+- **G943. [FIXED] `rng.int` on an empty or inverted range answers a value.**
   `random.seeded(1).int(3, 3)` returns 3, and `int(5, 1)` values outside
   `[5, 1)`. Record 430 §2: a missing guard; it is refused, or an `Err`, as the
   reference decides, and never returns garbage. Found by suite 2
@@ -29749,6 +29749,14 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example fails.*
+
+  Fixed in 0.1.308 as record 435 §4 rules: a range holding no whole number
+  throws a `RangeError` naming the bounds, ``rng.int: no whole number in
+  [3, 3)``, for `int(3, 3)`, `int(5, 1)` and `int(0.2, 0.8)`, as an index
+  read out of range throws (D77). The reference says so, and the known
+  failure is a passing TypeScript test. A run-time change: such a call
+  answered a value and now throws. The compile-time refusal for two
+  constant bounds is G966.
 
 - **G944. `rng.pick([])` returns `undefined` typed as `T`.** From an empty
   `Array<number>`, `pick(empty) + 1` is NaN. Record 430 §2: a missing guard;
@@ -30110,6 +30118,18 @@ and is the owner's to confirm.
   or inside a constructor, object or array pattern, is E0212 naming it,
   with a help to bind a new name. A `let` in a nested function still
   shadows. Class (a): `tsc` refuses the same programs. D20 says so.
+
+- **G966. `rng.int` with two constant bounds that hold no whole number
+  passes Glyph's checker.** `random.seeded(1).int(3, 3)`, `int(5, 1)` and
+  `int(0.2, 0.8)` pass `check` and `check --no-tsc` and throw at run time
+  since 0.1.308 (G943). Record 435 §4 welcomes a compile-time refusal when
+  both bounds are constant and the range is empty, and does not require
+  it; filed instead of done in 0.1.308. It needs the checker to model
+  `Rng`'s members first (G942's open half).
+
+  *Reproduced against 0.1.308 (the dev build): `let x = random.seeded(1).int(3,
+  3)` passes `check --no-tsc` with no diagnostics and throws the
+  `RangeError` under `glyph run`.*
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

@@ -1,0 +1,109 @@
+module whole_cases
+
+// Every standard function declared to return an `int` (G947) answers a
+// whole number at run time. Each value goes through `whole`, which compares
+// it with its own truncation, so a fraction fails the example.
+
+import std/array
+import std/bytes
+import std/collections
+import std/decimal
+import std/math
+import std/option { Option, Some, None }
+import std/process
+import std/set
+import std/sqlite
+import std/string
+import std/time
+
+fn whole(x: number) -> bool {
+  return math.trunc(x) == x
+}
+
+fn all_whole(xs: Array<number>) -> bool {
+  return array.all(xs, fn(x: number) -> bool { whole(x) })
+}
+
+fn whole_opt(o: Option<number>) -> bool {
+  return match o {
+    Some(x) => whole(x),
+    None => false,
+  }
+}
+
+@example whole(string.len("héllo 😀"))
+@example whole_opt(string.index_of("abcabc", "c", 3))
+@example whole_opt(string.code_point_at("a😀", 1))
+pub fn strings() -> bool {
+  true
+}
+
+@example whole(array.len([1.5, 2.5, 3.5]))
+@example whole_opt(array.index_of([1.5, 2.5], 2.5))
+@example all_whole(array.range(3.7))
+@example all_whole(array.range_from(0.5, 4.5))
+@example all_whole(array.range_from(0 - 2.5, 2))
+pub fn arrays() -> bool {
+  true
+}
+
+fn octets() -> bytes.Bytes {
+  return bytes.from_text("hé")
+}
+
+@example whole(bytes.len(octets()))
+@example whole_opt(bytes.get(octets(), 1))
+@example whole_opt(bytes.index_of(octets(), bytes.from_text("é")))
+@example all_whole(bytes.to_array(octets()))
+pub fn octet_values() -> bool {
+  true
+}
+
+@example whole(time.now())
+@example whole_opt(time.parse_iso("2026-03-04T05:06:07.891Z"))
+pub fn clock() -> bool {
+  true
+}
+
+@example whole(math.imul(3.9, 4.9))
+@example whole(math.imul(0 / 0, 2))
+pub fn multiply() -> bool {
+  true
+}
+
+@example whole(process.exit_code())
+pub fn exit_code() -> bool {
+  true
+}
+
+@example whole(set.create([0.5, 1.5]).size())
+@example whole(collections.deque([0.5, 1.5]).len())
+pub fn sizes() -> bool {
+  true
+}
+
+fn cmp_of(a: string, b: string) -> number {
+  return match decimal.decimal(a) {
+    Ok(x) => match decimal.decimal(b) {
+      Ok(y) => x.cmp(y),
+      Err(_) => 0.5,
+    },
+    Err(_) => 0.5,
+  }
+}
+
+@example whole(cmp_of("1.25", "1.5"))
+@example whole(cmp_of("2", "1.999"))
+pub fn decimal_order() -> bool {
+  true
+}
+
+@example database_counts()
+fn database_counts() -> bool {
+  let db = sqlite.open(":memory:")
+  db.exec("CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)")
+  let added = db.run("INSERT INTO t (name) VALUES (?)", ["a"])
+  let id = db.last_insert_id()
+  db.close()
+  return whole(added) && whole(id)
+}

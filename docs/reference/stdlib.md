@@ -138,7 +138,7 @@ array.find_last<T>(xs, predicate: fn(T) -> bool) -> Option<T>  // the last match
 array.filter<T>(xs, predicate: fn(T) -> bool) -> Array<T>
 array.map<T, U>(xs, f: fn(T) -> U) -> Array<U>
 array.zip<A, B, C>(a, b, f: fn(A, B) -> C) -> Array<C>
-array.len<T>(xs) -> number
+array.len<T>(xs) -> int
 array.get<T>(xs, i: number) -> Option<T>   // the element at `i`, `None` when out of range
 array.push<T>(xs, x: T) -> Array<T>             // returns a new array with x appended
 array.concat<T>(a, b) -> Array<T>
@@ -156,10 +156,10 @@ array.min(xs: Array<number>) -> Option<number>          // None on an empty arra
 array.sum(xs: Array<number>) -> number                  // 0 on an empty array
 array.max_by<T>(xs, key: fn(T) -> number) -> Option<T>  // ties go to the first element
 array.min_by<T>(xs, key: fn(T) -> number) -> Option<T>  // ties go to the first element
-array.index_of<T>(xs, value: T) -> Option<number>
+array.index_of<T>(xs, value: T) -> Option<int>
 array.flat_map<T, U>(xs, f: fn(T) -> Array<U>) -> Array<U>
-array.range(count: number) -> Array<number>                    // [0, 1, ..., count-1]
-array.range_from(start: number, end: number) -> Array<number>  // [start, ..., end-1]
+array.range(count: number) -> Array<int>                       // [0, 1, ..., count-1]
+array.range_from(start: number, end: number) -> Array<int>     // [start, ..., end-1]
 ```
 
 `fold` takes the callback last, so it reads like the rest of the module; the
@@ -260,7 +260,7 @@ below `start` gives `[]`.
 string.from(value) -> string                    // any value to its string form
 string.join(parts: Array<string>, separator: string) -> string
 string.split(s: string, separator: string) -> Array<string>
-string.len(s: string) -> number
+string.len(s: string) -> int
 string.trim(s: string) -> string
 string.lower(s: string) -> string
 string.upper(s: string) -> string
@@ -271,12 +271,12 @@ string.repeat(s: string, count: number) -> string
 string.pad_start(s: string, width: number, pad?: string) -> string
 string.pad_end(s: string, width: number, pad?: string) -> string
 string.slice(s: string, start: number, end?: number) -> string
-string.index_of(s: string, needle: string, from?: number) -> Option<number>
+string.index_of(s: string, needle: string, from?: number) -> Option<int>
 string.replace_all(s: string, from: string, to: string) -> string
 string.trim_start(s: string) -> string
 string.trim_end(s: string) -> string
 string.char_at(s: string, i: number) -> Option<string>       // the whole character at index i
-string.code_point_at(s: string, i: number) -> Option<number> // its code point
+string.code_point_at(s: string, i: number) -> Option<int>    // its code point
 string.chars(s: string) -> Array<string>                     // each whole character
 ```
 
@@ -847,7 +847,7 @@ calls `close_lines` on them first.
 process.args() -> Array<string>                 // program arguments
 process.exit(code: number) -> never             // stop now; pending work is abandoned
 process.set_exit_code(code: number) -> void     // record the code, keep running
-process.exit_code() -> number                   // the code it will currently leave with
+process.exit_code() -> int                      // the code it will currently leave with
 process.env(name: string) -> Option<string>
 process.cwd() -> string
 ```
@@ -918,11 +918,11 @@ them on consecutive lines.
 
 ```
 type Duration                                   // Duration.ms(n) or time.Duration.ms(n)
-time.now() -> number                            // epoch milliseconds
+time.now() -> int                               // epoch milliseconds
 time.sleep(duration: Duration) -> void          // async; await it
 time.debounce<F>(wait: Duration, f: F) -> F with return void
 time.format_iso(epoch_ms: number) -> string     // ISO-8601 UTC string
-time.parse_iso(iso: string) -> Option<number>   // epoch ms; strict ISO-8601 only
+time.parse_iso(iso: string) -> Option<int>      // epoch ms; strict ISO-8601 only
 time.add_days(epoch_ms: number, days: number) -> number
 time.add_hours(epoch_ms: number, hours: number) -> number
 time.year(epoch_ms: number) -> number           // UTC calendar accessors
@@ -1168,7 +1168,7 @@ create<T>(initial?: Array<T>) -> Set<T>          // an empty or seeded set
 set.add(value: T) -> void                         // method: insert
 set.has(value: T) -> bool                         // method: membership
 set.remove(value: T) -> bool                      // method: delete (was it present)
-set.size() -> number                              // method: cardinality
+set.size() -> int                                 // method: cardinality
 set.values() -> Array<T>                          // method: members as an array
 unique<T>(values: Array<T>) -> Array<T>           // de-duplicate, order-preserving
 ```
@@ -1260,7 +1260,7 @@ math.sign(x: number) -> number                   // -1, 0, or 1
 math.min(a: number, b: number) -> number
 math.max(a: number, b: number) -> number
 math.pow(base: number, exponent: number) -> number
-math.imul(a: number, b: number) -> number        // 32-bit integer multiply
+math.imul(a: number, b: number) -> int           // 32-bit integer multiply
 math.clamp(x: number, lo: number, hi: number) -> number
 ```
 
@@ -1332,7 +1332,7 @@ dq.pop_back() -> Option<T>                        // method
 dq.pop_front() -> Option<T>                       // method
 dq.peek_front() -> Option<T>                      // method
 dq.peek_back() -> Option<T>                       // method
-dq.len() -> number                                // method
+dq.len() -> int                                   // method
 dq.values() -> Array<T>                           // method
 ```
 
@@ -1352,8 +1352,8 @@ type Sql                                          // a query's text; `string` in
 open(path: string) -> Db
 from_trusted(t: taint.Trusted<string>) -> Sql      // run text built at run time; greppable
 db.exec(sql: Sql) -> void                          // method: DDL, no params/result
-db.run(sql: Sql, params: Array<unknown>) -> number        // method: INSERT/UPDATE/DELETE, rows affected
-db.last_insert_id() -> number                      // method: last auto-increment rowid
+db.run(sql: Sql, params: Array<unknown>) -> int           // method: INSERT/UPDATE/DELETE, rows affected
+db.last_insert_id() -> int                         // method: last auto-increment rowid
 db.query(sql: Sql, params: Array<unknown>) -> Array<Row>          // method
 db.query_one(sql: Sql, params: Array<unknown>) -> Option<Row>     // method: first row or None
 db.close() -> void                                 // method

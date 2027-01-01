@@ -31,6 +31,7 @@ test("text and binary frames each reach exactly one handler, on both ends", asyn
     ws.on_message(peer, (t) => ws.send(peer, `echo:${t}`));
     ws.on_binary(peer, (b) => ws.send_bytes(peer, new Uint8Array([...b].reverse())));
   });
+  assert.ok(Number.isInteger(ws.port(server)), "port is declared int (G947)");
   const client = await open(ws.port(server));
   const texts: string[] = [];
   const bins: number[][] = [];

@@ -165,6 +165,8 @@ Published 2026-12-30: "Why Glyph gives the same diagnostics on every run" (0.1.2
 
 Published 2026-12-31: "Why a regex pattern, HTML markup and a SQL query are constants in Glyph" (0.1.299, 0.1.300; G409, G410, G920, G921, D52, E0239, E0276).
 
+Published 2027-01-01: "Why a checkout charged before it reserved" (0.1.303, 0.1.304; #412, G926, G927, G928, G936).
+
 - A type keeps its name across an import: one identity for the named, namespaced and aliased spellings, so an error names the type you declared (0.1.58; G75).
 - A type keeps its identity through an import cycle: `a`'s own `Choice`, read back through `b`, is still `a`'s `Choice` (0.1.237; G796).
 - An exhaustive `match` should not depend on how you imported the union (0.1.56, 0.1.57, 0.1.95).

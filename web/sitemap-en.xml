@@ -614,6 +614,10 @@
     <lastmod>2026-12-31</lastmod>
   </url>
   <url>
+    <loc>https://glyphlang.io/diary/effects-that-ran-out-of-order/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
     <loc>https://glyphlang.io/diary/generic-inference-that-matches-tsc/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://glyphlang.io/diary/generic-inference-that-matches-tsc/" />
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://glyphlang.io/pt-br/diary/generic-inference-that-matches-tsc/" />
@@ -641,7 +645,7 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://glyphlang.io/ru/diary/" />
     <xhtml:link rel="alternate" hreflang="th" href="https://glyphlang.io/th/diary/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://glyphlang.io/diary/" />
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://glyphlang.io/diary/inferring-type-arguments-in-tsc-order/</loc>

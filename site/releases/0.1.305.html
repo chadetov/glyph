@@ -1,0 +1,82 @@
+---
+version: 0.1.305
+month: 2027-01
+date: 2027-01-02
+tags: breaking
+headline: A ? that would lose its error, a let that reuses a parameter's name and a record passed as a Duration are caught without tsc, and the tooling no longer writes through a planted symbolic link
+title: Lost error results and symlink writes caught early
+description: Glyph 0.1.305 refuses a ? whose error a caller would drop, a let reusing a parameter name and a record passed as a Duration, and stops symlink writes.
+related: /releases/0.1.304/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release closes one case where a program lost an error at run time, moves three refusals from the TypeScript stage into Glyph's own checker, makes three standard-library types accept only the values their constructors make, and stops the command-line tools from writing through a symbolic link someone planted.</p>
+            <h3>A <code>?</code> needs a written <code>Result</code> return</h3>
+            <p>A <code>?</code> hands its error back to the caller. In a function with no written return type, the caller expected nothing, so the error was dropped and the program carried on as if the call had worked. Both Glyph's checker and the TypeScript stage accepted it. It is now E0201, and the help names the return type to write:</p>
+<pre data-check="expect-error E0201"><code>module main
+
+import std/result { Result, Err }
+
+fn load() -&gt; Result&lt;int, string&gt; {
+  return Err("disk full")
+}
+
+pub fn save() {
+  let n = load()?
+  print("saved ${number.to_string(n)}")
+}</code></pre>
+<pre><code>[E0201] Error: typecheck: the `?` operator needs a written `Result` return, and `save` has no written return type</code></pre>
+            <p>A lambda is held the same way. One whose slot declares <code>void</code>, or with no slot one whose last expression returns nothing, drops the error too, and the message names the lambda. A lambda that ends in <code>Ok(...)</code>, or stands where a <code>Result</code> is declared, takes the <code>?</code>.</p>
+            <h3>A <code>let</code> cannot reuse a parameter's name in the same block</h3>
+            <p>Last release refused a second <code>let</code> of a name in one block. A parameter binds in its function's top block, and a <code>match</code> arm's pattern binds in the arm's block, so a <code>let</code> of either name there is now E0100 as well:</p>
+<pre data-check="expect-error E0100"><code>module main
+
+pub fn param(x: number) -&gt; number {
+  let x = 5
+  return x
+}</code></pre>
+<pre><code>[E0100] Error: resolve: `x` is already bound by this parameter</code></pre>
+            <p>The emitted TypeScript put both names in one scope, which the TypeScript stage refused. A <code>let</code> in an inner block still shadows the name.</p>
+            <h3>Lambdas in typed arrays and through generic helpers</h3>
+            <p>A lambda written as an element of an annotated array, or passed through a generic helper such as <code>same(fn(x) { .. })</code>, now takes its parameter and return types from that position, as TypeScript gives them. Its mistakes are found by Glyph's checker:</p>
+<pre data-check="expect-error E0204"><code>module main
+
+pub fn labels() -&gt; Array&lt;fn(int) -&gt; string&gt; {
+  let fs: Array&lt;fn(int) -&gt; string&gt; = [fn(w) { w }]
+  return fs
+}</code></pre>
+<pre><code>[E0204] Error: typecheck: type mismatch: expected `fn(int) -&gt; string`, found `fn(int) -&gt; int`: the return: the function returns an `int`, where the slot declares `string`</code></pre>
+            <h3>Opaque standard-library types</h3>
+            <p><code>time.Duration</code>, <code>timers.Timer</code> and <code>html.Html</code> are now made only by their constructors. A record with the right fields used to pass where one was declared. It is now refused, and the help names the constructors:</p>
+<pre data-check="expect-error E0211"><code>module main
+
+import std/time
+
+type Ms = { ms: number, }
+
+fn wait_for(d: time.Duration) -&gt; number {
+  return d.ms
+}
+
+pub fn go() -&gt; number {
+  let m: Ms = { ms: 5, }
+  return wait_for(m)
+}</code></pre>
+<pre><code>[E0211] Error: typecheck: argument type mismatch: expected `time.Duration`, found `Ms`</code></pre>
+            <h3>No write through a planted symbolic link</h3>
+            <p><code>glyph build</code> wrote its runtime into whatever folder a link at <code>dist/.glyph-runtime</code> pointed to, and a source map through a link at <code>dist/main.ts.map</code>. <code>glyph init</code> created a file through a dangling link at <code>package.json</code>. The tools now write only files they create. A link where one of them would write stops the command with a message that names the link. This covers every file <code>build</code>, <code>init</code>, <code>fmt</code>, <code>gen</code>, <code>fix</code>, <code>upgrade</code> and the run cache write. The output folder itself may be a link you made.</p>
+<h2 id="why">Why</h2>
+            <p>The dropped error was a wrong result: the checker accepted a program that lost a failure at run time, and nothing reported it. Those come first, because a checked program should do what the checker says.</p>
+            <p>The <code>let</code> and lambda refusals each passed <code>glyph check --no-tsc</code> and failed only at the TypeScript stage. An agent that edits and re-checks in the fast mode should get the answer the full build gives, about the Glyph code it wrote.</p>
+            <p>An opaque type exists so that its values come from one place. A record that fits <code>html.Html</code> would be markup that skipped escaping, and one that fits <code>time.Duration</code> skips the unit its constructor states. A planted link in an output folder lets anyone who can write there redirect a build's writes to another file.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D18 (G936): a <code>?</code> needs a written <code>Result</code> return, or for a lambda one its slot declares or its last expression gives it. D20 (G935): a <code>let</code> that binds a parameter's name in its callable's top block, or an arm binding's name in the arm's block, is E0100. D55 (G934): an element of an annotated array of functions, and an argument whose parameter is an unbounded type parameter, type a lambda from the call's position. D49 (G564): <code>time.Duration</code>, <code>timers.Timer</code> and <code>html.Html</code> are nominal.</p>
+            <p>G961, G962 and G963 follow one rule: no write by the tooling follows a symbolic link it did not create. G947, which would hold every <code>int</code> position to a value the checker can show is whole, was measured first and would refuse code in most of the sample apps, so it waits for a ruling on those sites.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>glyph check</code> now reports E0201 on a function with no return type, write the return it names, usually <code>-&gt; Result&lt;void, E&gt;</code>, and let the caller handle the error. That error used to disappear.</p>
+            <p>If it reports E0100 on a <code>let</code> beside a parameter, give the new binding its own name, or reassign the parameter with <code>mut</code>. If it refuses a record where <code>time.Duration</code> is declared, build the value with <code>time.Duration.ms(n)</code>.</p>
+            <p>If <code>glyph build</code> stops on a symbolic link in its output folder, remove the link. Nothing Glyph wrote is a link.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.304 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p>The <code>?</code> without a written return exits 0 under both <code>check --no-tsc</code> and full <code>check</code> on 0.1.304, and 1 under both here. TypeScript accepts it, so that refusal is Glyph's own. The record where a <code>time.Duration</code> is declared is the same: 0 on both modes before, 1 on both now. The <code>let</code> beside a parameter, the lambda through a generic helper and a record where a <code>timers.Timer</code> is declared exit 0 under <code>check --no-tsc</code> on 0.1.304 and 1 here; full <code>check</code> already exited 1.</p>
+            <p><code>glyph build</code> with a link planted at <code>dist/.glyph-runtime</code> exits 0 on 0.1.304 and writes the runtime into the folder the link points to. It exits 2 here and writes nothing there.</p>
+            <p>No accepted program changes what it does. The 32 sample apps and a larger frozen application give the same diagnostics and example results as before.</p>

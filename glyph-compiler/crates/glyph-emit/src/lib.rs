@@ -7527,7 +7527,7 @@ impl<'a> Emitter<'a> {
         let TypeExpr::Path { segments, .. } = base else {
             return None;
         };
-        let (mut home, mut name) = match segments.as_slice() {
+        let (home, name) = match segments.as_slice() {
             [name] => (module.to_string(), name.to_string()),
             [ns, name] => match self.sibling_import(module, ns.as_ref())? {
                 SiblingImport { module: home, original: None } => (home, name.to_string()),
@@ -7535,6 +7535,28 @@ impl<'a> Emitter<'a> {
             },
             _ => return None,
         };
+        self.generic_record_home(home, name)
+    }
+
+    /// The `(module path, type name)` of the generic record `base`, an
+    /// application's base written in this module through a namespace import
+    /// of a project module (`m.Box` under `import model as m`), or `None`
+    /// for any other base (G354).
+    fn local_namespaced_generic_home(&self, base: &TypeExpr) -> Option<(String, String)> {
+        let TypeExpr::Path { segments, .. } = base else {
+            return None;
+        };
+        let [ns, name] = segments.as_slice() else {
+            return None;
+        };
+        let module = self.namespace_module_path(ns.as_ref())?;
+        self.generic_record_home(module, name.to_string())
+    }
+
+    /// Follow `name` as the project module `home` binds it, through its
+    /// imports by name, to the module that declares it, when that is a
+    /// generic record.
+    fn generic_record_home(&self, mut home: String, mut name: String) -> Option<(String, String)> {
         let mut seen = indexmap::IndexSet::new();
         loop {
             if !seen.insert((home.clone(), name.clone())) {
@@ -7971,9 +7993,26 @@ impl<'a> Emitter<'a> {
         let Some((home, gname)) = self.sibling_generic_home(module, base) else {
             return FieldCheck::Unverifiable(self.sibling_generic_cause(module, base));
         };
+        self.home_generic_check(&home, &gname, args, access, Origin::Sibling(module))
+            .unwrap_or_else(|| FieldCheck::Unverifiable(self.sibling_generic_cause(module, base)))
+    }
+
+    /// The check for the generic record `gname`, declared in `home`, applied
+    /// to `args` written in `origin`'s scope: its descriptor in `home`, with
+    /// one checker per argument. `None` when `home` declares no descriptor
+    /// of that arity, which the caller explains.
+    fn home_generic_check(
+        &self,
+        home: &str,
+        gname: &str,
+        args: &[TypeExpr],
+        access: &str,
+        origin: Origin,
+    ) -> Option<FieldCheck> {
+        let (home, gname) = (home.to_string(), gname.to_string());
         let arity = self.imported_generic_descriptor_arity(&home, &gname);
         if arity == 0 || arity != args.len() {
-            return FieldCheck::Unverifiable(self.sibling_generic_cause(module, base));
+            return None;
         }
         // The descriptor checks the record's own fields as well as the
         // arguments, so a field it can only test for presence makes the
@@ -7986,16 +8025,16 @@ impl<'a> Emitter<'a> {
             .borrow()
             .last()
             .map(|(_, a)| a.clone());
-        let key_args = self.key_args(args, Origin::Sibling(module));
+        let key_args = self.key_args(args, origin);
         if !self.note_generic_application(Some((home.clone(), gname.clone())), alias, key_args.clone()) {
             if let Some(cause) = self.generic_record_unchecked_field(&home, &gname, &key_args) {
-                return FieldCheck::Unverifiable(cause);
+                return Some(FieldCheck::Unverifiable(cause));
             }
         }
         let mut checkers = Vec::with_capacity(args.len());
         for a in args {
             let mut cause = None;
-            let checker = self.checker_lambda_of(|| match self.field_check_in(a, "__cv", Origin::Sibling(module)) {
+            let checker = self.checker_lambda_of(|| match self.field_check_in(a, "__cv", origin) {
                 FieldCheck::Deep(c) => c,
                 FieldCheck::PresenceOnly => "__cv !== undefined".to_string(),
                 FieldCheck::Unverifiable(c) => {
@@ -8004,16 +8043,16 @@ impl<'a> Emitter<'a> {
                 }
             });
             if let Some(cause) = cause {
-                return FieldCheck::Unverifiable(cause);
+                return Some(FieldCheck::Unverifiable(cause));
             }
             checkers.push(checker);
         }
-        FieldCheck::Deep(self.descriptor_check_call(
+        Some(FieldCheck::Deep(self.descriptor_check_call(
             &self.sibling_ref(&home, &gname),
             "",
             access,
             &format!(", {}", checkers.join(", ")),
-        ))
+        )))
     }
 
     /// The check for `leaf`, the body of the alias `owner` the sibling
@@ -9469,7 +9508,17 @@ impl<'a> Emitter<'a> {
                     // and checked by the generic record of the module that
                     // declares it.
                     _ => match origin {
-                        Origin::Local => FieldCheck::Unverifiable(self.local_generic_cause(base)),
+                        // A generic record named through a namespace import
+                        // (`m.Box<int>` under `import model as m`) is checked
+                        // by the descriptor of the module that declares it,
+                        // with the arguments read here, as a sibling's
+                        // application is (G354).
+                        Origin::Local => self
+                            .local_namespaced_generic_home(base)
+                            .and_then(|(home, gname)| {
+                                self.home_generic_check(&home, &gname, args, access, Origin::Local)
+                            })
+                            .unwrap_or_else(|| FieldCheck::Unverifiable(self.local_generic_cause(base))),
                         Origin::Sibling(module) => {
                             self.sibling_generic_check(module, base, args, access)
                         }

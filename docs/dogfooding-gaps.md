@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 652 are fixed, 18 are partly fixed, 25 are decided, and
-132 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 654 are fixed, 18 are partly fixed, 25 are decided, and
+130 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -14451,7 +14451,7 @@ and is the owner's to confirm.
   `meta.h` has type `H` `` instead of `Meta`'s privacy. Measured against
   0.1.143: no differences over the tracked corpus and the 32 apps.
 
-- **G354. A generic type argument through a namespace is refused though every
+- **G354. [FIXED] A generic type argument through a namespace is refused though every
   field can be checked.** `json.parse<m.Box<int>>` with `import model as m`,
   where `Box<T>` has only checkable fields, is E0304 ("has no runtime check to
   run for it"), while `json.parse<Box<int>>` with `Box` imported by name
@@ -14520,6 +14520,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.298 (the stored probe): unchanged, `json.parse<m.Box<int>>` through `import model as m` is `[E0304] ... json.parse<m.Box<int>> has no runtime check to run for it` under `check --no-tsc` and `run`, while `json.parse<Box<int>>` imported by name is `no diagnostics` and runs to `Ok`.*
 
   *Reproduced against 0.1.304 (the stored probe): unchanged, `json.parse<m.Box<int>>` through `import model as m` is `[E0304] ... json.parse<m.Box<int>> has no runtime check to run for it` under `check --no-tsc` and `run`, while `json.parse<Box<int>>` imported by name is `no diagnostics` and runs to `Ok`.*
+
+  Fixed in 0.1.310: a generic record applied through a namespace import
+  of a project module (`m.Box<int>` under `import model as m`) is checked
+  by the descriptor of the module that declares it, followed through its
+  imports by name, with the arguments read in this module, as a sibling
+  alias's application already was. So `json.parse<m.Box<int>>` validates
+  with or without a local `Box` and with or without `import model { Box
+  }`, and so does the same application inside an `Array`, a record field
+  or a wrapped part of an `is` container pattern. A bare `is m.Box<int>`
+  is still E0300 (G356). Not breaking: it only accepts more, and what it
+  accepts is checked (a good document `Ok`, a bad one `Err`). The probe is
+  replaced by the G366 tests, which run both documents.
 
 - **G355. `Page.is<U>(v)` passes Glyph's checker and fails `tsc`.** A type
   argument on a generic descriptor's `is` is accepted by the checker, and the
@@ -15417,7 +15429,7 @@ and is the owner's to confirm.
   (G374). A parity test drives bad-key, missing, extra and good inputs
   through 15 paths and 15 spellings of `K` with one verdict each.
 
-- **G368. The bare import that lets a namespaced generic validate is reported
+- **G368. [FIXED] The bare import that lets a namespaced generic validate is reported
   unused, and `glyph fix` deletes it.** With `import model { Page }` and
   `import model as m`, `json.parse<m.Page<int>>` validates (G366 checks it
   because the bare name is the same declaration), but `Page` draws E0106
@@ -15484,6 +15496,10 @@ and is the owner's to confirm.
   *Reproduced against 0.1.298 (the stored probe: `pub type Page<T>` in `model`, `import model { Page }` plus `import model as m`, `json.parse<m.Page<int>>`): `Page` draws ``[E0106] Warning: lint: unused import `Page` ``, `glyph fix` removes it, and the program is then ``[E0304] Error: emit: cannot validate `m.Page<int>`: `json.parse<m.Page<int>>` has no runtime check to run for it``.*
 
   *Reproduced against 0.1.304 (the stored probe: `pub type Page<T>` in `model`, `import model { Page }` plus `import model as m`, `json.parse<m.Page<int>>`): `Page` draws ``[E0106] Warning: lint: unused import `Page` ``, `glyph fix` removes it, and the program is then ``[E0304] Error: emit: cannot validate `m.Page<int>`: `json.parse<m.Page<int>>` has no runtime check to run for it``.*
+
+  Fixed in 0.1.310 by G354: `json.parse<m.Page<int>>` validates without
+  the bare import, so removing it as unused, by hand or with `glyph fix`,
+  leaves a program that still checks and validates.
 
 - **G369. [FIXED] A descriptor check recurses without bound, so a deeply nested value
   overflows the stack.** A `Tree` nested 20000 deep throws `RangeError:

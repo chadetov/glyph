@@ -1,3 +1,0 @@
-module model
-
-pub type Page<T> = { items: Array<T>, total: int }

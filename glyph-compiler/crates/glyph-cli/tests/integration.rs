@@ -22055,10 +22055,12 @@ fn is_on_option_nullable_or_unknown_stays_refused() {
 /// w.Box<int>>` returned `Err` for `{"v":1}` and `Ok` for `{"q":1}`, and so
 /// did the same type inside an `Array`, a record field typed `w.Box<int>`,
 /// and (from G357's part checks) a wrapped part of an `is` container
-/// pattern. Each is E0304 now, the refusal the same spellings already got
-/// without a local `Box` (G354), which stays as it was. A namespaced type
-/// as the argument of a local generic is not a namespaced application and
-/// still validates.
+/// pattern. Since 0.1.310 (G354) the `json.parse` spellings are checked by
+/// `w`'s own `Box`, so `{"v":1}` is `Ok` and `{"q":1}` is `Err` with or
+/// without a local `Box`, and so is a wrapped part of an `is` container
+/// pattern. A bare `is w.Box<int>` is still E0300 (G356). A
+/// namespaced type as the argument of a local generic is not a namespaced
+/// application and still validates.
 #[test]
 fn a_namespaced_generic_is_never_checked_with_a_local_generic_of_the_same_name() {
     let w = "module w\npub type Box<T> = { v: T, }\npub type P = { n: int, }\n";
@@ -22070,24 +22072,49 @@ fn a_namespaced_generic_is_never_checked_with_a_local_generic_of_the_same_name()
         format!("pub fn f(v: unknown) -> bool {{ return match v {{ is {ty} => true, _ => false, }} }}\n")
     };
     let local = "type Box<T> = { q: T, }\n";
-    let cases: Vec<(&str, String)> = vec![
-        ("json-parse", format!("{local}{}", jp("w.Box<int>"))),
-        ("json-parse-array", format!("{local}{}", jp("Array<w.Box<int>>"))),
-        ("record-field", format!("{local}type Doc = {{ b: w.Box<int>, }}\n{}", jp("Doc"))),
-        ("is-array-part", format!("{local}{}", is("Array<Nullable<w.Box<int>>>"))),
-        ("is-record-part", format!("{local}{}", is("Record<string, Nullable<w.Box<int>>>"))),
-        ("no-shadow", jp("w.Box<int>")),
+    let checked: Vec<(&str, String, &str, &str)> = vec![
+        ("json-parse", format!("{local}{}", jp("w.Box<int>")), "{\\\"v\\\":1}", "{\\\"q\\\":1}"),
+        ("json-parse-array", format!("{local}{}", jp("Array<w.Box<int>>")), "[{\\\"v\\\":1}]", "[{\\\"q\\\":1}]"),
+        (
+            "record-field",
+            format!("{local}type Doc = {{ b: w.Box<int>, }}\n{}", jp("Doc")),
+            "{\\\"b\\\":{\\\"v\\\":1}}",
+            "{\\\"b\\\":{\\\"q\\\":1}}",
+        ),
+        ("no-shadow", jp("w.Box<int>"), "{\\\"v\\\":1}", "{\\\"q\\\":1}"),
     ];
-    for (dir, body) in cases {
+    for (dir, body, good, bad) in checked {
         let root = unique_tmp(&format!("g366-{dir}"));
         let src = root.join("src");
         write_file(&src, "w.glyph", w);
-        let main = format!("{header}{body}");
+        let main = format!(
+            "{header}{body}pub fn main() -> void {{\n\
+             \x20 console.log(match g(\"{good}\") {{ true => \"Ok\", false => \"Err\", }})\n\
+             \x20 console.log(match g(\"{bad}\") {{ true => \"Ok\", false => \"Err\", }})\n\
+             }}\n"
+        );
         write_file(&src, "main.glyph", &main);
-        let (code, stderr) = check_no_tsc(&src);
-        assert_eq!(code, 1, "{dir}: refused:\n{main}\n{stderr}");
-        assert!(stderr.contains("[E0304]"), "{dir}: E0304:\n{stderr}");
+        assert_eq!(run_main_lines(&src), vec!["Ok", "Err"], "{dir}:\n{main}");
     }
+    // A wrapped part of an `is` container pattern is checked by `w`'s `Box`
+    // as well, through the same field check.
+    let root = unique_tmp("g366-is-parts");
+    let src = root.join("src");
+    write_file(&src, "w.glyph", w);
+    let main = format!(
+        "{header}{local}{}{}\
+         pub fn yes(b: bool) -> string {{ return match b {{ true => \"T\", false => \"F\", }} }}\n\
+         pub fn main() -> void {{\n\
+         \x20 match json.parse<unknown>(\"[{{\\\"v\\\":1}},null]\") {{ Ok(x) => console.log(yes(f(x))), Err(_) => console.log(\"e\"), }}\n\
+         \x20 match json.parse<unknown>(\"[{{\\\"q\\\":1}}]\") {{ Ok(x) => console.log(yes(f(x))), Err(_) => console.log(\"e\"), }}\n\
+         \x20 match json.parse<unknown>(\"{{\\\"k\\\":{{\\\"v\\\":2}}}}\") {{ Ok(x) => console.log(yes(h(x))), Err(_) => console.log(\"e\"), }}\n\
+         \x20 match json.parse<unknown>(\"{{\\\"k\\\":{{\\\"v\\\":\\\"x\\\"}}}}\") {{ Ok(x) => console.log(yes(h(x))), Err(_) => console.log(\"e\"), }}\n\
+         }}\n",
+        is("Array<Nullable<w.Box<int>>>"),
+        is("Record<string, Nullable<w.Box<int>>>").replace("pub fn f(", "pub fn h("),
+    );
+    write_file(&src, "main.glyph", &main);
+    assert_eq!(run_main_lines(&src), vec!["T", "F", "T", "F"], "{main}");
 
     // A local generic applied to a namespaced record still validates.
     let root = unique_tmp("g366-local-box-of-ns");
@@ -22113,8 +22140,8 @@ fn a_namespaced_generic_is_never_checked_with_a_local_generic_of_the_same_name()
 /// `json.parse<m.Page<m.User>>` beside `import model { Page, User }`
 /// validates, a good document `Ok` and a bad one `Err` (0.1.144's G350
 /// paths). When the bare name is a different generic, `Page` imported from
-/// another module, the application is E0304 rather than checked with that
-/// other `Page`.
+/// another module, the application is checked with `model`'s `Page`, never
+/// with that other one (G354; it was E0304 through 0.1.309).
 #[test]
 fn a_namespaced_generic_is_checked_only_when_its_bare_name_is_the_same_generic() {
     let model = "module model\npub type User = { id: int, }\npub type Page<T> = { items: Array<T>, }\n";
@@ -22138,12 +22165,15 @@ fn a_namespaced_generic_is_checked_only_when_its_bare_name_is_the_same_generic()
     write_file(&src, "model.glyph", model);
     write_file(&src, "other.glyph", "module other\npub type Page<T> = { rows: Array<T>, }\n");
     let main = "module main\nimport std/json\nimport model as m\nimport other { Page }\n\
-         pub fn g(t: string) -> bool { return match json.parse<m.Page<int>>(t) { Ok(_) => true, Err(_) => false, } }\n\
-         pub fn h(p: Page<int>) -> int { return 0 }\n";
+         import std/console\n\
+         pub fn g(t: string) -> string { return match json.parse<m.Page<int>>(t) { Ok(_) => \"Ok\", Err(_) => \"Err\", } }\n\
+         pub fn h(p: Page<int>) -> int { return 0 }\n\
+         pub fn main() -> void {\n\
+         \x20 console.log(g(\"{\\\"items\\\":[1]}\"))\n\
+         \x20 console.log(g(\"{\\\"rows\\\":[1]}\"))\n\
+         }\n";
     write_file(&src, "main.glyph", main);
-    let (code, stderr) = check_no_tsc(&src);
-    assert_eq!(code, 1, "refused, not checked with `other`'s `Page`:\n{main}\n{stderr}");
-    assert!(stderr.contains("[E0304]"), "{stderr}");
+    assert_eq!(run_main_lines(&src), vec!["Ok", "Err"], "checked with `model`'s `Page`:\n{main}");
 }
 
 /// G362: an `is` pattern whose type, or any part of it, is a type parameter

@@ -53,6 +53,9 @@ to the runtime `Set` and not to the table fails here, and so does one the table
 claims the runtime does not have. A table that leaves a position `?` cannot be
 compared member by member; for it the two member-name sets are compared
 instead, so the names are held to the runtime even where the types are not.
+A member generic in a parameter of its own (`random.Rng`'s `pick`), or with a
+parameter a call may leave out (`bool`), is compared alone, the way a row is,
+and the record is compared with the runtime type less that member.
 
 The stdlib types the checker names without modeling them
 (`OPAQUE_STDLIB_TYPES` in `assign.rs`: `timers.Timer`, `bytes.Bytes`, ...)
@@ -233,6 +236,12 @@ def complete_rows(doc: dict) -> list[tuple[str, str, str, int | None]]:
     return rows
 
 
+# (module, type, member) -> the shortest call form's arity, for a method whose
+# trailing parameters may be left out (`random.Rng`'s `bool`). Filled by
+# `member_tables`.
+member_omittable: dict[tuple[str, str, str], int] = {}
+
+
 def member_tables(doc: dict) -> list[tuple[str, str, list[str], list[tuple[str, str]]]]:
     """(module, type, type parameters, [(member, signature)]) for every modeled type."""
     tables = []
@@ -257,6 +266,9 @@ def member_tables(doc: dict) -> list[tuple[str, str, list[str], list[tuple[str, 
                 )
 
             members = [(x["name"], qualify(x["signature"])) for x in m["members"]]
+            for x in m["members"]:
+                if x.get("call_forms"):
+                    member_omittable[(module["path"], e["name"], x["name"])] = len(top_params(x["call_forms"][0]))
             tables.append((module["path"], e["name"], m["type_params"], members))
     return tables
 
@@ -761,19 +773,46 @@ def main() -> int:
         head = f"pub type {alias}<{', '.join(written)}>" if params else f"pub type {alias}"
         sig_lines.append(f"{head} = {sig}")
     # A complete member table is a record alias over the type's own
-    # parameters: `pub type M0<T> = { add: fn(T) -> void, ... }`.
+    # parameters: `pub type M0<T> = { add: fn(T) -> void, ... }`. A member
+    # generic in a parameter of its own (`random.Rng`'s `pick`, `fn(Array<T>)
+    # -> Option<T>`) cannot be a field there, since a Glyph function type
+    # cannot be generic, and nor can one whose trailing parameters may be left
+    # out (`bool`), since it cannot spell an optional parameter. Each gets an
+    # alias of its own, quantified onto the function below and read with its
+    # optional parameters as a row's is, and is compared with the runtime
+    # member alone; the record is compared with the runtime type without it.
+    own_members: list[tuple[int, str, str]] = []
+    own_omittable: dict[str, int] = {}
+    own_sig: dict[str, str] = {}
     for i, (module, _, params, members) in enumerate(tables):
         imports.add(module.removeprefix("std/"))
         if not table_complete(members):
             continue
-        for _, sig in members:
+        plain = []
+        for member, sig in members:
             used, mods = names_in(sig)
             imports |= mods
             stray = [u for u in used if u not in params]
-            if stray:
-                raise SystemExit(f"{module}::{tables[i][1]}: member uses {stray}, not a parameter of the type")
+            if stray and params:
+                raise SystemExit(
+                    f"{module}::{tables[i][1]}: member `{member}` uses {stray} inside a generic type; "
+                    "teach this script to quantify both"
+                )
+            omittable = member_omittable.get((module, tables[i][1], member))
+            if stray or omittable is not None:
+                alias = f"G{len(own_members)}"
+                if stray:
+                    generics[alias] = stray
+                if omittable is not None:
+                    own_omittable[alias] = omittable
+                own_sig[alias] = sig
+                own_members.append((i, member, alias))
+                head = f"pub type {alias}<{', '.join(stray)}>" if stray else f"pub type {alias}"
+                sig_lines.append(f"{head} = {sig}")
+            else:
+                plain.append((member, sig))
         head = f"pub type M{i}<{', '.join(params)}>" if params else f"pub type M{i}"
-        fields = " ".join(f"{name}: {sig}," for name, sig in members)
+        fields = " ".join(f"{name}: {sig}," for name, sig in plain)
         sig_lines.append(f"{head} = {{ {fields} }}")
     # The build copies only the runtime modules a program imports, so every
     # module under test is imported, not just the ones a signature names.
@@ -812,6 +851,7 @@ def main() -> int:
         # `PropertyKey`, which TypeScript's `Record<K, V>` requires and the
         # runtime declares (`std/record`, generic in its key since G373).
         sig_of_alias = {f"S{i}": sig for i, (_, _, sig, _) in enumerate(rows)}
+        sig_of_alias.update(own_sig)
         for alias, params in generics.items():
             emitted_params = [
                 f"{p} extends string" if re.search(rf"\bRecord<{p},", sig_of_alias[alias]) else p for p in params
@@ -857,6 +897,12 @@ def main() -> int:
                           f"({rows[i][0]}::{rows[i][1]}) in sigs.ts.")
                     return 1
                 emitted = generic
+        for _, _, alias in own_members:
+            rewritten = readonly_params(emitted, alias, own_omittable.get(alias))
+            if rewritten is None:
+                print(f"could not find the parameter list of the emitted alias `{alias}` in sigs.ts.")
+                return 1
+            emitted = rewritten[0]
         missing_function_value = sorted(set(function_value) - {(m, n) for m, n, _, _ in rows})
         if missing_function_value:
             print(f"FUNCTION_VALUE_PARAMS names {missing_function_value}, which have no complete row.")
@@ -886,6 +932,18 @@ def main() -> int:
         member_line_of: dict[int, tuple[int, str]] = {}
         for i, (module, name, params, members) in enumerate(tables):
             runtime = f"{ns(module)}.{name}"
+            own = [(member, alias) for t, member, alias in own_members if t == i]
+            for member, alias in own:
+                key = json.dumps(member)
+                check.append(f"// {module}::{name}.{member} (a member generic in its own parameters)")
+                check.append(f"declare const {alias.lower()}d: S.{alias};")
+                check.append(f"declare const {alias.lower()}r: {runtime}[{key}];")
+                check.append(f"export const {alias.lower()}a: {runtime}[{key}] = {alias.lower()}d;")
+                member_line_of[len(check)] = (i, DECLARED_TO_RUNTIME)
+                check.append(f"export const {alias.lower()}b: S.{alias} = {alias.lower()}r;")
+                member_line_of[len(check)] = (i, RUNTIME_TO_DECLARED)
+            if own:
+                runtime = f"Omit<{runtime}, {' | '.join(json.dumps(m) for m, _ in own)}>"
             gen = f"<{', '.join(params)}>" if params else ""
             args = gen[1:-1] if params else ""
             applied = f"<{args}>" if params else ""

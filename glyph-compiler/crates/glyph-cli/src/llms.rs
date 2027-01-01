@@ -364,7 +364,10 @@ pub struct StdlibExport {
 #[derive(Debug, Serialize)]
 pub struct StdlibMembers {
     /// The type's own parameters, in declaration order (`["T"]` for
-    /// `set.Set<T>`), over which each member is written.
+    /// `set.Set<T>`), over which each member is written. A single capital
+    /// letter in a member's signature that is not one of these is the
+    /// member's own parameter, bound at each call, as in an export's
+    /// signature: `random.Rng`'s `pick` is `fn(Array<T>) -> Option<T>`.
     pub type_params: Vec<String>,
     pub members: Vec<StdlibMember>,
 }
@@ -373,8 +376,15 @@ pub struct StdlibMembers {
 pub struct StdlibMember {
     pub name: String,
     /// The member's type. A `?` in it is a position the table holds no type
-    /// for, as in an export's signature.
+    /// for, as in an export's signature. For a method with a parameter the
+    /// caller may leave out it is the longest call form.
     pub signature: String,
+    /// For a method whose trailing parameters may be left out, one function
+    /// type per legal number of arguments, shortest first, as an export's
+    /// `call_forms`: `random.Rng`'s `bool` is `["fn() -> bool", "fn(number)
+    /// -> bool"]`. Absent for every other member.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub call_forms: Option<Vec<String>>,
 }
 
 /// The three coverage counts and the export total, for the test that pins
@@ -499,6 +509,7 @@ fn stdlib() -> Stdlib {
                         .map(|f| StdlibMember {
                             name: f.name.to_string(),
                             signature: display_ty(&f.ty),
+                            call_forms: call_forms_of(&f.ty).map(|(forms, _)| forms),
                         })
                         .collect(),
                 });

@@ -24,8 +24,8 @@
 //! models it is the generated `stdlib_member_classes.rs` (G423 step 2): the
 //! writing members of `set.Set`, `store.Store` and `collections.Deque` are
 //! `Mutating`, every member of `decimal.Decimal` and the readers of the three
-//! are `NonMutating`, and every `sqlite.Db` member is `Outside`, judged in
-//! neither direction. `assign.rs` decides where each call stands, since it
+//! are `NonMutating`, and every `sqlite.Db` and `random.Rng` member is
+//! `Outside`, judged in neither direction. `assign.rs` decides where each call stands, since it
 //! holds the receiver's type; this module holds the position names and
 //! writes the message and help for each, from the call as written.
 //!
@@ -48,8 +48,9 @@ pub enum MemberClass {
     Mutating,
     /// Reads it or returns a new value: E0241 under `mut`.
     NonMutating,
-    /// Writes state outside the program's data (a database, record 150 (e)):
-    /// never E0240 and never E0241.
+    /// Writes state outside the program's data (a database, record 150 (e);
+    /// a generator's state behind its handle, record 436): never E0240 and
+    /// never E0241.
     Outside,
 }
 

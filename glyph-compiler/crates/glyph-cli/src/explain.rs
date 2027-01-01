@@ -1733,8 +1733,8 @@ pub fn explain(code: &str) -> Option<&'static str> {
             depends on what the name resolves to, so a local `result` that \
             shadows `std/result` is a value and `mut result.push(v)` is fine.\n\n\
             Not judged: a call on a receiver the checker cannot type, a \
-            `sqlite.Db` member, and functions of an npm package. `mut` there \
-            is allowed and not required.",
+            `sqlite.Db` or `random.Rng` member, and functions of an npm \
+            package. `mut` there is allowed and not required.",
 
         "E0243" => "E0243: a sort with no comparator over values that are not text\n\n\
             With no comparator, JavaScript's `sort` and `toSorted` convert \
@@ -2278,6 +2278,20 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `let i = 0` is a `number`).\n\n\
             `tsc` has no `int`, so the warning is Glyph's own. It does not \
             fail the build. Whether it becomes an error is decided after v2.",
+        "E0280" => "E0280: a constant `rng.int` range with no whole number\n\n\
+            `rng.int(lo, hi)` on a `random.Rng` draws from the whole numbers \
+            in `[lo, hi)`, up to but not including `hi`, and throws a \
+            `RangeError` when there are none (G943). When both bounds are \
+            written as integer literals the checker knows the range, so an \
+            empty one is refused here instead of throwing when it runs \
+            (G966):\n\n\
+            let a = rng.int(3, 3)     // E0280: `[3, 3)` is empty\n\
+            let b = rng.int(5, 1)     // E0280: write `rng.int(1, 5)`\n\
+            let c = rng.int(0, 3)     // fine: 0, 1 or 2\n\n\
+            A bound that is not a literal is not judged, and the throw stays \
+            the answer for a range decided at run time. A fractional bound is \
+            E0211, since both bounds are `int`s (D31). `tsc` accepts all of \
+            these, so the rule is Glyph's own.",
         "E0277" => "E0277: an arithmetic operand that is not a number\n\n\
             `-`, `*`, `/`, `%`, the bitwise operators and the shifts take two \
             numbers: a `number`, an `int` or a `bigint`, read through second \
@@ -3602,13 +3616,13 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0240",
         phase: "typechecker",
-        meaning: "A call that changes its receiver, outside a `mut` statement (G380, D5): `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill` or `copyWithin` on an `Array<T>` (an element read by index included) anywhere but as the whole call of a `mut` statement (a statement, a `return`, a `let` initializer, an argument, an operand, the receiver of another call, an arm value, the last expression of a block whose value is used, a `defer`), or under `mut` on a receiver that is not a place (`mut make().push(1)`, `mut ys.filter(f).sort(cmp)`). A write through an optional field is `mut s.opt?.push(1)`. The same rule covers the stdlib state holders' writing members: `add` and `remove` on a `set.Set`, `set` and `update` on a `store.Store`, `push_back`, `push_front`, `pop_back` and `pop_front` on a `collections.Deque` (G423). An array method on what a `store.Store`'s `get()` returns changes the store and is refused too. A receiver the checker cannot type and a `sqlite.Db` member are not judged. `tsc` accepts all of these",
+        meaning: "A call that changes its receiver, outside a `mut` statement (G380, D5): `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill` or `copyWithin` on an `Array<T>` (an element read by index included) anywhere but as the whole call of a `mut` statement (a statement, a `return`, a `let` initializer, an argument, an operand, the receiver of another call, an arm value, the last expression of a block whose value is used, a `defer`), or under `mut` on a receiver that is not a place (`mut make().push(1)`, `mut ys.filter(f).sort(cmp)`). A write through an optional field is `mut s.opt?.push(1)`. The same rule covers the stdlib state holders' writing members: `add` and `remove` on a `set.Set`, `set` and `update` on a `store.Store`, `push_back`, `push_front`, `pop_back` and `pop_front` on a `collections.Deque` (G423). An array method on what a `store.Store`'s `get()` returns changes the store and is refused too. A receiver the checker cannot type and a `sqlite.Db` or `random.Rng` member are not judged. `tsc` accepts all of these",
         fix: "Write `mut xs.push(v)` as its own statement (`glyph fix` inserts the `mut` for a statement whose value nothing reads, and rewrites `let _ = q.pop_front()` to `mut q.pop_front()`); for a returned tail, add `return array.len(xs)` after it; for a `defer`, defer a `fn() -> void` holding the `mut` statement. For a value, `array.sort(xs, cmp)` or `array.reverse(xs)` return a copy; read with `array.get` before `mut xs.pop()`, `seen.has(x)` before `mut seen.remove(x)`, `q.peek_front()` before `mut q.pop_front()`; write a store's array through `mut s.update(...)`; the help computes the rewrite",
     },
     CodeEntry {
         code: "E0241",
         phase: "typechecker",
-        meaning: "`mut` on a call that changes nothing (G380, D5): a method of an `Array<T>`, a `string` or a `number` that leaves its receiver unchanged (`mut xs.concat(ys)`, `mut s.toUpperCase()`), any member of a `decimal.Decimal` (`mut d.add(e)`), a reader of a stdlib `Set`, `Store` or `Deque` (`mut seen.has(x)`, `mut q.len()`), or a function read through a namespace import of a Glyph module (`mut array.push(xs, 1)`, `mut io.println(s)`). Decided from what the name resolves to; an npm namespace, an untyped receiver and a `sqlite.Db` member are not judged",
+        meaning: "`mut` on a call that changes nothing (G380, D5): a method of an `Array<T>`, a `string` or a `number` that leaves its receiver unchanged (`mut xs.concat(ys)`, `mut s.toUpperCase()`), any member of a `decimal.Decimal` (`mut d.add(e)`), a reader of a stdlib `Set`, `Store` or `Deque` (`mut seen.has(x)`, `mut q.len()`), or a function read through a namespace import of a Glyph module (`mut array.push(xs, 1)`, `mut io.println(s)`). Decided from what the name resolves to; an npm namespace, an untyped receiver and a `sqlite.Db` or `random.Rng` member are not judged",
         fix: "Assign the result to keep it (`mut xs = xs.concat(ys)`, `mut d = d.add(e)`), call the in-place method (`mut xs.push(1)`), or drop the `mut` from a function call or a read",
     },
     CodeEntry {
@@ -3754,6 +3768,12 @@ pub static CODES: &[CodeEntry] = &[
         phase: "typechecker",
         meaning: "A `number` where an `int` is declared that the checker cannot show is whole (warning, G947, D31): a `return`, a `let` or `const` annotation, an argument, a `mut` target, a field or an element; a `number` inside a value where the declared `Array`, `Option`, `Result` or `Nullable` holds an `int`, the payload of `Some`, `Ok` or `Err` judged where it is written; and a function whose parameter is `int` given where its callers pass a `number`. Accepted with no warning: an `int` (every standard function that always answers a whole number returns one), an integer literal, `+`, `-` and `*` of such values, a unary `-` of one, `math.floor`, `math.ceil`, `math.trunc` and `math.round`, and a `match` each of whose values is one of these. `tsc` has no `int`, so the warning is Glyph's own",
         fix: "Write `math.trunc(n)` or `math.round(n)`, or declare the source `int`",
+    },
+    CodeEntry {
+        code: "E0280",
+        phase: "typechecker",
+        meaning: "`rng.int(lo, hi)` on a `random.Rng` with both bounds written as integer literals and no whole number in `[lo, hi)` (G966): `int(3, 3)`, `int(5, 1)`. The call would throw a `RangeError` when it runs (G943). A bound that is not a literal is not judged; a fractional one is E0211, since the bounds are `int`s. `tsc` accepts these",
+        fix: "Write the lower bound first and a higher upper bound: `int(3, 4)` draws `3`, `int(1, 5)` draws 1 to 4",
     },
     CodeEntry {
         code: "E0277",

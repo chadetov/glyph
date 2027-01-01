@@ -29,6 +29,7 @@ mod arithmetic;
 mod arms;
 mod circular;
 mod coalesce;
+mod draw_range;
 mod duplicate_names;
 mod element_ref;
 mod equality;
@@ -4777,6 +4778,7 @@ impl Assigner<'_> {
             self.check_absent_call(e);
             self.check_to_sorted(e);
             self.check_deprecated_call(e);
+            self.check_empty_draw(e);
         }
         // D54: each implicit conversion to text is judged once its operands
         // are typed, by one rule, whichever of the three spellings it takes.
@@ -21724,6 +21726,7 @@ pub(crate) const MODELED_STDLIB_TYPES: &[(&str, &str)] = &[
     ("set", "Set"),
     ("store", "Store"),
     ("collections", "Deque"),
+    ("random", "Rng"),
 ];
 
 /// The stdlib types that are a `string` whose text is fixed when the program
@@ -21755,7 +21758,6 @@ pub(crate) const OPAQUE_STDLIB_TYPES: &[(&str, &str)] = &[
     ("http", "Request"),
     ("net", "Server"),
     ("net", "Socket"),
-    ("random", "Rng"),
     ("regex", "Regex"),
     ("stream", "Stream"),
     ("task", "Settled"),

@@ -686,7 +686,8 @@ def classification_failures(got: dict) -> list[str]:
 # - NonMutating: reads, or returns a new value. `mut` before it is E0241. A
 #   `Decimal` is immutable, so `mut d.add(e)` throws its sum away.
 # - Outside: writes state beyond the program's data (record 150 (e)): a
-#   database. Never E0240 and never E0241; that is the effects questions'.
+#   database, or a generator's seed state behind its handle (record 436).
+#   Never E0240 and never E0241; that is the effects questions'.
 #
 # `stdlib_failures` holds the sets to the runtime's declared types, and the
 # oracle below runs each member of a fresh instance in node. The Rust unit test
@@ -698,6 +699,7 @@ STDLIB_MUTATING = {
     ("collections", "Deque"): {"pop_back", "pop_front", "push_back", "push_front"},
     ("decimal", "Decimal"): set(),
     ("sqlite", "Db"): set(),
+    ("random", "Rng"): set(),
 }
 STDLIB_NON_MUTATING = {
     ("set", "Set"): {"has", "size", "values"},
@@ -708,6 +710,7 @@ STDLIB_NON_MUTATING = {
         "to_number", "to_string",
     },
     ("sqlite", "Db"): set(),
+    ("random", "Rng"): set(),
 }
 STDLIB_OUTSIDE = {
     ("set", "Set"): set(),
@@ -715,6 +718,11 @@ STDLIB_OUTSIDE = {
     ("collections", "Deque"): set(),
     ("decimal", "Decimal"): set(),
     ("sqlite", "Db"): {"close", "exec", "last_insert_id", "query", "query_one", "run"},
+    # Record 436 section 2: a generator's state lives in the host object
+    # behind an opaque handle, which no field, index, equality or copy reaches,
+    # so the only way to observe it is the next draw. Mutating was refused: it
+    # would forbid reading the value of any draw.
+    ("random", "Rng"): {"bool", "int", "next", "pick"},
 }
 STDLIB_CLASSES = (("Mutating", STDLIB_MUTATING), ("NonMutating", STDLIB_NON_MUTATING), ("Outside", STDLIB_OUTSIDE))
 RUNTIME_STD = ROOT / "glyph-compiler/runtime/std"
@@ -747,7 +755,8 @@ console.log(JSON.stringify(out));
 # `[1, 2, 3]`, and the instance's state is snapshotted deeply before and after.
 # A member with no sample here fails, so a member added to the runtime cannot
 # slip past unclassified. `values()` must hand back a copy, and no `Decimal`
-# member may change the value it is called on. `Db` is Outside and not run.
+# member may change the value it is called on. `Db` and `Rng` are Outside and
+# not run.
 STDLIB_ORACLE = r"""
 const ts = require(process.argv[1]);
 const fs = require("fs");

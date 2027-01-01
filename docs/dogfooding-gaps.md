@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 642 are fixed, 19 are partly fixed, 25 are decided, and
-141 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 644 are fixed, 18 are partly fixed, 25 are decided, and
+140 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29728,7 +29728,7 @@ and is the owner's to confirm.
   `intl-best-locale-malformed-tag` is gone, and its case is in the main
   suite.
 
-- **G942. [HALF FIXED] `rng.int(0.5, 3)` answers numbers that are not whole.** The runtime
+- **G942. [FIXED] `rng.int(0.5, 3)` answers numbers that are not whole.** The runtime
   computes `lo + Math.floor(next() * (hi - lo))`, so a fractional `lo` gives
   `0.5`, `1.5` or `2.5`. The reference says "whole number in [lo, hi)".
   Record 430 §2: a wrong result; it returns whole numbers only, and the
@@ -29749,6 +29749,17 @@ and is the owner's to confirm.
   is a fork reported for a ruling: `Mutating` would refuse every call
   written without `mut`, and `Outside` is defined for state outside the
   program's data. The stored probe reproduces the open half.
+
+  Fixed in 0.1.309, the compile-time half, as record 436 §2 rules: the
+  checker models `random.Rng`'s four members, each `Outside` under D5 (the
+  generator's state sits behind its handle, where no field, index or copy
+  reaches it, and `Mutating` would forbid reading any draw). `int` takes
+  two `int`s and answers one, so `rng.int(0.5, 3)` is E0211 and
+  `rng.int(lo, 3)` with `lo: number` is the E0279 warning. The stored probe
+  is gone, and `rng_members.rs` holds both. Breaking, Glyph alone: a
+  written fractional bound went from 0 to 1 under full `check` and `check
+  --no-tsc`, since `tsc` reads `number`. minesweeper's loop index is
+  declared `int`, its one new warning.
 
 - **G943. [FIXED] `rng.int` on an empty or inverted range answers a value.**
   `random.seeded(1).int(3, 3)` returns 3, and `int(5, 1)` values outside
@@ -29784,6 +29795,11 @@ and is the owner's to confirm.
   reads the new declaration. Under `check --no-tsc` it still passes,
   because the checker models no `Rng` member (G942's open half). No app
   and nothing in app-v1.1 calls `pick`.
+
+  The `check --no-tsc` half closed in 0.1.309 with G942: `pick` is
+  generic in its own `T`, bound at the call, so `let x: number =
+  rng.pick([1, 2])` is E0204 from Glyph's checker too. Class (a): full
+  `check` refused it already.
 
 - **G945. [FIXED] `stream.from([])` yields `undefined`.** Every sample of an empty
   stream is `undefined` typed as `T`, so a property over `s.length` throws a
@@ -30151,7 +30167,7 @@ and is the owner's to confirm.
   with a help to bind a new name. A `let` in a nested function still
   shadows. Class (a): `tsc` refuses the same programs. D20 says so.
 
-- **G966. `rng.int` with two constant bounds that hold no whole number
+- **G966. [FIXED] `rng.int` with two constant bounds that hold no whole number
   passes Glyph's checker.** `random.seeded(1).int(3, 3)`, `int(5, 1)` and
   `int(0.2, 0.8)` pass `check` and `check --no-tsc` and throw at run time
   since 0.1.308 (G943). Record 435 §4 welcomes a compile-time refusal when
@@ -30162,6 +30178,14 @@ and is the owner's to confirm.
   *Reproduced against 0.1.308 (the dev build): `let x = random.seeded(1).int(3,
   3)` passes `check --no-tsc` with no diagnostics and throws the
   `RangeError` under `glyph run`.*
+
+  Fixed in 0.1.309 with G942: when both bounds of `rng.int` are written
+  as integer literals and `[lo, hi)` holds no whole number, the call is
+  E0280, a new code, as E0260 refuses a literal index past the end of a
+  hook's pair. `int(3, 3)` and `int(5, 1)` are refused; a bound that is
+  not a literal is not judged, and a fractional literal is E0211 already.
+  Breaking, Glyph alone: such a call passed both `check` modes and threw
+  when it ran.
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

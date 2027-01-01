@@ -1280,16 +1280,23 @@ for security-sensitive randomness.
 type Rng
 seeded(seed: number) -> Rng                       // a generator fixed by the seed
 rng.next() -> number                              // method: next float in [0, 1)
-rng.int(lo: number, hi: number) -> number         // method: whole number in [lo, hi)
+rng.int(lo: int, hi: int) -> int                  // method: whole number in [lo, hi)
 rng.bool(probability?: number) -> bool            // method: true with this probability (default 0.5)
 rng.pick<T>(items: Array<T>) -> Option<T>         // method: a uniform element, None when empty
 ```
 
-`rng.int` draws uniformly from the whole numbers in the real interval
-`[lo, hi)`, from `ceil(lo)` to `ceil(hi) - 1`, so `int(0.5, 3)` gives 1 or 2. A
-range holding no whole number (`int(3, 3)`, `int(5, 1)`, `int(0.2, 0.8)`)
-throws a `RangeError`, ``rng.int: no whole number in [lo, hi)`` with the
-bounds written in, as an index read out of range throws.
+`rng.int`'s bounds are `int`s, so `int(0.5, 3)` is refused (E0211) and a
+`number` the checker cannot show is whole is the warning E0279. At run time it
+draws uniformly from the whole numbers in the real interval `[lo, hi)`, from
+`ceil(lo)` to `ceil(hi) - 1`, so a fractional bound that reaches it anyway
+(`int(0.5, 3)` gives 1 or 2) still draws a whole number. A range holding no
+whole number (`int(3, 3)`, `int(5, 1)`) throws a `RangeError`, ``rng.int: no
+whole number in [lo, hi)`` with the bounds written in, as an index read out of
+range throws. When both bounds are written as integer literals that range is
+refused when checking instead (E0280).
+A draw changes state that no field, index or copy of the program's data
+reaches, so `mut` before a call is allowed and not required (D5's `Outside`
+class).
 `rng.pick` answers `None` for an empty array, as `array.get` does, since
 whether the array is empty depends on the data.
 

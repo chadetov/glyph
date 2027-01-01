@@ -1869,6 +1869,17 @@ pub enum TypeError {
         span: Span,
     },
 
+    /// G966: `rng.int(lo, hi)` on a `random.Rng` with both bounds written as
+    /// integer literals and no whole number in `[lo, hi)`, so the call would
+    /// throw a `RangeError` when it runs (G943). A bound that is not a
+    /// literal is not judged. A Glyph-only rule: `tsc` accepts every one.
+    #[error("{message}")]
+    EmptyDrawRange {
+        message: String,
+        help: String,
+        span: Span,
+    },
+
     /// G386, G442, D99: an operand of `&&`, `||` or `!`, or the `cond` of an
     /// `<if>`, that is not a `bool` (`requested || 3` with `requested:
     /// number`, `!s` with `s: string`), and a JSX child written as
@@ -3136,6 +3147,7 @@ impl TypeError {
             TypeError::EffectReturnsValue { span, .. } => *span,
             TypeError::HookCallOrder { span, .. } => *span,
             TypeError::HookIndexPastEnd { span, .. } => *span,
+            TypeError::EmptyDrawRange { span, .. } => *span,
             TypeError::NonBoolOperand { span, .. } => *span,
             TypeError::AbsentBuiltinResult { span, .. } => *span,
             TypeError::DeprecatedBuiltinMember { span, .. } => *span,
@@ -3233,6 +3245,7 @@ impl TypeError {
             TypeError::EffectReturnsValue { .. } => "E0261",
             TypeError::HookCallOrder { .. } => "E0262",
             TypeError::HookIndexPastEnd { .. } => "E0260",
+            TypeError::EmptyDrawRange { .. } => "E0280",
             TypeError::NonBoolOperand { .. } => "E0264",
             TypeError::DeprecatedBuiltinMember { .. } => "E0244",
             TypeError::NoTextForm { .. } => "E0237",
@@ -3428,6 +3441,7 @@ impl TypeError {
         | TypeError::EffectReturnsValue { help, .. }
         | TypeError::HookCallOrder { help, .. }
         | TypeError::HookIndexPastEnd { help, .. }
+        | TypeError::EmptyDrawRange { help, .. }
         | TypeError::ReadOnlyFieldWrite { help, .. }
         | TypeError::NonBoolOperand { help, .. }
         | TypeError::DeprecatedBuiltinMember { help, .. } = self
@@ -3956,6 +3970,7 @@ impl TypeError {
             TypeError::EffectReturnsValue { .. } => unreachable!("answered above with its computed help"),
             TypeError::HookCallOrder { .. } => unreachable!("answered above with its computed help"),
             TypeError::HookIndexPastEnd { .. } => unreachable!("answered above with its computed help"),
+            TypeError::EmptyDrawRange { .. } => unreachable!("answered above with its computed help"),
             TypeError::ReadOnlyFieldWrite { .. } => unreachable!("answered above with its computed help"),
             TypeError::NonBoolOperand { .. } => unreachable!("answered above with its computed help"),
             TypeError::DeprecatedBuiltinMember { .. } => unreachable!("answered above with its computed help"),
@@ -4106,6 +4121,9 @@ impl TypeError {
             ),
             TypeError::TemplateFromRuntimeValue { .. } => Some(
                 "A replacement template is fixed when the program is written (D52, widened to `std/regex`), so `$&`, `$1` and `$$` in it are ones the program wrote and a user's text is never read as a template. `regex.replace_all` inserts a replacement decided at run time exactly as written.",
+            ),
+            TypeError::EmptyDrawRange { .. } => Some(
+                "`rng.int(lo, hi)` draws from the whole numbers in `[lo, hi)` and throws a `RangeError` when there are none. With both bounds written as literals the checker knows the range is empty, so the throw is certain.",
             ),
             TypeError::InvalidPattern { .. } => Some(
                 "A constant pattern is compiled when checking, under the same grammar `new RegExp` reads (no `u` flag), so a checked program never meets a constant pattern that throws. A pattern decided at run time goes through `regex.from_trusted`, which answers `Err` for one that does not compile.",

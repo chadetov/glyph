@@ -1173,6 +1173,7 @@ fn type_subject(err: &TypeError) -> Option<String> {
         | T::EffectReturnsValue { .. }
         | T::HookCallOrder { .. }
         | T::HookIndexPastEnd { .. }
+        | T::EmptyDrawRange { .. }
         | T::ReadOnlyFieldWrite { .. }
         | T::NonBoolOperand { .. }
         | T::UnknownTopUse { .. }

@@ -161,7 +161,7 @@ fn is_in(zone: Array<Coord>, at: Coord) -> bool {
 fn sample(pool: Array<Coord>, count: int, rng: Rng) -> Array<Coord> {
   let bag = array.slice(pool, 0)
   let picked: Array<Coord> = []
-  let i = 0
+  let i: int = 0
   loop {
     match i < count && i < bag.length {
       false => { break },

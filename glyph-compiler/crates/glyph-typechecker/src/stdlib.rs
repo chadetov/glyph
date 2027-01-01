@@ -2690,6 +2690,40 @@ pub(crate) fn stdlib_type_members(prelude: &Prelude, ty: &Ty) -> Option<Vec<Reco
             ("len", method(vec![], whole())),
             ("values", method(vec![], array_ty(prelude, elem())?)),
         ],
+        // A seeded generator, read off `runtime/std/random.ts` (G942). Every
+        // member advances state no field, index or copy reaches, so each is
+        // `Outside` under D5. `int`'s bounds are `int`s, so a fractional bound
+        // is refused (D31) where the runtime would draw from the whole numbers
+        // between it, and its result is whole. `pick` is generic in its own
+        // `T`, bound at the call, so `pick(["a"])` is an `Option<string>`.
+        ("random", "Rng") => {
+            let t = || Ty::Param {
+                name: Ident::from("T"),
+                owner: ParamOwner::std_callable("std/random", "Rng.pick"),
+            };
+            vec![
+                ("next", method(vec![], Ty::Prim(Primitive::Number))),
+                ("int", method(vec![whole(), whole()], whole())),
+                (
+                    "bool",
+                    Ty::Fn {
+                        params: vec![optional(Ty::Prim(Primitive::Number))],
+                        return_ty: Arc::new(bool_()),
+                        is_async: false,
+                        type_params: Some(Vec::new()),
+                    },
+                ),
+                (
+                    "pick",
+                    Ty::Fn {
+                        params: vec![required(array_ty(prelude, t())?)],
+                        return_ty: Arc::new(option_ty(prelude, t())?),
+                        is_async: false,
+                        type_params: Some(vec![Ident::from("T")]),
+                    },
+                ),
+            ]
+        }
         ("fs", "FsError") => vec![
             ("kind", stdlib_named("fs", "ErrorKind")),
             ("message", Ty::Prim(Primitive::String)),

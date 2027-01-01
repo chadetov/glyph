@@ -102,7 +102,7 @@ fn literal_position(index: &Expr) -> Option<f64> {
 
 /// The value of a number literal as written: decimal, with `_` separators,
 /// or `0x`/`0o`/`0b`. A `bigint` literal (`2n`) is not a position.
-fn number_value(raw: &str) -> Option<f64> {
+pub(super) fn number_value(raw: &str) -> Option<f64> {
     let raw = raw.replace('_', "");
     let radix = |digits: &str, r: u32| u64::from_str_radix(digits, r).ok().map(|v| v as f64);
     match raw.get(..2) {

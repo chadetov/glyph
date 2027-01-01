@@ -19,3 +19,13 @@ test("rng.int on a range of one whole number answers it", () => {
   assert.equal(rng.int(3, 4), 3);
   assert.equal(rng.int(2.5, 3.5), 3);
 });
+
+// The bounds are `int`s, so Glyph refuses a fractional one when checking
+// (G942). One that reaches the runtime anyway draws from the whole numbers in
+// the real interval [lo, hi): [0.5, 3) holds 1 and 2.
+test("rng.int with a fractional bound draws the whole numbers in [lo, hi)", () => {
+  const rng = random.seeded(3);
+  const xs = Array.from({ length: 500 }, () => rng.int(0.5, 3));
+  assert.ok(xs.every((x) => x === 1 || x === 2));
+  assert.ok(xs.includes(1) && xs.includes(2));
+});

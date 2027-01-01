@@ -1,0 +1,10 @@
+module neg
+
+import std/random
+
+// Both bounds are literals and `[3, 3)` holds no whole number, so the call
+// would throw a RangeError when it runs (G966).
+pub fn roll() -> int {
+  let rng = random.seeded(1)
+  return rng.int(3, 3)
+}

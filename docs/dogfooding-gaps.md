@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-826 entries, 637 are fixed, 18 are partly fixed, 25 are decided, and
-146 are open. G144, the D28 boundary cast that never reached the returns a
+826 entries, 638 are fixed, 18 are partly fixed, 25 are decided, and
+145 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29634,7 +29634,7 @@ and is the owner's to confirm.
   `tests/negative/question_without_a_written_return.glyph` holds the
   refusal, and the stored probe is deleted.
 
-- **G937. `timers.after(Infinity)` fires after 1 ms.** The handler of
+- **G937. [FIXED] `timers.after(Infinity)` fires after 1 ms.** The handler of
   `timers.after(Infinity, f)` runs at once, and so does every function that
   goes through it (`every`, `sleep`, `time.sleep`, `time.debounce`). Node
   clamps a delay it cannot hold to 1 ms (`TimeoutOverflowWarning`), and the
@@ -29648,6 +29648,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+  Fixed in 0.1.308 as record 435 §4 rules. A delay of `Infinity` takes the
+  long-delay path, which never hands it to the host, so `after`, `every`,
+  `sleep`, `time.sleep` and `time.debounce` never fire on it; the timer
+  stays pending, holds the process, and `cancel` and `unref` work. NaN and
+  negative delays run on the next turn as a delay of 0, as the host runs
+  them, and the reference now says so. The parameter stays `number`. The
+  known failure is a passing test (`after(Infinity)` has not fired after a
+  bounded wait, on the fake clock and the real one, then cancels). A
+  run-time change: a program that relied on the 1 ms firing now waits.
 
 - **G938. [FIXED] A `net` peer's address and port stay `Some` after close.** After
   `net.peer_port(s)` is read once while connected, `net.destroy(s)` and then

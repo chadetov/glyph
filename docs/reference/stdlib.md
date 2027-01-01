@@ -1578,6 +1578,11 @@ A wait may be longer than the 2 147 483 647 ms (about 24.8 days) the host's own
 timers can hold, so "every 30 days" is `timers.every(2592000000, ...)`. The same
 holds for `time.sleep` and `time.debounce`.
 
+A delay of `Infinity` never fires: the timer stays pending and holds the
+process like any other, and `cancel` and `unref` work on it, so
+`timers.sleep(Infinity)` waits forever. A `NaN` or negative delay runs on the
+next turn, as a delay of 0.
+
 A handler is a sync `fn()`. The timer calls it and waits for nothing, so an
 `async fn` handler is E0211: each tick would start work nobody awaits and a
 failure would be lost. Start the work from a sync handler with `task.detach`

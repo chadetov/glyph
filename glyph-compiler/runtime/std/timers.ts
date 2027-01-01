@@ -32,10 +32,12 @@ type LongTimer = {
   readonly unref: () => void;
 };
 
-// NaN and the infinities are no length of time to wait out, so they stay with
-// the host, which treats them as 1ms.
+// Infinity is longer than any wait, so it takes the long path too, which never
+// hands it to the host: each round leaves Infinity to wait and the handler never
+// runs (G937). NaN and negative delays stay with the host, which runs them on
+// the next turn, as a delay of 0.
 function is_long(delay_ms: number): boolean {
-  return delay_ms > MAX_TIMEOUT_MS && Number.isFinite(delay_ms);
+  return delay_ms > MAX_TIMEOUT_MS;
 }
 
 // Wait out a delay the host cannot hold as a chain of ones it can. A repeating

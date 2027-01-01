@@ -1,0 +1,63 @@
+---
+version: 0.1.307
+month: 2027-01
+date: 2027-01-01
+tags: breaking
+headline: math.max, min and abs keep an int, the int warning reaches Ok payloads and int callbacks, and four standard-library functions give the results their reference promises
+title: math.max keeps an int, and Ok(n) warns on a fraction
+description: Glyph 0.1.307 makes math.max, min and abs return int over int arguments, warns on a fractional Ok payload, and fixes four stdlib results.
+related: /releases/0.1.306/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. Its <code>int</code> type holds whole numbers, and 0.1.306 added a warning where a value that may have a fraction reaches one. This release closes the places that warning could not see yet, and fixes four standard-library functions whose results did not match their reference.</p>
+            <h3><code>math.max</code>, <code>min</code> and <code>abs</code> keep an <code>int</code></h3>
+            <p>These three are generic over <code>int</code> and <code>number</code> now. Two <code>int</code> arguments give an <code>int</code>, and a call that mixes the two gives a <code>number</code>:</p>
+<pre><code>module main
+
+import std/math
+
+pub fn widest(a: int, b: int) -&gt; int {
+  return math.max(a, b)
+}</code></pre>
+            <p>On 0.1.306 that return was the E0279 warning. The emitted TypeScript is the same as before, because <code>int</code> is a <code>number</code> at run time.</p>
+            <h3>The <code>int</code> warning reaches more places</h3>
+            <p>E0279 now covers a <code>number</code> inside a value whose declared type holds an <code>int</code>, and a function with an <code>int</code> parameter handed to code that passes it a <code>number</code>:</p>
+<pre><code>module main
+
+import std/array
+
+fn parsed(n: number) -&gt; Result&lt;int, string&gt; {
+  return Ok(n)
+}
+
+pub fn each(xs: Array&lt;number&gt;) -&gt; Array&lt;int&gt; {
+  return array.map(xs, fn(x: int) -&gt; int { x })
+}</code></pre>
+<pre><code>[E0279] Warning: typecheck: a `number` where an `int` is declared: Glyph cannot show the value is whole
+[E0279] Warning: typecheck: a function whose parameter is `int`, called with a `number`: Glyph cannot show the value it is passed is whole</code></pre>
+            <p>The payload of <code>Some</code>, <code>Ok</code> or <code>Err</code> is judged where it is written, however the constructor was imported. <code>process.set_exit_code</code> takes an <code>int</code>, and the index of <code>for i, x in xs</code> over an array is an <code>int</code>.</p>
+            <h3>Four standard-library fixes</h3>
+            <p><code>intl.best_locale</code> skips a malformed tag such as <code>en_US</code>, so <code>["en_US", "en"]</code> answers <code>"en"</code> where it threw. <code>net.peer_address</code> and <code>peer_port</code> answer <code>None</code> once the socket has closed. A WebSocket dial that fails before it opens calls <code>on_close</code> with 1006 after <code>on_error</code>. <code>stream.from([])</code> is an empty stream, so a property over it holds with no sample drawn.</p>
+<h2 id="why">Why</h2>
+            <p>0.1.306 left six warnings in the sample apps, each a <code>math.max</code> or <code>math.min</code> over two <code>int</code>s. Rounding them would have been noise, since the value was already whole. The fix belongs in the signature, so it went there.</p>
+            <p>The warning's other gaps were real holes. <code>Ok(n)</code> from a parsed <code>number</code> carried <code>2.5</code> into a <code>Result&lt;int, E&gt;</code> with no word from the checker. Measured before landing, the new positions found 16 sites in 11 of the 32 sample apps, most a count, index or port parsed from text.</p>
+            <p>The four library fixes come from the run-time test suite, which checks each function against what its reference says.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D31 (G947): <code>math.max</code>, <code>min</code> and <code>abs</code> take a type parameter bounded by <code>number</code>. The bound is written in the standard signature table only. A program cannot write one on a standard function, and the language gains no syntax. The signature gate compares each such row with its parameter replaced by the bound, where the runtime's plain function sits. E0279 reaches a <code>number</code> inside a declared <code>Array</code>, <code>Option</code>, <code>Result</code> or <code>Nullable</code> of <code>int</code>, and a function whose <code>int</code> parameter receives a <code>number</code>. It stays a warning. G941, G938, G939 and G945 change only the runtime.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If <code>glyph check</code> shows a new E0279, read where the value comes from. A count parsed from text needs a check that it is whole, then <code>math.trunc</code>; a value already known to be whole can be declared <code>int</code>. A callback written <code>fn(x: int)</code> over an <code>Array&lt;number&gt;</code> wants <code>fn(x: number)</code>. The warning does not fail the build.</p>
+            <p>If you had a <code>math.trunc</code> around a <code>math.max</code> of two <code>int</code>s only to quiet the warning, you can drop it.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.306 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p>Three programs exit 0 on 0.1.306 and 1 here, under both <code>check --no-tsc</code> and full <code>check</code>, because a value is now an <code>int</code> and a fractional literal cannot be assigned to it: <code>process.set_exit_code(1.5)</code>, a <code>let j = i</code> from a loop index followed by <code>mut j = 0.5</code>, and <code>let m = math.max(1, 2)</code> followed by <code>mut m = 0.5</code>. <code>set_exit_code(1.5)</code> already threw at run time, since Node takes only an integer exit code. <code>math.max("a", "b")</code> is refused on both versions. The new E0279 warnings alone are not breaking: <code>return Ok(n)</code> from a <code>number</code> where <code>Result&lt;int, string&gt;</code> is declared exits 0 on both.</p>
+            <p>Four accepted programs change what they do at run time: <code>intl.best_locale(["en_US", "en"])</code> threw a <code>RangeError</code> and answers <code>"en"</code>; a peer's address and port after close were <code>Some</code> and are <code>None</code>; a failed WebSocket dial now calls <code>on_close</code> with 1006; and <code>test.property</code> over <code>stream.from([])</code> threw a <code>TypeError</code> and answers <code>Ok</code>.</p>
+            <p>The 32 sample apps give the same output and example results apart from their warnings. Eleven were repaired where a value that may have a fraction reaches an <code>int</code>. These treat a fraction differently now:</p>
+            <ul>
+              <li>chat, <code>--step 2.5</code>: it replayed as <code>--step 2</code>, and is now refused with its usage message. <code>--serve</code> with a fractional port is refused the same way.</li>
+              <li>csvql, <code>--limit 2.5</code>: it printed two rows, and is now refused as not a whole number.</li>
+              <li>jobq, <code>serve --port 18080.5</code>: Node refused to listen and the process kept running, and the flag is now refused with its usage message.</li>
+              <li>webhook_ingress, <code>--port 18081.5</code>: it exited with "cannot listen", and now exits with its usage message.</li>
+              <li>workflow, <code>--step 2.5</code>: it printed the machine "before event 2.5 (never reached)", and is now refused with its usage message.</li>
+              <li>schedule, <code>--hours 09:00.5-10:00</code>: it took a window starting half a minute past nine, and now reports the time as not <code>HH:MM</code>.</li>
+            </ul>
+            <p>The other repairs declare a value <code>int</code> or round one already checked to be whole, and change nothing at run time. jobq reads a stored number that is not whole as no <code>int</code>, where it returned the fraction; the app only stores whole numbers there. The frozen benchmark application is the same apart from its warnings, which go from 11 to 20.</p>

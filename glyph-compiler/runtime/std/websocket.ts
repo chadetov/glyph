@@ -71,6 +71,7 @@ export function connect(url: string): Socket {
   // hand over without an async read. The default differs between runtimes,
   // which is exactly the kind of thing a program should not have to know.
   s.binaryType = "arraybuffer";
+  watch_dial(s);
   return s as unknown as Socket;
 }
 
@@ -86,7 +87,44 @@ export function connect_with(url: string, protocols: ReadonlyArray<string>): Soc
   const Ctor = host();
   const s = new Ctor(url, protocols as string[]);
   s.binaryType = "arraybuffer";
+  watch_dial(s);
   return s as unknown as Socket;
+}
+
+/** The close of a client connection, delivered once to every `on_close`. */
+type DialState = { closed: boolean; handlers: Array<(code: number, reason: string) => void> };
+
+const dials = new WeakMap<object, DialState>();
+
+/**
+ * Deliver a client connection's close exactly once, and deliver one for a
+ * dial that fails before it opens.
+ *
+ * Node 22's `WebSocket` fires `error` and never `close` for a dial that
+ * fails before the handshake completes (a refused port, a server that picks
+ * none of the offered subprotocols), and stays CONNECTING. The reference
+ * promises a close with 1006 after every error, so a dial still CONNECTING
+ * once the error has been handled is closed with 1006 here (G939). A real
+ * close that arrives as well is not delivered a second time.
+ */
+function watch_dial(s: HostSocket): void {
+  const state: DialState = { closed: false, handlers: [] };
+  dials.set(s, state);
+  const deliver = (code: number, reason: string): void => {
+    if (state.closed) return;
+    state.closed = true;
+    for (const handler of state.handlers) handler(code, reason);
+  };
+  s.addEventListener("close", (event: unknown) => {
+    const e = event as { code?: number; reason?: string };
+    deliver(typeof e.code === "number" ? e.code : 1006, e.reason || "");
+  });
+  s.addEventListener("error", () => {
+    // 0 is CONNECTING.
+    setTimeout(() => {
+      if (s.readyState === 0) deliver(1006, "");
+    }, 0);
+  });
 }
 
 /** The subprotocol the server accepted, or `""` if it accepted none. */
@@ -144,6 +182,11 @@ export function on_close(
   socket: Socket,
   handler: (code: number, reason: string) => void,
 ): void {
+  const dial = dials.get(raw(socket));
+  if (dial !== undefined) {
+    dial.handlers.push(handler);
+    return;
+  }
   raw(socket).addEventListener("close", (event: unknown) => {
     const e = event as { code?: number; reason?: string };
     handler(typeof e.code === "number" ? e.code : 1006, e.reason || "");

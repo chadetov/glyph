@@ -29640,7 +29640,7 @@ and is the owner's to confirm.
   socket is destroyed, whatever Node cached. Suite 2's known failure
   `net-peer-address-after-close` is a plain test now.
 
-- **G939. A WebSocket dial that fails before opening never fires close
+- **G939. [FIXED] A WebSocket dial that fails before opening never fires close
   1006.** `websocket.connect("ws://127.0.0.1:1")` with `on_error` and
   `on_close` gets the error and no close, on Node 22, and so does a
   `connect_with` the server answers with no subprotocol. The reference says
@@ -29651,6 +29651,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+  Fixed in 0.1.307. A client connection delivers its close once to every
+  `on_close`, and a dial still connecting after its error is closed with
+  1006, as the reference says. Both of suite 2's known failures
+  `websocket-no-close-before-open` are plain tests now.
 
 - **G940. `tls.connect`'s network errors lack the documented `host: `
   prefix.** `tls.connect("127.0.0.1", 1, 2000)` is `Err("connect

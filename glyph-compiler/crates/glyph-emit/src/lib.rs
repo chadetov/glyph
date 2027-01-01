@@ -11104,7 +11104,15 @@ impl<'a> Emitter<'a> {
                     let suffix = self.call_suffix(type_args, args)?;
                     format!("{helper}({}, {}", self.expr(object)?, &suffix[1..])
                 } else {
-                    format!("{}{}", self.expr(callee)?, self.call_suffix(type_args, args)?)
+                    // A lambda called where it is written is parenthesized:
+                    // `() => {...}()` is not a call in TypeScript (TS1005),
+                    // and `(() => {...})()` is (G343).
+                    let target = self.expr(callee)?;
+                    let target = match callee.as_ref() {
+                        Expr::Lambda { .. } => format!("({target})"),
+                        _ => target,
+                    };
+                    format!("{target}{}", self.call_suffix(type_args, args)?)
                 }
             }
             // Interop constructor (D37): emits verbatim as a TS `new`. `tsc`
@@ -14611,6 +14619,21 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
         assert!(ts.contains("let a = rs[__glyph_key(rs, 1)];"), "got:\n{ts}");
         assert!(ts.contains("return v[__glyph_key(v, \"0\")];"), "got:\n{ts}");
         assert!(!ts.contains("__glyph_index"), "got:\n{ts}");
+    }
+
+    /// G343: a lambda called where it is written is parenthesized, so
+    /// `tsc` reads a call (`() => {...}()` is TS1005).
+    #[test]
+    fn a_lambda_called_where_it_is_written_is_parenthesized() {
+        let ts = emit(
+            "module m\n\
+             fn f() -> int {\n\
+             \x20 let b = fn(x: int) -> int { x + 1 }(2)\n\
+             \x20 return b\n\
+             }\n",
+        );
+        assert!(ts.contains("let b = ((x: number): number => {"), "got:\n{ts}");
+        assert!(ts.contains("})(2);"), "got:\n{ts}");
     }
 
     /// Any other container is held before its key runs, so it is evaluated

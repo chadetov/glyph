@@ -14074,7 +14074,7 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.305 (the dev build): no reference to the formatter, `format_module` or `format_refusal` in `crates/glyph-wasm`, and its `Cargo.toml` does not depend on `glyph-formatter`.*
 
-- **G343. [HALF FIXED] `glyph fmt` starts a statement with `(` around a lambda call.**
+- **G343. [FIXED] `glyph fmt` starts a statement with `(` around a lambda call.**
   `let a = 1` then `fn() { return 1 }()` is printed with the second line as
   `(fn() { return 1 })()`, and a second `glyph fmt` reads that line as a call
   on `1` and prints `let a = 1(fn() { return 1 })()`. So the first pass is not
@@ -14127,6 +14127,10 @@ and is the owner's to confirm.
   point. Still open: the emitted callee is not parenthesized
   (`(): number => {...}()`), so full `check` is TS1005 and TS1109, the same
   family as G798. The stored probe now checks only that half.*
+
+  Fixed in 0.1.306. A lambda called where it is written is emitted in
+  parentheses, `(() => {...})()`, so full `check` passes the probe and
+  `glyph run` runs it. The emitter alone changed.
 
 - **G344. [FIXED] A value built with a variant constructor (`Some`, `Ok`, or a
   generic union's) is not typed, so its members are not checked.** `let r = Ok(x)`

@@ -29529,9 +29529,11 @@ and is the owner's to confirm.
   timed by the run-time property test.*
 
   *Reproduced against 0.1.309 (a release build, timed by the run-time
-  property test above on a loaded machine): 500 nested-match programs ran
-  in 125 s and 2000 in 1840 s, so the time still grows faster than the
-  count. Not profiled.*
+  property test above): 500 nested-match programs ran in 125 s and 2000 in
+  1840 s, so the time still grows faster than the count. The machine was
+  loaded: the release's 5000-program binding sweep, its fuzz runs and a
+  full workspace test run were running beside it, so the absolute times
+  are high. Not profiled.*
 
 - **G933. [FIXED] An alias cycle across modules is not checked.** With `pub type
   A<T> = other.B<T>` in `main` and `pub type B<T> = main.A<T>` in `other`,

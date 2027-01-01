@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as ws from "../../../glyph-compiler/runtime/std/websocket";
-import { until, raw_exchange, known } from "./harness";
+import { until, raw_exchange } from "./harness";
 
 async function listen(
   on: (s: ws.Socket) => void,
@@ -108,7 +108,7 @@ test("send before the socket is open is false rather than a throw", async () => 
 // Documented: "1006 means there was no close at all: the connection dropped, or
 // it failed before opening", and on_error: "A close always follows". Node 22's
 // WebSocket fires `error` and never `close` for a dial that fails.
-known("websocket-no-close-before-open", "a connection that fails before opening gets on_error and then on_close with 1006", async () => {
+test("a connection that fails before opening gets on_error and then on_close with 1006", async () => {
   const server = await listen(() => {});
   const port = ws.port(server);
   await stop(server);
@@ -130,7 +130,7 @@ test("protocol is \"\" when the server accepted no subprotocol", async () => {
   await stop(server);
 });
 
-known("websocket-no-close-before-open", "connect_with: a server that picks no offered subprotocol is reported as \"\" or a close", async () => {
+test("connect_with: a server that picks no offered subprotocol is reported as \"\" or a close", async () => {
   const server = await listen(() => {});
   const client = ws.connect_with(`ws://127.0.0.1:${ws.port(server)}`, ["chat.v1"]);
   let outcome = "";

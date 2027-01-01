@@ -3077,15 +3077,18 @@ impl Assigner<'_> {
                 }
             }
             // An array literal's elements stand where its element type is
-            // declared. Only a call reads that here (G660); a lambda element
-            // gets no D55 context from it.
+            // declared: a call reads that (G660), and a lambda element is
+            // typed from it, as `tsc` types a function expression in an
+            // element of an annotated array (D55, G934).
             Expr::Array { elements, .. } => {
                 let Some(elem) = array_elem_ty(&self.canonicalize_aliases(expected)) else {
                     return;
                 };
                 for el in elements {
-                    if let ArrayElem::Expr(el) = el {
-                        self.register_result_context(el, &elem);
+                    match el {
+                        ArrayElem::Expr(el @ Expr::Lambda { .. }) => self.register_lambda_context(el, &elem),
+                        ArrayElem::Expr(el) => self.register_result_context(el, &elem),
+                        _ => {}
                     }
                 }
             }
@@ -3616,7 +3619,24 @@ impl Assigner<'_> {
         for k in &setup.keys {
             at.entry(k.clone()).or_insert(Ty::Unknown);
         }
-        let mut expected = substitute_type_params(&p.ty, &at);
+        // A type parameter nothing has bound yet takes what the call's own
+        // position declares for it through the callee's return, as `tsc`'s
+        // return mapper gives a context-sensitive argument its contextual
+        // type: `same(fn(x) { .. })` where `fn(int) -> int` is declared
+        // types the lambda from it (D55, G934). Only the argument's context
+        // reads it; what the argument binds is collected as before. A
+        // bounded parameter nothing binds takes its bound (G908), as `tsc`
+        // fixes it, so only an unbounded one reads the call's position.
+        let mut context_at = at.clone();
+        for (k, t) in &setup.from_result {
+            if context_at.get(k).is_none_or(|b| b.is_unknown())
+                && !t.is_unknown()
+                && self.instantiated_bound(k, &at).is_none()
+            {
+                context_at.insert(k.clone(), t.clone());
+            }
+        }
+        let mut expected = substitute_type_params(&p.ty, &context_at);
         // A built-in method's generated row models its callback as
         // `unknown`; the element type supplies the context instead.
         if self.fn_params_of(&expected).is_none() {
@@ -31363,6 +31383,45 @@ fn go() -> Result<int, string> {
 "#;
         let errs = ty_errors_of(src);
         assert!(matches!(errs.as_slice(), [TypeError::QuestionErrorTypeMismatch { .. }]), "{errs:?}");
+    }
+
+    #[test]
+    fn a_lambda_in_an_array_element_or_through_an_identity_is_typed() {
+        // G934's open half (D55): an element of an annotated array of
+        // functions, and an argument whose parameter is a type parameter the
+        // call's declared result binds, type the lambda. Its `?` is held to
+        // that return, and its return is compared with it; a slot declaring
+        // a `Result` takes the `?`.
+        let src = r#"module x
+import std/result { Result, Ok }
+fn same<T>(x: T) -> T {
+  return x
+}
+fn g() -> Result<int, string> {
+  return Ok(3)
+}
+fn go() -> Result<int, string> {
+  let a: Array<fn(int) -> int> = [fn(x) { x + 1 }, fn(y) { y + g()? }]
+  let b: fn(int) -> int = same(fn(z) { z + g()? })
+  let c: Array<fn(int) -> string> = [fn(w) { w }]
+  let d: Array<fn(int) -> Result<int, string>> = [fn(v) { Ok(v + g()?) }, same(fn(u) { Ok(u * 2) })]
+  return Ok(a[0](1) + b(1) + array_len(c) + array_len(d))
+}
+fn array_len<T>(xs: Array<T>) -> int {
+  return 0
+}
+"#;
+        let errs = ty_errors_of(src);
+        let lambdas: Vec<String> = errs
+            .iter()
+            .filter_map(|e| match e {
+                TypeError::QuestionInLambda { lambda, .. } => Some(lambda.clone()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(lambdas, ["fn(y)", "fn(z)"], "{errs:?}");
+        assert_eq!(errs.iter().filter(|e| e.code() == "E0204").count(), 1, "{errs:?}");
+        assert_eq!(errs.len(), 3, "{errs:?}");
     }
 
     // ----- G930: mut on a loop binding -----

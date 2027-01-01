@@ -29469,7 +29469,7 @@ and is the owner's to confirm.
   both sides, the case `tests/negative/alias_cycle_across_modules/` holds
   the refusal, and the stored probe is deleted.
 
-- **G934. [HALF FIXED] A `?` inside a lambda whose return is not a matching `Result` is
+- **G934. [FIXED] A `?` inside a lambda whose return is not a matching `Result` is
   accepted by Glyph's checker.** In `fn go() -> Result<int, string>`, `let
   fs: Array<fn(int) -> int> = [same(fn(x) { x + 1 }), same(fn(x) { x + g()?
   })]` with `fn g() -> Result<int, string>` passes `check --no-tsc`, and
@@ -29506,6 +29506,20 @@ and is the owner's to confirm.
   431 ruled: extend D55 to type a lambda from both positions, in 0.1.305. The probe stays, unit tests and the
   case `tests/negative/question_in_a_lambda_returning_int.glyph` hold the
   refusals.
+
+  The open half is fixed in 0.1.305. D55 types a lambda in an element of an
+  array literal whose declared type is an `Array` of a function type, and a
+  lambda passed where a callee type parameter the other arguments leave
+  unbound is declared, from what the call's own position declares for that
+  parameter through the callee's return. The probe's `same(fn(x) { x +
+  g()? })` in an `Array<fn(int) -> int>` is E0201 naming `fn(x)` and the
+  slot, as `tsc` refuses it (TS2322), and `[fn(w) { w }]` in an
+  `Array<fn(int) -> string>` is E0204 naming the return. On the published
+  0.1.304 the probe exits 0 under `check --no-tsc` and 1 under full
+  `check`; here it exits 1 under both. D55 states the two positions, a unit
+  test holds both sides, the case
+  `tests/negative/question_in_a_lambda_through_an_identity.glyph` holds the
+  refusal, and the stored probe is deleted.
 
 - **G935. [FIXED] A `let` that binds a parameter's or a match arm binding's name in
   the body's top block is accepted by Glyph's checker.** `fn param(x:

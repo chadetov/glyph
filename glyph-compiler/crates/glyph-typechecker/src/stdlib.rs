@@ -1731,21 +1731,78 @@ pub(crate) fn io_fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Opti
     })
 }
 
+/// The stdlib type parameters that carry a bound, as (module, function,
+/// parameter, bound). Only the table writes one: a program cannot spell a
+/// bounded parameter on a stdlib row, and the spec gains no syntax for it
+/// (record 434 section 4).
+///
+/// A call binds the parameter from its arguments and holds the binding to
+/// the bound, as it holds a declared `fn f<T: Named>`'s. The runtime's
+/// TypeScript stays the plain function at the bound (`(a: number, b: number)
+/// => number`), and `int` lowers to `number`, so the emitted code is the same
+/// whichever way the parameter binds; `check_stdlib_signatures.py` compares
+/// the row with the parameter replaced by its bound.
+pub const BOUNDED_PARAMS: &[(&str, &str, &str, Primitive)] = &[
+    ("std/math", "abs", "N", Primitive::Number),
+    ("std/math", "min", "N", Primitive::Number),
+    ("std/math", "max", "N", Primitive::Number),
+];
+
+/// The bounded parameter of `module_key::field` (`BOUNDED_PARAMS`).
+fn bounded_param(module_key: &str, field: &str) -> Option<&'static str> {
+    BOUNDED_PARAMS.iter().find(|(m, f, _, _)| *m == module_key && *f == field).map(|(_, _, p, _)| *p)
+}
+
+/// The bounds a stdlib row writes on its type parameters, read the way a
+/// declaration's are (`DeclBounds`). `None` for a row with no bounded
+/// parameter, which keeps every other stdlib parameter unbounded as before.
+pub fn stdlib_bounds(module_key: &str, field: &str) -> Option<crate::ty::DeclBounds> {
+    let rows: Vec<_> = BOUNDED_PARAMS.iter().filter(|(m, f, _, _)| *m == module_key && *f == field).collect();
+    if rows.is_empty() {
+        return None;
+    }
+    Some(crate::ty::DeclBounds {
+        generics: rows.iter().map(|(_, _, p, _)| Ident::from(*p)).collect(),
+        bounds: rows.iter().map(|(_, _, p, b)| (Ident::from(*p), Some(Ty::Prim(*b)))).collect(),
+    })
+}
+
 /// The signature of a `std/math` export.
 ///
 /// Two of them are not functions. `math.PI` and `math.E` are `number`
 /// constants, and this table answers a type for any member of a `std/`
 /// namespace rather than only for a call, so they get one: a `math.PI` read
 /// into an `int` slot is now judged here instead of by `tsc`.
+///
+/// `abs`, `min` and `max` are `fn<N: number>`: an `int` in is an `int` out,
+/// and a call mixing `int` and `number` binds `N` to `number` (record 434
+/// section 4). The bound is in `BOUNDED_PARAMS`, so `math.max("a", "b")` is
+/// refused without `tsc`.
 pub(crate) fn math_fn_ty(module_key: &str, field: &str) -> Option<Ty> {
     if module_key != "std/math" {
         return None;
     }
     let n = || Ty::Prim(Primitive::Number);
+    if let Some(bounded) = bounded_param(module_key, field) {
+        let arity = match field {
+            "abs" => 1,
+            _ => 2,
+        };
+        let p = || Ty::Param {
+            name: Ident::from(bounded),
+            owner: ParamOwner::std_callable(module_key, field),
+        };
+        return Some(Ty::Fn {
+            params: (0..arity).map(|_| required(p())).collect(),
+            return_ty: Arc::new(p()),
+            is_async: false,
+            type_params: None,
+        });
+    }
     let arity = match field {
         "PI" | "E" => return Some(n()),
-        "abs" | "floor" | "ceil" | "round" | "trunc" | "sqrt" | "sign" => 1,
-        "min" | "max" | "pow" | "imul" => 2,
+        "floor" | "ceil" | "round" | "trunc" | "sqrt" | "sign" => 1,
+        "pow" | "imul" => 2,
         "clamp" => 3,
         _ => return None,
     };

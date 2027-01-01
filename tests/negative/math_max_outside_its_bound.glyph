@@ -1,0 +1,10 @@
+module neg
+
+import std/math
+
+// `math.max` is bounded by `number` (record 434). Two strings bind its
+// parameter to `string`, outside the bound, so the call is refused without
+// `tsc`.
+pub fn larger() -> number {
+  return math.max("a", "b")
+}

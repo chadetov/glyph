@@ -15574,8 +15574,9 @@ impl Assigner<'_> {
     /// parameters (G264), read as `bounded_generics` reads them for the
     /// declaration's own body: a `fn`, `component`, `type` or `interface` of
     /// this module through its symbol, a project sibling's through
-    /// `imported_bounds`. `None` for a stdlib row, whose parameters are
-    /// modeled without bounds, and for a parameter with no known owner.
+    /// `imported_bounds`, a stdlib row's through `BOUNDED_PARAMS` (record 434
+    /// section 4). `None` for a stdlib row with no bounded parameter and for
+    /// a parameter with no known owner.
     fn owner_bounds(&self, owner: &ParamOwner) -> Option<DeclBounds> {
         match owner {
             ParamOwner::Callable(s) | ParamOwner::TypeDecl(s) => {
@@ -15600,7 +15601,7 @@ impl Assigner<'_> {
             }
             ParamOwner::ImportedCallable { module, name } | ParamOwner::ImportedTypeDecl { module, name } => {
                 if module.as_str().starts_with("std/") {
-                    return None;
+                    return crate::stdlib::stdlib_bounds(module.as_str(), name.as_ref());
                 }
                 self.decl_ty_resolver.imported_bounds(module.as_str(), name.as_ref())
             }

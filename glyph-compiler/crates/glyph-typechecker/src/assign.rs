@@ -1824,6 +1824,10 @@ struct Assigner<'a> {
     /// `mut` writing one is E0212 (G930): the emitted loop binds it as a
     /// `const`, and a write to a range loop's counter changed the count.
     loop_bindings: IndexSet<u32>,
+    /// The pattern bindings of every `match` arm, keyed the way `local_tys`
+    /// is. A `mut` writing one is E0212 (G965): the emitter binds each as a
+    /// `const`.
+    arm_bindings: IndexSet<u32>,
     /// The calls an enclosing `await` applies to, by span (D51). A call to an
     /// async callee is a pending value everywhere except here.
     awaited_calls: IndexSet<Span>,
@@ -2085,6 +2089,7 @@ impl<'a> Assigner<'a> {
             local_type_exprs: IndexMap::new(),
             let_initializers: IndexMap::new(),
             loop_bindings: IndexSet::new(),
+            arm_bindings: IndexSet::new(),
             awaited_calls: IndexSet::new(),
             written_literal_calls: IndexMap::new(),
             refused_lambdas: IndexSet::new(),
@@ -4216,6 +4221,12 @@ impl Assigner<'_> {
                         if let Some(ResolvedRef::Local(def)) = self.resolved.resolutions.get(*span) {
                             if self.loop_bindings.contains(&def) {
                                 self.errors.push(TypeError::MutateLoopBinding {
+                                    name: name.to_string(),
+                                    span: *span,
+                                });
+                            }
+                            if self.arm_bindings.contains(&def) {
+                                self.errors.push(TypeError::MutateArmBinding {
                                     name: name.to_string(),
                                     span: *span,
                                 });
@@ -6505,6 +6516,7 @@ impl Assigner<'_> {
                     // variant before walking the body, so refs to it inside
                     // the body resolve to the payload type.
                     self.bind_arm_payloads(&scrutinee_ty, &arm.pattern);
+                    pattern_binding_starts(&arm.pattern, &mut self.arm_bindings);
                     self.note_todo_payload(&scrutinee_ty, arm);
                     self.judge_type_parameter_pattern(&arm.pattern);
                     let narrowed = self.narrow_is_arm(scrutinee, arm);
@@ -22276,6 +22288,44 @@ fn number_literal_primitive(raw: &str) -> Primitive {
 /// The text of `value` when it is a numeric literal, `-` included, whose
 /// value is not a whole number as JavaScript reads it (`_` separators and
 /// exponents too): `1.5`, `-0.5`, `1e-3`. `3.0`, `1e3` and `1e21` are whole.
+/// The definition key of every name `p` binds, as the resolver binds them:
+/// an identifier at its own span, an object field's plain binding at the
+/// field's span, and the names inside a constructor, object or array
+/// pattern. A constructor-shaped identifier resolves to its variant, so the
+/// key it adds is never a local's.
+fn pattern_binding_starts(p: &Pattern, out: &mut IndexSet<u32>) {
+    match p {
+        Pattern::Ident { span, .. } => {
+            out.insert(span.start);
+        }
+        Pattern::Constructor { args, .. } => {
+            for a in args {
+                pattern_binding_starts(a, out);
+            }
+        }
+        Pattern::Object { fields, .. } => {
+            for f in fields {
+                match (f.bound_name(), &f.pattern) {
+                    (Some(_), _) => {
+                        out.insert(f.span.start);
+                    }
+                    (None, Some(sub)) => pattern_binding_starts(sub, out),
+                    (None, None) => {}
+                }
+            }
+        }
+        Pattern::Array { elements, rest, .. } => {
+            for e in elements {
+                pattern_binding_starts(e, out);
+            }
+            if let Some(r) = rest {
+                pattern_binding_starts(r, out);
+            }
+        }
+        Pattern::Wildcard { .. } | Pattern::Else { .. } | Pattern::Literal { .. } | Pattern::IsType { .. } => {}
+    }
+}
+
 fn non_whole_literal(value: &Expr) -> Option<String> {
     let (raw, sign) = match value {
         Expr::Number { raw, .. } => (raw, ""),
@@ -31629,6 +31679,56 @@ fn f() -> number {
     }
 
     #[test]
+    fn reassigning_a_match_arm_binding_is_flagged() {
+        // G965: the emitter binds each arm's pattern names as a `const`, so
+        // `tsc` refuses the write (TS2588). A `let` in an inner block shadows.
+        let src = r#"module x
+import std/option { Option, Some, None }
+fn f(n: int, o: Option<int>, p: { a: int, b: int }) -> int {
+  let r = match n {
+    v => {
+      mut v = 2
+      v
+    },
+  }
+  let s = match o {
+    Some(x) => {
+      mut x = x + 1
+      x
+    },
+    None => 0,
+  }
+  let t = match p {
+    { a, b: bb } => {
+      mut a = 1
+      mut bb = 2
+      a + bb
+    },
+  }
+  let u = match n {
+    w => {
+      let g = fn() -> int {
+        let w = 3
+        mut w = 4
+        w
+      }
+      g()
+    },
+  }
+  return r + s + t + u
+}
+"#;
+        let names: Vec<String> = ty_errors_of(src)
+            .into_iter()
+            .filter_map(|e| match e {
+                TypeError::MutateArmBinding { name, .. } => Some(name),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(names, ["v", "x", "a", "bb"]);
+    }
+
+    #[test]
     fn reassigning_a_let_that_shadows_a_loop_binding_is_not_flagged() {
         let src = r#"module x
 fn f() -> number {
@@ -33229,6 +33329,7 @@ component View(props: { s: Status }) -> Component {
             local_type_exprs: IndexMap::new(),
             let_initializers: IndexMap::new(),
             loop_bindings: IndexSet::new(),
+            arm_bindings: IndexSet::new(),
             awaited_calls: IndexSet::new(),
             written_literal_calls: IndexMap::new(),
             refused_lambdas: IndexSet::new(),

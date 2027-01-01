@@ -29990,7 +29990,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe finds both sentences.*
 
-- **G965. A `mut` of a match arm's pattern binding is not refused by Glyph's
+- **G965. [FIXED] A `mut` of a match arm's pattern binding is not refused by Glyph's
   checker.** In `match n { v => { mut v = 2  v }, }`, the write passes `check
   --no-tsc`, and full `check` refuses it at its `tsc` stage (TS2588, "Cannot
   assign to 'v' because it is a constant"), since the emitter binds the arm's
@@ -29999,6 +29999,11 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.305 (the dev build): exits 0 under `check --no-tsc` and 1
   under full `check`, with TS2588.*
+
+  Fixed in 0.1.306. A `mut` of a name an arm's pattern binds, at the top
+  or inside a constructor, object or array pattern, is E0212 naming it,
+  with a help to bind a new name. A `let` in a nested function still
+  shadows. Class (a): `tsc` refuses the same programs. D20 says so.
 
 - **G723. [FIXED] An arithmetic or `+` result is untyped, so `let s: string = x * 2`
   passes the checker.** With `x: number`, `let n = x * 2` then `let s:

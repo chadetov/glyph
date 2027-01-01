@@ -1480,6 +1480,13 @@ pub enum TypeError {
     #[error("cannot reassign `{name}`: it is a `for` loop's binding")]
     MutateLoopBinding { name: String, span: Span },
 
+    /// `mut v = ...` reassigning a name a `match` arm's pattern binds
+    /// (G965). The emitter binds the arm's pattern names as `const`s, and
+    /// `tsc` refuses the write (TS2588). Only a function-level `let` may be
+    /// reassigned with `mut` (D20).
+    #[error("cannot reassign `{name}`: it is a `match` arm's pattern binding")]
+    MutateArmBinding { name: String, span: Span },
+
     /// G741: `mut r.current = v` where `r` is the `RefObject<T>` React 18's
     /// `useRef<T>(initialValue: T | null)` overload returns, whose `current`
     /// is `readonly`. `tsc` refuses the write (TS2540). Reported as E0212,
@@ -3126,6 +3133,7 @@ impl TypeError {
             TypeError::UncalledBuiltinMethod { span, .. } => *span,
             TypeError::MutateConst { span, .. } => *span,
             TypeError::MutateLoopBinding { span, .. } => *span,
+            TypeError::MutateArmBinding { span, .. } => *span,
             TypeError::ReadOnlyFieldWrite { span, .. } => *span,
             TypeError::ComponentMultipleParams { span, .. } => *span,
             TypeError::ComponentParamNotRecord { span, .. } => *span,
@@ -3216,6 +3224,7 @@ impl TypeError {
             | TypeError::KeyOverwrittenBySpread { .. } => "E0263",
             TypeError::MutateConst { .. } => "E0212",
             TypeError::MutateLoopBinding { .. } => "E0212",
+            TypeError::MutateArmBinding { .. } => "E0212",
             TypeError::ReadOnlyFieldWrite { .. } => "E0212",
             TypeError::ArgumentCountMismatch { .. } => "E0213",
             TypeError::TypeArgumentCountMismatch { .. } => "E0233",
@@ -3820,6 +3829,9 @@ impl TypeError {
             }
             TypeError::MutateLoopBinding { .. } => {
                 "A `for` binding holds the current pass's value and cannot be reassigned (D20). Bind a new name instead, `let next = i + 1`, or keep a counter in a `let` declared before the loop."
+            }
+            TypeError::MutateArmBinding { .. } => {
+                "An arm's pattern binding holds the matched value and cannot be reassigned (D20). Bind a new name in the arm's block instead, `let next = v + 1`."
             }
             TypeError::ComponentMultipleParams { .. } => {
                 "Take a single props record: `component C(props: P)` with `type P = { ... }`, then read `props.field`."

@@ -836,6 +836,11 @@ pub fn explain(code: &str) -> Option<&'static str> {
             `const`, which `tsc` refuses to write (TS2588). Bind a new name:\n\n\
             Before:  for i in array.range(4) { mut i = i + 1 }\n\
             After:   for i in array.range(4) { let next = i + 1 }\n\n\
+            A `match` arm's pattern binding is not a `let` either (G965). \
+            The emitter binds it as a `const`, and `tsc` refuses the write \
+            (TS2588). Bind a new name in the arm's block:\n\n\
+            Before:  match n { v => { mut v = v + 1  v }, }\n\
+            After:   match n { v => { let next = v + 1  next }, }\n\n\
             The same code covers a field its type declares read-only. Under \
             `@types/react` 18, `useRef<T>(initialValue: T | null)` returns a \
             `RefObject<T>` whose `current` is `readonly`, so `tsc` refuses a \
@@ -3413,7 +3418,7 @@ pub static CODES: &[CodeEntry] = &[
     CodeEntry {
         code: "E0212",
         phase: "typechecker",
-        meaning: "`mut` reassigns a `const` binding (D20) or a `for` loop's binding (G930), or writes a field its type declares read-only: the `current` of the `RefObject<T>` that `useRef<T>(initialValue: T | null)` returns under `@types/react` 18 (G741, D82), which `tsc` refuses as TS2540",
+        meaning: "`mut` reassigns a `const` binding (D20), a `for` loop's binding (G930) or a `match` arm's pattern binding (G965), or writes a field its type declares read-only: the `current` of the `RefObject<T>` that `useRef<T>(initialValue: T | null)` returns under `@types/react` 18 (G741, D82), which `tsc` refuses as TS2540",
         fix: "Use a function-level `let`, or bind a new name in the loop body. For a ref the program writes, declare the type argument `Nullable`: `useRef<Nullable<T>>(nullable.none())`",
     },
     CodeEntry {

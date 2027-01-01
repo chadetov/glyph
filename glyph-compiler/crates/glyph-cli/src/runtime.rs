@@ -389,7 +389,7 @@ fn write_tsconfig(out: &Path, text_at: impl Fn(&str) -> String) -> std::io::Resu
         Err(e) => e.kind() != std::io::ErrorKind::NotFound,
     };
     if users {
-        crate::outfile::write_if_changed(&own, text_at("../"))?;
+        crate::outfile::write_below(out, &own, text_at("../"))?;
         return Ok(Some(format!(
             "{} is not a file Glyph generated, so it is left as it is. The type check uses {}.",
             shared.display(),
@@ -397,7 +397,7 @@ fn write_tsconfig(out: &Path, text_at: impl Fn(&str) -> String) -> std::io::Resu
         )));
     }
     let _ = std::fs::remove_file(&own);
-    crate::outfile::write_if_changed(&shared, text_at(""))?;
+    crate::outfile::write_below(out, &shared, text_at(""))?;
     Ok(None)
 }
 
@@ -714,20 +714,14 @@ pub fn write_build_support(
                 continue;
             }
         }
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        crate::outfile::write_if_changed(&path, contents)?;
+        crate::outfile::write_below(out, &path, contents)?;
     }
     // The JSX helpers follow the build's output the way the std modules do: a
     // build that renders no element gets no file, and loses one a previous
     // build wrote.
     let jsx_path = out.join(JSX_RUNTIME.0);
     if emits_jsx(out, emitted) {
-        if let Some(parent) = jsx_path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        std::fs::write(&jsx_path, JSX_RUNTIME.1)?;
+        crate::outfile::write_below(out, &jsx_path, JSX_RUNTIME.1)?;
     } else {
         let _ = std::fs::remove_file(&jsx_path);
     }
@@ -746,10 +740,7 @@ pub fn write_build_support(
     if types_node {
         let _ = std::fs::remove_file(&shim_path);
     } else {
-        if let Some(parent) = shim_path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        crate::outfile::write_if_changed(&shim_path, NODE_SHIMS.1)?;
+        crate::outfile::write_below(out, &shim_path, NODE_SHIMS.1)?;
     }
 
     // A project may supply ambient declarations for its external dependencies
@@ -757,7 +748,7 @@ pub fn write_build_support(
     // generated config picks them up.
     let src_types = src.join(".types");
     if src_types.is_dir() {
-        copy_dir(&src_types, &out.join(".types"))?;
+        copy_dir(out, &src_types, &out.join(".types"))?;
     }
 
     // Hand-written TypeScript a Glyph module reaches through an `import extern/*`
@@ -771,7 +762,7 @@ pub fn write_build_support(
     let src_extern = src.join("extern");
     let out_extern = out.join("extern");
     if src_extern.is_dir() {
-        copy_dir(&src_extern, &out_extern)?;
+        copy_dir(out, &src_extern, &out_extern)?;
         list_files(&src_extern, "extern", &mut staged)?;
     }
     let written = [emitted, &staged].concat();
@@ -906,13 +897,15 @@ pub fn check_tree_with_tsc(
 
 /// Recursively copy every file under `from` into `to`, leaving a file that
 /// already holds the same bytes untouched (D87).
-fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(to)?;
+/// A symbolic link at a folder between `root` and a copied file is refused,
+/// and one at the file is refused when the copy would write (G961).
+fn copy_dir(root: &Path, from: &Path, to: &Path) -> std::io::Result<()> {
+    crate::outfile::create_dirs_below(root, to)?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         let dest = to.join(entry.file_name());
         if entry.file_type()?.is_dir() {
-            copy_dir(&entry.path(), &dest)?;
+            copy_dir(root, &entry.path(), &dest)?;
         } else {
             crate::outfile::copy_if_changed(&entry.path(), &dest)?;
         }

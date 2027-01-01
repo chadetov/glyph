@@ -111,6 +111,12 @@ aliases and no plugins; a stock Vite scaffold compiles and bundles the output
 as-is. Mark what the app imports with `pub`, since a declaration without it is
 private to its module and is not exported.
 
+The tooling writes only files it creates. A symbolic link where `glyph build`
+would write a module, a source map, the runtime folder or the config, or where
+`glyph init`, `fmt`, `gen`, `fix` or `upgrade` would write a file, stops the
+command with a message that names the link. The output folder itself may be a
+link you made; only what lies below it is checked.
+
 Two caveats. Rerun `glyph build` after editing `.glyph` sources, or leave
 `glyph build --watch` running beside the dev server. And a
 module that uses the Node-flavored parts of the standard library (`std/fs`,

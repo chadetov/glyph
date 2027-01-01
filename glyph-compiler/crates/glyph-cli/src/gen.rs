@@ -347,7 +347,7 @@ fn render_and_write(
         source: e,
     })?;
     let out_file = out_dir.join(format!("{module_name}.glyph"));
-    std::fs::write(&out_file, &formatted).map_err(|e| GenError::Write {
+    crate::outfile::write_file(&out_file, &formatted).map_err(|e| GenError::Write {
         path: out_file.clone(),
         source: e,
     })?;

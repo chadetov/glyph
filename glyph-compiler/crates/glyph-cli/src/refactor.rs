@@ -170,7 +170,7 @@ fn write_all(root: &Path, answer: &Value) -> Result<Vec<String>, String> {
     let mut staged: Vec<(PathBuf, PathBuf)> = Vec::new();
     for (path, abs, new) in &files {
         let tmp = abs.with_extension("glyph.refactor-tmp");
-        if let Err(e) = std::fs::write(&tmp, new) {
+        if let Err(e) = crate::outfile::write_file(&tmp, new) {
             for (t, _) in &staged {
                 let _ = std::fs::remove_file(t);
             }

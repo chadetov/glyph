@@ -106,7 +106,7 @@ pub enum BuildError {
         "{0} already exists and Glyph did not write it, and this build would write over it. Move or delete that file, or build into another directory."
     )]
     OutOccupied(PathBuf),
-    #[error("io error reading {path}: {source}")]
+    #[error("io error at {path}: {source}")]
     Io {
         path: PathBuf,
         #[source]
@@ -950,7 +950,7 @@ fn build_project_inner_with(
                 let rel = format!("{module_path}.ts");
                 let ts_path = out.join(&rel);
                 if let Some(parent) = ts_path.parent() {
-                    std::fs::create_dir_all(parent).map_err(|e| BuildError::Io {
+                    crate::outfile::create_dirs_below(out, parent).map_err(|e| BuildError::Io {
                         path: parent.to_path_buf(),
                         source: e,
                     })?;
@@ -977,12 +977,12 @@ fn build_project_inner_with(
                     &ts_basename,
                     &output.source_map,
                 );
-                crate::outfile::write_if_changed(&out.join(&map_rel), &map_json).map_err(|e| BuildError::Io {
+                crate::outfile::write_below(out, &out.join(&map_rel), &map_json).map_err(|e| BuildError::Io {
                     path: out.join(&map_rel),
                     source: e,
                 })?;
                 let ts_with_map = format!("{}\n//# sourceMappingURL={}\n", output.ts, map_basename);
-                crate::outfile::write_if_changed(&ts_path, ts_with_map).map_err(|e| BuildError::Io {
+                crate::outfile::write_below(out, &ts_path, ts_with_map).map_err(|e| BuildError::Io {
                     path: ts_path.clone(),
                     source: e,
                 })?;

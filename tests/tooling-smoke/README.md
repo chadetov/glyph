@@ -9,10 +9,9 @@ The projects are written by the script, so nothing here but this file.
 
 **Every check passes on Linux and macOS, and the known-failure list is empty.**
 
-Today 24 of 27 checks pass. Three are known failures, each a finding with its gap (G961 to G963): a build
-writes through a link planted at `<out>/.glyph-runtime` and at
-`<out>/<module>.ts.map`, and `glyph init` creates a file through a dangling
-link planted at a scaffold path.
+All 27 checks pass and the known-failure list is empty. The last three known
+failures (G961 to G963, links planted in a build's output and at a scaffold
+path) were fixed in 0.1.305.
 
 ```sh
 python3 scripts/check_tooling_smoke.py

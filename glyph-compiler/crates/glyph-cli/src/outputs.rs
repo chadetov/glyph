@@ -57,6 +57,7 @@ fn write_record(out: &Path, record: &Record) -> std::io::Result<()> {
     }
     let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let tmp = out.join(format!("{RECORD}.{}-{n}.tmp", std::process::id()));
+    crate::outfile::refuse_links_below(out, &tmp)?;
     std::fs::write(&tmp, format!("{}\n", serde_json::to_string_pretty(record)?))?;
     std::fs::rename(&tmp, &path).inspect_err(|_| {
         let _ = std::fs::remove_file(&tmp);

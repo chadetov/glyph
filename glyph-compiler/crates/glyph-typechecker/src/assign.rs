@@ -11905,13 +11905,28 @@ impl Assigner<'_> {
         if named_stdlib_object(&end) {
             return true;
         }
-        match &end {
-            Ty::Imported { module, name } => {
-                imported_decl_chain_end(self.decl_ty_resolver, module.as_str(), name.as_ref())
-                    .is_some_and(|(_, _, decl)| decl.generics.is_empty() && named_stdlib_object(&decl.body))
+        // A sibling's chain is followed one declaration at a time. It ends
+        // at the stdlib type itself, which has no declaration to read, so
+        // each body is asked before the next name is looked up (G925).
+        let Ty::Imported { module, name } = &end else { return false };
+        let (mut module, mut name) = (module.as_str().to_string(), name.to_string());
+        let mut seen: IndexSet<(String, String)> = IndexSet::new();
+        while seen.insert((module.clone(), name.clone())) {
+            let Some(decl) = declared_type_across_modules(self.decl_ty_resolver, &module, &name) else {
+                return false;
+            };
+            if !decl.generics.is_empty() {
+                return false;
             }
-            _ => false,
+            if named_stdlib_object(&decl.body) {
+                return true;
+            }
+            let Ty::Imported { module: next_module, name: next_name } = &decl.body else {
+                return false;
+            };
+            (module, name) = (next_module.as_str().to_string(), next_name.to_string());
         }
+        false
     }
 
     /// G455. One level of a recursive transparent declaration or

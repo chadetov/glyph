@@ -1,4 +1,3 @@
 {
-  "decimal-div-zero": { "finding": "Decimal.div by zero throws a RangeError; the docs give no limit and no Result form (missing limit)", "gap": "G952" },
   "tls-network-error-without-host-prefix": { "finding": "tls.connect's socket errors carry node's message without the documented `host: ` prefix (wrong result)", "gap": "G940" }
 }

@@ -107,6 +107,9 @@ function make(units: bigint, scale: number): Decimal {
   };
   self.div = (other, resultScale) => {
     const ro = other as unknown as { _u: bigint; _s: number };
+    // A zero divisor is a programming error with a defined message (G952),
+    // where BigInt's own was "Division by zero".
+    if (ro._u === 0n) throw new RangeError("division by zero: the divisor is 0");
     // (units / 10^scale) / (ro._u / 10^ro._s) rounded to `resultScale` digits.
     // q = round( units * 10^(ro._s + resultScale) / (ro._u * 10^scale) )
     // A negative `resultScale` can leave the first power below zero, and then

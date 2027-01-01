@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 640 are fixed, 19 are partly fixed, 25 are decided, and
-143 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 641 are fixed, 19 are partly fixed, 25 are decided, and
+142 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29956,7 +29956,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 4's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_security.py` still counts it failing.*
 
-- **G952. Decimal division by zero is not documented.** `d.div(decimal.zero,
+- **G952. [FIXED] Decimal division by zero is not documented.** `d.div(decimal.zero,
   2)` throws `RangeError: Division by zero`; the reference says only that
   `div` rounds. Record 430 §1 rules it a defined run-time error, the same kind
   as G428's: make the message precise ("division by zero: the divisor is
@@ -29965,6 +29965,12 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example throws the RangeError.*
+
+  Fixed in 0.1.308 as record 430 §1 rules: `d.div` by a zero divisor
+  throws a `RangeError` with the precise message ``division by zero: the
+  divisor is 0`` (it was BigInt's `Division by zero`), and the reference
+  says so, with `is_zero` as the check to write first. The known failure is
+  a passing TypeScript test. A run-time change in the message text only.
 
 - **G953. Glyph's checker accepts a write that needs `Issue.path` mutable.**
   `mut out.push(i.path)`, with `out: Array<Array<string | number>>` and `i:

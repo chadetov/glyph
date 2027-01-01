@@ -115,4 +115,4 @@ A dead import is greppability noise: it sends a reader hunting for a dependency 
 
 - Caching the cross-file index, which is rebuilt per request today (a speed win on large trees).
 
-Code examples on this page are checked against Glyph 0.1.307 on every build. Last changed 31 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.308 on every build. Last changed 31 Dec 2026.

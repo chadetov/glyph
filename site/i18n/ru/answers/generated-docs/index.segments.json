@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "ru",
-  "source_hash": "6720c9d2b781553b",
+  "source_hash": "53dc7e6ea6f5256d",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Запись диагностики содержит фразу из каталога, исправление в одну строку, развёрнутое объяснение, а также help и note из диагностики, которую выдал компилятор."
     },
     {
-      "id": "h-ede91445",
+      "id": "h-4ade4522",
       "kind": "html",
-      "en": "66 of the 111 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
-      "tr": "66 из 111 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 45 сообщают, что в корпусе для них нет случая."
+      "en": "67 of the 112 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "67 из 112 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 45 сообщают, что в корпусе для них нет случая."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "Подробнее <span class=\"hint\">три копии слились в одну</span>"
     },
     {
-      "id": "h-999cdbe2",
+      "id": "h-2bd73cb5",
       "kind": "html",
-      "en": "111 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "111 кодов берутся из одной таблицы в компиляторе, а <code>docs/error-codes.md</code> и таблица каталога в стартовом документе для агента пишутся из неё скриптом, который падает при расхождении. Слияние трёх копий, существовавших раньше, выявило код с объяснением, но без места в списке, и строку, в которой экранированная вертикальная черта незаметно сломала всю таблицу."
+      "en": "112 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "112 кодов берутся из одной таблицы в компиляторе, а <code>docs/error-codes.md</code> и таблица каталога в стартовом документе для агента пишутся из неё скриптом, который падает при расхождении. Слияние трёх копий, существовавших раньше, выявило код с объяснением, но без места в списке, и строку, в которой экранированная вертикальная черта незаметно сломала всю таблицу."
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +203,10 @@
       "tr": "Прелюдия, стандартная библиотека и решения"
     },
     {
-      "id": "h-430bde3e",
+      "id": "h-5a0b0e53",
       "kind": "html",
-      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 395 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 395 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать."
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 398 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 398 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "Подробнее <span class=\"hint\">как делятся экспорты</span>"
     },
     {
-      "id": "h-d6b7b838",
+      "id": "h-dd1e77ac",
       "kind": "html",
-      "en": "The exports split three ways: 324 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Экспорты делятся на три группы. 324 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 59 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
+      "en": "The exports split three ways: 325 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 61 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Экспорты делятся на три группы. 325 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 61 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная."
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "Подробнее"
     },
     {
-      "id": "h-14b25275",
+      "id": "h-cc2676c9",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 111 diagnostic codes, 66 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "<code>glyph llms --json</code> выдаёт из компилятора семь разделов: 111 кодов диагностик, 66 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 395 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 112 diagnostic codes, 67 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 398 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "<code>glyph llms --json</code> выдаёт из компилятора семь разделов: 112 кодов диагностик, 67 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 398 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "В этом документе есть два числа неправильных программ, и они считают разное"
     },
     {
-      "id": "h-d9f20786",
+      "id": "h-7af7f509",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 66 of the 111 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "В этом документе есть два числа неправильных программ, и они считают разное: 66 из 111 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 66 кодам, потому что читает ещё и отказы в <code>catches/</code>."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 67 of the 112 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "В этом документе есть два числа неправильных программ, и они считают разное: 67 из 112 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 66 кодам, потому что читает ещё и отказы в <code>catches/</code>."
     },
     {
       "id": "h-21220580",
@@ -467,22 +467,22 @@
       "tr": "В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их."
     },
     {
-      "id": "h-653d62fd",
+      "id": "h-4d9ffc87",
       "kind": "html",
-      "en": "59 of the 395 stdlib exports come back with no signature",
-      "tr": "59 из 395 экспортов стандартной библиотеки возвращаются без сигнатуры"
+      "en": "61 of the 398 stdlib exports come back with no signature",
+      "tr": "61 из 398 экспортов стандартной библиотеки возвращаются без сигнатуры"
     },
     {
-      "id": "h-aa50ca75",
+      "id": "h-edbbad62",
       "kind": "html",
-      "en": "59 of the 395 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
-      "tr": "59 из 395 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>."
+      "en": "61 of the 398 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "61 из 398 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>."
     },
     {
-      "id": "h-3a399c07",
+      "id": "h-2cde1bc3",
       "kind": "html",
-      "en": "Of the 336 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Из 336, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>."
+      "en": "Of the 337 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Из 337, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>."
     },
     {
       "id": "h-8ba5c2ac",

@@ -2,7 +2,7 @@
   "_about": "Translate each \"tr\" from its \"en\"; leave \"id\", \"kind\" and \"en\" alone. Keep every tag, every <code> element's content and every {{...}} placeholder; words may move around them. was_en/was_tr show what an edited English segment said before. Then run scripts/i18n_apply.py. See site/i18n/README.md.",
   "page": "answers/generated-docs/index.html",
   "locale": "pt-br",
-  "source_hash": "6720c9d2b781553b",
+  "source_hash": "53dc7e6ea6f5256d",
   "segments": [
     {
       "id": "title",
@@ -179,10 +179,10 @@
       "tr": "Uma entrada de diagnóstico traz a frase do catálogo, a correção de uma linha, a explicação longa, e o help e a nota tirados de um diagnóstico que o compilador gerou."
     },
     {
-      "id": "h-ede91445",
+      "id": "h-4ade4522",
       "kind": "html",
-      "en": "66 of the 111 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
-      "tr": "66 dos 111 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 45 dizem que o corpus não tem caso para eles."
+      "en": "67 of the 112 codes also carry a wrong program that draws the code, compiled at the moment you ask; the other 45 say the corpus has no case for it.",
+      "tr": "67 dos 112 códigos também trazem um programa errado que gera o código, compilado no momento em que você pede; os outros 45 dizem que o corpus não tem caso para eles."
     },
     {
       "id": "h-00da3faf",
@@ -191,10 +191,10 @@
       "tr": "Detalhes <span class=\"hint\">três cópias juntadas em uma</span>"
     },
     {
-      "id": "h-999cdbe2",
+      "id": "h-2bd73cb5",
       "kind": "html",
-      "en": "111 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
-      "tr": "111 códigos saem de uma única tabela no compilador, e o <code>docs/error-codes.md</code> e a tabela do catálogo no bootstrap do agente são escritos a partir dela por um script que falha quando há divergência. Juntar as três cópias que existiam revelou um código com explicação e sem lugar na lista, e uma linha cujo pipe escapado tinha quebrado silenciosamente a tabela onde estava."
+      "en": "112 codes come out of one table in the compiler, and <code>docs/error-codes.md</code> and the catalogue table in the agent bootstrap are written from it by a script that fails on drift. Merging the three copies that used to exist turned up a code with an explanation and no place in the list, and a row whose escaped pipe had quietly broken the table it sat in.",
+      "tr": "112 códigos saem de uma única tabela no compilador, e o <code>docs/error-codes.md</code> e a tabela do catálogo no bootstrap do agente são escritos a partir dela por um script que falha quando há divergência. Juntar as três cópias que existiam revelou um código com explicação e sem lugar na lista, e uma linha cujo pipe escapado tinha quebrado silenciosamente a tabela onde estava."
     },
     {
       "id": "h-7e62b4b3",
@@ -203,10 +203,10 @@
       "tr": "O prelude, a stdlib e as decisões"
     },
     {
-      "id": "h-430bde3e",
+      "id": "h-5a0b0e53",
       "kind": "html",
-      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 395 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
-      "tr": "O prelude são os 25 nomes contra os quais o resolver resolve, com o que cada um é. A stdlib tem 43 módulos e 395 exports, e cada assinatura é lida das tabelas do próprio verificador e impressa pelo mesmo printer de tipos que um diagnóstico usa, então a assinatura no documento é a assinatura que o verificador vai cobrar de você."
+      "en": "The prelude is the 25 names the resolver resolves against, with what each one is. The stdlib is 43 modules and 398 exports, and each signature is read out of the checker's own tables and printed by the same type printer a diagnostic uses, so the signature in the document is the signature the checker will hold you to.",
+      "tr": "O prelude são os 25 nomes contra os quais o resolver resolve, com o que cada um é. A stdlib tem 43 módulos e 398 exports, e cada assinatura é lida das tabelas do próprio verificador e impressa pelo mesmo printer de tipos que um diagnóstico usa, então a assinatura no documento é a assinatura que o verificador vai cobrar de você."
     },
     {
       "id": "h-1016682f",
@@ -227,10 +227,10 @@
       "tr": "Detalhes <span class=\"hint\">como os exports se dividem</span>"
     },
     {
-      "id": "h-d6b7b838",
+      "id": "h-dd1e77ac",
       "kind": "html",
-      "en": "The exports split three ways: 324 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 59 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
-      "tr": "Os exports se dividem em três grupos: 324 assinaturas são modeladas em todas as posições, 12 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 59 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa."
+      "en": "The exports split three ways: 325 signatures are modeled in every position, 12 carry a <code>?</code> where a parameter type belongs and are counted <code>partially_modeled</code> with a line saying how many positions are left, and 61 have no signature at all. A <code>?</code> is <code>unknown</code> rendered, so it is never published as a complete signature.",
+      "tr": "Os exports se dividem em três grupos: 325 assinaturas são modeladas em todas as posições, 12 trazem um <code>?</code> onde deveria estar o tipo de um parâmetro e são contadas como <code>partially_modeled</code>, com uma linha dizendo quantas posições faltam, e 61 não têm assinatura nenhuma. Um <code>?</code> é <code>unknown</code> renderizado, então nunca é publicado como assinatura completa."
     },
     {
       "id": "h-0f3031bc",
@@ -401,10 +401,10 @@
       "tr": "Detalhes"
     },
     {
-      "id": "h-14b25275",
+      "id": "h-cc2676c9",
       "kind": "html",
-      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 111 diagnostic codes, 66 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 395 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
-      "tr": "O <code>glyph llms --json</code> emite sete seções a partir do compilador: 111 códigos de diagnóstico, 66 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 43 módulos da stdlib com 395 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos."
+      "en": "<code>glyph llms --json</code> emits seven sections out of the compiler: 112 diagnostic codes, 67 of them with a compiled counter-example, the 32 reserved words, the 25 prelude names, 43 stdlib modules with 398 exports, 85 language decisions parsed from the spec, and the eighteen tools with their <code>glyph query</code> verbs and full manuals.",
+      "tr": "O <code>glyph llms --json</code> emite sete seções a partir do compilador: 112 códigos de diagnóstico, 67 deles com um contraexemplo compilado, as 32 palavras reservadas, os 25 nomes do prelude, 43 módulos da stdlib com 398 exports, 85 decisões da linguagem lidas da especificação, e as dezoito ferramentas com seus verbos <code>glyph query</code> e manuais completos."
     },
     {
       "id": "h-4b53aa9d",
@@ -455,10 +455,10 @@
       "tr": "Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes"
     },
     {
-      "id": "h-d9f20786",
+      "id": "h-7af7f509",
       "kind": "html",
-      "en": "Two counts of the wrong programs appear in this document and they count different things: 66 of the 111 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
-      "tr": "Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 66 dos 111 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 172 casos em 66 códigos na 0.1.229 porque também lê as recusas em <code>catches/</code>."
+      "en": "Two counts of the wrong programs appear in this document and they count different things: 67 of the 112 codes carry a counter-example from <code>tests/negative/</code>, and <code>glyph llms --negative</code> lists 172 cases over 65 codes in 0.1.229 because it reads the refusals in <code>catches/</code> as well.",
+      "tr": "Duas contagens de programas errados aparecem neste documento, e elas contam coisas diferentes: 67 dos 112 códigos trazem um contraexemplo de <code>tests/negative/</code>, e o <code>glyph llms --negative</code> lista 172 casos em 67 códigos na 0.1.229 porque também lê as recusas em <code>catches/</code>."
     },
     {
       "id": "h-21220580",
@@ -467,22 +467,22 @@
       "tr": "Na 0.1.229, 32 códigos não têm programa errado em nenhum dos corpora, e a resposta os nomeia."
     },
     {
-      "id": "h-653d62fd",
+      "id": "h-4d9ffc87",
       "kind": "html",
-      "en": "59 of the 395 stdlib exports come back with no signature",
-      "tr": "59 dos 395 exports da stdlib voltam sem assinatura"
+      "en": "61 of the 398 stdlib exports come back with no signature",
+      "tr": "61 dos 398 exports da stdlib voltam sem assinatura"
     },
     {
-      "id": "h-aa50ca75",
+      "id": "h-edbbad62",
       "kind": "html",
-      "en": "59 of the 395 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
-      "tr": "59 dos 395 exports da stdlib voltam sem assinatura. A maioria são tipos e constantes, como <code>std/schema::MAX_DEPTH</code>, e <code>glyph_symbol</code> sobre um deles informa <code>kind: null</code> com esse motivo. <code>std/schema::schema</code> também é um: o checker recusa toda chamada a ele, e <code>glyph_symbol</code> diz por quê e aponta para <code>T.schema</code>."
+      "en": "61 of the 398 stdlib exports come back with no signature. Most are types and constants, such as <code>std/schema::MAX_DEPTH</code>, and <code>glyph_symbol</code> on one reports <code>kind: null</code> with that reason. <code>std/schema::schema</code> is one too: the checker refuses every call to it, and <code>glyph_symbol</code> says why and points to <code>T.schema</code>.",
+      "tr": "61 dos 398 exports da stdlib voltam sem assinatura. A maioria são tipos e constantes, como <code>std/schema::MAX_DEPTH</code>, e <code>glyph_symbol</code> sobre um deles informa <code>kind: null</code> com esse motivo. <code>std/schema::schema</code> também é um: o checker recusa toda chamada a ele, e <code>glyph_symbol</code> diz por quê e aponta para <code>T.schema</code>."
     },
     {
-      "id": "h-3a399c07",
+      "id": "h-2cde1bc3",
       "kind": "html",
-      "en": "Of the 336 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
-      "tr": "Dos 336 que têm assinatura, 12 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro."
+      "en": "Of the 337 that do have one, 12 still carry a <code>?</code> where a parameter type belongs.",
+      "tr": "Dos 337 que têm assinatura, 12 ainda trazem um <code>?</code> onde deveria estar o tipo de um parâmetro."
     },
     {
       "id": "h-8ba5c2ac",

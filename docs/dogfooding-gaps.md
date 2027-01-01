@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 639 are fixed, 19 are partly fixed, 25 are decided, and
-144 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 640 are fixed, 19 are partly fixed, 25 are decided, and
+143 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29758,7 +29758,7 @@ and is the owner's to confirm.
   answered a value and now throws. The compile-time refusal for two
   constant bounds is G966.
 
-- **G944. `rng.pick([])` returns `undefined` typed as `T`.** From an empty
+- **G944. [FIXED] `rng.pick([])` returns `undefined` typed as `T`.** From an empty
   `Array<number>`, `pick(empty) + 1` is NaN. Record 430 §2: a missing guard;
   it returns `Option<T>` or refuses an empty array, one of the two, stated in
   the reference, so the value never contradicts its type. Found by suite 2
@@ -29766,6 +29766,15 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example fails.*
+
+  Fixed in 0.1.308 as record 435 §4 rules: `rng.pick` returns `Option<T>`,
+  `None` for an empty array, as `array.get` answers an absence. The
+  reference row and a sentence say so, and the known failure is a passing
+  example. Breaking, class (a): a program that used the result as a `T`
+  (`let x: number = rng.pick(xs)`) is refused by full `check`, as `tsc`
+  reads the new declaration. Under `check --no-tsc` it still passes,
+  because the checker models no `Rng` member (G942's open half). No app
+  and nothing in app-v1.1 calls `pick`.
 
 - **G945. [FIXED] `stream.from([])` yields `undefined`.** Every sample of an empty
   stream is `undefined` typed as `T`, so a property over `s.length` throws a

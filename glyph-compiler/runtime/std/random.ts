@@ -11,6 +11,8 @@
 // (mulberry32), suitable for generation and sampling, *not* for cryptography,
 // use `std/crypto` for security-sensitive randomness.
 
+import { type Option, Some, None } from "./option";
+
 export type Rng = {
   // The next float in [0, 1).
   next: () => number;
@@ -19,8 +21,8 @@ export type Rng = {
   int: (lo: number, hi: number) => number;
   // A boolean, true with the given probability (default 0.5).
   bool: (probability?: number) => boolean;
-  // A uniformly chosen element of a non-empty array.
-  pick: <T>(items: ReadonlyArray<T>) => T;
+  // A uniformly chosen element, or None for an empty array.
+  pick: <T>(items: ReadonlyArray<T>) => Option<T>;
 };
 
 export function seeded(seed: number): Rng {
@@ -46,6 +48,9 @@ export function seeded(seed: number): Rng {
       return from + Math.floor(nextFloat() * (to - from));
     },
     bool: (probability: number = 0.5) => nextFloat() < probability,
-    pick: <T>(items: ReadonlyArray<T>) => items[Math.floor(nextFloat() * items.length)],
+    // Whether the array is empty depends on the data, so an empty one is an
+    // absence, as `array.get` answers one (G944).
+    pick: <T>(items: ReadonlyArray<T>): Option<T> =>
+      items.length === 0 ? None : Some(items[Math.floor(nextFloat() * items.length)] as T),
   };
 }

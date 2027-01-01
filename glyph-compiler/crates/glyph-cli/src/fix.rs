@@ -196,7 +196,7 @@ pub fn fix_project(src: &Path) -> Result<FixReport, String> {
                 f.display()
             ));
         }
-        std::fs::write(&f, &new_source).map_err(|e| format!("{}: {e}", f.display()))?;
+        crate::outfile::write_file(&f, &new_source).map_err(|e| format!("{}: {e}", f.display()))?;
         report.changed.push(f);
     }
 
@@ -447,7 +447,7 @@ fn apply_checked_rewrites(src: &Path, files: &[PathBuf], report: &mut FixReport)
                     path.display()
                 ));
             }
-            std::fs::write(&path, &candidate).map_err(|e| format!("{}: {e}", path.display()))?;
+            crate::outfile::write_file(&path, &candidate).map_err(|e| format!("{}: {e}", path.display()))?;
             let new_error = match crate::check::check_path(src, false, false) {
                 Ok(after) => first_new_error(&source, &file_before, &elsewhere_before, &candidate_edits, &path, files, &after),
                 Err(e) => Some(NewError { what: format!("the tree no longer checks ({e})"), offset: None, place: String::new() }),
@@ -488,7 +488,7 @@ fn apply_checked_rewrites(src: &Path, files: &[PathBuf], report: &mut FixReport)
             };
             report.declined.push(Declined { code: code.to_string(), file: path.clone(), why });
         }
-        std::fs::write(&path, &settled).map_err(|e| format!("{}: {e}", path.display()))?;
+        crate::outfile::write_file(&path, &settled).map_err(|e| format!("{}: {e}", path.display()))?;
         if !kept.is_empty() && !report.changed.iter().any(|c| same_file(c, &path)) {
             report.changed.push(path.clone());
         }
@@ -794,7 +794,7 @@ fn fix_one_file(
             path.display()
         ));
     }
-    std::fs::write(path, &new_source).map_err(|e| format!("{}: {e}", path.display()))?;
+    crate::outfile::write_file(path, &new_source).map_err(|e| format!("{}: {e}", path.display()))?;
     // The import rule records the path it collected; the diagnostic rules
     // record the one `place_diagnostic` built from the project root, which
     // can spell the same file differently (relative and absolute). One file

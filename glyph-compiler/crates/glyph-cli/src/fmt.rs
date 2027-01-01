@@ -81,7 +81,7 @@ pub fn format_path(path: &Path, check: bool) -> Result<FmtReport, FmtError> {
                     report.unchanged.push(file);
                 } else {
                     if !check {
-                        std::fs::write(&file, formatted).map_err(|e| FmtError::Io {
+                        crate::outfile::write_file(&file, formatted).map_err(|e| FmtError::Io {
                             path: file.clone(),
                             source: e,
                         })?;

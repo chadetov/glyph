@@ -195,7 +195,7 @@ pub fn run(
     }
 
     let updated = manifest.replacen(&pair, &replacement, 1);
-    std::fs::write(&manifest_path, updated)
+    crate::outfile::write_file(&manifest_path, updated)
         .map_err(|e| UpgradeError::Io(format!("cannot write {}: {e}", manifest_path.display())))?;
 
     let root = manifest_path.parent().unwrap_or(Path::new("."));
@@ -203,7 +203,7 @@ pub fn run(
     let mut mcp_updated = None;
     if let Ok(mcp) = std::fs::read_to_string(&mcp_path) {
         if let Some(moved) = retarget_mcp(&mcp, &target) {
-            std::fs::write(&mcp_path, moved).map_err(|e| {
+            crate::outfile::write_file(&mcp_path, moved).map_err(|e| {
                 UpgradeError::Io(format!("cannot write {}: {e}", mcp_path.display()))
             })?;
             mcp_updated = Some(mcp_path);

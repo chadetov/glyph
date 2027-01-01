@@ -29826,7 +29826,7 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 5's notes) and the 0.1.304 build:
   `glyph run` printed `reason=[]` on macOS.*
 
-- **G961. `glyph build` writes the runtime through a link planted at
+- **G961. [FIXED] `glyph build` writes the runtime through a link planted at
   `<out>/.glyph-runtime`.** With that path a symbolic link to `outside`,
   `glyph build p/src --out p/dist` exits 0 and fills `outside` with the
   runtime and `outputs.json`. A link planted at `<out>/main.ts` is refused.
@@ -29839,7 +29839,9 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 3's check) and the 0.1.304 build: the
   build exited 0 and `outside` held `glyph-bootstrap.ts`.*
 
-- **G962. `glyph build` writes a source map through a link planted at
+  Fixed in 0.1.305 with G963, under one rule; see G963.
+
+- **G962. [FIXED] `glyph build` writes a source map through a link planted at
   `<out>/<module>.ts.map`.** With `dist/main.ts.map` a link to a file
   outside, the build exits 0 and writes the map JSON into that file, while a
   link at `main.ts` is refused. Record 431 §3: the rule of G961. Found by
@@ -29849,7 +29851,9 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (suite 3's check) and the 0.1.304 build: the
   build exited 0 and the outside file held the source map.*
 
-- **G963. `glyph init` creates a file through a dangling link at a scaffold
+  Fixed in 0.1.305 with G963, under one rule; see G963.
+
+- **G963. [FIXED] `glyph init` creates a file through a dangling link at a scaffold
   path.** With `proj/package.json` a link to a missing `outside/planted.json`,
   `glyph init proj` prints `created proj/package.json` and creates the file
   outside. The existence test follows the link, so a dangling link reads as
@@ -29858,6 +29862,21 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 3's check) and the 0.1.304 build:
   `outside/planted.json` was created.*
+
+  Fixed in 0.1.305, with G961, G962 and G963 under one rule: no write by the
+  tooling follows a symbolic link it did not create. A link at a file the
+  build writes (a module, its source map, the config, a runtime file, a
+  staged shim, the outputs record), or at a folder between the output
+  directory and that file, stops the build with a message that names the
+  link; the output directory itself may be a link the user made. `glyph
+  init` refuses a link at a scaffold path or at its `src` and `.vscode`
+  folders, a dangling one included, and `fmt`, `gen`, `fix`, `refactor`,
+  `upgrade` and the run cache refuse a link at a file they write. A link
+  whose target already holds the bytes is left as it is, since nothing is
+  written. On the published 0.1.304 the three planted links are written
+  through with exit 0; here each command exits 2 and the place the link
+  points to is unchanged. The tooling smoke matrix passes 27 of 27 with its
+  known list empty, and a unit test in `outfile.rs` holds both sides.
 
 - **G964. `glyph check --help` says examples do not run, then that they
   do.** The description says "nothing is executed, which also means the

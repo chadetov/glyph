@@ -277,9 +277,9 @@ pub fn scaffold(dir: &Path) -> Result<InitReport, InitError> {
 
 /// Scaffold the given starter `template` into `dir`.
 pub fn scaffold_template(dir: &Path, template: Template) -> Result<InitReport, InitError> {
-    std::fs::create_dir_all(dir.join("src").join(".types"))
+    crate::outfile::create_dirs_below(dir, &dir.join("src").join(".types"))
         .map_err(|e| InitError::Io(format!("cannot create {}: {e}", dir.display())))?;
-    std::fs::create_dir_all(dir.join(".vscode"))
+    crate::outfile::create_dirs_below(dir, &dir.join(".vscode"))
         .map_err(|e| InitError::Io(format!("cannot create {}: {e}", dir.display())))?;
 
     // The entry file, its content, and whether the package is run or built.
@@ -347,10 +347,14 @@ pub fn scaffold_template(dir: &Path, template: Template) -> Result<InitReport, I
     let mut created = Vec::new();
     let mut skipped = Vec::new();
     for (path, contents) in files {
+        // A symbolic link at a scaffold path, or at a folder between the
+        // project and it, is never written through (G963). A dangling one
+        // reads as absent to `exists`, and is refused here.
         if path.exists() {
             skipped.push(path);
             continue;
         }
+        crate::outfile::refuse_links_below(dir, &path).map_err(|e| InitError::Io(e.to_string()))?;
         std::fs::write(&path, contents)
             .map_err(|e| InitError::Io(format!("cannot write {}: {e}", path.display())))?;
         created.push(path);
@@ -479,6 +483,7 @@ pub fn scaffold_agent_files(dir: &Path, force: bool) -> Result<InitReport, InitE
             skipped.push(path);
             continue;
         }
+        crate::outfile::refuse_links_below(dir, &path).map_err(|e| InitError::Io(e.to_string()))?;
         std::fs::write(&path, contents)
             .map_err(|e| InitError::Io(format!("cannot write {}: {e}", path.display())))?;
         created.push(path);
@@ -493,3 +498,4 @@ pub fn scaffold_agent_files(dir: &Path, force: bool) -> Result<InitReport, InitE
         mcp_note,
     })
 }
+

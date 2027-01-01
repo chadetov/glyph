@@ -428,12 +428,12 @@ pub fn run_file(
         // staging so it moves into place with the rest of the build; a dir that
         // never finished moving cannot claim a clean tree.
         if let Ok(json) = serde_json::to_string(&diags) {
-            let _ = std::fs::write(staging.join(DIAGNOSTICS_CACHE), json);
+            let _ = crate::outfile::write_file(staging.join(DIAGNOSTICS_CACHE), json);
         }
 
         // The build marker goes in with the rest of the build, so an `out` that
         // carries it is complete from the moment it appears.
-        std::fs::write(staging.join(BUILD_MARKER), b"")?;
+        crate::outfile::write_file(staging.join(BUILD_MARKER), b"")?;
 
         // Move staging into place. If `out` is already there and complete
         // (another run of the identical fingerprint built it, same content),
@@ -466,7 +466,7 @@ pub fn run_file(
             TscOutcome::Passed => {
                 let stamps: Vec<_> = inputs.into_iter().map(|f| (stamp(&f), f)).collect();
                 if let Ok(json) = serde_json::to_string(&stamps) {
-                    let _ = std::fs::write(&tsc_marker, json);
+                    let _ = crate::outfile::write_file(&tsc_marker, json);
                 }
             }
             TscOutcome::Failed(msg) => {
@@ -663,7 +663,7 @@ fn write_entry(dir: &Path, entry: &Path, source: &str) -> Result<(), RunError> {
     let tmp = dir.join(format!(".{name}.{}-{n}.tmp", std::process::id()));
     let attempt = || -> std::io::Result<()> {
         std::fs::create_dir_all(dir)?;
-        std::fs::write(&tmp, source)?;
+        crate::outfile::write_file(&tmp, source)?;
         std::fs::rename(&tmp, entry)
     };
     if let Err(e) = attempt() {
@@ -764,7 +764,7 @@ fn inline_cached_maps(staging: &Path, emitted: &[String]) -> Result<(), RunError
             continue;
         };
         if let Some(inlined) = crate::sourcemap::inline_sidecar_map(&ts, &map) {
-            std::fs::write(&ts_path, inlined)?;
+            crate::outfile::write_file(&ts_path, inlined)?;
         }
     }
     Ok(())

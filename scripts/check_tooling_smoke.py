@@ -53,11 +53,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 
 # Checks that fail on main today, each with its finding. Never add to this.
-KNOWN = {
-    "out-link-runtime": "glyph build writes the runtime through a symbolic link planted at <out>/.glyph-runtime (G961)",
-    "out-link-map": "glyph build writes a source map through a symbolic link planted at <out>/<module>.ts.map (G962)",
-    "init-link": "glyph init creates a file through a dangling symbolic link planted at a scaffold path (G963)",
-}
+KNOWN: dict[str, str] = {}
 LANDED_KNOWN = frozenset(KNOWN)
 
 GLYPH: pathlib.Path

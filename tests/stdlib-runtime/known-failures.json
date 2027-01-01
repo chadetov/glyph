@@ -1,6 +1,5 @@
 {
   "decimal-div-zero": { "finding": "Decimal.div by zero throws a RangeError; the docs give no limit and no Result form (missing limit)", "gap": "G952" },
-  "net-peer-address-after-close": { "finding": "net.peer_address and net.peer_port stay Some after the socket closed; documented None (wrong result)", "gap": "G938" },
   "random-int-empty-range": { "finding": "Rng.int(3, 3) and an inverted range answer a value outside [lo, hi) (missing limit)", "gap": "G943" },
   "random-int-fractional-bound": { "finding": "Rng.int(0.5, 3) answers 0.5, 1.5 or 2.5; documented a whole number (wrong result)", "gap": "G942" },
   "random-pick-empty": { "finding": "Rng.pick([]) answers undefined typed as T (unsafe default)", "gap": "G944" },

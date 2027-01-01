@@ -6,7 +6,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as tls from "../../../glyph-compiler/runtime/std/tls";
 import * as net_node from "node:net";
-import { known } from "./harness";
 
 type R = Awaited<ReturnType<typeof tls.connect>>;
 const message = (r: R): string => {
@@ -57,8 +56,8 @@ test("a peer that accepts and never handshakes is Err once the deadline passes",
 
 // Documented: the two usage refusals "do not carry the `host: ` prefix the
 // network failures use". A failure that arrives on the socket's `error` event
-// is passed on as node's message alone.
-known("tls-network-error-without-host-prefix", "a refused connection is Err with the host prefix", async () => {
+// carries it (G940).
+test("a refused connection is Err with the host prefix", async () => {
   const p = await peer(() => {});
   const port = p.port;
   p.close();
@@ -75,7 +74,7 @@ test("a peer that answers with something other than TLS is Err, not a throw", as
   }
 });
 
-known("tls-network-error-without-host-prefix", "a failed handshake is Err with the host prefix", async () => {
+test("a failed handshake is Err with the host prefix", async () => {
   const p = await peer((s) => s.end("HTTP/1.1 400 Bad Request\r\n\r\n"));
   try {
     assert.match(message(await tls.connect("127.0.0.1", p.port, 2000)), /^127\.0\.0\.1: /);

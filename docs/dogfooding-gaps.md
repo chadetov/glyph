@@ -29789,6 +29789,10 @@ and is the owner's to confirm.
   its 11 sites as warnings. Whether the warning becomes an error is the
   owner's call after v2 (phase 4): it would break the frozen application
   and every program with such a flow. G946 closes with this step.
+  Beside that question sits D31's known caveat: the roundings are accepted
+  by name, so `math.trunc(n)` over `number.parse("NaN")` or
+  `number.parse("Infinity")` still lets `NaN` or an infinity into an `int`
+  with no warning (record 434 section 5).
 
   Not yet warned: a `number` inside a container where the container's
   `int` is declared, such as `Ok(n)` where `Result<int, E>` is declared or

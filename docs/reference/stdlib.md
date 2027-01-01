@@ -1854,8 +1854,8 @@ the host's `HTMLInputElement`, and it emits as `HTMLElementTagNameMap["input"]`.
 from TypeScript's `HTMLElementTagNameMap`; the list is generated from it and
 checked in CI. Glyph does not type its members yet, so `el.value` is checked by
 `tsc` alone, and Glyph refuses no pair of two element types, because `tsc`
-compares the host interfaces by shape. A tag outside the map is left to `tsc`,
-which refuses it.
+compares the host interfaces by shape. A tag outside the map, or a `string`,
+is E0251, as `tsc` refuses it.
 
 Its use is a React element ref. The ref starts empty and React sets it to the
 element on mount and back to `null` on unmount, so its type is a `Nullable`:

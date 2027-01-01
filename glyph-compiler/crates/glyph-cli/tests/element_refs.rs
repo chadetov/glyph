@@ -214,11 +214,11 @@ fn f(x: dom.HtmlElement<"input">, y: dom.Element) -> string {
     assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
 }
 
-/// A tag outside `HTMLElementTagNameMap` names no element Glyph claims: the
-/// type is undecided and `tsc` refuses it (`HTMLElementTagNameMap["inptu"]`
-/// has no such key), so nothing the checker cannot see is refused here.
+/// A tag outside `HTMLElementTagNameMap` names no element: it is E0251 at
+/// the application (G599), as `tsc` refuses `HTMLElementTagNameMap["inptu"]`.
+/// The type itself stays undecided, so the `let` below draws nothing more.
 #[test]
-fn a_tag_outside_the_map_is_left_to_tsc() {
+fn a_tag_outside_the_map_is_e0251() {
     let src = r#"module main
 
 import std/dom
@@ -230,9 +230,8 @@ fn f(x: dom.HtmlElement<"inptu">) -> number {
 "#;
     let dir = project("badtag", src);
     let (code, diags) = check(&dir);
-    assert_eq!((code, diags.len()), (Some(0), 0), "{diags:?}");
-    let ts = emitted(&dir);
-    assert!(ts.contains(r#"x: HTMLElementTagNameMap["inptu"]"#), "{ts}");
+    assert_eq!((code, diags.len()), (Some(1), 1), "{diags:?}");
+    assert!(format!("{diags:?}").contains("E0251"), "{diags:?}");
 }
 
 /// The `ref` rule (G601, D85): a ref on `<tag>` holds an element of the

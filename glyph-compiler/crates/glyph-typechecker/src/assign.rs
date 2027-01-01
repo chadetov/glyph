@@ -2422,7 +2422,35 @@ impl Assigner<'_> {
     /// decided through its bound (`Box<U>` with `U: HasName` is accepted) and
     /// an unbounded one is refused, as `tsc` refuses it (TS2344).
     fn check_application_bounds(&mut self, base: &TypeExpr, args: &[TypeExpr], span: Span) {
-        let owner = match self.lowerer.lower(base) {
+        let lowered_base = self.lowerer.lower(base);
+        // `dom.HtmlElement<Tag>` takes a tag of `HTMLElementTagNameMap`
+        // (D85). The type lowers to undecided for any other argument, so
+        // before this a misspelled tag passed and only `tsc` refused the
+        // emitted `HTMLElementTagNameMap["inptu"]` (G599). A `string` is no
+        // tag either.
+        if stdlib_type_path(&lowered_base) == Some(("dom", "HtmlElement")) {
+            if let [arg] = args {
+                let outside = match self.lowerer.lower(arg) {
+                    Ty::StringLiteralUnion(tags) => tags.iter().any(|t| !crate::stdlib::is_html_tag(t)),
+                    Ty::Prim(Primitive::String) => true,
+                    _ => false,
+                };
+                if outside {
+                    self.errors.push(TypeError::TypeArgumentBound {
+                        arg: type_expr_source(arg),
+                        param: "Tag".to_string(),
+                        bound: "keyof HTMLElementTagNameMap".to_string(),
+                        owner: type_expr_source(base),
+                        missing: Vec::new(),
+                        application: true,
+                        record_key: false,
+                        span,
+                    });
+                }
+            }
+            return;
+        }
+        let owner = match lowered_base {
             // A prelude type's symbol indexes the prelude's table, not this
             // module's, so the declaration is taken only when the name it
             // indexes here is the name written.
@@ -29996,6 +30024,31 @@ fn outer() -> string {
     /// same union declared in the program.
     fn codes_of(src: &str) -> Vec<&'static str> {
         errors_of(src).iter().map(|e| e.code()).collect()
+    }
+
+    /// G599: `dom.HtmlElement<Tag>`'s tag is a name `HTMLElementTagNameMap`
+    /// lists, or a union of them, in every type position. A name outside it
+    /// or a `string` is E0251, as `tsc` refuses the emitted
+    /// `HTMLElementTagNameMap["inptu"]`; a tag or a union of tags passes.
+    #[test]
+    fn an_html_element_tag_outside_the_map_is_e0251() {
+        let head = "module app\nimport std/dom\n";
+        for ty in [
+            "dom.HtmlElement<\"inptu\">",
+            "dom.HtmlElement<\"h1\" | \"h9\">",
+            "dom.HtmlElement<string>",
+            "Array<dom.HtmlElement<\"divv\">>",
+        ] {
+            let src = format!("{head}pub fn f(x: {ty}) -> int {{\n  return 0\n}}\n");
+            let errors = errors_of(&src);
+            assert_eq!(errors.iter().map(|e| e.code()).collect::<Vec<_>>(), ["E0251"], "{src}");
+            let help = errors[0].help().expect("E0251 has help").into_owned();
+            assert!(help.contains("HTMLElementTagNameMap"), "{help}");
+        }
+        for ty in ["dom.HtmlElement<\"input\">", "dom.HtmlElement<\"h1\" | \"h2\">"] {
+            let src = format!("{head}pub fn f(x: {ty}) -> int {{\n  return 0\n}}\n");
+            assert_eq!(codes_of(&src), Vec::<&str>::new(), "{src}");
+        }
     }
 
     /// G500, D38: `bigint` is its own primitive. Each refusal below is one

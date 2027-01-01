@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 654 are fixed, 19 are partly fixed, 25 are decided, and
-129 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 655 are fixed, 19 are partly fixed, 25 are decided, and
+128 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -33156,7 +33156,7 @@ and is the owner's to confirm.
 
   **Resolved at 0.1.215: the premise was wrong.** The 0.1.209 run hovered one line too high. `glyph query hover` takes a 0-based line, and in both probes the `pub component` line is 0-based line 5 in the probe `p259` and line 4 in the `import ui`-only probe, and the line queried was the one above it (an `import` line, or a blank one), where every column past its end answers `null`. On the component's own line, `ui.Props` answers `Props` on every character of `ui` and of `Props`, on 0.1.215, on the published 0.1.214 and on the published 0.1.208, through `glyph query hover` and through the editor's `textDocument/hover`, with `import ui { Button, Props }` and with `import ui` alone. Nothing changed; the null was never this behaviour.
 
-- **G599. A `dom.HtmlElement` tag outside `HTMLElementTagNameMap` is not
+- **G599. [FIXED] A `dom.HtmlElement` tag outside `HTMLElementTagNameMap` is not
   refused by Glyph.** `fn f(x: dom.HtmlElement<"inptu">)` passes `check
   --no-tsc`: the checker reads the type as undecided, since it names no
   element, and only `tsc` refuses the emitted
@@ -33207,6 +33207,13 @@ and is the owner's to confirm.
   *Reproduced against 0.1.298 (the stored probe): `fn f(x: dom.HtmlElement<"inptu">)` exits 0 under `check --no-tsc`; full `check` reports TS2339 ("Property 'inptu' does not exist on type 'HTMLElementTagNameMap'") and exits 1, while the same function with `"input"` passes full `check`.*
 
   *Reproduced against 0.1.304 (the stored probe): `fn f(x: dom.HtmlElement<"inptu">)` exits 0 under `check --no-tsc`; full `check` reports TS2339 ("Property 'inptu' does not exist on type 'HTMLElementTagNameMap'") and exits 1, while the same function with `"input"` passes full `check`.*
+
+  Fixed in 0.1.310: a written `dom.HtmlElement<Tag>` whose tag is not a
+  name `HTMLElementTagNameMap` lists, or is a `string`, is E0251 at the
+  application in every type position, with a help naming the map, as
+  `tsc` refuses the emitted `HTMLElementTagNameMap["inptu"]`. A tag or a
+  union of tags passes as before. Breaking under `check --no-tsc` only:
+  full `check` already refused these programs.
 
 - **G600. [FIXED] `dom.HtmlElement<Tag>` names a tag and not the interface
   it renders.** The generated tag list held only the keys of

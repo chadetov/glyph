@@ -732,7 +732,10 @@ def main() -> int:
     selected = [n for n in CHECKS if not args.only or n in args.only]
     start = time.monotonic()
     passed = known_failing = 0
-    SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="glyph-tooling-smoke-"))
+    # A short base under /tmp: tsx opens an IPC pipe inside the TMPDIR a check
+    # sets, and a Unix socket path is limited to 104 bytes on macOS. The
+    # runner's default temp folder plus two nested scratch folders passed it.
+    SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="gts-", dir="/tmp" if os.path.isdir("/tmp") else None))
     (SCRATCH / "tmpdir").mkdir()
     try:
         for name in selected:

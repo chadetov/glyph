@@ -124,11 +124,14 @@ export function connect(
       // host node will not accept) has to arrive the same way every other
       // failure here does. Without this the one thing this module promises,
       // that a failed connection is a value, is false for a whole class of it.
-      settle(Err((e as { message?: string } | null)?.message ?? String(e)));
+      settle(Err(`${host}: ${(e as { message?: string } | null)?.message ?? String(e)}`));
       return;
     }
+    // A refused connection, a reset and a failed handshake are network
+    // failures like the certificate check and the deadline, so they carry the
+    // same `host: ` prefix (G940).
     socket.on("error", (err: { message?: string }) => {
-      settle(Err(err.message ?? "tls error"));
+      settle(Err(`${host}: ${err.message ?? "tls error"}`));
     });
     timer = setTimeout(() => {
       // Destroying is the point, not the reporting. An abandoned dial holds a

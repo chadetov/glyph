@@ -595,7 +595,7 @@
     ],
     "normalize": [
       [
-        "(TLS FAILED   ).+$",
+        "(TLS FAILED   127\\.0\\.0\\.1: ).+$",
         "\\1<the socket error>"
       ]
     ]

@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 644 are fixed, 18 are partly fixed, 25 are decided, and
-140 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 645 are fixed, 18 are partly fixed, 25 are decided, and
+139 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29700,7 +29700,7 @@ and is the owner's to confirm.
   1006, as the reference says. Both of suite 2's known failures
   `websocket-no-close-before-open` are plain tests now.
 
-- **G940. `tls.connect`'s network errors lack the documented `host: `
+- **G940. [FIXED] `tls.connect`'s network errors lack the documented `host: `
   prefix.** `tls.connect("127.0.0.1", 1, 2000)` is `Err("connect
   ECONNREFUSED 127.0.0.1:1")`, and a failed handshake passes OpenSSL's text
   on unprefixed. The reference says network failures carry `host: `; only
@@ -29711,6 +29711,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (suite 2's TypeScript test) and the 0.1.304
   build, where `scripts/check_stdlib_runtime.py` still counts it failing.*
+
+  Fixed in 0.1.309 as record 436 §4 rules: a failure on the socket's
+  `error` event (a refused connection, a reset, a failed handshake) and a
+  throw from node's `connect` carry the `host: ` prefix, as the certificate
+  check and the deadline do, so `tls.connect("127.0.0.1", 1, 2000)` is
+  `Err("127.0.0.1: connect ECONNREFUSED 127.0.0.1:1")`. The two deadline
+  refusals stay unprefixed, as the reference says. Both known-failure
+  tests pass. A run-time change in the `Err` text only. pulse prints it as
+  documented: a refused dial reads `TLS FAILED   127.0.0.1: connect
+  ECONNREFUSED 127.0.0.1:1`, and its recorded output keeps the prefix.
 
 - **G941. [FIXED] `intl.best_locale(["en_US"])` throws.** A structurally invalid tag,
   the shape a POSIX `LANG` value has, throws `RangeError: Incorrect locale

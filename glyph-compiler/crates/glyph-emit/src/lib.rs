@@ -3647,7 +3647,15 @@ impl<'a> Emitter<'a> {
             index.span(),
             MappedKind::Expr,
         );
-        Ok(format!("{base}[{check}]"))
+        // The parentheses around a held container end an optional chain, so
+        // `o.inner?.xs[0]` would read `[0]` of `undefined` (TS2532). When the
+        // container's own chain has a `?.`, the read is `?.[...]`, which
+        // goes on short-circuiting as the unheld chain does (G578).
+        let link = match chain_has_optional(object) {
+            true => "?.",
+            false => "",
+        };
+        Ok(format!("{base}{link}[{check}]"))
     }
 
     /// An assignment target, rendered without the bounds check a read gets.
@@ -13048,6 +13056,17 @@ fn escape_template_text(s: &str) -> String {
     out
 }
 
+/// Whether `e` is a member, index or call chain with a `?.` link in it,
+/// read from the outermost link back to its root (G578).
+fn chain_has_optional(e: &Expr) -> bool {
+    match e {
+        Expr::Member { optional: true, .. } => true,
+        Expr::Member { object, .. } | Expr::Index { object, .. } => chain_has_optional(object),
+        Expr::Call { callee, .. } => chain_has_optional(callee),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -14619,6 +14638,24 @@ pub type Box<T> = { v: T, kids: Array<Box<T>> }
         assert!(ts.contains("let a = rs[__glyph_key(rs, 1)];"), "got:\n{ts}");
         assert!(ts.contains("return v[__glyph_key(v, \"0\")];"), "got:\n{ts}");
         assert!(!ts.contains("__glyph_index"), "got:\n{ts}");
+    }
+
+    /// G578: an index after a `?.` link keeps the chain going, so a held
+    /// container that is `undefined` short-circuits the read.
+    #[test]
+    fn an_index_after_an_optional_link_keeps_the_chain() {
+        let ts = emit(
+            "module m\n\
+             type Inner = { xs: Array<number> }\n\
+             type Outer = { inner: Nullable<Inner> }\n\
+             fn first(o: Outer, b: Inner) -> number {\n\
+             \x20 let y = b.xs[0]\n\
+             \x20 return o.inner?.xs[0] ?? y\n\
+             }\n",
+        );
+        assert!(ts.contains("return ((__glyph$held = o.inner?.xs)?.[__glyph_key(__glyph$held, 0)] ?? y);")
+            || ts.contains("return (__glyph$held = o.inner?.xs)?.[__glyph_key(__glyph$held, 0)] ?? y;"), "got:\n{ts}");
+        assert!(ts.contains("let y = (__glyph$held = b.xs)[__glyph_key(__glyph$held, 0)];"), "got:\n{ts}");
     }
 
     /// G343: a lambda called where it is written is parenthesized, so

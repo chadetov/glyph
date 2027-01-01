@@ -15,7 +15,9 @@ export function property<T>(
   gen: Stream<T>,
   count?: number,
 ): Result<void, string> {
-  const n = count ?? 100;
+  // A finite stream stops the run at its size: an empty one yields nothing,
+  // so the property holds vacuously (G945).
+  const n = Math.min(count ?? 100, gen.size ?? Infinity);
   for (let i = 0; i < n; i++) {
     const x = gen.sample(i);
     if (!predicate(x)) {

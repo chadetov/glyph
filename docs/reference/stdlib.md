@@ -1474,7 +1474,7 @@ Deterministic generators for property testing (sampled by index, no RNG).
 type Stream<T>
 stream.ints() -> Stream<number>                 // 0, -1, 1, -2, 2, ...
 stream.bools() -> Stream<bool>                  // alternating
-stream.from<T>(values: Array<T>) -> Stream<T>   // cycle through a fixed list
+stream.from<T>(values: Array<T>) -> Stream<T>   // cycle through a fixed list; [] yields nothing
 ```
 
 ## std/intl

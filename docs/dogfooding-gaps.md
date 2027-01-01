@@ -29713,13 +29713,18 @@ and is the owner's to confirm.
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example fails.*
 
-- **G945. `stream.from([])` yields `undefined`.** Every sample of an empty
+- **G945. [FIXED] `stream.from([])` yields `undefined`.** Every sample of an empty
   stream is `undefined` typed as `T`, so a property over `s.length` throws a
   `TypeError`. Record 430 §2: a missing guard; it yields nothing. Found by
   suite 2 (`stream-from-empty`).
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example throws the TypeError.*
+
+  Fixed in 0.1.307. `stream.from([])` is an empty stream, and
+  `test.property` stops at a stream's size, so a property over it holds
+  with no sample drawn. Suite 2's known failure `stream-from-empty` is gone
+  and its case is in the main suite.
 
 - **G946. [FIXED] `decimal.from_int` throws on an `int` holding 1.5.** It throws
   `RangeError: The number 1.5 cannot be converted to a BigInt`, from a

@@ -176,7 +176,7 @@
   "/diary/a-variant-you-build-has-a-type/": {"date": "2026-12-25", "hash": "3ea7372beca4ee94"},
   "/diary/an-object-spread-has-a-type/": {"date": "2026-12-29", "hash": "c724db8d0e190b65"},
   "/diary/comparisons-that-are-always-false/": {"date": "2026-12-31", "hash": "ae55d0f1ca449fcb"},
-  "/diary/effects-that-ran-out-of-order/": {"date": "2027-01-01", "hash": "f4aa8b5259c1dba6"},
+  "/diary/effects-that-ran-out-of-order/": {"date": "2027-01-01", "hash": "f5b5f78d8f7ab570"},
   "/diary/generic-inference-that-matches-tsc/": {"date": "2026-12-25", "hash": "8c6f99f54f042a5a"},
   "/diary/inferring-type-arguments-in-tsc-order/": {"date": "2026-12-27", "hash": "24fe94d7742f330c"},
   "/diary/int-map-keys-and-written-literals/": {"date": "2026-12-20", "hash": "86c76e20a4c60d05"},

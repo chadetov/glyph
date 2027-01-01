@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 648 are fixed, 18 are partly fixed, 25 are decided, and
-136 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 650 are fixed, 18 are partly fixed, 25 are decided, and
+134 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -18360,6 +18360,16 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.304 (the stored probe): in `match v { is Array<unknown> => { .. for i, x in v { let n: number = i .. } .. } }`, `glyph query hover` on `for`, `i` and `x` at the arm's `for` line answers `"string"`, the iterand `v` answers `"Array<unknown>"` and the use of `i` in `let n: number = i` answers `"number"`, the index's type since G451.*
 
+  Note, 0.1.309: the stored probe's last command moved again, and the gap
+  did not. Since 0.1.307 (G947) the index of a `for` over an array is an
+  `int`, so hover on the use of `i` in `let n: number = i` answers `"int"`
+  where the probe expected `"number"`. That answer is correct, since `int`
+  is exact. Hover on `for`, `i` and `x` at the arm's `for` line still
+  answers the arm's `"string"`. The probe now expects `"int"` for the use
+  (record 436 §7).
+
+  *Reproduced against 0.1.309 (the stored probe): in `match v { is Array<unknown> => { .. for i, x in v { let n: number = i .. } .. } }`, `glyph query hover` on `for`, `i` and `x` at the arm's `for` line answers `"string"`, the iterand `v` answers `"Array<unknown>"` and the use of `i` in `let n: number = i` answers `"int"`, the index's type since 0.1.307 (G947).*
+
 - **G421. A function-kind mismatch at a `let`, `const`, `return` or field says
   only ``expected `function`, found `async function` ``.** 0.1.159 refuses
   a sync function where an async one is declared and an async function where
@@ -30077,7 +30087,7 @@ and is the owner's to confirm.
   Fixed in 0.1.308: the sentence "There is no `chars`." is gone, so the
   reference lists `string.chars` and describes it once.
 
-- **G956. Several standard functions throw on bad arguments with no word in
+- **G956. [FIXED] Several standard functions throw on bad arguments with no word in
   the reference.** `intl.format_number` and the other `intl` formatters throw
   `RangeError` on a malformed tag such as `"en_US"`, `intl.format_fixed("en",
   1, -1)` throws, `time.format_iso` throws for an epoch outside the `Date`
@@ -30089,7 +30099,19 @@ and is the owner's to confirm.
   `time.format_iso(8640000000000001)` and `intl.format_number("en_US", 1)`
   each throw a RangeError under `glyph run`.*
 
-- **G957. `url.parse` drops credentials silently.**
+  Fixed in 0.1.309 as record 436 §6 rules: each throw is the caller's
+  precondition and is documented, and none returns a `Result`. The `std/intl`
+  reference says every function taking a locale throws a `RangeError` for a
+  tag that is not well formed and that an untrusted tag goes through
+  `intl.best_locale`, and that `format_fixed` takes 0 to 100 digits. The
+  `std/time` reference gives `format_iso`'s range, ±8.64e15 ms. `crypto.random_bytes`
+  and `random_hex` take an `int` count and throw a `RangeError` for a negative
+  or fractional one, so `random_hex(1.5)` throws where it answered one byte.
+  Breaking: a written fractional count is E0211 (Glyph alone, since `tsc`
+  reads `number`), and `random_hex(1.5)` reaching the runtime throws. A new
+  TypeScript test holds the four cases.
+
+- **G957. [FIXED] `url.parse` drops credentials silently.**
   `url.format(url.parse("https://u:p@x.test/"))` is `https://x.test/`: `Url`
   has no userinfo field. Not carrying credentials on is the safe direction,
   but it is silent. Record 430 §2, normal order: keep them in fields, or
@@ -30097,6 +30119,13 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the probe prints `https://x.test/`.*
+
+  Fixed in 0.1.309 as record 436 §6 rules: the credentials stay dropped and
+  `Url` gains no field, since a parsed URL is logged and printed. The
+  `std/url` reference and the runtime say `parse` drops a username and a
+  password and `format` never writes them, with the reason, and suite 2
+  asserts `url.format(url.parse("https://u:p@x.test/"))` is
+  `https://x.test/`. The stored probe is gone. A documentation change.
 
 - **G958. A regular expression has no limit on backtracking.**
   `regex.from_trusted` compiles `(a+)+$`, and the `*_with` functions run it

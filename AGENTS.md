@@ -1550,7 +1550,7 @@ dependency. A `Url` is a record because its parts are data.
 ```
 type Url = { scheme, host, port: Option<int>, path, query, fragment: Option<string> }
 type Param = { key: string, value: string }
-url.parse(text) -> Result<Url, string>          // absolute only
+url.parse(text) -> Result<Url, string>          // absolute only; a username and password are dropped
 url.join(base, relative) -> Result<Url, string> // resolves ../ and //host
 url.format(u) -> string
 url.query_params(query) -> Array<Param>         // in order, repeats kept
@@ -1751,8 +1751,8 @@ hmac_sha1_bytes(key: Bytes, input: Bytes) -> Bytes
 hmac_sha256_bytes(key: Bytes, input: Bytes) -> Bytes
 hmac_sha512_bytes(key: Bytes, input: Bytes) -> Bytes
 random_uuid() -> string                           // a v4 UUID
-random_hex(count: number) -> string               // count random bytes, hex (length count * 2)
-random_bytes(count: number) -> Bytes              // count random octets, for a key or a nonce
+random_hex(count: int) -> string                  // count random bytes, hex (length count * 2)
+random_bytes(count: int) -> Bytes                 // count random octets, for a key or a nonce
 timing_safe_equal(a: Bytes, b: Bytes) -> bool     // compare a secret without leaking where it differs
 ```
 
@@ -1959,7 +1959,7 @@ type Duration                                 // Duration.ms(n), or time.Duratio
 time.now() -> int                             // epoch milliseconds
 time.sleep(duration) -> void                  // async; await it
 time.debounce<F>(wait, f: F) -> F with return void  // the result takes f's arguments and returns nothing; f runs at most once per wait, with the latest arguments
-time.format_iso(epoch_ms) -> string           // ISO-8601 UTC string (no need for a Date via extern_ts)
+time.format_iso(epoch_ms) -> string           // ISO-8601 UTC string; RangeError outside ±8.64e15 ms
 time.parse_iso(iso) -> Option<int>             // epoch ms; strict ISO-8601 only (see below)
 time.add_days(epoch_ms, days) -> number
 time.add_hours(epoch_ms, hours) -> number

@@ -62,7 +62,10 @@ function ctor(): HostUrlCtor {
  * Parse an absolute URL.
  *
  * `Err` for anything the host parser rejects, which includes a relative
- * reference: use `join` when you have a base to resolve against.
+ * reference: use `join` when you have a base to resolve against. A username
+ * and password in the address are dropped (G957): `Url` has no field for
+ * them, because a parsed URL is logged and printed, and credentials carried
+ * along with it would leak there.
  */
 export function parse(text: string): Result<Url, string> {
   const U = ctor();

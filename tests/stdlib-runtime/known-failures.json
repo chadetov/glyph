@@ -3,6 +3,5 @@
   "random-int-empty-range": { "finding": "Rng.int(3, 3) and an inverted range answer a value outside [lo, hi) (missing limit)", "gap": "G943" },
   "random-int-fractional-bound": { "finding": "Rng.int(0.5, 3) answers 0.5, 1.5 or 2.5; documented a whole number (wrong result)", "gap": "G942" },
   "random-pick-empty": { "finding": "Rng.pick([]) answers undefined typed as T (unsafe default)", "gap": "G944" },
-  "timers-infinite-delay-fires-at-once": { "finding": "timers.after(Infinity) fires after 1 ms: node clamps it (wrong result)", "gap": "G937" },
   "tls-network-error-without-host-prefix": { "finding": "tls.connect's socket errors carry node's message without the documented `host: ` prefix (wrong result)", "gap": "G940" }
 }

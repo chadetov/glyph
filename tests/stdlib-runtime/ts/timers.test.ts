@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as timers from "../../../glyph-compiler/runtime/std/timers";
 import * as time from "../../../glyph-compiler/runtime/std/time";
-import { fake_clock, known } from "./harness";
+import { fake_clock } from "./harness";
 
 const DAY = 24 * 60 * 60 * 1000;
 const HOST_MAX = 2_147_483_647;
@@ -171,17 +171,77 @@ test("time.debounce over the host limit waits the full time, with the latest arg
   }
 });
 
-// A delay of Infinity is longer than any finite one, and the docs say a wait
-// may be longer than the host limit. The runtime sends it to the host timer,
-// which clamps it to 1 ms.
-known("timers-infinite-delay-fires-at-once", "after(Infinity) does not fire within 30 days", () => {
+// A delay of Infinity never fires (G937). The timer is pending like any other:
+// it holds the process, and cancel and unref still work.
+test("after(Infinity) does not fire, stays pending, and cancels", () => {
   const clock = fake_clock();
   try {
     let n = 0;
-    timers.after(Infinity, () => n++);
+    const t = timers.after(Infinity, () => n++);
+    clock.tick(30 * DAY);
+    clock.tick(4 * HOST_MAX);
+    assert.equal(n, 0);
+    assert.equal(clock.pending(), 1);
+    assert.equal(timers.unref(t), t);
+    timers.cancel(t);
+    assert.equal(clock.pending(), 0);
     clock.tick(30 * DAY);
     assert.equal(n, 0);
   } finally {
     clock.restore();
   }
+});
+
+test("every(Infinity) does not fire and cancels", () => {
+  const clock = fake_clock();
+  try {
+    let n = 0;
+    const t = timers.every(Infinity, () => n++);
+    clock.tick(4 * HOST_MAX);
+    assert.equal(n, 0);
+    timers.cancel(t);
+    assert.equal(clock.pending(), 0);
+  } finally {
+    clock.restore();
+  }
+});
+
+test("sleep(Infinity) does not resolve", async () => {
+  const clock = fake_clock();
+  try {
+    let done = false;
+    void timers.sleep(Infinity).then(() => {
+      done = true;
+    });
+    clock.tick(4 * HOST_MAX);
+    await new Promise((r) => setImmediate(r));
+    assert.equal(done, false);
+  } finally {
+    clock.restore();
+  }
+});
+
+// NaN and negative delays run on the next turn, as a delay of 0.
+test("after(NaN) and after of a negative delay run on the next turn", () => {
+  const clock = fake_clock();
+  try {
+    let n = 0;
+    timers.after(NaN, () => n++);
+    timers.after(-5, () => n++);
+    timers.after(-Infinity, () => n++);
+    assert.equal(n, 0);
+    clock.tick(1);
+    assert.equal(n, 3);
+  } finally {
+    clock.restore();
+  }
+});
+
+// The same on the real host clock, which clamps a delay it cannot hold to 1 ms.
+test("after(Infinity) has not fired after a bounded real wait", async () => {
+  let n = 0;
+  const t = timers.after(Infinity, () => n++);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(n, 0);
+  timers.cancel(t);
 });

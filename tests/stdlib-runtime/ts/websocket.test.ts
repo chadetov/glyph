@@ -8,7 +8,7 @@ import { until, raw_exchange } from "./harness";
 
 async function listen(
   on: (s: ws.Socket) => void,
-  options?: { max_message_bytes?: number },
+  options?: { max_message_bytes?: number; handshake_timeout_ms?: number; idle_timeout_ms?: number },
 ): Promise<ws.Server> {
   const r = await ws.listen("127.0.0.1", 0, on, options);
   assert.equal(r.tag, "Ok");
@@ -226,6 +226,58 @@ test("max_message_bytes must be a whole number of at least 1, else a RangeError 
   for (const bad of [0, -1, 1.5, Number.NaN, Infinity]) {
     assert.throws(() => ws.listen("127.0.0.1", 0, () => {}, { max_message_bytes: bad }), RangeError);
   }
+});
+
+test("handshake_timeout_ms and idle_timeout_ms must be whole numbers from 1 to 2^31-1, else a RangeError before binding", () => {
+  for (const name of ["handshake_timeout_ms", "idle_timeout_ms"]) {
+    for (const bad of [0, -1, 1.5, Number.NaN, Infinity, 2_147_483_648]) {
+      assert.throws(() => ws.listen("127.0.0.1", 0, () => {}, { [name]: bad }), RangeError, `${name}: ${bad}`);
+    }
+  }
+});
+
+test("a handshake not finished within handshake_timeout_ms is answered 408 with Connection: close, and no Socket is handed out", async () => {
+  const server = await listen(() => assert.fail("no connection should be made"), { handshake_timeout_ms: 150 });
+  for (const sent of ["GET / HTTP/1.1\r\nHost: x\r\n", ""]) {
+    const started = Date.now();
+    const r = await raw_exchange(ws.port(server), sent, 3000);
+    const took = Date.now() - started;
+    assert.equal(r.text, "HTTP/1.1 408 Request Timeout\r\nConnection: close\r\n\r\n", JSON.stringify(sent));
+    assert.equal(r.closed, true);
+    assert.ok(took >= 140 && took < 2000, `answered after ${took} ms`);
+  }
+  await stop(server);
+});
+
+test("a connection that receives nothing for idle_timeout_ms is closed with 1000 and the reason, at both ends", async () => {
+  let server_close: [number, string] | null = null;
+  const server = await listen(
+    (peer) => {
+      ws.on_close(peer, (code, reason) => (server_close = [code, reason]));
+    },
+    { idle_timeout_ms: 200 },
+  );
+  const client = await open(ws.port(server));
+  let client_close: [number, string] | null = null;
+  ws.on_close(client, (code, reason) => (client_close = [code, reason]));
+  // Activity keeps it open: a message every 100 ms for 400 ms.
+  for (let i = 0; i < 4; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(ws.send(client, "tick"), true, `still open after ${(i + 1) * 100} ms of traffic`);
+  }
+  await until(() => client_close !== null && server_close !== null, 3000, "both closes");
+  assert.deepEqual(server_close, [1000, "idle for 200 ms"]);
+  assert.deepEqual(client_close, [1000, "idle for 200 ms"]);
+  await stop(server);
+});
+
+test("with no idle_timeout_ms a quiet connection stays open", async () => {
+  const server = await listen(() => {});
+  const client = await open(ws.port(server));
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(ws.is_open(client), true);
+  ws.close(client);
+  await stop(server);
 });
 
 test("listen on a taken port is Err in_use", async () => {

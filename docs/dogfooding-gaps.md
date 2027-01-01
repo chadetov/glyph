@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-827 entries, 651 are fixed, 18 are partly fixed, 25 are decided, and
-133 are open. G144, the D28 boundary cast that never reached the returns a
+827 entries, 652 are fixed, 18 are partly fixed, 25 are decided, and
+132 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -30067,7 +30067,7 @@ and is the owner's to confirm.
   failure checks the ruled behaviour and passes. An addition, so nothing
   breaks.
 
-- **G951. A WebSocket server never times out a stalled client.** A client
+- **G951. [FIXED] A WebSocket server never times out a stalled client.** A client
   that sends `GET / HTTP/1.1\r\n` and nothing else holds its socket, with up
   to 16 KiB buffered, for as long as it likes, and after the handshake there
   is no idle timeout. Record 430 §1 (d): a default timeout of 10 seconds on
@@ -30088,6 +30088,20 @@ and is the owner's to confirm.
   *Reproduced against 0.1.309 (suite 4's TypeScript test): the accepted
   socket has no read timeout, and `scripts/check_stdlib_security.py` still
   counts it a known failure.*
+
+  Fixed in 0.1.310 as record 437 §5 rules: `websocket.listen`'s options take
+  `handshake_timeout_ms?: int`, 10 000 when absent, and `idle_timeout_ms?:
+  int`, off when absent, each a whole number from 1 to 2 147 483 647 (the
+  most a timer holds) or a `RangeError` before binding, as
+  `max_message_bytes` is checked. A connection that has not finished its
+  handshake by the deadline, counted from when it was accepted, is answered
+  `HTTP/1.1 408 Request Timeout` with `Connection: close` and closed, and no
+  `on_close` runs, since no `Socket` was handed out; tested with a partial
+  request line, with nothing sent and with a request trickled a byte at a
+  time. A connection that receives nothing for `idle_timeout_ms` is closed
+  with 1000 and the reason `idle for <n> ms`, which `on_close` reports at
+  both ends. Suite 4's known failure is a plain test and the list is empty.
+  Breaking at run time: a handshake slower than 10 seconds now fails.
 
 - **G952. [FIXED] Decimal division by zero is not documented.** `d.div(decimal.zero,
   2)` throws `RangeError: Division by zero`; the reference says only that

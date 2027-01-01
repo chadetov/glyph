@@ -643,15 +643,22 @@ pub(crate) fn fn_ty(prelude: &Prelude, module_key: &str, field: &str) -> Option<
     let return_ty = result_ty(prelude, ok, err)?;
     let mut params: Vec<FnParam> = params.into_iter().map(required).collect();
     // `websocket.listen(host, port, on_connection, options?)`: the largest
-    // message a connection may hold, as the runtime declares the record. Left
-    // out, the server keeps its default of 8 MiB.
+    // message a connection may hold, as the runtime declares the record, and
+    // the two timeouts (G951). Left out, the server keeps its default of
+    // 8 MiB, a 10 000 ms handshake deadline and no idle timeout. The timeouts
+    // are whole milliseconds, so they are `int`.
     if (module_key, field) == ("std/websocket", "listen") {
+        let field = |name: &str, ty: Ty| RecordField {
+            name: Ident::from(name),
+            ty,
+            optional: true,
+        };
         params.push(optional(Ty::Record {
-            fields: vec![RecordField {
-                name: Ident::from("max_message_bytes"),
-                ty: number(),
-                optional: true,
-            }],
+            fields: vec![
+                field("max_message_bytes", number()),
+                field("handshake_timeout_ms", Ty::Prim(Primitive::Int)),
+                field("idle_timeout_ms", Ty::Prim(Primitive::Int)),
+            ],
         }));
     }
     Some(Ty::Fn {

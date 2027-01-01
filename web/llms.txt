@@ -1911,8 +1911,9 @@ websocket.connect(url: string) -> Socket            // ws:// or wss://; returns 
 websocket.connect_with(url: string, protocols: Array<string>) -> Socket
 websocket.protocol(socket: Socket) -> string        // the subprotocol the server accepted, or ""
 
-websocket.listen(host: string, port: int, on_connection: fn(Socket) -> void)
+websocket.listen(host: string, port: int, on_connection: fn(Socket) -> void, options?)
     -> Result<Server, ServerError>                  // async; resolves when BOUND; ServerError is std/net's
+                                                    // options: { max_message_bytes?: number, handshake_timeout_ms?: int, idle_timeout_ms?: int }
 websocket.stop(server: Server) -> void              // graceful; safe to call twice
 websocket.port(server: Server) -> int
 websocket.on_stop(server: Server, handler: fn() -> void) -> void
@@ -1941,6 +1942,11 @@ delivery, ping answered with pong); compression and a TLS (`wss://`)
 listener are not implemented, so terminate TLS in front. `close` sends 1000
 unless given a code, which must be 1000 or from 3000 to 4999, with a reason of
 at most 123 bytes; anything else throws a `RangeError` before a frame is sent.
+A connection that has not finished its handshake 10 000 ms after it was
+accepted (`handshake_timeout_ms`) is answered `408 Request Timeout` and closed,
+with no `on_close`, since no `Socket` was handed out. `idle_timeout_ms`, off
+unless set, closes a connection that has received nothing for that long with
+1000 and the reason `idle for <n> ms`, which its `on_close` reports.
 
 ### std/time
 

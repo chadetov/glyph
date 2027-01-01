@@ -350,6 +350,20 @@ const MAX_MESSAGE_BYTES = 8 * 1024 * 1024;
 /** The largest handshake request, which is what node allows an HTTP header. */
 const MAX_HANDSHAKE_BYTES = 16 * 1024;
 
+/**
+ * How long a connection has to finish its handshake, unless `listen` is given
+ * another: ten seconds from the moment it is accepted (G951). A client that
+ * connects and sends nothing, or sends a request a byte at a time, would
+ * otherwise hold a socket and its buffer for as long as it liked.
+ */
+const HANDSHAKE_TIMEOUT_MS = 10_000;
+
+/** The longest delay `setTimeout` holds without clamping it to 1 ms. */
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+/** What a connection that did not finish its handshake in time is answered. */
+const HANDSHAKE_TIMEOUT_ANSWER = "HTTP/1.1 408 Request Timeout\r\nConnection: close\r\n\r\n";
+
 type Listener = (event: unknown) => void;
 
 /**
@@ -363,12 +377,21 @@ type Listener = (event: unknown) => void;
  * `options.max_message_bytes` sets the largest message a connection may hold,
  * 8 MiB when left out. It must be a whole number of at least 1; anything else
  * throws a `RangeError` before the port is bound.
+ *
+ * `options.handshake_timeout_ms` is how long an accepted connection has to
+ * finish its handshake, 10 000 when left out. One that has not is answered
+ * `HTTP/1.1 408 Request Timeout` with `Connection: close` and closed; no
+ * `Socket` was handed out, so no `on_close` runs. `options.idle_timeout_ms`,
+ * off when left out, closes a connection that has received nothing for that
+ * long with code 1000 and the reason `idle for <n> ms`, which its `on_close`
+ * reports. Each must be a whole number from 1 to 2 147 483 647 (the most a
+ * timer holds); anything else throws a `RangeError` before the port is bound.
  */
 export function listen(
   host: string,
   port: number,
   on_connection: (socket: Socket) => void,
-  options?: { max_message_bytes?: number },
+  options?: { max_message_bytes?: number; handshake_timeout_ms?: number; idle_timeout_ms?: number },
 ): Promise<Result<Server, net.ServerError>> {
   const max_message = options?.max_message_bytes ?? MAX_MESSAGE_BYTES;
   if (!Number.isSafeInteger(max_message) || max_message < 1) {
@@ -376,11 +399,28 @@ export function listen(
       `websocket.listen: max_message_bytes must be a whole number of at least 1, got ${max_message}`,
     );
   }
+  const handshake_ms = checked_timeout("handshake_timeout_ms", options?.handshake_timeout_ms ?? HANDSHAKE_TIMEOUT_MS);
+  const idle = options?.idle_timeout_ms;
+  const idle_ms = idle === undefined ? null : checked_timeout("idle_timeout_ms", idle);
+  const limits: Limits = { max_message, handshake_ms, idle_ms };
   return net
     .listen(host, port, (conn: net.Socket) => {
-      accept(conn, on_connection, max_message);
+      accept(conn, on_connection, limits);
     })
     .then((r) => (r.tag === "Ok" ? Ok(r.value as unknown as Server) : Err(r.value)));
+}
+
+/** What `listen` holds each connection to. `idle_ms` is `null` when off. */
+type Limits = { max_message: number; handshake_ms: number; idle_ms: number | null };
+
+// A timeout option: a whole number of milliseconds a timer can hold.
+function checked_timeout(name: string, ms: number): number {
+  if (!Number.isSafeInteger(ms) || ms < 1 || ms > MAX_TIMEOUT_MS) {
+    throw new RangeError(
+      `websocket.listen: ${name} must be a whole number from 1 to ${String(MAX_TIMEOUT_MS)}, got ${ms}`,
+    );
+  }
+  return ms;
 }
 
 /**
@@ -405,19 +445,50 @@ export function on_stop(server: Server, handler: () => void): void {
 function accept(
   conn: net.Socket,
   on_connection: (socket: Socket) => void,
-  max_message: number,
+  limits: Limits,
 ): void {
+  const max_message = limits.max_message;
   let handshaken = false;
   // Set once this end has refused the peer. What it still sends is dropped.
   let refused = false;
   const pending = byte_queue();
   const listeners: Record<string, Listener[]> = {};
+  // A deadline from the moment of accepting, not a read timeout: a client that
+  // sends its request a byte at a time is as stalled as one that sends nothing.
+  let handshake_timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
+    handshake_timer = undefined;
+    if (!handshaken && !refused) refuse(HANDSHAKE_TIMEOUT_ANSWER);
+  }, limits.handshake_ms);
+  // Armed at the handshake and again whenever the peer sends anything.
+  let idle_timer: ReturnType<typeof setTimeout> | undefined;
+  function stop_timers(): void {
+    if (handshake_timer !== undefined) clearTimeout(handshake_timer);
+    if (idle_timer !== undefined) clearTimeout(idle_timer);
+    handshake_timer = undefined;
+    idle_timer = undefined;
+  }
+  function arm_idle(): void {
+    const ms = limits.idle_ms;
+    if (ms === null || closing) return;
+    if (idle_timer !== undefined) clearTimeout(idle_timer);
+    idle_timer = setTimeout(() => {
+      idle_timer = undefined;
+      if (closing || refused) return;
+      // Recorded before the frame goes, so `on_close` reports why this end
+      // closed whatever the peer answers.
+      closed_with = { code: 1000, reason: `idle for ${String(ms)} ms` };
+      closing = true;
+      write_frame(conn, OPCODE_CLOSE, close_payload(closed_with.code, closed_with.reason));
+      net.close(conn);
+    }, ms);
+  }
   // The frame codec is written against octets, so the handshake is read from
   // the same stream rather than from a text handler: a client is entitled to
   // put the first frame in the same packet as the request.
   net.on_data(conn, (chunk) => {
     if (refused) return;
     pending.append(chunk);
+    if (handshaken) arm_idle();
     if (!handshaken) {
       const received = pending.bytes();
       // Only the new octets, and the three before them a split could have cut
@@ -444,12 +515,18 @@ function accept(
           `Sec-WebSocket-Accept: ${accept_key}\r\n\r\n`,
       );
       handshaken = true;
+      if (handshake_timer !== undefined) clearTimeout(handshake_timer);
+      handshake_timer = undefined;
+      arm_idle();
       on_connection(socket);
       emit("open", {});
     }
     drain();
   });
-  net.on_close(conn, () => emit("close", closed_with ?? { code: 1006, reason: "" }));
+  net.on_close(conn, () => {
+    stop_timers();
+    emit("close", closed_with ?? { code: 1006, reason: "" });
+  });
   net.on_error(conn, () => emit("error", {}));
 
   let closing = false;
@@ -465,6 +542,7 @@ function accept(
   // Answer a handshake that will not become a connection.
   function refuse(answer: string): void {
     refused = true;
+    stop_timers();
     pending.clear();
     net.send(conn, answer);
     net.close(conn);

@@ -37,6 +37,14 @@ fn ints_cover(seed: number, lo: number, hi: number, n: number) -> bool {
   return array.all(array.range_from(lo, hi), fn(v: number) -> bool { array.contains(xs, v) })
 }
 
+// A fractional bound draws from the whole numbers in the real interval
+// [lo, hi): [0.5, 3) holds 1 and 2 (G942).
+fn frac_ints_ok(seed: number, n: number) -> bool {
+  let xs = ints(seed, 0.5, 3, n)
+  let members = array.all(xs, fn(x: number) -> bool { x == 1 || x == 2 })
+  return members && array.contains(xs, 1) && array.contains(xs, 2)
+}
+
 fn bools(seed: number, p: number, n: number) -> Array<bool> {
   let rng = random.seeded(seed)
   let out: Array<bool> = []
@@ -73,6 +81,7 @@ fn picks_ok(seed: number, items: Array<string>, n: number) -> bool {
 @example ints_ok(3, 0, 10, 1000) == true
 @example ints_ok(3, 0 - 5, 5, 1000) == true
 @example ints_cover(3, 0, 6, 500) == true
+@example frac_ints_ok(3, 500) == true
 @example ints(9, 4, 5, 20) == array.map(array.range(20), fn(_i: number) -> number { 4 })
 @example ints(11, 0, 100, 10) == ints(11, 0, 100, 10)
 @example array.contains(bools(5, 0, 500), true) == false

@@ -14,7 +14,8 @@
 export type Rng = {
   // The next float in [0, 1).
   next: () => number;
-  // A whole number in the half-open range [lo, hi).
+  // A whole number drawn uniformly from the whole numbers in the real
+  // interval [lo, hi): from ceil(lo) to ceil(hi) - 1.
   int: (lo: number, hi: number) => number;
   // A boolean, true with the given probability (default 0.5).
   bool: (probability?: number) => boolean;
@@ -32,7 +33,12 @@ export function seeded(seed: number): Rng {
   };
   return {
     next: nextFloat,
-    int: (lo: number, hi: number) => lo + Math.floor(nextFloat() * (hi - lo)),
+    // A fractional bound is read exactly (G942): the whole numbers in [0.5, 3)
+    // are 1 and 2. Whole bounds draw the same sequence as before.
+    int: (lo: number, hi: number) => {
+      const from = Math.ceil(lo);
+      return from + Math.floor(nextFloat() * (Math.ceil(hi) - from));
+    },
     bool: (probability: number = 0.5) => nextFloat() < probability,
     pick: <T>(items: ReadonlyArray<T>) => items[Math.floor(nextFloat() * items.length)],
   };

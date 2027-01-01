@@ -62,8 +62,8 @@ union whose variant payload is never checked at all, generic or not, and it
 named the surviving half of G142, which is now closed as G148: the imported gate
 was reading the application instead of its base, the third site to stop applying
 the moment a type parameter appeared. That leaves, of
-826 entries, 638 are fixed, 18 are partly fixed, 25 are decided, and
-145 are open. G144, the D28 boundary cast that never reached the returns a
+826 entries, 638 are fixed, 19 are partly fixed, 25 are decided, and
+144 are open. G144, the D28 boundary cast that never reached the returns a
 `match` lowers to, was found by an app and closed in the same round. So was
 G145, the nullary variant one level deep that matched every value of its outer
 variant and left the arm after it dead. G145 closed G130 with it, the same
@@ -29719,7 +29719,7 @@ and is the owner's to confirm.
   `intl-best-locale-malformed-tag` is gone, and its case is in the main
   suite.
 
-- **G942. `rng.int(0.5, 3)` answers numbers that are not whole.** The runtime
+- **G942. [HALF FIXED] `rng.int(0.5, 3)` answers numbers that are not whole.** The runtime
   computes `lo + Math.floor(next() * (hi - lo))`, so a fractional `lo` gives
   `0.5`, `1.5` or `2.5`. The reference says "whole number in [lo, hi)".
   Record 430 §2: a wrong result; it returns whole numbers only, and the
@@ -29728,6 +29728,18 @@ and is the owner's to confirm.
 
   *Reproduced against 0.1.303 (the published release) and the 0.1.304
   build: the stored probe's example fails.*
+
+  Half fixed in 0.1.308: the run-time half of record 435 §4. `rng.int`
+  draws uniformly from the whole numbers in the real interval `[lo, hi)`,
+  from `ceil(lo)` to `ceil(hi) - 1`, so `int(0.5, 3)` gives 1 or 2; whole
+  bounds draw the same sequence as before. The known failure is a passing
+  example, and the reference states the rule. What remains is the
+  compile-time half, `int` parameters so a non-whole bound is refused. The
+  checker models no `Rng` member, and modeling them means giving each a
+  D5 class (`next`, `int`, `bool` and `pick` advance the generator), which
+  is a fork reported for a ruling: `Mutating` would refuse every call
+  written without `mut`, and `Outside` is defined for state outside the
+  program's data. The stored probe reproduces the open half.
 
 - **G943. `rng.int` on an empty or inverted range answers a value.**
   `random.seeded(1).int(3, 3)` returns 3, and `int(5, 1)` values outside

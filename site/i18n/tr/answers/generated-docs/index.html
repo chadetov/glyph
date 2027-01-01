@@ -1,7 +1,7 @@
 ---
 title: Ajanımın okuduğu dokümantasyon üretiliyor mu? · Glyph
 description: glyph llms --json, diagnostic'leri, prelude'u, stdlib imzalarını ve dil kararlarını derleyicinin kendi tablolarından üretir; bu yüzden gerçeklikten sapamazlar.
-source_hash: 6720c9d2b781553b
+source_hash: 53dc7e6ea6f5256d
 prev: /answers/repair-protocol/ | &larr; Önceki | Build başarısız olduğunda derleyici ajanıma nasıl düzelteceğini söylüyor mu?
 next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken bir ajanın ham kütüphaneyi içe aktarmasını engelleyebilir miyim?
 ---
@@ -70,16 +70,16 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
       <p class="ak-lede">
         Bir diagnostic kaydı katalog cümlesini, tek satırlık düzeltmeyi, uzun açıklamayı ve derleyicinin ürettiği bir diagnostic'ten alınan help ve note'u taşır.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>111 kodun 66'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 45'sı derlemde onun için bir durum olmadığını söyler.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>112 kodun 67'ı ayrıca o kodu tetikleyen yanlış bir program taşır ve bu program siz sorduğunuz anda derlenir; diğer 45'sı derlemde onun için bir durum olmadığını söyler.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">üç kopya tek bir kopyada birleşti</span></summary><div class="body">
         <p>
-          111 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı.
+          112 kod derleyicideki tek bir tablodan çıkar; <code>docs/error-codes.md</code> ve ajan başlangıç dokümanındaki katalog tablosu, sapma olduğunda başarısız olan bir script tarafından ondan yazılır. Eskiden var olan üç kopyayı birleştirmek, açıklaması olup listede yeri olmayan bir kodu ve escape edilmiş dikey çizgisi içinde bulunduğu tabloyu sessizce bozmuş bir satırı ortaya çıkardı.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">Prelude, stdlib ve kararlar<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Bu bölüme bağlantı"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Prelude, resolver'ın çözümleme yaptığı 25 isimden ve her birinin ne olduğundan oluşur. Stdlib 43 modül ve 395 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir.
+        Prelude, resolver'ın çözümleme yaptığı 25 isimden ve her birinin ne olduğundan oluşur. Stdlib 43 modül ve 398 export'tur; her imza checker'ın kendi tablolarından okunur ve bir diagnostic'in kullandığı tip yazıcısıyla yazdırılır, yani dokümandaki imza checker'ın sizi bağlı tutacağı imzanın ta kendisidir.
       </p>
       <div class="two-up">
         <div class="code">
@@ -95,8 +95,8 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 324, "partially_modeled": 12,
-"unmodeled": 59</pre>
+"modeled": 325, "partially_modeled": 12,
+"unmodeled": 61</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" ve "decisions"</span>
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar <span class="hint">export'ların nasıl ayrıldığı</span></summary><div class="body">
         <p>
-          Export'lar üçe ayrılır: 324 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 59'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
+          Export'lar üçe ayrılır: 325 imza her konumda modellenmiştir. 12'i bir parametre tipinin olması gereken yerde <code>?</code> taşır ve kaç konum kaldığını söyleyen bir satırla <code>partially_modeled</code> olarak sayılır. 61'ünün ise hiç imzası yoktur. Bir <code>?</code>, yazdırılmış bir <code>unknown</code>'dır, bu yüzden hiçbir zaman tam bir imza olarak yayımlanmaz.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Geçmiş <span class="hint"><code>duplicate_numbers</code> neden var</span></summary><div class="body">
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 66'ı derlenmiş bir karşı örnekle gelen 111 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 395 export'lu 43 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç.</p>
+                <p><code>glyph llms --json</code>, derleyiciden yedi bölüm üretir: 67'ı derlenmiş bir karşı örnekle gelen 112 diagnostic kodu, 32 ayrılmış kelime, 25 prelude ismi, 398 export'lu 43 stdlib modülü, spesifikasyondan parse edilen 85 dil kararı ve <code>glyph query</code> fiilleri ile tam kılavuzlarıyla on sekiz araç.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> ve başlangıç dokümanının diagnostic tablosu derleyicinin kendi kod tablosundan yazılır</span></span>
@@ -224,16 +224,16 @@ next: /answers/banned-imports/ | Sonraki &rarr; | Bir sarmalayıcımız varken b
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 111 kodun 66'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 66 kod üzerinde 172 durum listeler.</p>
+                <p>Bu dokümanda yanlış programların iki ayrı sayısı geçiyor ve farklı şeyleri sayıyorlar: 112 kodun 67'ı <code>tests/negative/</code>'den bir karşı örnek taşır; <code>glyph llms --negative</code> ise <code>catches/</code>'taki retleri de okuduğu için 0.1.229'da 66 kod üzerinde 172 durum listeler.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">0.1.229'da 32 kodun iki derlemde de yanlış bir programı yoktur ve yanıt onları adıyla söyler.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">395 stdlib export'unun 59'i imzasız gelir</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">398 stdlib export'unun 61'i imzasız gelir</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Ayrıntılar</summary><div class="body">
-                <p>395 stdlib export'unun 59'ü imzasız döner. Çoğu <code>std/schema::MAX_DEPTH</code> gibi tipler ve sabitlerdir, ve bunlardan biri üzerinde <code>glyph_symbol</code> bu gerekçeyle <code>kind: null</code> bildirir. <code>std/schema::schema</code> de bunlardan biri: checker ona yapılan her çağrıyı reddeder, <code>glyph_symbol</code> de nedenini söyler ve <code>T.schema</code> adresini gösterir.</p>
+                <p>398 stdlib export'unun 61'ü imzasız döner. Çoğu <code>std/schema::MAX_DEPTH</code> gibi tipler ve sabitlerdir, ve bunlardan biri üzerinde <code>glyph_symbol</code> bu gerekçeyle <code>kind: null</code> bildirir. <code>std/schema::schema</code> de bunlardan biri: checker ona yapılan her çağrıyı reddeder, <code>glyph_symbol</code> de nedenini söyler ve <code>T.schema</code> adresini gösterir.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İmzası olan 336 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">İmzası olan 337 export'tan 12'sı bir parametre tipinin olması gereken yerde hâlâ <code>?</code> taşır.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Doküman, indirdiğiniz bir anlık görüntüdür. Üzerinde bir retrieval katmanı, embedding'ler ya da bir sohbet arayüzü yoktur.</span></span></li>
           </ul>
         </section>

@@ -1,7 +1,7 @@
 ---
 title: Генерируется ли документация, которую читает агент? · Glyph
 description: glyph llms --json выдаёт диагностики, прелюдию, сигнатуры стандартной библиотеки и решения по языку из собственных таблиц компилятора, поэтому они не могут разойтись с ним.
-source_hash: 6720c9d2b781553b
+source_hash: 53dc7e6ea6f5256d
 prev: /answers/repair-protocol/ | &larr; Назад | Когда сборка падает, говорит ли компилятор агенту, как её починить?
 next: /answers/banned-imports/ | Далее &rarr; | Можно ли запретить агенту импортировать библиотеку напрямую, если у нас есть для неё обёртка?
 ---
@@ -70,16 +70,16 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
       <p class="ak-lede">
         Запись диагностики содержит фразу из каталога, исправление в одну строку, развёрнутое объяснение, а также help и note из диагностики, которую выдал компилятор.
       </p>
-      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>66 из 111 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 45 сообщают, что в корпусе для них нет случая.</p></div>
+      <div class="ak-callout"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.3v3.9M8 4.9v.1"/></svg><p>67 из 112 кодов также несут неправильную программу, на которую выдаётся этот код, скомпилированную в момент запроса; остальные 45 сообщают, что в корпусе для них нет случая.</p></div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">три копии слились в одну</span></summary><div class="body">
         <p>
-          111 кодов берутся из одной таблицы в компиляторе, а <code>docs/error-codes.md</code> и таблица каталога в стартовом документе для агента пишутся из неё скриптом, который падает при расхождении. Слияние трёх копий, существовавших раньше, выявило код с объяснением, но без места в списке, и строку, в которой экранированная вертикальная черта незаметно сломала всю таблицу.
+          112 кодов берутся из одной таблицы в компиляторе, а <code>docs/error-codes.md</code> и таблица каталога в стартовом документе для агента пишутся из неё скриптом, который падает при расхождении. Слияние трёх копий, существовавших раньше, выявило код с объяснением, но без места в списке, и строку, в которой экранированная вертикальная черта незаметно сломала всю таблицу.
         </p>
       </div></details>
 
       <h2 class="ak-h" id="the-prelude-the-stdlib-and-the-decisions">Прелюдия, стандартная библиотека и решения<a class="ak-anchor" href="#the-prelude-the-stdlib-and-the-decisions" aria-label="Ссылка на этот раздел"><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.6 9.4l2.8-2.8M7.2 4.6l.9-.9a2.7 2.7 0 013.8 3.8l-.9.9M8.8 11.4l-.9.9a2.7 2.7 0 01-3.8-3.8l.9-.9"/></svg></a></h2>
       <p class="ak-lede">
-        Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 395 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать.
+        Прелюдия это 25 имени, по которым работает резолвер, с описанием каждого. Стандартная библиотека это 43 модулей и 398 экспортов, и каждая сигнатура считывается из собственных таблиц проверки типов и печатается тем же принтером типов, что и в диагностике, так что сигнатура в документе это та самая сигнатура, которую проверка типов будет от вас требовать.
       </p>
       <div class="two-up">
         <div class="code">
@@ -95,8 +95,8 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
     "signature":
       "fn(Array&lt;T&gt;, A, fn(A, T) -&gt; A) -&gt; A" } ] }
 
-"modeled": 324, "partially_modeled": 12,
-"unmodeled": 59</pre>
+"modeled": 325, "partially_modeled": 12,
+"unmodeled": 61</pre>
         </div>
         <div class="code">
           <span class="cap">"prelude" и "decisions"</span>
@@ -117,7 +117,7 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
       </div>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее <span class="hint">как делятся экспорты</span></summary><div class="body">
         <p>
-          Экспорты делятся на три группы. 324 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 59 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
+          Экспорты делятся на три группы. 325 сигнатур смоделированы во всех позициях. У 12 на месте типа параметра стоит <code>?</code>: они учитываются как <code>partially_modeled</code> со строкой о том, сколько позиций осталось. У 61 сигнатуры нет вообще. <code>?</code> это отображённый <code>unknown</code>, поэтому такая сигнатура никогда не публикуется как полная.
         </p>
       </div></details>
       <details class="more"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>История <span class="hint">зачем существует <code>duplicate_numbers</code></span></summary><div class="body">
@@ -201,7 +201,7 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>glyph llms --json</code> выдаёт из компилятора семь разделов</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 111 кодов диагностик, 66 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 395 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
+                <p><code>glyph llms --json</code> выдаёт из компилятора семь разделов: 112 кодов диагностик, 67 из них со скомпилированным контрпримером, 32 зарезервированных слова, 25 имени прелюдии, 43 модуля стандартной библиотеки с 398 экспортами, 85 решений по языку, разобранных из спецификации, и восемнадцать инструментов с их командами <code>glyph query</code> и полными руководствами.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg><span><span class="lbl"><code>docs/error-codes.md</code> и таблица диагностик стартового документа пишутся из собственной таблицы кодов компилятора</span></span>
@@ -224,16 +224,16 @@ next: /answers/banned-imports/ | Далее &rarr; | Можно ли запре�
           <ul class="ak-list">
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В этом документе есть два числа неправильных программ, и они считают разное</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>В этом документе есть два числа неправильных программ, и они считают разное: 66 из 111 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 66 кодам, потому что читает ещё и отказы в <code>catches/</code>.</p>
+                <p>В этом документе есть два числа неправильных программ, и они считают разное: 67 из 112 кодов несут контрпример из <code>tests/negative/</code>, а <code>glyph llms --negative</code> в 0.1.229 перечисляет 172 случаев по 66 кодам, потому что читает ещё и отказы в <code>catches/</code>.</p>
               </div></details>
             </li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">В 0.1.229 у 32 кодов нет неправильной программы ни в одном корпусе, и ответ называет их.</span></span></li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">59 из 395 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">61 из 398 экспортов стандартной библиотеки возвращаются без сигнатуры</span></span>
               <details class="more mini"><summary><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg>Подробнее</summary><div class="body">
-                <p>59 из 395 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>.</p>
+                <p>61 из 398 экспорта stdlib возвращаются без сигнатуры. В основном это типы и константы, например <code>std/schema::MAX_DEPTH</code>, и <code>glyph_symbol</code> для такого экспорта сообщает <code>kind: null</code> с этой причиной. <code>std/schema::schema</code> тоже среди них: checker отклоняет каждый его вызов, а <code>glyph_symbol</code> объясняет почему и указывает на <code>T.schema</code>.</p>
               </div></details>
             </li>
-            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 336, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
+            <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Из 337, у которых сигнатура есть, у 12 на месте типа параметра всё ещё стоит <code>?</code>.</span></span></li>
             <li><svg class="ak-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" stroke-dasharray="3.2 2.3"/></svg><span><span class="lbl">Документ это снимок, который вы скачиваете. Над ним нет ни слоя поиска, ни эмбеддингов, ни чата.</span></span></li>
           </ul>
         </section>

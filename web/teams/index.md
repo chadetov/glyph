@@ -56,16 +56,16 @@ A release reaches your project only when you move the pin. If an upgrade refuses
 
 ## Release cadence and the Breaking marker
 
-The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.308, 307 in all, and 6 of them shipped between 1 Jan 2027 and 1 Jan 2027. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. From 0.1.300 on, a release that changes what an accepted program does is marked too. 159 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
+The [versions page](https://glyphlang.io/versions/) has an entry for every release from 0.1.0 to 0.1.309, 308 in all, and 7 of them shipped between 1 Jan 2027 and 1 Jan 2027. A release is marked Breaking when it rejects a program the previous version accepted, which is how most correctness fixes land. From 0.1.300 on, a release that changes what an accepted program does is marked too. 160 entries carry the marker. We run the smallest affected program under both versions to set it. Releases before 0.1.99 were not tested.
 
 What a Breaking release has cost in practice: each recent note says what happened when the old and new versions were run over the repository's example apps. These are the newest Breaking releases, quoted from their notes:
 
+- [0.1.309](https://glyphlang.io/releases/0.1.309/): The note does not say.
 - [0.1.308](https://glyphlang.io/releases/0.1.308/): The note does not say.
 - [0.1.307](https://glyphlang.io/releases/0.1.307/): The note does not say.
 - [0.1.306](https://glyphlang.io/releases/0.1.306/): The note does not say.
 - [0.1.305](https://glyphlang.io/releases/0.1.305/): The note does not say.
 - [0.1.304](https://glyphlang.io/releases/0.1.304/): The note does not say.
-- [0.1.303](https://glyphlang.io/releases/0.1.303/): The note does not say.
 
 The example apps are the project's own code, kept compiling release by release, so a newly refused shape is less likely to turn up in them than in yours. Each note names the shapes it refuses, so read it before upgrading.
 

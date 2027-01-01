@@ -8,6 +8,13 @@
   <updated>2027-01-01T00:00:00Z</updated>
   <author><name>The Glyph project</name></author>
   <entry>
+    <title>Glyph 0.1.309 (breaking)</title>
+    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.309/" />
+    <id>https://glyphlang.io/versions/2027-01/#0.1.309</id>
+    <updated>2027-01-01T00:00:00Z</updated>
+    <summary>Glyph 0.1.309 adds path.within and safe fs write options, types random.Rng's methods, sends a WebSocket close code, and documents the standard throws.</summary>
+  </entry>
+  <entry>
     <title>Glyph 0.1.308 (breaking)</title>
     <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.308/" />
     <id>https://glyphlang.io/versions/2027-01/#0.1.308</id>
@@ -209,12 +216,5 @@
     <id>https://glyphlang.io/versions/2026-12/#0.1.280</id>
     <updated>2026-12-28T00:00:00Z</updated>
     <summary>Glyph 0.1.280 warns about a match arm no value can reach, naming the arm above it that takes its values, and compiles array patterns under a variant.</summary>
-  </entry>
-  <entry>
-    <title>Glyph 0.1.279 (breaking)</title>
-    <link rel="alternate" type="text/html" href="https://glyphlang.io/releases/0.1.279/" />
-    <id>https://glyphlang.io/versions/2026-12/#0.1.279</id>
-    <updated>2026-12-28T00:00:00Z</updated>
-    <summary>Glyph 0.1.279 checks match coverage at every depth: a literal under a payload, a field pattern or an array element no arm completes is refused.</summary>
   </entry>
 </feed>

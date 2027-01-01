@@ -1,0 +1,54 @@
+---
+version: 0.1.309
+month: 2027-01
+date: 2027-01-01
+tags: breaking
+headline: The checker types rng's methods, path.within keeps a file name under a root, fs writes can refuse a planted link, and websocket.close sends a code
+title: Keep untrusted file names inside a folder with path.within
+description: Glyph 0.1.309 adds path.within and safe fs write options, types random.Rng's methods, sends a WebSocket close code, and documents the standard throws.
+related: /releases/0.1.308/, /answers/verifiability/
+---
+<h2 id="what">What changed</h2>
+            <p>Glyph is a statically typed language that compiles to readable TypeScript, built so AI coding agents can work in it safely. This release adds two standard-library tools for handling file names from outside a program, gives the checker the methods of a random generator, and makes a WebSocket close mean the same at both ends.</p>
+            <h3><code>path.within</code> keeps a name under a root</h3>
+            <p><code>path.join([root, "../secret.txt"])</code> is the file beside <code>root</code>, as Node's <code>join</code> is. <code>path.within(root, name)</code> answers the joined path, or an <code>Err</code> saying why the name would leave the root: it is absolute, a <code>..</code> climbs out, or a symbolic link that exists on the path points outside. The four fs writes take an options record, so a write can refuse a link planted at its path and create only a new file:</p>
+<pre><code>module uploads
+
+import std/fs
+import std/path
+
+pub fn save(name: string, body: string) -&gt; string {
+  return match path.within("uploads", name) {
+    Ok(p) =&gt; match fs.write_text(p, body, { create: "exclusive", follow_links: false, }) {
+      Ok(_) =&gt; "saved",
+      Err(e) =&gt; e.message,
+    },
+    Err(e) =&gt; e.message,
+  }
+}</code></pre>
+            <p>The error's <code>kind</code> is a <code>path.PathErrorKind</code> with four variants, <code>Absolute</code>, <code>Escapes</code>, <code>LinkOutside</code> and <code>Other({ code })</code>, and a match over it must cover all four.</p>
+            <h3>The checker knows <code>random.Rng</code></h3>
+            <p>A generator's <code>next</code>, <code>int</code>, <code>bool</code> and <code>pick</code> are checked by Glyph itself now. <code>rng.int</code> takes two <code>int</code>s and answers one, so a fractional bound is refused, and a range written with two literals that holds no whole number is the new E0280:</p>
+<pre><code>module dice
+
+import std/random
+
+pub fn roll(seed: number) -&gt; int {
+  let rng = random.seeded(seed)
+  return rng.int(1, 7)
+}</code></pre>
+            <p>Writing <code>rng.int(3, 3)</code> there is E0280, because <code>[3, 3)</code> is empty and the call would throw when it runs. <code>rng.pick</code>'s <code>Option</code> is checked without <code>tsc</code> too.</p>
+            <h3>Smaller changes</h3>
+            <p><code>websocket.close(socket, code?, reason?)</code> sends 1000 when given no code, from either end; a client's close used to send none, so the server read 1005. <code>tls.connect</code>'s network errors start with the host, as the reference says. <code>crypto.random_bytes</code> and <code>random_hex</code> take a whole count. The reference now states the throw for a malformed locale tag, <code>intl.format_fixed</code>'s digit range and <code>time.format_iso</code>'s date range, and it says <code>url.parse</code> drops a username and password.</p>
+<h2 id="why">Why</h2>
+            <p>A server that writes an uploaded file under a folder had to write its own containment check, and the obvious one, <code>join</code> and then compare prefixes, misses links. The run-time security suite found that no standard call kept a name inside a root and that every write followed a link planted at its path.</p>
+            <p>The checker modeled no method of a generator, so <code>rng.int(0.5, 3)</code> and a misspelled method passed Glyph's own stages. An editor or agent that checks without <code>tsc</code> saw nothing wrong.</p>
+<h2 id="decisions">Decisions</h2>
+            <p>D5 (G942): every <code>Rng</code> method is in the <code>Outside</code> class, as a database handle's are. Its state sits behind the handle, where no field or copy reaches it. The <code>Mutating</code> class was turned down because it allows a call only as a whole <code>mut</code> statement, which would forbid reading the number a draw returns. So <code>mut</code> before a draw is allowed and not required. G966: an empty constant range is refused only when both bounds are written as integer literals, as E0260 refuses a literal index past the end of a hook's pair; a range decided at run time still throws.</p>
+            <p>G949: <code>path.within</code> answers a <code>string</code>, since paths are strings in Glyph, and its error is a new union rather than new <code>fs.ErrorKind</code> variants, because programs match that one exhaustively. It checks once, so a link planted between the check and the write is not caught; <code>follow_links: false</code> on the write covers the path itself. G950: the write defaults stay, since a configuration file reached through a link is legitimate. G954: the close code is 1000 or 3000 to 4999, the host's own rule for a client close. G956: the documented throws stay throws, like an index read out of range (D77); a <code>Result</code> on a formatter would force a repair at every call for a constant written wrong. G957: credentials stay dropped, since a parsed URL gets logged.</p>
+<h2 id="for-you">What it means for you</h2>
+            <p>If your program takes a file name from a request, an upload or an archive, pass it through <code>path.within</code> and write with <code>{ create: "exclusive", follow_links: false }</code>. If you call <code>rng.int</code> with a <code>number</code>, you get the E0279 warning; declare it <code>int</code> or round it. If you close WebSockets from the client and read the code on the server, expect 1000 where you saw 1005, and pass an application code from 3000 to 4999 when the other end should tell a reconnect from a shutdown.</p>
+<h2 id="upgrading">Upgrading</h2>
+            <p>This release is breaking. Breaking means a release refuses a program the previous version accepted, or changes what an accepted program does. We ran the published 0.1.308 and this build on the smallest program for each change and compared the exit codes.</p>
+            <p><code>rng.int(0.5, 3)</code>, <code>rng.int(3, 3)</code> and <code>crypto.random_hex(1.5)</code> exit 0 on 0.1.308 and 1 here under both <code>check --no-tsc</code> and full <code>check</code>. Glyph alone refuses them, since <code>tsc</code> reads a <code>number</code>. <code>let x: number = rng.pick([1, 2])</code> and a misspelled <code>Rng</code> method go from 0 to 1 under <code>check --no-tsc</code>; full <code>check</code> refused them on both versions. A <code>number</code> variable passed to <code>rng.int</code> draws a warning, which fails nothing.</p>
+            <p>Accepted programs that change at run time: a refused TLS dial's error gains its host prefix, so pulse prints <code>TLS FAILED   127.0.0.1: connect ECONNREFUSED 127.0.0.1:1</code> where it printed <code>TLS FAILED   connect ECONNREFUSED 127.0.0.1:1</code>; a client's plain <code>websocket.close</code> reaches the server as 1000 where it was 1005; and <code>random_hex</code> or <code>random_bytes</code> with a fractional count throws a <code>RangeError</code> where it answered. Calls without the new options or arguments behave as before. The sample apps other than pulse, and the frozen benchmark application, give the same output and example results.</p>

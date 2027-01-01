@@ -43,4 +43,4 @@ The error names the Glyph construct and shows the shape, so the fix is one edit 
 
 - A success-rate benchmark (tries-to-correct against TypeScript on the same task) to turn “it held up” into a measured number.
 
-Code examples on this page are checked against Glyph 0.1.305 on every build. Last changed 26 Dec 2026.
+Code examples on this page are checked against Glyph 0.1.306 on every build. Last changed 26 Dec 2026.

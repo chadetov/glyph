@@ -158,10 +158,10 @@ test("a deadline above 2^31-1 ms is Err with kind argument naming the limit, and
 
 test("max_body_bytes: a body of exactly the limit is read, one byte more is Err body_limit naming the url and the limit", async () => {
   const srv = await node_server((req, res) => {
-    // The test asks for 16 or 17 bytes; the cap keeps the fixture from
-    // building a string of any length a request names.
-    const n = Math.min(64, Math.max(0, Number(new URL(req.url ?? "/", "http://x").searchParams.get("n")) || 0));
-    res.end("a".repeat(n));
+    // The test asks for 16 or 17 bytes; the fixture serves one of those two
+    // fixed bodies and never a length the request names.
+    const long = new URL(req.url ?? "/", "http://x").searchParams.get("n") === "17";
+    res.end(long ? "a".repeat(17) : "a".repeat(16));
   });
   try {
     const at = ok(await fetch_.send({ ...fetch_.fetch_of(`${srv.url}/?n=16`, "GET"), max_body_bytes: 16 }));
